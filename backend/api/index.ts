@@ -26,6 +26,7 @@ import '../src/routes/stock.js';      // /api/stock/*, /api/warmup
 import '../src/routes/tonKhoVt.js';   // /api/ton-kho-vt/tong-hop, /api/ton-kho-vt/chi-tiet (tồn kho vật tư theo lần chốt tuần)
 import '../src/routes/banVatTu.js';   // /api/ban-vat-tu/danh-sach, /anh/:id, /:ma/mua-hang (Danh mục vật tư — tra tồn kho nội bộ)
 import '../src/routes/vatTu.js';      // /api/vat-tu/dat-mua/theo-nhom, theo-ma, dong, theo-thang (Đặt – Mua theo nhóm SAP, bảng vat_tu); /api/vat-tu/tieu-hao/tong-hop, chi-tiet (bảng xuat_tieu_hao_vt)
+import '../src/routes/nhapKhoSap.js'; // /api/nhap-kho-sap/doi-chieu, lenh/:lenh (đối chiếu nhập kho SAP với app)
 import '../src/routes/bopM2.js';     // /api/bop-m2?ct= (tình trạng vật liệu BOP-M2, tab BOM)
 import '../src/routes/botTongHop.js'; // /api/bot-tong-hop (BÁO CÁO BOT như file MASTER_PROJECT_COORDINATION)
 import '../src/routes/congTrinh.js';  // /api/cong-trinh/hang-muc (Tổng quan công trình theo file công trình)

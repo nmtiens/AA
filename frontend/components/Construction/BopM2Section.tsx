@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet, X } from 'lucide-react';
 import { TRONG_M2, NHOM_VAT_TU, giaTriLoc, docFileBopM2, khopCongTrinh, type DuLieuM2, type HexM2, type VatLieuM2 } from './core/bopM2';
-import { ChiTiet, Loc, TAT_CA } from './PivotExcel';
+import { ChiTiet, Loc } from './PivotExcel';
+import { khopLoc, locMacDinh } from './core/locChon';
 import { PivotCay, NutChieu, type ChieuCay, type ChonCay } from './PivotCay';
 import { API_BASE_URL } from '../../services/dataService';
 import { theoDoiMocBang } from '../../services/mocDuLieu';
@@ -161,20 +162,21 @@ const HaiBangBom = ({ duLieu, onHexClick, tenCt }: {
   const [gocVl, setGocVl] = useState(chieuVl[0].k);
   const [gocHex, setGocHex] = useState(chieuHex[0].k);
 
-  const [nhuCau, setNhuCau] = useState(TAT_CA);
-  const [ipo, setIpo] = useState<string | null>(null); // null = mặc định của file
+  // Chọn nhiều như pivot Excel (người dùng 28/11/2026): [] = (All)
+  const [nhuCau, setNhuCau] = useState<string[]>([]);
+  const [ipo, setIpo] = useState<string[] | null>(null); // null = mặc định của file
   const [oVl, setOVl] = useState<ChonCay<VatLieuM2>>(null);
   const [oHex, setOHex] = useState<ChonCay<HexM2>>(null);
   // II. BOM theo danh mục vật liệu — Count of CODE VẬT LIỆU (dòng CODE trống không đếm)
   const vl = useMemo(() => (duLieu?.vatLieu ?? []).filter(v => v.code), [duLieu]);
   const dsNhuCau = useMemo(() => giaTriLoc(vl, (v: VatLieuM2) => v.nhuCau), [vl]);
-  const vlLoc = useMemo(() => vl.filter(v => nhuCau === TAT_CA || (v.nhuCau || TRONG_M2) === nhuCau), [vl, nhuCau]);
+  const vlLoc = useMemo(() => vl.filter(v => khopLoc(nhuCau, v.nhuCau || TRONG_M2)), [vl, nhuCau]);
 
   // 3/ Tình trạng vật tư theo đơn hàng — Count of HEX, lọc TÌNH TRẠNG IPO FINAL
   const hex = useMemo(() => duLieu?.hex ?? [], [duLieu]);
   const dsIpo = useMemo(() => giaTriLoc(hex, (h: HexM2) => h.ipo), [hex]);
-  const ipoChon = ipo ?? (dsIpo.includes(MAC_DINH_IPO) ? MAC_DINH_IPO : TAT_CA);
-  const hexLoc = useMemo(() => hex.filter(h => ipoChon === TAT_CA || (h.ipo || TRONG_M2) === ipoChon), [hex, ipoChon]);
+  const ipoChon = useMemo(() => locMacDinh(ipo, dsIpo, MAC_DINH_IPO), [ipo, dsIpo]);
+  const hexLoc = useMemo(() => hex.filter(h => khopLoc(ipoChon, h.ipo || TRONG_M2)), [hex, ipoChon]);
 
   const cotVl = useMemo<[string, (v: VatLieuM2) => string][]>(() => (coCt ? [['CÔNG TRÌNH', v => nhanCt(v.ct ?? '')], ...COT_VL] : COT_VL), [tenCt]); // eslint-disable-line react-hooks/exhaustive-deps
   const cotHex = useMemo<[string, (h: HexM2) => string][]>(() => (coCt ? [['CÔNG TRÌNH', h => nhanCt(h.ct ?? '')], ...COT_HEX] : COT_HEX), [tenCt]); // eslint-disable-line react-hooks/exhaustive-deps

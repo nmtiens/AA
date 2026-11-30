@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { pivotM2, giaTriLoc, TRONG_M2 } from './core/bopM2';
-import { Pivot, ChiTiet, Loc, khopO, tenO, TAT_CA, type ChonO } from './PivotExcel';
+import { Pivot, ChiTiet, Loc, khopO, tenO, type ChonO } from './PivotExcel';
+import { khopLoc, locMacDinh } from './core/locChon';
 import { Chip, type HexInfo } from './ProjectHealthTabs';
 import { BangCayBot, TEN_CHIEU_BOT, type ChieuBot, type ChonBot } from './BangCayBot';
 import { fmtInt, fmtPt, fmtTy } from '../../utils/format';
@@ -40,9 +41,10 @@ export const BotKhnk = ({ items, dieuPhoiItems, onHexClick }: {
   // View tất cả công trình: chi tiết có thêm cột CÔNG TRÌNH
   const cot = useMemo(() => (hex.some(h => h.congTrinh) ? [['CÔNG TRÌNH', (h: HexInfo) => h.congTrinh ?? ''] as [string, (h: HexInfo) => string], ...COT_HEX] : COT_HEX), [hex]);
   const dsIpo = useMemo(() => giaTriLoc(hex, h => h.ipo ?? ''), [hex]);
-  const [ipo, setIpo] = useState<string | null>(null);
-  const ipoChon = ipo ?? (dsIpo.includes(MAC_DINH_IPO) ? MAC_DINH_IPO : TAT_CA);
-  const loc = useMemo(() => hex.filter(h => ipoChon === TAT_CA || (h.ipo || TRONG_M2) === ipoChon), [hex, ipoChon]);
+  // null = chưa chọn => mặc định Đang sản xuất (nếu có); [] = (All); chọn nhiều được (người dùng 28/11/2026)
+  const [ipo, setIpo] = useState<string[] | null>(null);
+  const ipoChon = useMemo(() => locMacDinh(ipo, dsIpo, MAC_DINH_IPO), [ipo, dsIpo]);
+  const loc = useMemo(() => hex.filter(h => khopLoc(ipoChon, h.ipo || TRONG_M2)), [hex, ipoChon]);
 
   const thangOf = (h: HexInfo) => khoaNgay(h.khnkThang);
   const tuanOf = (h: HexInfo) => khoaNgay(h.khnkTuan);
@@ -55,7 +57,7 @@ export const BotKhnk = ({ items, dieuPhoiItems, onHexClick }: {
   const [moDp, setMoDp] = useState(false);
   const [theoGiaTri, setTheoGiaTri] = useState(true);
   const boChon = () => { setOThang(null); setOTuan(null); };
-  const doiIpo = (v: string) => { setIpo(v); boChon(); };
+  const doiIpo = (v: string[]) => { setIpo(v); boChon(); };
   const doiCheDo = (c: ChieuBot) => { setCheDo(c); boChon(); };
   // Điều phối: tính MỌI tình trạng IPO trừ Hủy — hạng mục làm xong chuyển "02. HOÀN THÀNH", lọc IPO sẽ mất phần đạt
   const nguonDp = useMemo(() => (dieuPhoiItems ?? items).filter(h => h.hex && !laHuy(h.ipo)), [dieuPhoiItems, items]);

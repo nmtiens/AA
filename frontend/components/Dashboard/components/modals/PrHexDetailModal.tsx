@@ -4,6 +4,7 @@ import { Search, X, Download } from 'lucide-react';
 import { downloadCsvFile, rowsToCsvString } from '../../utils/csvExport';
 import { fmtInt, fmtQty } from '../../../../utils/format';
 import * as bang from '../../../shared/bangBaoCao';
+import { batTat } from '../../../shared/danhSachLoc';
 
 // 1 PR mua cho những hex nào (trên toàn bộ dữ liệu vật tư) và các hex đó thuộc
 // hạng mục / công trình / PC nào. Mở từ ô "Tổng hex của PR" trong bảng Theo PR.
@@ -59,12 +60,13 @@ export const PrHexDetailModal = ({ isOpen, onClose, pr, viewingHexes }: PrHexDet
   const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
   const [onlyOutside, setOnlyOutside] = useState(false);
-  const [projectFilter, setProjectFilter] = useState('');
-  const [reasonFilter, setReasonFilter] = useState('');
+  // Chọn nhiều (người dùng 28/11/2026): bấm dòng công trình / chip lý do để thêm / bớt; rỗng = không lọc
+  const [projectFilter, setProjectFilter] = useState<string[]>([]);
+  const [reasonFilter, setReasonFilter] = useState<string[]>([]);
 
   useEffect(() => {
     if (!isOpen || !pr) {
-      setSearch(''); setOnlyOutside(false); setProjectFilter(''); setReasonFilter('');
+      setSearch(''); setOnlyOutside(false); setProjectFilter([]); setReasonFilter([]);
       return;
     }
     const ctrl = new AbortController();
@@ -142,9 +144,9 @@ export const PrHexDetailModal = ({ isOpen, onClose, pr, viewingHexes }: PrHexDet
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return all.filter(r => {
-      if ((onlyOutside || reasonFilter) && inFilter(r.hex)) return false;
-      if (reasonFilter && reasonsByHex.get(r.hex)?.[0] !== reasonFilter) return false;
-      if (projectFilter && (r.ten_cong_trinh || NO_PROJECT) !== projectFilter) return false;
+      if ((onlyOutside || reasonFilter.length) && inFilter(r.hex)) return false;
+      if (reasonFilter.length && !reasonFilter.includes(reasonsByHex.get(r.hex)?.[0] ?? '')) return false;
+      if (projectFilter.length && !projectFilter.includes(r.ten_cong_trinh || NO_PROJECT)) return false;
       if (!q) return true;
       return [r.hex, r.ma_nha_may, r.ten_hang_muc, r.ten_cong_trinh, r.ten_pc, r.ten_vat_tu, r.tinh_trang_ipo]
         .some(v => String(v ?? '').toLowerCase().includes(q));
@@ -234,13 +236,14 @@ export const PrHexDetailModal = ({ isOpen, onClose, pr, viewingHexes }: PrHexDet
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
                   <span className="font-semibold text-slate-600">Lý do ngoài bộ lọc (số hex):</span>
                   {reasonChips.map(([reason, n]) => {
-                    const active = reasonFilter === reason;
+                    const active = reasonFilter.includes(reason);
                     return (
                       <button
                         key={reason}
                         type="button"
-                        onClick={() => setReasonFilter(active ? '' : reason)}
-                        title="Bấm để lọc danh sách hex bên dưới theo lý do này"
+                        onClick={() => setReasonFilter(cu => batTat(cu, reason))}
+                        aria-pressed={active}
+                        title="Bấm để thêm / bỏ lý do này khỏi bộ lọc danh sách hex bên dưới (chọn được nhiều)"
                         className={`rounded-full border px-2.5 py-0.5 transition-colors ${
                           active
                             ? 'border-slate-700 bg-slate-800 text-white'
@@ -269,12 +272,12 @@ export const PrHexDetailModal = ({ isOpen, onClose, pr, viewingHexes }: PrHexDet
                 </thead>
                 <tbody>
                   {byProject.map((g, idx) => {
-                    const active = projectFilter === g.name;
+                    const active = projectFilter.includes(g.name);
                     return (
                       <tr
                         key={g.name}
-                        onClick={() => setProjectFilter(active ? '' : g.name)}
-                        title="Bấm để lọc danh sách hex bên dưới theo công trình này"
+                        onClick={() => setProjectFilter(cu => batTat(cu, g.name))}
+                        title="Bấm để thêm / bỏ công trình này khỏi bộ lọc danh sách hex bên dưới (chọn được nhiều)"
                         className={`cursor-pointer ${active ? 'bg-amber-50' : 'hover:bg-slate-50'}`}
                       >
                         <td className={`${bang.tdSo} text-slate-500`}>{idx + 1}</td>
@@ -316,11 +319,12 @@ export const PrHexDetailModal = ({ isOpen, onClose, pr, viewingHexes }: PrHexDet
                   <input type="checkbox" checked={onlyOutside} onChange={e => setOnlyOutside(e.target.checked)} />
                   Chỉ hex ngoài bộ lọc
                 </label>
-                {[projectFilter, reasonFilter].filter(Boolean).map(f => (
+                {[...projectFilter.map(f => ({ f, loai: 'ct' as const })), ...reasonFilter.map(f => ({ f, loai: 'lyDo' as const }))].map(({ f, loai }) => (
                   <button
-                    key={f}
+                    key={`${loai}:${f}`}
                     type="button"
-                    onClick={() => (f === projectFilter ? setProjectFilter('') : setReasonFilter(''))}
+                    title="Bỏ khỏi bộ lọc"
+                    onClick={() => (loai === 'ct' ? setProjectFilter(cu => cu.filter(x => x !== f)) : setReasonFilter(cu => cu.filter(x => x !== f)))}
                     className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-amber-800 hover:bg-amber-200"
                   >
                     {f} ✕

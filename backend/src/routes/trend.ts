@@ -3,6 +3,7 @@ import { timedQuery } from '../db.js';
 import { REPORT_COLUMNS, parseSafeDate, parseExplicitDates, applyNonStockDateFilter, getPeriodRangeFromKey, buildStockSnapshotCondition, eqNormalized, projectNameCondition, notCancelledHexCond, applyCtWhitelist, buildMatchedProductionCTE, TrendTableConfig, STOCK_TREND_CONFIG, ANALYSIS_TABLES, TREND_SOURCES, numericCol, numericColQualified } from '../server/data.js';
 import { workshopCondition, workshopGroupSql, workshopGroupOf, workshopGroupsVersion } from '../server/workshopGroups.js';
 import { canonicalProjectName, normNameSql } from '../server/projectAlias.js';
+import { tachXuong, dkCongTrinh, dkDvt, dkPhanLoai, khoaQueryLoc } from './trendLoc.js';
 import { createCache, cachedByVersions, queryKey, type VersionedCache } from '../server/cache.js';
 import { app } from '../server/app.js';
 
@@ -17,8 +18,7 @@ const filterCache = createCache<unknown>(8);
 const TREND_PARAMS = ['source', 'granularity', 'dateFrom', 'dateTo', 'dates', 'xuong', 'congTrinh', 'dvt', 'phanLoai', 'ctWhitelist', 'dimension', 'value', 'chiHex', 'ky'];
 const sourceVersionKeys = (source: string) => [source === 'stock' ? 'stock' : source, 'production'];
 
-// Bộ lọc nhiều xưởng gửi chung 1 tham số, ngăn bằng dấu phẩy
-const tachXuong = (s: string) => s.split(',').map(x => x.trim()).filter(Boolean);
+// Bộ lọc chọn nhiều (xưởng / công trình / ĐVT / nhóm SP nhận danh sách) — xem trendLoc.ts
 
 class BadRequest extends Error { status = 400; }
 
@@ -32,7 +32,7 @@ const cachedGet = (
 ) => {
   app.get(path, async (req: Request, res: Response) => {
     try {
-      const key = `${path}|${queryKey(req.query as Record<string, unknown>, TREND_PARAMS)}`;
+      const key = `${path}|${queryKey(khoaQueryLoc(req.query as Record<string, unknown>), TREND_PARAMS)}`;
       // Route dùng chung (danh sách ô lọc) không đọc tham số => cả khoá bộ nhớ lẫn khoá DB chỉ theo đường dẫn
       const data = await cachedByVersions(cache, shared ? path : key, versionKeysOf(req), () => compute(req), workshopGroupsVersion(), shared ? path : '');
       res.json(data);
@@ -101,19 +101,19 @@ cachedGet('/api/trend', trendCache, req => sourceVersionKeys(String(req.query.so
       }
     }
     if (congTrinh && cfg.congTrinhCol) {
-      conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+      conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
     }
     applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : undefined, conditions, params);
     // Không tính hạng mục đã HỦY (tồn kho là hàng thực có trong kho -> giữ nguyên)
     if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
     if (dvt) {
       if (cfg.dvtCol) {
-        params.push(dvt); conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+        conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
       } else if (needsJoin) {
-        params.push(dvt); conditions.push(eqNormalized('p.dvt', params.length));
+        conditions.push(dkDvt('p.dvt', dvt, params));
       }
     }
-    if (phanLoai && needsJoin) { params.push(phanLoai); conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`); }
+    if (phanLoai && needsJoin) { conditions.push(dkPhanLoai(phanLoai, params)); }
 
     // [DATES FIX] Có dates rời rạc thì không áp limit mặc định — hiển thị đúng các
     // ngày đã chọn, dù ít hay nhiều.
@@ -331,19 +331,19 @@ cachedGet('/api/trend-by-xuong', trendCache, req => sourceVersionKeys(String(req
       }
     }
     if (congTrinh && cfg.congTrinhCol) {
-      conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+      conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
     }
     applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : undefined, conditions, params);
     // Không tính hạng mục đã HỦY (tồn kho là hàng thực có trong kho -> giữ nguyên)
     if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
     if (dvt) {
       if (cfg.dvtCol) {
-        params.push(dvt); conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+        conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
       } else if (needsJoin) {
-        params.push(dvt); conditions.push(eqNormalized('p.dvt', params.length));
+        conditions.push(dkDvt('p.dvt', dvt, params));
       }
     }
-    if (phanLoai && needsJoin) { params.push(phanLoai); conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`); }
+    if (phanLoai && needsJoin) { conditions.push(dkPhanLoai(phanLoai, params)); }
 
     const valueRowExpr = needsJoin
       ? numericColQualified(cfg.table, mainAlias, cfg.valueCol)
@@ -440,19 +440,19 @@ cachedGet('/api/trend-by-congtrinh', trendCache, req => sourceVersionKeys(String
       }
     }
     if (congTrinh && cfg.congTrinhCol) {
-      conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+      conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
     }
     applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : undefined, conditions, params);
     // Không tính hạng mục đã HỦY (tồn kho là hàng thực có trong kho -> giữ nguyên)
     if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
     if (dvt) {
       if (cfg.dvtCol) {
-        params.push(dvt); conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+        conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
       } else if (needsJoin) {
-        params.push(dvt); conditions.push(eqNormalized('p.dvt', params.length));
+        conditions.push(dkDvt('p.dvt', dvt, params));
       }
     }
-    if (phanLoai && needsJoin) { params.push(phanLoai); conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`); }
+    if (phanLoai && needsJoin) { conditions.push(dkPhanLoai(phanLoai, params)); }
 
     const valueRowExpr = needsJoin
       ? numericColQualified(cfg.table, mainAlias, cfg.valueCol)
@@ -538,19 +538,19 @@ cachedGet('/api/trend-by-dvt', trendCache, req => sourceVersionKeys(String(req.q
       }
     }
     if (congTrinh && cfg.congTrinhCol) {
-      conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+      conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
     }
     applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : undefined, conditions, params);
     // Không tính hạng mục đã HỦY (tồn kho là hàng thực có trong kho -> giữ nguyên)
     if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
     if (dvt) {
       if (cfg.dvtCol) {
-        params.push(dvt); conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+        conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
       } else if (needsJoin) {
-        params.push(dvt); conditions.push(eqNormalized('p.dvt', params.length));
+        conditions.push(dkDvt('p.dvt', dvt, params));
       }
     }
-    if (phanLoai && needsJoin) { params.push(phanLoai); conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`); }
+    if (phanLoai && needsJoin) { conditions.push(dkPhanLoai(phanLoai, params)); }
 
     const valueRowExpr = needsJoin
       ? numericColQualified(cfg.table, mainAlias, cfg.valueCol)
@@ -619,21 +619,20 @@ cachedGet('/api/trend-by-phanloai', trendCache, req => sourceVersionKeys(String(
       }
     }
     if (congTrinh && cfg.congTrinhCol) {
-      conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+      conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
     }
     applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : undefined, conditions, params);
     // Không tính hạng mục đã HỦY (tồn kho là hàng thực có trong kho -> giữ nguyên)
     if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
     if (dvt) {
       if (cfg.dvtCol) {
-        params.push(dvt); conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+        conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
       } else {
-        params.push(dvt); conditions.push(eqNormalized('p.dvt', params.length));
+        conditions.push(dkDvt('p.dvt', dvt, params));
       }
     }
     if (phanLoai) {
-      params.push(phanLoai);
-      conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+      conditions.push(dkPhanLoai(phanLoai, params));
     }
 
     const valueRowExpr = numericColQualified(cfg.table, mainAlias, cfg.valueCol);
@@ -783,7 +782,7 @@ cachedGet('/api/detail', detailCache, req => sourceVersionKeys(String(req.query.
         conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), value, params));
       }
     } else if (congTrinh && cfg.congTrinhCol) {
-      conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+      conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
     }
     applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : undefined, conditions, params);
     // Không tính hạng mục đã HỦY (tồn kho là hàng thực có trong kho -> giữ nguyên)
@@ -797,8 +796,8 @@ cachedGet('/api/detail', detailCache, req => sourceVersionKeys(String(req.query.
         params.push(value); conditions.push(eqNormalized(colExpr, params.length));
       }
     } else if (dvt) {
-      if (cfg.dvtCol) { params.push(dvt); conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length)); }
-      else if (needsJoin) { params.push(dvt); conditions.push(eqNormalized('p.dvt', params.length)); }
+      if (cfg.dvtCol) { conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params)); }
+      else if (needsJoin) { conditions.push(dkDvt('p.dvt', dvt, params)); }
     }
 
     // Chiều phân loại nhóm sản phẩm
@@ -809,7 +808,7 @@ cachedGet('/api/detail', detailCache, req => sourceVersionKeys(String(req.query.
         params.push(value); conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
       }
     } else if (phanLoai && needsJoin) {
-      params.push(phanLoai); conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+      conditions.push(dkPhanLoai(phanLoai, params));
     }
 
     const joinKey = cfg.productionJoinCol || 'hex';

@@ -9,6 +9,7 @@ import DetailDataModal from './DetailDataModal';
 import { useMocBang } from '../../../../hooks/useMocBang';
 import { formatTy, trieuToTy } from '../../../../utils/money';
 import { topVaKhac } from './xuongKy';
+import { KhongCoSo } from './KhongCoSo';
 type TrendSource = 'order' | 'tkbv' | 'pthsp' | 'inventory' | 'export' | 'stock';
 export type DisplayMetric = 'COUNT' | 'SUM';
 
@@ -152,6 +153,9 @@ export default function ByCongTrinhChart({ source, embedded = false, stt, displa
   } = useTrendFilter();
 
   const [raw, setRaw] = useState<ApiCongTrinhPoint[]>([]);
+  // Gọi lỗi (mạng / máy chủ) khác với không có số: báo lỗi + nút thử lại, không ghi "Không có ... nào"
+  const [loiTai, setLoiTai] = useState(false);
+  const [lanThu, setLanThu] = useState(0);
   const [loading, setLoading] = useState(true);
   // Dữ liệu mới: gọi lại ngầm, số đang hiện giữ tới khi số mới về
   const moc = useMocBang([source, 'production']);
@@ -221,6 +225,7 @@ export default function ByCongTrinhChart({ source, embedded = false, stt, displa
     if (!ngam) {
       daTai.current = '';
       setLoading(true);
+      setLoiTai(false);
       setPinned(null);
     }
     fetch(khoa)
@@ -231,16 +236,17 @@ export default function ByCongTrinhChart({ source, embedded = false, stt, displa
       .then(d => {
         if (cancelled) return;
         daTai.current = khoa;
+        setLoiTai(false);
         setRaw(Array.isArray(d) ? d : []);
       })
       .catch(err => {
         console.error(`Lỗi fetch /api/trend-by-congtrinh (${source}):`, err);
-        if (!cancelled && !ngam) setRaw([]);
+        if (!cancelled && !ngam) { setRaw([]); setLoiTai(true); }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [source, isStock, dateFrom, dateTo, xuong, congTrinh, dvt, phanLoai, hasValidRange,
-      hasCtWhitelist, ctWhitelistCsv, selectedDatesCsv, moc]);
+      hasCtWhitelist, ctWhitelistCsv, selectedDatesCsv, moc, lanThu]);
 
   const chartData = useMemo<ChartPoint[]>(() => {
     if (!hasValidRange) return [];
@@ -411,7 +417,7 @@ export default function ByCongTrinhChart({ source, embedded = false, stt, displa
             </ComposedChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-full flex items-center justify-center text-slate-400 text-sm">Không có dữ liệu</div>
+          <KhongCoSo nhan={theme.label} dateFrom={dateFrom} dateTo={dateTo} loi={loiTai} onThuLai={() => setLanThu(n => n + 1)} />
         )}
         {chartData.length > 0 && !loading && (
           <div

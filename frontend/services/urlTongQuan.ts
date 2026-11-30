@@ -120,8 +120,15 @@ export const urlGuiTruoc = (
 };
 
 /** Trang -> quyền cần có + URL đầu tiên trang đó gọi (cố định, không phụ thuộc bộ lọc) */
-const TRANG_GUI_TRUOC: Record<string, { quyen: string; url: string; mayMoi?: string }> = {
+const TRANG_GUI_TRUOC: Record<string, { quyen: string; url: string; mayMoi?: string; cung?: string }> = {
+  '/ban-vat-tu': { quyen: 'ban_vat_tu', url: `${API}/vat-tu/danh-muc/tong` },
+  '/vat-tu/dat-mua': { quyen: 'materials', url: `${API}/vat-tu/v2/tong-quan` },
+  '/vat-tu/tieu-hao': { quyen: 'vt_tieu_hao', url: `${API}/vat-tu/v3/tong-quan` },
+  '/charts/ton-kho-vat-tu': { quyen: 'chart_stock_vt', url: `${API}/vat-tu/v4/tong-quan` },
+  '/doi-chieu-nhap-kho': { quyen: 'inventory', url: `${API}/nhap-kho-sap/doi-chieu` },
   '/cong-trinh/tong-quan': { quyen: 'construction_overview', url: `${API}/cong-trinh/hang-muc?cu=1`, mayMoi: `${API}/tong-quan/cong-trinh` },
+  // Nhập BOT: mọi tài khoản vào được (máy chủ tự lọc theo bộ phận) => không cần quyền trang
+  '/nhap-bot': { quyen: '', url: `${API}/bot-cong-doan/hex`, cung: `${API}/bot-cong-doan` },
   '/cong-trinh/ho-so': { quyen: 'construction_overview', url: `${API}/ho-so-cong-trinh/danh-sach` },
   '/users': { quyen: 'users', url: `${API}/users?page=1&pageSize=100` },
 };
@@ -138,8 +145,9 @@ export const urlGuiTruocTrang = (
   if (trang === '/login') return [];
   const ra = [`${API}/auth/me`, `${API}/check-versions`];
   const t = Object.prototype.hasOwnProperty.call(TRANG_GUI_TRUOC, trang) ? TRANG_GUI_TRUOC[trang] : undefined;
-  if (!t || !(u.role === 'ADMIN' || (Array.isArray(u.permissions) && u.permissions.includes(t.quyen)))) return ra;
+  if (!t || !(!t.quyen || u.role === 'ADMIN' || (Array.isArray(u.permissions) && u.permissions.includes(t.quyen)))) return ra;
   ra.push(t.url);
+  if (t.cung) ra.push(t.cung);
   if (t.mayMoi && !coBangLuu) ra.push(t.mayMoi); // máy chưa lưu bảng sản xuất mới cần
   if (trang === '/cong-trinh/ho-so') {
     const ma = new URLSearchParams(qs).get('ma') ?? '';

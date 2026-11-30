@@ -4,6 +4,8 @@ import { xuongSetupApi, type CongNhanXuong, type DongNapNhanSu, type SetupXuong 
 import { BTN, BTN_CHINH, KHUNG, INPUT } from './xuongDesktopUi';
 import { khung, table, thead, thB, thC, tdB } from '../shared/bangBaoCao';
 import InTheQr from './InTheQr';
+import { LocNhieu } from '../shared/LocNhieu';
+import { khopTo } from './locChonNhieu';
 
 // ============================================================================
 // NHÂN SỰ XƯỞNG — danh sách công nhân cho chấm công theo người (docs/designs/xuong-cham-cong.md).
@@ -138,7 +140,8 @@ export default function NhanSuXuong({ d, bao }: { d: SetupXuong; bao: (ok: boole
   const [ds, setDs] = useState<CongNhanXuong[] | null>(null);
   const [loi, setLoi] = useState('');
   const [q, setQ] = useState('');
-  const [loc, setLoc] = useState<string>('');
+  // Lọc tổ chọn nhiều: String(toId) | 'chua' (chưa xếp tổ); rỗng = mọi tổ
+  const [loc, setLoc] = useState<string[]>([]);
   const [anNghi, setAnNghi] = useState(true);
   const [inThe, setInThe] = useState(false);
 
@@ -162,7 +165,7 @@ export default function NhanSuXuong({ d, bao }: { d: SetupXuong; bao: (ok: boole
 
   const tim = q.trim().toLowerCase();
   const hien = (ds ?? []).filter(x => (!anNghi || x.active)
-    && (loc === '' || (loc === 'chua' ? x.toId === null : String(x.toId) === loc))
+    && khopTo(loc, x.toId, 'chua')
     && (!tim || `${x.mnv} ${x.hoTen}`.toLowerCase().includes(tim)));
   const demTo = new Map<number, number>();
   for (const x of ds ?? []) if (x.active && x.toId) demTo.set(x.toId, (demTo.get(x.toId) ?? 0) + 1);
@@ -173,7 +176,7 @@ export default function NhanSuXuong({ d, bao }: { d: SetupXuong; bao: (ok: boole
       {!loi && <NapFile xuong={xuong} bao={bao} xong={tai} />}
       {/* In nhãn QR: mở sẵn đúng tổ đang lọc (lọc "Chưa xếp tổ" mà không còn ai => cả xưởng, ô chọn không có mục đó) */}
       {inThe && <InTheQr xuong={xuong} dsTo={d.to.filter(t => t.active)} onClose={() => setInThe(false)}
-        toIdBanDau={loc === '' ? 'tat_ca' : loc === 'chua' ? ((ds ?? []).some(x => x.active && x.toId === null) ? 'chua_to' : 'tat_ca') : Number(loc)} />}
+        toIdBanDau={loc.flatMap((v): Array<number | 'chua_to'> => (v === 'chua' ? ((ds ?? []).some(x => x.active && x.toId === null) ? ['chua_to'] : []) : [Number(v)]))} />}
       {ds && (
         <div className={KHUNG}>
           <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-2.5">
@@ -181,11 +184,9 @@ export default function NhanSuXuong({ d, bao }: { d: SetupXuong; bao: (ok: boole
               <Search size={14} className="text-slate-400" aria-hidden />
               <input value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm mã NV, họ tên" className="w-full text-sm outline-none" aria-label="Tìm công nhân" />
             </label>
-            <select value={loc} onChange={e => setLoc(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" aria-label="Lọc theo tổ">
-              <option value="">Mọi tổ ({(ds ?? []).filter(x => x.active).length})</option>
-              <option value="chua">Chưa xếp tổ</option>
-              {d.to.filter(t => t.active).map(t => <option key={t.id} value={String(t.id)}>{t.ten} ({demTo.get(t.id) ?? 0})</option>)}
-            </select>
+            <LocNhieu kieu="gon" label="Lọc theo tổ" emptyLabel={`Mọi tổ (${(ds ?? []).filter(x => x.active).length})`} widthClass="w-52"
+              options={[{ value: 'chua', label: 'Chưa xếp tổ' }, ...d.to.filter(t => t.active).map(t => ({ value: String(t.id), label: `${t.ten} (${demTo.get(t.id) ?? 0})` }))]}
+              selectedValues={loc} onChange={setLoc} />
             <label className="flex items-center gap-1.5 text-sm text-slate-700"><input type="checkbox" checked={anNghi} onChange={e => setAnNghi(e.target.checked)} /> Ẩn người nghỉ việc</label>
             <button type="button" className={`${BTN} ml-auto`} onClick={() => setInThe(true)}><QrCode size={14} /> In nhãn QR</button>
             <button type="button" className={BTN} onClick={tai}><RefreshCw size={13} /> Tải lại</button>

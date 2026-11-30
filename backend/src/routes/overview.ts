@@ -54,7 +54,8 @@ const buildRoleFilter = (tinhTrangList: string[], tinhTrangIpoList: string[], pa
 app.get('/api/overview/summary', async (req: Request, res: Response) => {
   try {
     // Mọi cách viết của công trình được chọn (xem server/projectAlias.ts)
-    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh));
+    // Sắp xếp: cùng tập công trình (chọn theo thứ tự khác) => cùng khoá cache
+    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh)).sort();
     // Xưởng đã gộp -> mọi mã gốc (setup gộp xưởng)
     const xuongList = expandWorkshops(splitUpper(req.query.xuong));
     const tinhTrangList = splitUpper(req.query.tinhTrang).sort();
@@ -224,7 +225,8 @@ app.get('/api/overview/by-group', async (req: Request, res: Response) => {
     const groupCol = colBare(groupColRaw);
 
     // Mọi cách viết của công trình được chọn (xem server/projectAlias.ts)
-    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh));
+    // Sắp xếp: cùng tập công trình (chọn theo thứ tự khác) => cùng khoá cache
+    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh)).sort();
     // Xưởng đã gộp -> mọi mã gốc (setup gộp xưởng)
     const xuongList = expandWorkshops(splitUpper(req.query.xuong));
     const tinhTrangList = splitUpper(req.query.tinhTrang).sort();

@@ -118,14 +118,29 @@ def doc_file(duong_dan):
         wb.close()
 
 
+# .env: biến môi trường DATABASE_URL > backend/.env (chạy trong repo) > .env chung của tool trên Drive (máy trạm PC01,
+# lịch "Ho so cong trinh" 04_NAP_APP\ho-so-cong-trinh\chay.ps1 — người dùng 28/11/2026)
+ENV_DRIVE = r"G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\04_NAP_APP\nap-du-lieu-web\.env"
+
+
 def doc_env():
     url = os.environ.get('DATABASE_URL')
     if url:
         return url
-    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
-    for dong in open(p, encoding='utf-8'):
-        if dong.startswith('DATABASE_URL='):
-            return dong.split('=', 1)[1].strip().strip('"')
+    for p in (os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env'), ENV_DRIVE):
+        if not os.path.exists(p):
+            continue
+        kv = {}
+        for dong in open(p, encoding='utf-8'):
+            if '=' in dong and not dong.lstrip().startswith('#'):
+                k, v = dong.split('=', 1)
+                kv[k.strip()] = v.strip().strip('"')
+        if kv.get('DATABASE_URL'):
+            return kv['DATABASE_URL']
+        if kv.get('LB_HOST'):  # .env chung của tool trên Drive: LB_USER / LB_PASSWORD / LB_HOST / LB_PORT / LB_DB_NAME
+            from urllib.parse import quote
+            return (f"postgresql://{quote(kv.get('LB_USER', 'layerbase'))}:{quote(kv.get('LB_PASSWORD', ''))}@{kv['LB_HOST']}:"
+                    f"{kv.get('LB_PORT', '5432')}/{kv.get('LB_DB_NAME', 'aa')}?sslmode=require")
     raise SystemExit('Không thấy DATABASE_URL')
 
 

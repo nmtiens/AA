@@ -1,14 +1,18 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { DataRow, ColumnDefinition } from '../../../../types';
 import { exportOrderMixExcel, type MixExportRec } from '../../utils/orderMixExport';
 import { Download, Info, Loader2, XCircle } from 'lucide-react';
 import { formatTy } from '../../../../utils/money';
+import { NO_DATA_LABEL } from '../../utils/filterMatch';
+import { LocNhieu } from '../../../shared/LocNhieu';
 import { projectMatchKey } from '../../../../utils/productionMetrics';
 import {
-  OTHERS, mixRecords, mixMatching, mixBuild, mixSummary, TOP_CUSTOMERS, mixTuJson,
-  type DKey, type MixMetric, type MixRec, type MixItem, type MixSummary, type MixItemJson, type OrderMixSelection,
+  OTHERS, mixRecords, mixMatching, mixBuild, danhSachNam, locTheoNam, mixSummary, TOP_CUSTOMERS, mixTuJson,
+  type CoCauJson,
+  type DKey, type MixMetric, type MixRec, type MixItem, type MixSummary, type OrderMixSelection,
 } from '../../core/tongQuanSanXuat';
+import { batTat } from '../../../shared/danhSachLoc';
 
 // Phần gom số của biểu đồ nằm ở core/tongQuanSanXuat.ts (dùng chung với máy chủ tính sẵn màn đầu); xuất lại
 // các tên cũ cho nơi khác đang dùng (Tổng quan công trình…)
@@ -164,14 +168,29 @@ interface DonutProps {
   large?: boolean;
   /** Ẩn tiêu đề (tiêu đề đã nằm trên tab) */
   hideTitle?: boolean;
+  /** Đường kính vòng ngoài (px) do nơi dùng tự tính (so sánh nhiều năm); không truyền => theo large */
+  kichThuoc?: number;
+  /** Chiều cao tối đa của chú thích (px) khi tự tính kích thước */
+  caoChuThich?: number;
+  /** Ẩn chú thích (so sánh nhiều năm dùng 1 chú thích chung) */
+  anChuThich?: boolean;
+  /** Ẩn số tổng ở giữa vòng (tổng đã ghi to ở đầu ô) — vẫn hiện khi đang chọn lát */
+  anGiua?: boolean;
 }
 
+// Chỗ chừa quanh vòng tròn cho nhãn % ngoài khi kích thước do nơi dùng tự tính (so sánh nhiều năm)
+const LE_NGANG = 72, LE_DOC = 30;
+
 // Khai báo ở module scope (không đặt trong component cha) để không bị mount lại mỗi lần render
-const Donut: React.FC<DonutProps> = ({ title, data, selected, onSelect, colorOf, metric, large = false, hideTitle = false }) => {
+const Donut: React.FC<DonutProps> = ({
+  title, data, selected, onSelect, colorOf, metric, large = false, hideTitle = false, kichThuoc, caoChuThich, anChuThich = false, anGiua = false,
+}) => {
   const sum = data.reduce((s, d) => s + d.value, 0);
-  // Khung vẽ rộng hơn vòng tròn để có chỗ cho nhãn ngoài
-  const W = large ? 360 : 200, H = large ? 290 : 168;
-  const OUTER = large ? 112 : 62, INNER = large ? 68 : 36, PAD = 1;
+  // Khung vẽ rộng hơn vòng tròn để có chỗ cho nhãn ngoài. kichThuoc = đường kính vòng ngoài => khung theo tỷ lệ bản to
+  const OUTER = kichThuoc ? Math.round(kichThuoc / 2) : large ? 112 : 62;
+  const INNER = kichThuoc ? Math.round(OUTER * 0.61) : large ? 68 : 36, PAD = 1;
+  const W = kichThuoc ? kichThuoc + LE_NGANG : large ? 360 : 200, H = kichThuoc ? kichThuoc + LE_DOC : large ? 290 : 168;
+  const to = kichThuoc ? OUTER >= 90 : large;   // cỡ chữ theo bản to / nhỏ
   const labels = useMemo(
     () => layoutSliceLabels(data.map(d => d.value), W / 2, H / 2, INNER, OUTER, W, H, PAD),
     [data, W, H, INNER, OUTER],
@@ -183,7 +202,7 @@ const Donut: React.FC<DonutProps> = ({ title, data, selected, onSelect, colorOf,
     if (l.zone === 'inside') {
       return (
         <text x={l.x} y={l.y} fill="#ffffff" textAnchor="middle" dominantBaseline="central"
-              fontSize={large ? 13 : 10} fontWeight={700} opacity={dim ? 0.5 : 1} pointerEvents="none">
+              fontSize={to ? 13 : 10} fontWeight={700} opacity={dim ? 0.5 : 1} pointerEvents="none">
           {l.text}
         </text>
       );
@@ -203,7 +222,7 @@ const Donut: React.FC<DonutProps> = ({ title, data, selected, onSelect, colorOf,
         <polyline points={`${p1.join(',')} ${p2.join(',')} ${p3.join(',')}`} fill="none" stroke={p.fill} strokeWidth={1} />
         <circle cx={p1[0]} cy={p1[1]} r={2} fill={p.fill} stroke="#ffffff" strokeWidth={0.75} />
         <text x={l.x} y={l.y} textAnchor={anchor} dominantBaseline="central"
-              fontSize={large ? 12.5 : 9.5} fontWeight={700} fill="#1e293b">
+              fontSize={to ? 12.5 : 9.5} fontWeight={700} fill="#1e293b">
           {l.text}
         </text>
       </g>
@@ -257,43 +276,44 @@ const Donut: React.FC<DonutProps> = ({ title, data, selected, onSelect, colorOf,
 
             {/* Giữa vòng: tổng, hoặc phần đang chọn + tỷ lệ. Đơn vị "Tỷ" xuống dòng dưới và cỡ chữ giảm theo
                 độ dài số — trước "1,959.19 Tỷ" rộng hơn lỗ giữa nên bị các lát che */}
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            {!(anGiua && picked.length === 0) && <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <div className="flex flex-col items-center text-center" style={{ maxWidth: INNER * 2 - 6 }}>
                 {(() => {
                   const v = picked.length ? pickedSum : sum;
                   const txt = metric === 'count' ? fmtInt(v) : fmtTy(v);
-                  const size = txt.length <= 6 ? (large ? 24 : 12) : txt.length <= 8 ? (large ? 21 : 11) : (large ? 18 : 10);
+                  const size = txt.length <= 6 ? (to ? 24 : 12) : txt.length <= 8 ? (to ? 21 : 11) : (to ? 18 : 10);
                   return (
                     <span className="font-semibold tabular-nums text-slate-900 leading-tight" style={{ fontSize: size }}>
                       {txt}
                     </span>
                   );
                 })()}
-                <span className={`${large ? 'text-sm' : 'text-[0.625rem]'} font-medium text-slate-600 leading-tight`}>
+                <span className={`${to ? 'text-sm' : 'text-[0.625rem]'} font-medium text-slate-600 leading-tight`}>
                   {picked.length
                     ? `${metric === 'count' ? '' : 'Tỷ · '}đã chọn ${((pickedSum / (sum || 1)) * 100).toFixed(1)}%`
                     : metric === 'count' ? 'hạng mục' : 'Tỷ'}
                 </span>
               </div>
-            </div>
+            </div>}
           </div>
 
           {/* Chú thích: đủ mọi lát, cùng thứ tự với vòng tròn, kèm số hạng mục / giá trị (Tỷ) theo chế độ đang xem */}
-          <ul className={`flex-1 min-w-[10rem] space-y-1 overflow-y-auto pr-1 custom-scrollbar ${large ? 'max-h-80' : 'max-h-48'}`}>
+          {!anChuThich && <ul className={`flex-1 min-w-[10rem] space-y-1 overflow-y-auto pr-1 custom-scrollbar ${caoChuThich ? '' : large ? 'max-h-80' : 'max-h-48'}`}
+              style={caoChuThich ? { maxHeight: caoChuThich } : undefined}>
             {data.map((d, i) => (
               <li key={d.name}>
                 <button
                   type="button"
                   onClick={() => onSelect(d.name)}
                   title={`${d.name}: ${fmtInt(d.cts.size)} công trình · ${fmtInt(d.items)} hạng mục · ${fmtTy(d.totalTy)} Tỷ`}
-                  className={`w-full flex items-center gap-2 rounded-md px-1.5 py-1 text-left ${large ? 'text-base' : 'text-xs'} hover:bg-slate-50 ${selected.includes(d.name) ? 'bg-slate-100 font-semibold' : ''} ${isPicked(d.name) ? '' : 'opacity-50'} ${d.name === OTHERS ? 'cursor-default' : ''}`}
+                  className={`w-full flex items-center gap-2 rounded-md px-1.5 py-1 text-left ${to ? 'text-base' : 'text-xs'} hover:bg-slate-50 ${selected.includes(d.name) ? 'bg-slate-100 font-semibold' : ''} ${isPicked(d.name) ? '' : 'opacity-50'} ${d.name === OTHERS ? 'cursor-default' : ''}`}
                 >
                   <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: colorOf(d.name, i) }} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
                       <span className="truncate flex-1 text-slate-700">{d.name}</span>
                       <span className="tabular-nums font-semibold text-slate-900">{metric === 'count' ? fmtInt(d.value) : fmtTy(d.value)}</span>
-                      <span className={`${large ? 'w-12' : 'w-9'} text-right tabular-nums text-slate-600`}>
+                      <span className={`${to ? 'w-12' : 'w-9'} text-right tabular-nums text-slate-600`}>
                         {sum > 0 ? ((d.value / sum) * 100 < 1 && d.value > 0 ? '<1%' : `${Math.round((d.value / sum) * 100)}%`) : '—'}
                       </span>
                     </span>
@@ -305,7 +325,7 @@ const Donut: React.FC<DonutProps> = ({ title, data, selected, onSelect, colorOf,
                 </button>
               </li>
             ))}
-          </ul>
+          </ul>}
         </div>
       )}
     </div>
@@ -335,36 +355,102 @@ interface Props {
    * Số máy chủ tính sẵn (khi trình duyệt chưa có bảng sản xuất) — cùng lựa chọn / chế độ đang xem. Có thì vẽ
    * theo số này; nút xuất Excel chờ bảng tải xong.
    */
-  coCauSan?: { kv: MixItemJson[]; kh: MixItemJson[]; pl: MixItemJson[]; summary: MixSummary } | null;
+  /** Bước phễu đang chọn (bấm 1 lần vào thanh phễu): chỉ tính các hạng mục ở bước đó */
+  locBuoc?: {
+    nhan: string;
+    onBo: () => void;
+    /** Bảng sản xuất cùng tập với phễu (chưa lọc KH / KV / Nhóm SP theo dòng) — thay cho `data` khi có bước */
+    dataBuoc?: DataRow[];
+    /** Hạng mục thuộc bước (bảng sản xuất) */
+    khop?: (row: DataRow) => boolean;
+    /** Giá trị (triệu) của 1 hạng mục — cùng cách tính thanh phễu */
+    giaTri?: (row: DataRow) => number;
+    /** Bản ghi dựng sẵn từ nguồn khác (tồn kho thực tế) */
+    banGhi?: Rec[];
+    /** Thanh không theo lựa chọn Khu vực / Khách hàng / Nhóm SP (tồn kho) => thẻ cũng bỏ qua để số khớp thanh */
+    boQuaChon?: boolean;
+    /** Có => chưa có số (đang tải / lỗi): hiện câu này thay cho số */
+    thongBao?: string;
+  } | null;
+  /** Báo số năm đang so sánh (≥ 2 = đang có nhiều biểu đồ) để trang nới chỗ cho thẻ */
+  onSoNamSoSanh?: (n: number) => void;
+  coCauSan?: (CoCauJson & { nams?: string[]; theoNam?: Record<string, CoCauJson> }) | null;
 }
 
 
 export const ProductionDonutPanel: React.FC<Props> = ({
-  data, columns, selection, onSelectionChange, metric: metricProp, onMetricChange, scopeNote, coCauSan = null,
+  data, columns, selection, onSelectionChange, metric: metricProp, onMetricChange, scopeNote, coCauSan = null, locBuoc = null, onSoNamSoSanh,
 }) => {
   const [metricState, setMetricState] = useState<Metric>('value');
   const metric = metricProp ?? metricState;
   const setMetric = (m: Metric) => { setMetricState(m); onMetricChange?.(m); };
 
-  const records = useMemo<Rec[]>(() => mixRecords(data, columns), [data, columns]);
+  const recordsSx = useMemo<Rec[]>(() => mixRecords(data, columns), [data, columns]);
+  // Đang chọn 1 bước phễu: thẻ tính ĐÚNG như thanh phễu (cùng hạng mục, cùng cách tính giá trị, mọi năm) để số
+  // trên thẻ khớp số trên thanh; bỏ chọn bước thì về lại tính theo năm.
+  const khopBuoc = locBuoc?.khop, giaTriBuoc = locBuoc?.giaTri, banGhiBuoc = locBuoc?.banGhi, dataBuoc = locBuoc?.dataBuoc;
+  const recordsAll = useMemo<Rec[]>(() => {
+    if (banGhiBuoc) return banGhiBuoc;
+    if (!khopBuoc && !giaTriBuoc) return recordsSx;
+    const nguon = dataBuoc ?? data;
+    return mixRecords(khopBuoc ? nguon.filter(khopBuoc) : nguon, columns, giaTriBuoc);
+  }, [data, dataBuoc, columns, recordsSx, khopBuoc, giaTriBuoc, banGhiBuoc]);
+  // Tồn kho: thanh không theo lựa chọn KV / KH / Nhóm SP => thẻ tính như chưa chọn gì
+  const chon: OrderMixSelection = useMemo(
+    () => (locBuoc?.boQuaChon ? { kv: [], kh: [], pl: [] } : selection), [locBuoc?.boQuaChon, selection]);
+  // Năm nhận đơn từ PM: số trên thẻ chỉ tính 1 năm (mặc định năm mới nhất); '' = mọi năm; null = chưa chọn => mặc định
+  const nams = useMemo(() => (recordsSx.length ? danhSachNam(recordsSx) : coCauSan?.nams ?? []), [recordsSx, coCauSan]);
+  // Chọn NHIỀU năm (người dùng 28/11/2026): [] = mọi năm gộp; 1 năm = như cũ; ≥ 2 năm = mỗi năm 1 biểu đồ để so sánh.
+  // null = chưa chọn => năm mới nhất. Đang theo bước phễu => mọi năm (khớp thanh).
+  const [namChon, setNamChon] = useState<string[] | null>(null);
+  const namMd = nams.find(n => n !== NO_DATA_LABEL) ?? '';
+  const dsNam = useMemo(
+    () => (locBuoc ? [] : namChon === null ? (namMd ? [namMd] : []) : namChon.filter(n => nams.includes(n))),
+    [locBuoc, namChon, namMd, nams]);
+  const nam = dsNam.length === 1 ? dsNam[0] : '';
+  useEffect(() => { onSoNamSoSanh?.(dsNam.length); }, [dsNam.length, onSoNamSoSanh]);   // 1 năm (dùng bản máy chủ của năm đó); '' = mọi năm / nhiều năm
+  const records = useMemo<Rec[]>(() => {
+    if (dsNam.length <= 1) return locTheoNam(recordsAll, nam);
+    const set = new Set(dsNam);
+    return recordsAll.filter(r => set.has(r.nam));
+  }, [recordsAll, dsNam, nam]);
+  // Bản máy chủ tính sẵn của đúng năm đang xem (bản cũ chưa có theoNam => chỉ dùng khi xem mọi năm)
+  // Đang lọc theo bước phễu => máy chủ không có bản tính sẵn, tính từ bảng
+  const sanNam: CoCauJson | null = coCauSan && !locBuoc && dsNam.length <= 1 ? (nam ? coCauSan.theoNam?.[nam] ?? null : coCauSan) : null;
 
-  // Bấm 1 lát: chọn riêng lát đó; bấm lại đúng lát đang chọn duy nhất => bỏ chọn
+  // Bấm 1 lát: thêm lát đó vào lựa chọn; bấm lại lát đang chọn => bỏ riêng lát đó (chọn nhiều, người dùng 28/11/2026).
+  // Trước đây bấm thay cả mảng bằng [v] => mất các giá trị đã chọn nhiều ở bảng Bộ lọc tổng
   const toggle = (k: DKey, v: string) => {
     if (v === OTHERS) return; // "Khác" là nhóm gộp, không lọc được
-    const cur = selection[k];
-    onSelectionChange({ ...selection, [k]: cur.length === 1 && cur[0] === v ? [] : [v] });
+    onSelectionChange({ ...selection, [k]: batTat(selection[k], v) });
   };
 
   // Các dòng khớp lựa chọn của mọi biểu đồ, trừ `exclude` (lọc chéo: mỗi biểu đồ bỏ qua lựa chọn của chính nó)
-  const matching = (exclude?: DKey) => mixMatching(records, selection, exclude);
+  const matching = (exclude?: DKey) => mixMatching(records, chon, exclude);
 
-  const san = useMemo(() => (coCauSan
-    ? { kv: mixTuJson(coCauSan.kv), kh: mixTuJson(coCauSan.kh), pl: mixTuJson(coCauSan.pl) }
-    : null), [coCauSan]);
-  const kvData = useMemo(() => san?.kv ?? mixBuild(records, selection, 'kv', metric), [san, records, selection, metric]);
-  const khData = useMemo(() => san?.kh ?? mixBuild(records, selection, 'kh', metric, TOP_CUSTOMERS), [san, records, selection, metric]);
-  const plData = useMemo(() => san?.pl ?? mixBuild(records, selection, 'pl', metric), [san, records, selection, metric]);
-  const summary = useMemo(() => coCauSan?.summary ?? mixSummary(records, selection), [coCauSan, records, selection]);
+  const san = useMemo(() => (sanNam
+    ? { kv: mixTuJson(sanNam.kv), kh: mixTuJson(sanNam.kh), pl: mixTuJson(sanNam.pl) }
+    : null), [sanNam]);
+  const kvData = useMemo(() => san?.kv ?? mixBuild(records, chon, 'kv', metric), [san, records, chon, metric]);
+  const khData = useMemo(() => san?.kh ?? mixBuild(records, chon, 'kh', metric, TOP_CUSTOMERS), [san, records, chon, metric]);
+  const plData = useMemo(() => san?.pl ?? mixBuild(records, chon, 'pl', metric), [san, records, chon, metric]);
+  const summary = useMemo(() => sanNam?.summary ?? mixSummary(records, chon), [sanNam, records, chon]);
+
+  // So sánh nhiều năm: mỗi năm 3 biểu đồ (khu vực / khách hàng / nhóm SP) + tóm tắt; năm mới nhất trước
+  const soSanhNam = useMemo(() => {
+    if (dsNam.length < 2) return undefined;
+    return [...dsNam].sort((a, b) => b.localeCompare(a)).map(n => {
+      const sn = coCauSan?.theoNam?.[n];
+      const rs = recordsSx.length ? locTheoNam(recordsAll, n) : null;
+      const lay = (k: 'kv' | 'kh' | 'pl') =>
+        (rs ? mixBuild(rs, chon, k, metric, k === 'kh' ? TOP_CUSTOMERS : undefined) : sn ? mixTuJson(sn[k]) : []);
+      return {
+        nam: n,
+        summary: rs ? mixSummary(rs, chon) : sn?.summary ?? { cts: 0, items: 0, totalTy: 0 },
+        charts: [lay('kv'), lay('kh'), lay('pl')],
+      };
+    });
+  }, [dsNam, coCauSan, recordsSx.length, recordsAll, chon, metric]);
 
   const hasSel = selection.kv.length + selection.kh.length + selection.pl.length > 0;
 
@@ -374,7 +460,7 @@ export const ProductionDonutPanel: React.FC<Props> = ({
     const picked = [...selection.kv, ...selection.kh, ...selection.pl];
     return exportOrderMixExcel({
       fileName: `co_cau_don_hang_${new Date().toISOString().slice(0, 10)}`,
-      scopeLabel: picked.length ? picked.join(' · ') : 'Tất cả (theo bộ lọc tổng của trang)',
+      scopeLabel: [dsNam.length ? `Năm nhận đơn ${dsNam.join(', ')}` : '', picked.length ? picked.join(' · ') : 'Tất cả (theo bộ lọc tổng của trang)'].filter(Boolean).join(' · '),
       byDim: { kv: toExport(matching('kv')), kh: toExport(matching('kh')), pl: toExport(matching('pl')) },
       scopeRows: toExport(matching()),
       columns,
@@ -386,9 +472,13 @@ export const ProductionDonutPanel: React.FC<Props> = ({
       metric={metric}
       onMetricChange={setMetric}
       onClear={hasSel ? () => onSelectionChange({ kv: [], kh: [], pl: [] }) : undefined}
-      onExport={coCauSan ? undefined : handleExport}
+      // Đang chọn bước phễu: số là phần còn lại / tồn kho, khác cột của file xuất => ẩn nút xuất
+      onExport={coCauSan || locBuoc ? undefined : handleExport}
       summary={summary}
       scopeNote={scopeNote}
+      boLocNam={{ nams, chon: dsNam, onChon: setNamChon, theoPheu: !!locBuoc, onBo: namChon !== null && !locBuoc ? () => setNamChon(null) : undefined }}
+      soSanhNam={soSanhNam}
+      boLocBuoc={locBuoc ? { nhan: locBuoc.nhan, onBo: locBuoc.onBo, thongBao: locBuoc.thongBao } : undefined}
       charts={[
         { title: 'Theo khu vực', data: kvData, selected: selection.kv, onSelect: n => toggle('kv', n) },
         { title: 'Theo khách hàng', data: khData, selected: selection.kh, onSelect: n => toggle('kh', n) },
@@ -425,6 +515,13 @@ interface OrderMixCardProps {
   large?: boolean;
   /** Bộ lọc phạm vi đang áp (vd. "Tình trạng IPO: 01. ĐANG SẢN XUẤT") — hiện ở dải tóm tắt */
   scopeNote?: string;
+  /** Chọn năm nhận đơn (số trên thẻ chỉ tính năm đang chọn); '' = mọi năm */
+  /** Chọn năm nhận đơn (chọn nhiều): chon [] = mọi năm */
+  boLocNam?: { nams: string[]; chon: string[]; onChon: (nams: string[]) => void; theoPheu?: boolean; onBo?: () => void };
+  /** ≥ 2 năm: mỗi năm 1 biểu đồ (theo tab đang mở, cùng thứ tự charts) + bảng tóm tắt từng năm */
+  soSanhNam?: { nam: string; summary: MixSummary; charts: MixItem[][] }[];
+  /** Bước phễu đang lọc thẻ (bấm 1 lần vào phễu) + nút bỏ */
+  boLocBuoc?: { nhan: string; onBo: () => void; thongBao?: string };
 }
 
 // Giải thích phạm vi số liệu: KHÁC "Đơn hàng mới" (đơn nhận từ PM trong kỳ, bảng Đơn hàng tổng)
@@ -434,8 +531,91 @@ const MIX_SCOPE_HELP =
   + 'Khác với "Đơn hàng mới (P001)": đó là đơn nhận từ PM trong khoảng ngày đang chọn (bảng Đơn hàng tổng), '
   + 'nên hai con số không cần bằng nhau.';
 
+// So sánh nhiều năm: lưới các vòng tròn TỰ CĂN theo khung còn trống (người dùng 28/11/2026: "tự căn chỉnh kích
+// thước"). Khung cao theo thẻ (thẻ cao bằng phễu bên cạnh) => thử số cột 1..n, chọn cách cho vòng tròn to nhất mà
+// vẫn vừa khung; chú thích nằm cạnh vòng khi ô đủ rộng, không thì xuống dưới và giới hạn chiều cao.
+const SoSanhNamLuoi: React.FC<{
+  soSanhNam: { nam: string; summary: MixSummary; charts: MixItem[][] }[];
+  chart: OrderMixChart; iTab: number; metric: Metric;
+}> = ({ soSanhNam, chart, iTab, metric }) => {
+  const khungRef = useRef<HTMLDivElement>(null);
+  const [khung, setKhung] = useState({ w: 0, h: 0 });
+  useLayoutEffect(() => {
+    const el = khungRef.current;
+    if (!el) return;
+    const doKhung = () => {
+      const r = el.getBoundingClientRect();
+      setKhung(c => (Math.abs(c.w - r.width) < 2 && Math.abs(c.h - r.height) < 2 ? c : { w: r.width, h: r.height }));
+    };
+    doKhung();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(doKhung) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  const n = soSanhNam.length;
+  // Mỗi ô chỉ còn vòng tròn (chú thích chung ở trên) => vòng to hơn. Khung vẽ = 1.6 × 1.3 đường kính (chỗ cho nhãn %)
+  // Tiêu đề năm nằm đè góc trên ô (góc khung vẽ vốn trống) => chỉ trừ 1 phần chiều cao
+  const GAP = 8, TIEU_DE = 12, VIEN = 6, D_MIN = 110, D_MAX = 340;
+  const bo = useMemo(() => {
+    let tot = { cot: Math.min(n, 2), d: D_MIN };
+    if (!khung.w) return tot;
+    let totD = -1;
+    for (let cot = 1; cot <= n; cot++) {
+      const hang = Math.ceil(n / cot);
+      const oW = (khung.w - GAP * (cot - 1)) / cot - VIEN;
+      const oH = khung.h > 0 ? (khung.h - GAP * (hang - 1)) / hang - TIEU_DE - VIEN : Infinity;
+      const d = Math.min(oW - LE_NGANG, oH - LE_DOC, D_MAX);
+      if (d > totD + 2) { totD = d; tot = { cot, d: Math.max(D_MIN, d) }; }
+    }
+    return tot;
+  }, [khung, n]);
+  // Cùng 1 màu cho cùng 1 nhóm ở mọi năm: thứ tự màu theo tổng các năm đang so
+  const thuTu = useMemo(() => {
+    const tong = new Map<string, number>();
+    soSanhNam.forEach(y => (y.charts[iTab] ?? []).forEach(d => tong.set(d.name, (tong.get(d.name) ?? 0) + d.value)));
+    return [...tong.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  }, [soSanhNam, iTab]);
+  const mau = (name: string) => (chart.colorOf ?? pickMixColor)(name, Math.max(0, thuTu.indexOf(name)));
+  const chon = chart.selected ?? [];
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {/* Chú thích chung cho mọi năm (bấm = lọc như bấm lát); số từng năm xem khi rê chuột vào lát */}
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        {thuTu.map(t => (
+          <li key={t}>
+            <button type="button" onClick={() => chart.onSelect(t)}
+              className={`inline-flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-slate-100 ${chon.includes(t) ? 'bg-slate-100 font-semibold' : ''} ${chon.length && !chon.includes(t) ? 'opacity-50' : ''}`}>
+              <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: mau(t) }} />
+              <span className="text-slate-700">{t}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {/* Khung cao theo thẻ (absolute bên trong => nội dung không đẩy thẻ cao thêm); thẻ không bị giới hạn thì tối thiểu 20rem */}
+      <div ref={khungRef} className="relative min-h-[20rem] flex-1">
+        <div className="absolute inset-0 grid content-start overflow-y-auto custom-scrollbar"
+             style={{ gap: GAP, gridTemplateColumns: `repeat(${bo.cot}, minmax(0, 1fr))` }}>
+          {khung.w > 0 && soSanhNam.map(y => (
+            <div key={y.nam} className="relative flex min-w-0 flex-col items-center justify-center rounded-xl border border-slate-200 p-0.5">
+              <p className="pointer-events-none absolute inset-x-2 top-1 z-[1] flex items-baseline justify-between">
+                <span className="text-sm font-bold text-slate-900">{y.nam}</span>
+                <span className="text-lg font-bold tabular-nums text-slate-900">
+                  {metric === 'count' ? fmtInt(y.summary.items) : fmtTy(y.summary.totalTy)}
+                  <span className="ml-1 text-xs font-medium text-slate-500">{metric === 'count' ? 'hạng mục' : 'tỷ'}</span>
+                </span>
+              </p>
+              <Donut title={y.nam} data={y.charts[iTab] ?? []} selected={chon} onSelect={chart.onSelect}
+                     colorOf={mau} metric={metric} hideTitle kichThuoc={Math.round(bo.d)} anChuThich anGiua />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const OrderMixCard: React.FC<OrderMixCardProps> = ({
-  metric, onMetricChange, onClear, charts, summary, onExport, className = 'flex-1', large = true, scopeNote,
+  metric, onMetricChange, onClear, charts, summary, onExport, className = 'flex-1', large = true, scopeNote, boLocNam, boLocBuoc, soSanhNam,
 }) => {
   const picked = charts.flatMap(c => c.selected ?? []);
   // 1 biểu đồ mỗi lúc (tab Khu vực / Khách hàng / Nhóm SP) thay vì 3 biểu đồ xếp chồng — khung thấp, cao bằng phễu
@@ -465,6 +645,28 @@ export const OrderMixCard: React.FC<OrderMixCardProps> = ({
           </span>
         </h3>
         <div className="flex items-center gap-2 shrink-0">
+          {boLocNam && boLocNam.nams.length > 0 && (
+            <LocNhieu
+              kieu="gon"
+              canhPhai
+              label="Năm nhận đơn"
+              placeholder="Năm nhận đơn"
+              emptyLabel="Tất cả năm"
+              widthClass="w-44"
+              options={boLocNam.nams.map(n => ({ value: n, label: n }))}
+              selectedValues={boLocNam.chon}
+              onChange={v => boLocNam.onChon(v)}
+              disabled={boLocNam.theoPheu}
+            />
+          )}
+          {/* Bỏ lọc năm: về mặc định (năm nhận đơn mới nhất) */}
+          {boLocNam?.onBo && (
+            <button type="button" onClick={boLocNam.onBo}
+              title="Bỏ lọc năm (về năm mới nhất)" aria-label="Bỏ lọc năm"
+              className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+              <XCircle size={18} />
+            </button>
+          )}
           {onClear && (
             <button
               onClick={onClear}
@@ -492,15 +694,57 @@ export const OrderMixCard: React.FC<OrderMixCardProps> = ({
 
       {/* Dải tóm tắt phạm vi đang chọn — đổi ngay khi bấm vào lát */}
       {summary && (
-        <div className={`mb-4 rounded-xl px-3 py-2.5 ${picked.length ? 'bg-blue-50 ring-1 ring-blue-200' : 'bg-slate-50'}`}>
+        <div className={`mb-4 rounded-xl px-3 py-2.5 ${picked.length || boLocBuoc ? 'bg-blue-50 ring-1 ring-blue-200' : 'bg-slate-50'}`}>
+          {boLocBuoc && (
+            <p className="flex items-center gap-1.5 text-sm text-slate-600">
+              <span className="min-w-0 truncate" title={boLocBuoc.nhan}>
+                Bước phễu: <span className="font-semibold text-sky-700">{boLocBuoc.nhan}</span>
+              </span>
+              <button type="button" onClick={boLocBuoc.onBo} title="Bỏ lọc theo bước phễu" aria-label="Bỏ lọc theo bước phễu"
+                className="shrink-0 rounded p-0.5 text-slate-500 hover:bg-white hover:text-red-600">
+                <XCircle size={15} />
+              </button>
+            </p>
+          )}
           {picked.length > 0 && (
             <p className="text-sm text-slate-600 truncate" title={picked.join(' · ')}>
               Đang chọn: <span className="font-semibold text-slate-800">{picked.join(' · ')}</span>
             </p>
           )}
-          {scopeNote && !/:\s*tất cả$/i.test(scopeNote) && (
-            <p className="text-sm text-slate-600 truncate" title={scopeNote}>{scopeNote}</p>
-          )}
+          {(() => {
+            const ghi = [
+              boLocNam && boLocNam.nams.length > 0
+                ? `Năm nhận đơn: ${boLocNam.chon.length ? boLocNam.chon.join(', ') : 'tất cả'}${boLocNam.theoPheu ? ' (theo phễu)' : ''}` : '',
+              scopeNote && !/:\s*tất cả$/i.test(scopeNote) ? scopeNote : '',
+            ].filter(Boolean).join(' · ');
+            return ghi ? <p className="text-sm text-slate-600 truncate" title={ghi}>{ghi}</p> : null;
+          })()}
+          {soSanhNam ? (
+            <table className="mt-1.5 w-full text-sm tabular-nums">
+              <thead>
+                <tr className="text-slate-600">
+                  <th className="py-0.5 text-left font-medium">Năm</th>
+                  <th className="py-0.5 text-right font-medium">Công trình</th>
+                  <th className="py-0.5 text-right font-medium">Hạng mục</th>
+                  <th className="py-0.5 text-right font-medium">Giá trị (tỷ)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {soSanhNam.map(y => (
+                  <tr key={y.nam} className="border-t border-slate-200">
+                    <td className="py-1 font-semibold text-slate-900">{y.nam}</td>
+                    <td className="py-1 text-right">{fmtInt(y.summary.cts)}</td>
+                    <td className="py-1 text-right">{fmtInt(y.summary.items)}</td>
+                    <td className="py-1 text-right font-semibold text-slate-900">{fmtTy(y.summary.totalTy)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : boLocBuoc?.thongBao ? (
+            <p className="mt-1.5 flex items-center justify-center gap-2 py-2 text-sm text-slate-600" role="status">
+              {boLocBuoc.thongBao.endsWith('…') && <Loader2 size={15} className="animate-spin" aria-hidden />} {boLocBuoc.thongBao}
+            </p>
+          ) : (
           <div className="mt-1.5 grid grid-cols-3 divide-x divide-slate-200 text-center">
             {[
               { label: 'Công trình', value: fmtInt(summary.cts) },
@@ -515,6 +759,7 @@ export const OrderMixCard: React.FC<OrderMixCardProps> = ({
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
 
@@ -545,7 +790,10 @@ export const OrderMixCard: React.FC<OrderMixCardProps> = ({
         </div>
       </div>
       <div className="flex-1 flex flex-col min-h-0">
-        {chart && (
+        {chart && soSanhNam && (
+          <SoSanhNamLuoi soSanhNam={soSanhNam} chart={chart} iTab={charts.indexOf(chart)} metric={metric} />
+        )}
+        {chart && !soSanhNam && !boLocBuoc?.thongBao && (
           <Donut key={chart.title} title={chart.title} data={chart.data} selected={chart.selected ?? []} onSelect={chart.onSelect}
                  colorOf={chart.colorOf ?? pickMixColor} metric={metric} large={large} hideTitle />
         )}

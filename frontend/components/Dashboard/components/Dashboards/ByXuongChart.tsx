@@ -11,6 +11,7 @@ import { useMocBang } from '../../../../hooks/useMocBang';
 import { fmtPt } from '../../../../utils/format';
 import { formatTy, trieuToTy } from '../../../../utils/money';
 import { fetchYearPlan } from '../../../../services/dataService';
+import { KhongCoSo } from './KhongCoSo';
 
 // Cột "Kế hoạch năm" (bảng khsx_nam) — chỉ hiện khi mở từ ô "Kế hoạch năm"
 const PLAN_COLOR = '#f59e0b';
@@ -107,6 +108,9 @@ export default function TrendByXuongChart({ source, embedded = false, stt, displ
   } = useTrendFilter();
 
   const [raw, setRaw] = useState<ApiXuongPoint[]>([]);
+  // Gọi lỗi (mạng / máy chủ) khác với không có số: báo lỗi + nút thử lại, không ghi "Không có ... nào"
+  const [loiTai, setLoiTai] = useState(false);
+  const [lanThu, setLanThu] = useState(0);
   const [loading, setLoading] = useState(true);
   // Dữ liệu mới: gọi lại ngầm, số đang hiện giữ tới khi số mới về
   const moc = useMocBang([source, 'production']);
@@ -170,6 +174,7 @@ export default function TrendByXuongChart({ source, embedded = false, stt, displ
     if (!ngam) {
       daTai.current = '';
       setLoading(true);
+      setLoiTai(false);
       setPinned(null);
     }
     fetch(khoa)
@@ -180,16 +185,17 @@ export default function TrendByXuongChart({ source, embedded = false, stt, displ
       .then(d => {
         if (cancelled) return;
         daTai.current = khoa;
+        setLoiTai(false);
         setRaw(Array.isArray(d) ? d : []);
       })
       .catch(err => {
         console.error(`Lỗi fetch /api/trend-by-xuong (${source}):`, err);
-        if (!cancelled && !ngam) setRaw([]);
+        if (!cancelled && !ngam) { setRaw([]); setLoiTai(true); }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [source, dateFrom, dateTo, xuong, congTrinh, dvt, phanLoai, hasValidRange,
-      hasCtWhitelist, ctWhitelistCsv, selectedDatesCsv, moc]);
+      hasCtWhitelist, ctWhitelistCsv, selectedDatesCsv, moc, lanThu]);
 
   // Kế hoạch năm theo xưởng của các tháng nằm trong khoảng ngày đang xem (đơn vị Tỷ)
   const showPlan = planOverlay && isMoney && source === 'inventory';
@@ -393,7 +399,7 @@ export default function TrendByXuongChart({ source, embedded = false, stt, displ
             </ComposedChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-full flex items-center justify-center text-slate-400 text-sm">Không có dữ liệu</div>
+          <KhongCoSo nhan={theme.label} dateFrom={dateFrom} dateTo={dateTo} loi={loiTai} onThuLai={() => setLanThu(n => n + 1)} />
         )}
         {chartData.length > 0 && !loading && (
           <div

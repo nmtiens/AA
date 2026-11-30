@@ -112,8 +112,8 @@ export default function MobileHome({ active, onOpenList, onCreate, onUnauthorize
 
       {/* Toàn bộ tồn đọng */}
       <div className="mb-3 grid grid-cols-2 gap-3">
-        <StatTile label="Quá hạn BOT" value={stats?.overdue} tone="text-red-600" dot="bg-red-500" onClick={() => openActive({ due: 'overdue' })} />
-        <StatTile label="Sắp đến hạn" value={stats?.soon} tone="text-amber-600" dot="bg-amber-500" onClick={() => openActive({ due: 'soon' })} />
+        <StatTile label="Quá hạn BOT" value={stats?.overdue} tone="text-red-600" dot="bg-red-500" onClick={() => openActive({ due: ['overdue'] })} />
+        <StatTile label="Sắp đến hạn" value={stats?.soon} tone="text-amber-600" dot="bg-amber-500" onClick={() => openActive({ due: ['soon'] })} />
         <StatTile label="Chưa xong" value={stats?.open} tone="text-blue-700" dot="bg-blue-500" sub={stats ? `${stats.byStatus.open ?? 0} mới · ${stats.doing} đang xử lý` : undefined} onClick={() => openActive({})} />
         <StatTile label="Chờ xác nhận" value={stats?.waiting} tone="text-teal-700" dot="bg-teal-500" onClick={() => onOpenList({ tab: 'waiting' })} />
       </div>
@@ -121,7 +121,7 @@ export default function MobileHome({ active, onOpenList, onCreate, onUnauthorize
         <p className="mb-4 px-1 text-sm text-slate-500">
           Hôm nay: mới <b className="text-slate-800">{stats.createdToday}</b> · xử lý xong <b className="text-emerald-700">{stats.resolvedToday}</b>
           {stats.workflow && <> · đã đóng <b className="text-emerald-700">{stats.closedToday}</b></>}
-          {stats.urgent > 0 && <> · <button onClick={() => openActive({ priority: 'urgent' })} className="font-semibold text-red-600 underline">🔥 {stats.urgent} khẩn</button></>}
+          {stats.urgent > 0 && <> · <button onClick={() => openActive({ priority: ['urgent'] })} className="font-semibold text-red-600 underline">🔥 {stats.urgent} khẩn</button></>}
           {stats.escalated > 0 && <> · <span className="font-semibold text-red-600">🚨 {stats.escalated} đã báo quản lý</span></>}
           {stats.noBot > 0 && <> · chưa có BOT <b>{stats.noBot}</b></>}
         </p>
@@ -134,7 +134,7 @@ export default function MobileHome({ active, onOpenList, onCreate, onUnauthorize
           {(Object.keys(CAT_CODE) as FiveMCategory[]).map(c => {
             const v = stats?.byCategory?.[c] ?? 0;
             return (
-              <button key={c} onClick={() => openActive({ cat: c })} className="w-full rounded-xl px-1 py-1.5 text-left active:bg-slate-50">
+              <button key={c} onClick={() => openActive({ cat: [c] })} className="w-full rounded-xl px-1 py-1.5 text-left active:bg-slate-50">
                 <div className="flex items-center justify-between text-base">
                   <span className="text-slate-700">{catIcon(c)} {CAT_CODE[c]} · {CAT_NAME[c]}</span>
                   <span className="font-semibold tabular-nums text-slate-900">{v}</span>
@@ -154,7 +154,7 @@ export default function MobileHome({ active, onOpenList, onCreate, onUnauthorize
           <h2 className="mb-3 text-base font-semibold text-slate-800">Chưa xong theo khu vực SX</h2>
           <div className="space-y-1">
             {stats.byXuong.map(x => (
-              <button key={x.name} onClick={() => openActive({ xuong: x.name })} className="w-full rounded-xl px-1 py-1.5 text-left active:bg-slate-50">
+              <button key={x.name} onClick={() => openActive({ xuong: [x.name] })} className="w-full rounded-xl px-1 py-1.5 text-left active:bg-slate-50">
                 <div className="flex items-center justify-between text-base">
                   <span className="text-slate-700">🏭 {x.name}</span>
                   <span className="tabular-nums">
@@ -179,7 +179,7 @@ export default function MobileHome({ active, onOpenList, onCreate, onUnauthorize
         <ul className="divide-y divide-slate-100">
           {stats?.topProjects.map(p => (
             <li key={p.name}>
-              <button onClick={() => openActive({ congTrinh: p.name })} className="flex w-full items-center gap-3 py-2.5 text-left active:bg-slate-50">
+              <button onClick={() => openActive({ congTrinh: [p.name] })} className="flex w-full items-center gap-3 py-2.5 text-left active:bg-slate-50">
                 <span className="min-w-0 flex-1"><span className="line-clamp-2 text-base text-slate-800">{p.name}</span></span>
                 <span className="shrink-0 text-right text-sm">
                   <span className="block font-semibold text-slate-900">{p.open} mở</span>

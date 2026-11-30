@@ -6,6 +6,7 @@ import { fetchYearPlan, fetchYearPlanActual, type YearPlanActualData } from '../
 import { formatTy, trieuToTy } from '../../../../utils/money';
 import { fmtPt } from '../../../../utils/format';
 import { khung, soO, table, tdB, thB, thead, trong0 } from '../../../shared/bangBaoCao';
+import { docDsMa, nhanDs } from './locCuaSo';
 
 // ============================================================================
 // Bảng Kế hoạch năm (khsx_nam) – Thực hiện (nhập kho) phân cấp:
@@ -157,7 +158,7 @@ export default function YearPlanTable({ stt }: { stt?: number } = {}) {
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-5 py-3">
         <h4 className="text-base font-bold text-slate-800">{stt ? `${stt}. ` : ''}KH năm – nhập kho (tỷ)</h4>
         <span className="text-sm font-semibold text-slate-600">
-          {year}{mode === 'total' && xuong ? ` · ${xuong}` : ''}
+          {year}{mode === 'total' && xuong ? ` · ${nhanDs(docDsMa(xuong), 'xưởng')}` : ''}
         </span>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-lg border border-slate-200 p-0.5">

@@ -19,6 +19,7 @@ import { getToken } from '../../../../services/userService';
 import { PhotoThumbs, PhotoViewer } from '../../../shared/VuongMacPhoto';
 import { DISPLAY_META, displayState } from '../../../VuongMac/model';
 import { TienM6View } from '../../../VuongMac/TienM6Form';
+import { batTat } from '../../../shared/danhSachLoc';
 
 // VuongMacItem có thêm handler?, bot?, solution?, note?, resolvedNote?, extensions?, createdDepartment?, canModify? (xem vuongMacService)
 type ChatItem = VuongMacItem;
@@ -214,7 +215,8 @@ export const VuongMacDetailModal = ({
   const [deletedDetailId, setDeletedDetailId] = useState<number | null>(null);
   const [showLog, setShowLog] = useState(false);
   const [logs, setLogs] = useState<VuongMacLogEntry[]>([]);
-  const [logFilter, setLogFilter] = useState<LogFilter>('ALL');
+  // Chọn nhiều loại thao tác (người dùng 28/11/2026): rỗng = Tất cả
+  const [logFilter, setLogFilter] = useState<VuongMacLogEntry['action'][]>([]);
   const [wizardOpen, setWizardOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState(emptyDraft);
@@ -313,7 +315,7 @@ export const VuongMacDetailModal = ({
   useEffect(() => {
     if (!isOpen) return;
     setShowLog(false); setWizardOpen(false); setStep(0); setDraft(emptyDraft);
-    setEditingId(null); setDeleteId(null); setDetailId(null); setLogFilter('ALL');
+    setEditingId(null); setDeleteId(null); setDetailId(null); setLogFilter([]);
     setSearchOpen(false); setQuery(''); setDeletedDetailId(null);
     setResolveId(null); setResolveText(''); setExtendId(null); setExtDraft(emptyExtend);
     reload();
@@ -516,7 +518,7 @@ export const VuongMacDetailModal = ({
       STATUS: logs.filter(l => l.action === 'STATUS').length,
       COMMENT: logs.filter(l => l.action === 'COMMENT').length,
     };
-    const list = logFilter === 'ALL' ? logs : logs.filter(l => l.action === logFilter);
+    const list = logFilter.length === 0 ? logs : logs.filter(l => logFilter.includes(l.action));
     const groups: { day: string; entries: VuongMacLogEntry[] }[] = [];
     list.forEach(l => {
       const day = dayLabel(l.actedAt);
@@ -538,8 +540,10 @@ export const VuongMacDetailModal = ({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {filters.map(f => (
-            <button key={f.key} type="button" onClick={() => setLogFilter(f.key)}
-              className={`rounded-full border px-3 py-1 transition-colors ${logFilter === f.key ? 'border-slate-700 bg-slate-800 font-semibold text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}`}>
+            // "Tất cả" bỏ hết; chip khác bấm để thêm / bớt (chọn được nhiều)
+            <button key={f.key} type="button" aria-pressed={f.key === 'ALL' ? logFilter.length === 0 : logFilter.includes(f.key)}
+              onClick={() => setLogFilter(cu => (f.key === 'ALL' ? [] : batTat(cu, f.key) as VuongMacLogEntry['action'][]))}
+              className={`rounded-full border px-3 py-1 transition-colors ${(f.key === 'ALL' ? logFilter.length === 0 : logFilter.includes(f.key)) ? 'border-slate-700 bg-slate-800 font-semibold text-white' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100'}`}>
               {f.label} <span className="opacity-70">{counts[f.key]}</span>
             </button>
           ))}

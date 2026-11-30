@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTrendFilter, KyNhanh } from './TrendFilterContext';
-import SearchableSelect from './SearchableSelect';
+import { LocNhieu } from '../../../shared/LocNhieu';
+import { chuanChon, docDsMa, docDsTen, ghiDsMa, ghiDsTen, TOI_DA_CHON } from './locCuaSo';
 import { tenGroup, soSanhGroup } from '../../utils/nhomSp';
 
 interface SharedDateFilterBarProps {
@@ -102,6 +103,14 @@ export default function SharedDateFilterBar({
   const hasExtraFilters = xuong || congTrinh || dvt || phanLoai;
   // Group sản phẩm hiển thị "G.08.Tường", sắp theo số group (mã gốc giữ nguyên để lọc)
   const dsGroup = [...phanLoaiList].sort((a, b) => soSanhGroup(a.name, b.name)).map(o => ({ ...o, name: tenGroup(o.name) }));
+  // Chọn hết = "Tất cả"; quá TOI_DA_CHON mục thì không áp và báo (URL quá dài => máy chủ từ chối / cắt bớt => số sai)
+  const [canhBao, setCanhBao] = useState('');
+  const datChon = (ds: string[], luaChon: readonly { code: string }[], ghi: (v: string) => void, ghiDs: (d: string[]) => string) => {
+    const chon = chuanChon(ds, luaChon.map(x => x.code));
+    if (!chon) { setCanhBao(`Chọn tối đa ${TOI_DA_CHON} mục mỗi ô (đang chọn ${ds.length}) — bỏ bớt hoặc chọn tất cả.`); return; }
+    setCanhBao('');
+    ghi(ghiDs(chon));
+  };
 
 
   return (
@@ -151,18 +160,24 @@ export default function SharedDateFilterBar({
           });
         })()}
         <span className="mx-1 h-5 w-px shrink-0 bg-slate-200" aria-hidden />
+        {/* Chọn nhiều (người dùng 28/11/2026): context giữ chuỗi gửi API ('A,B' / công trình 'A|B|'), ô lọc tách ra danh sách */}
         {showXuongFilter && (
-          <SearchableSelect value={xuong} onChange={setXuong} options={xuongList} allLabel="Khu vực" allOption="Tất cả" widthClass="w-[8.5rem]" />
+          <LocNhieu kieu="gon" label="Khu vực" emptyLabel="Khu vực" options={xuongList} widthClass="w-[8.5rem]"
+            selectedValues={docDsMa(xuong)} onChange={v => datChon(v, xuongList, setXuong, ghiDsMa)} />
         )}
-        <SearchableSelect value={congTrinh} onChange={setCongTrinh} options={congTrinhList} allLabel="Công trình" allOption="Tất cả" widthClass="w-[11rem]" />
+        <LocNhieu kieu="gon" label="Công trình" emptyLabel="Công trình" options={congTrinhList} widthClass="w-[11rem]"
+          selectedValues={docDsTen(congTrinh)} onChange={v => datChon(v, congTrinhList, setCongTrinh, ghiDsTen)} />
         {showProductFilters && (
           <>
-            <SearchableSelect value={dvt} onChange={setDvt} options={dvtList} allLabel="ĐVT" allOption="Tất cả" widthClass="w-[6.5rem]" />
-            <SearchableSelect value={phanLoai} onChange={setPhanLoai} options={dsGroup} allLabel="Group" allOption="Tất cả" widthClass="w-[9rem]" />
+            <LocNhieu kieu="gon" label="ĐVT" emptyLabel="ĐVT" options={dvtList} widthClass="w-[6.5rem]"
+              selectedValues={docDsMa(dvt)} onChange={v => datChon(v, dvtList, setDvt, ghiDsMa)} />
+            <LocNhieu kieu="gon" label="Group" emptyLabel="Group" options={dsGroup} widthClass="w-[9rem]" canhPhai
+              selectedValues={docDsMa(phanLoai)} onChange={v => datChon(v, dsGroup, setPhanLoai, ghiDsMa)} />
           </>
         )}
+        {canhBao && <span role="alert" className="shrink-0 text-xs font-medium text-red-600">{canhBao}</span>}
         {(hasExtraFilters || !!activeKy || dateFrom !== dateTo) && (
-          <button type="button" onClick={() => { clearRange(); clearExtraFilters(); setMoNgay(false); }}
+          <button type="button" onClick={() => { clearRange(); clearExtraFilters(); setMoNgay(false); setCanhBao(''); }}
             title="Bỏ chọn kỳ (về ngày dữ liệu mới nhất) và bỏ các ô lọc"
             className="px-2 py-1 rounded-md text-slate-600 hover:underline shrink-0">
             Xóa lọc

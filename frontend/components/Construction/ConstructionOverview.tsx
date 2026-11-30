@@ -21,7 +21,8 @@ import { useThuTuLuongDo } from './useThuTuLuongDo';
 import { mauLuong, soSanhThuTu, sttHienThi } from './core/thuTuNhom';
 import { fetchVuongMacByProject, vuongMacDaNho, type VmByProjectRow } from '../../services/vuongMacService';
 import { NhanSoCu } from '../shared/NhanSoCu';
-import SearchableSelect from '../Dashboard/components/Dashboards/SearchableSelect';
+import { LocNhieu } from '../shared/LocNhieu';
+import { batTatLoc, tomTatLoc } from './core/locChon';
 import { HexDetailModal, type HexDetailColumnKeys } from '../Dashboard/components/modals/HexDetailModal';
 import { hexColumnKeysOf } from '../Dashboard/components/Dashboards/DanhSachHex';
 import { ProjectHealthModal, dungHangMucCongTrinh, type ProjectHealthKeys } from './ProjectHealthModal';
@@ -44,7 +45,8 @@ import { fmtInt, fmtPt } from '../../utils/format';
 // ============================================================
 
 type FKey = 'ct' | 'pm' | 'pc' | 'kv' | 'kh' | 'pl' | 'month' | 'nct' | 'tda';
-type Filters = Partial<Record<FKey, string | undefined>>;
+// Mọi bộ lọc đều chọn nhiều (người dùng 28/11/2026): rỗng / không có khoá = không lọc; dòng khớp 1 trong các giá trị là giữ
+type Filters = Partial<Record<FKey, string[]>>;
 
 // Mặc định không lọc Tình trạng IPO: các ô KPI hiện tổng toàn bộ công trình, chỉ đổi khi người dùng chọn lọc
 // Mặc định chỉ xem hạng mục ĐANG SẢN XUẤT (khớp bộ lọc mặc định ở trang Tổng quan); chọn lại được ở bộ lọc
@@ -275,9 +277,12 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
   const [metric, setMetric] = useState<'count' | 'value'>('value'); // cho 3 biểu đồ tròn
   const [ctSearch, setCtSearch] = useState('');
 
-  const toggle = (k: FKey, v: string) => setF(p => ({ ...p, [k]: p[k] === v ? undefined : v }));
-  const setKey = (k: FKey, v: string) => setF(p => ({ ...p, [k]: v || undefined }));
-  const activeKeys = (Object.keys(f) as FKey[]).filter(k => f[k]);
+  // Bấm lát biểu đồ / nút phễu: thêm hoặc bỏ 1 giá trị (bấm lại cái đang chọn = bỏ, như cũ khi chỉ chọn 1)
+  const toggle = (k: FKey, v: string) => setF(p => ({ ...p, [k]: batTatLoc(p[k], v) }));
+  const setKey = (k: FKey, v: readonly string[]) => setF(p => ({ ...p, [k]: v.length ? [...v] : undefined }));
+  const activeKeys = (Object.keys(f) as FKey[]).filter(k => f[k]?.length);
+  const dangLoc = (k: FKey, v: string) => !!f[k]?.includes(v);
+  const khopF = (r: Rec, exclude?: FKey) => activeKeys.every(k => k === exclude || f[k]!.includes(r[k]));
 
   // Đã nhập kho đủ trị giá đơn hàng HOẶC đủ số lượng (dùng chung cho ô KPI và popup chi tiết)
 
@@ -361,7 +366,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
 
   // Lọc chéo: mỗi biểu đồ bỏ qua bộ lọc của chính nó để vẫn đổi được lựa chọn
   const apply = (exclude?: FKey) =>
-    records.filter(r => activeKeys.every(k => k === exclude || r[k] === f[k]));
+    records.filter(r => khopF(r, exclude));
 
   const rowsAll = useMemo(() => apply(), [records, f]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -429,7 +434,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
   // ---------- 4. Biểu đồ tròn ----------
   const donut = (k: 'kv' | 'kh' | 'pl') => aggregateMix(apply(k).filter(r => r.status !== 'HỦY'), r => r[k], r => r.ctKey, r => r.total, metric);
   const kvData = useMemo(() => orderMix(donut('kv')), [records, f, metric]);       // eslint-disable-line react-hooks/exhaustive-deps
-  const khData = useMemo(() => orderMix(groupTopN(donut('kh'), TOP_CUSTOMERS, f.kh ? [f.kh] : [])), [records, f, metric]); // eslint-disable-line react-hooks/exhaustive-deps
+  const khData = useMemo(() => orderMix(groupTopN(donut('kh'), TOP_CUSTOMERS, f.kh ?? [])), [records, f, metric]); // eslint-disable-line react-hooks/exhaustive-deps
   const plData = useMemo(() => orderMix(donut('pl')), [records, f, metric]);       // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---------- 5. Bảng theo PC và theo công trình ----------
@@ -447,7 +452,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
   const hoanThanhCt = useMemo(() => {
     const m = new Map<string, { total: number; done: number }>();
     for (const r of groupRecords) {
-      if (!activeKeys.every(k => k === 'ct' || r[k] === f[k])) continue;
+      if (!khopF(r, 'ct')) continue;
       const e = m.get(r.ct) ?? { total: 0, done: 0 };
       e.total += r.total; e.done += r.done;
       m.set(r.ct, e);
@@ -711,7 +716,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
   const filterSummary = (skip?: FKey) => [
     ...(group ? [`Nhóm: ${CONFIGURABLE_VIEWS.find(v => v.id === group)?.label ?? group}`] : []),
     ...(ipoSel.length ? [`Tình trạng IPO: ${ipoSel.join(', ')}`] : []),
-    ...activeKeys.filter(k => k !== skip).map(k => `${FILTER_LABEL[k]}: ${display(k, f[k]!)}`),
+    ...activeKeys.filter(k => k !== skip).map(k => `${FILTER_LABEL[k]}: ${f[k]!.map(v => display(k, v)).join(', ')}`),
   ].join(' · ');
 
   if (allRecords.length === 0) {
@@ -853,58 +858,16 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
               onChange={setIpoSel}
             />
             {!chiIpo && (<>
-            <SearchableSelect
-              value={f.ct ?? ''}
-              onChange={v => setKey('ct', v)}
-              options={options.ct.map(o => ({ code: o, name: o }))}
-              allLabel="Công trình: Tất cả"
-              widthClass="w-56"
-              className="text-sm [&>button]:h-9 [&>button]:rounded-lg [&>button]:px-2.5"
-            />
-            <SearchableSelect
-              value={f.pm ?? ''}
-              onChange={v => setKey('pm', v)}
-              options={options.pm.map(o => ({ code: o, name: o }))}
-              allLabel="PM: Tất cả"
-              widthClass="w-40"
-              className="text-sm [&>button]:h-9 [&>button]:rounded-lg [&>button]:px-2.5"
-            />
-            <SearchableSelect
-              value={f.kv ?? ''}
-              onChange={v => setKey('kv', v)}
-              options={options.kv.map(o => ({ code: o, name: o }))}
-              allLabel="Khu vực: Tất cả"
-              widthClass="w-44"
-              className="text-sm [&>button]:h-9 [&>button]:rounded-lg [&>button]:px-2.5"
-            />
-            <SearchableSelect
-              value={f.month ?? ''}
-              onChange={v => setKey('month', v)}
-              options={options.month.map(o => ({ code: o, name: monthLabel(o) }))}
-              allLabel="Tháng hạn: Tất cả"
-              widthClass="w-40"
-              className="text-sm [&>button]:h-9 [&>button]:rounded-lg [&>button]:px-2.5"
-            />
+            <LocNhieu label="Công trình" className="max-w-[16rem]" options={options.ct} selectedValues={f.ct ?? []} onChange={v => setKey('ct', v)} />
+            <LocNhieu label="PM" className="max-w-[13rem]" options={options.pm} selectedValues={f.pm ?? []} onChange={v => setKey('pm', v)} />
+            <LocNhieu label="Khu vực" className="max-w-[13rem]" options={options.kv} selectedValues={f.kv ?? []} onChange={v => setKey('kv', v)} />
+            <LocNhieu label="Tháng hạn" className="max-w-[13rem]" options={options.month.map(o => ({ code: o, name: monthLabel(o) }))} selectedValues={f.month ?? []} onChange={v => setKey('month', v)} />
             {/* Nhóm CT (vd. "CỤM TÂY HỒ VIEW", "OUT TOP 33 CT") và tình trạng dự án — cột có từ 10/2026 */}
             {showCol.nct && (
-              <SearchableSelect
-                value={f.nct ?? ''}
-                onChange={v => setKey('nct', v)}
-                options={options.nct.map(o => ({ code: o, name: o }))}
-                allLabel="Nhóm CT: Tất cả"
-                widthClass="w-44"
-                className="text-sm [&>button]:h-9 [&>button]:rounded-lg [&>button]:px-2.5"
-              />
+              <LocNhieu label="Nhóm CT" className="max-w-[13rem]" options={options.nct} selectedValues={f.nct ?? []} onChange={v => setKey('nct', v)} />
             )}
             {showCol.tda && (
-              <SearchableSelect
-                value={f.tda ?? ''}
-                onChange={v => setKey('tda', v)}
-                options={options.tda.map(o => ({ code: o, name: o }))}
-                allLabel="Dự án: Tất cả"
-                widthClass="w-40"
-                className="text-sm [&>button]:h-9 [&>button]:rounded-lg [&>button]:px-2.5"
-              />
+              <LocNhieu label="Dự án" className="max-w-[13rem]" options={options.tda} selectedValues={f.tda ?? []} onChange={v => setKey('tda', v)} />
             )}
             </>)}
           </div>
@@ -915,10 +878,11 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
             {activeKeys.map(k => (
               <button
                 key={k}
-                onClick={() => setKey(k, '')}
+                onClick={() => setKey(k, [])}
+                title={f[k]!.map(v => display(k, v)).join(', ')}
                 className="inline-flex items-center gap-1 rounded-full bg-slate-900 text-white text-[0.6875rem] px-2.5 py-1 hover:bg-slate-700"
               >
-                {FILTER_LABEL[k]}: {display(k, f[k]!)} <X size={11} />
+                {FILTER_LABEL[k]}: {tomTatLoc(f[k]!, v => display(k, v))} <X size={11} />
               </button>
             ))}
             <button onClick={() => setF({})} className="text-[0.6875rem] text-slate-500 hover:text-slate-900 underline ml-1">
@@ -1199,10 +1163,10 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                       formatter={(v: number, name: string) => [`${formatTy(v)} Tỷ`, name === 'done' ? 'Đã nhập kho' : 'Chưa nhập kho']}
                     />
                     <Bar dataKey="done" stackId="a" fill={COLOR_DONE} cursor="pointer" onClick={(d: any) => openMonthDetail(d.key ?? d.payload?.key)}>
-                      {monthChartData.map(d => <Cell key={d.key} opacity={f.month && f.month !== d.key ? 0.25 : 1} />)}
+                      {monthChartData.map(d => <Cell key={d.key} opacity={f.month?.length && !f.month.includes(d.key) ? 0.25 : 1} />)}
                     </Bar>
                     <Bar dataKey="remain" stackId="a" fill={COLOR_REMAIN} radius={[3, 3, 0, 0]} cursor="pointer" onClick={(d: any) => openMonthDetail(d.key ?? d.payload?.key)}>
-                      {monthChartData.map(d => <Cell key={d.key} opacity={f.month && f.month !== d.key ? 0.25 : 1} />)}
+                      {monthChartData.map(d => <Cell key={d.key} opacity={f.month?.length && !f.month.includes(d.key) ? 0.25 : 1} />)}
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
@@ -1229,7 +1193,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                             pred: rec => rec.pc === r.name, focus: 'total', filter: { key: 'pc', value: r.name },
                           })}
                           title="Bấm để xem các công trình PC đang quản lý"
-                          className={`group cursor-pointer hover:bg-amber-50 ${f.pc === r.name ? 'bg-amber-100 font-semibold' : ''}`}>
+                          className={`group cursor-pointer hover:bg-amber-50 ${dangLoc('pc', r.name) ? 'bg-amber-100 font-semibold' : ''}`}>
                         <td className={soB}>{idx + 1}</td>
                         <td className={`${tdB} font-bold`}>
                           <div className="flex items-center gap-1 min-w-0">
@@ -1238,9 +1202,9 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                             <button
                               type="button"
                               onClick={e => { e.stopPropagation(); toggle('pc', r.name); }}
-                              title={f.pc === r.name ? 'Bỏ lọc PC này' : 'Lọc cả trang theo PC này'}
+                              title={dangLoc('pc', r.name) ? 'Bỏ lọc PC này' : f.pc?.length ? 'Thêm PC này vào bộ lọc cả trang' : 'Lọc cả trang theo PC này'}
                               aria-label="Lọc theo PC"
-                              className={`shrink-0 rounded p-0.5 hover:bg-slate-200 ${f.pc === r.name ? 'text-blue-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
+                              className={`shrink-0 rounded p-0.5 hover:bg-slate-200 ${dangLoc('pc', r.name) ? 'text-blue-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
                             >
                               <Filter size={12} />
                             </button>
@@ -1306,7 +1270,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                     const pms = [...r.pms];
                     const botLeft = r.botDuAn ? Math.floor((r.botDuAn.getTime() - today) / 86_400_000) : null;
                     const mau = mauLuong(r.thuTu);
-                    const dangChon = f.ct === r.name;
+                    const dangChon = dangLoc('ct', r.name);
                     return (
                       <tr key={r.name} onClick={() => { if (canBang()) setHealth({ ct: r.name, inDetail: false }); }}
                           title={`${mau ? `${mau.nhan} · ` : ''}Bấm để xem tổng quan công trình (BOT · BOP · BOM)`}
@@ -1319,9 +1283,9 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                             <button
                               type="button"
                               onClick={e => { e.stopPropagation(); toggle('ct', r.name); }}
-                              title={f.ct === r.name ? 'Bỏ lọc công trình này' : 'Lọc cả trang theo công trình này'}
+                              title={dangChon ? 'Bỏ lọc công trình này' : f.ct?.length ? 'Thêm công trình này vào bộ lọc cả trang' : 'Lọc cả trang theo công trình này'}
                               aria-label="Lọc theo công trình"
-                              className={`shrink-0 rounded p-0.5 hover:bg-slate-200 ${f.ct === r.name ? 'text-blue-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
+                              className={`shrink-0 rounded p-0.5 hover:bg-slate-200 ${dangChon ? 'text-blue-600' : 'text-slate-400 opacity-0 group-hover:opacity-100 focus:opacity-100'}`}
                             >
                               <Filter size={12} />
                             </button>
@@ -1398,10 +1362,10 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                 columns,
               }) : undefined)}
               charts={[
-                { title: 'Theo khu vực', data: kvData, selected: f.kv ? [f.kv] : [], onSelect: n => toggle('kv', n) },
+                { title: 'Theo khu vực', data: kvData, selected: f.kv ?? [], onSelect: n => toggle('kv', n) },
                 // "Khác" là nhóm gộp các khách hàng nhỏ, không lọc được
-                { title: 'Theo khách hàng', data: khData, selected: f.kh ? [f.kh] : [], onSelect: n => n !== OTHERS && toggle('kh', n) },
-                { title: 'Theo nhóm sản phẩm', data: plData, selected: f.pl ? [f.pl] : [], onSelect: n => toggle('pl', n) },
+                { title: 'Theo khách hàng', data: khData, selected: f.kh ?? [], onSelect: n => n !== OTHERS && toggle('kh', n) },
+                { title: 'Theo nhóm sản phẩm', data: plData, selected: f.pl ?? [], onSelect: n => toggle('pl', n) },
               ]}
             />
           </div>
@@ -1432,7 +1396,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
               <div className="flex items-center gap-2 shrink-0">
                 {detail.filter && (
                   <button
-                    onClick={() => { setKey(detail.filter!.key, detail.filter!.value); setDetail(null); }}
+                    onClick={() => { setKey(detail.filter!.key, [detail.filter!.value]); setDetail(null); }}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   >
                     <Filter size={13} /> Lọc cả trang theo mục này

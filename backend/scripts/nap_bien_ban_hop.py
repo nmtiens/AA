@@ -21,7 +21,7 @@ warnings.filterwarnings('ignore')
 GOC = r'G:\Shared drives\PPD-Production Planning Department\002_REPORTS\08_BIÊN BẢN HỌP'
 # Biệt danh công trình của tool biên bản họp: bản trên máy (C:\bien-ban-hop) hoặc bản trên Drive (máy trạm)
 BIET_DANH = next((p for p in (r'C:\bien-ban-hop\cong_trinh.txt',
-                              r'G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\bien-ban-hop\cong_trinh.txt')
+                              r'G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\05_AI\bien-ban-hop\cong_trinh.txt')
                   if os.path.exists(p)), r'C:\bien-ban-hop\cong_trinh.txt')
 SQL_BANG = None  # tìm lúc chạy: file_sql()
 MA = re.compile(r'\b(CT|PO)\s?(\d{2})-(\d{3})((?:\s*[&,]\s*\d{3})*)', re.I)
@@ -46,7 +46,7 @@ def ma_trong(s):
 
 
 # .env: biến môi trường DATABASE_URL > backend/.env (chạy trong repo) > .env chung của tool trên Drive (máy trạm PC01)
-ENV_DRIVE = r"G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\Code upload dữ liệu web\.env"
+ENV_DRIVE = r"G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\04_NAP_APP\nap-du-lieu-web\.env"
 
 
 def doc_env():
@@ -244,8 +244,10 @@ def main():
         ids = drive_ids()
         files = []
         for thu_muc, _, ds in os.walk(a.goc):
+            if bo_dau(os.path.basename(thu_muc)) == 'BIEN BAN NHAP':  # bản nháp máy soạn: không nạp
+                continue
             for f in ds:
-                if f.lower().endswith('.xlsx') and not f.startswith('~$') and 'MẪU' not in f.upper() and 'TEMPLATE' not in f.upper():
+                if f.lower().endswith('.xlsx') and not f.startswith(('~$', 'NHAP_BIEN_BAN')) and 'MẪU' not in f.upper() and 'TEMPLATE' not in f.upper():
                     files.append(os.path.join(thu_muc, f))
         dong, loi = [], []
         for p in sorted(files):

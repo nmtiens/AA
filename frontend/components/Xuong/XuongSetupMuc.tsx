@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Plus, Pencil, X, Check, AlertTriangle, Trash2, RefreshCw, Search, QrCode } from 'lucide-react';
 import InTheQr from './InTheQr';
+import { LocNhieu } from '../shared/LocNhieu';
+import { khopBatKy } from './locChonNhieu';
 import XuongHexChiTiet from './XuongHexChiTiet';
 import {
   xuongSetupApi, type SetupXuong, type ToSetup, type NguoiDung, type CongDoanSetup, type LichCaSetup,
@@ -486,8 +488,9 @@ export function XuongCanXem({ xuong, congDoan, to, bao, chiXem = false }: {
 }) {
   const [d, setD] = useState<{ suKien: Dong[]; trangThai: Dong[]; soCanXuLy?: number; soChiDeBiet?: number; catBot?: boolean } | null>(null);
   const [loi, setLoi] = useState('');
-  // Mặc định chỉ cờ cần xử lý — cờ chỉ để biết (quản lý ghi hộ…) nhiều, làm chìm lỗi thật
-  const [boLoc, setBoLoc] = useState('can_xu_ly');
+  // Mặc định chỉ cờ cần xử lý — cờ chỉ để biết (quản lý ghi hộ…) nhiều, làm chìm lỗi thật.
+  // Chọn nhiều: 'can_xu_ly' và/hoặc từng loại cờ (khớp bất kỳ); rỗng = mọi cờ
+  const [boLoc, setBoLoc] = useState<string[]>(['can_xu_ly']);
   // Dòng hạng mục có cờ đang mở chi tiết (hex|công đoạn — như Tra cứu HEX)
   const [moHex, setMoHex] = useState<string | null>(null);
   const tai = () => { setLoi(''); xuongSetupApi.canXem(xuong).then(r => (r.ok ? setD(r.data) : setLoi(r.message))); };
@@ -500,9 +503,10 @@ export function XuongCanXem({ xuong, congDoan, to, bao, chiXem = false }: {
   const coCanXuLy = (d?.suKien ?? []).filter(canXuLy);
   const soCanXuLy = d?.soCanXuLy ?? coCanXuLy.length;
   const soMoiCo = soCanXuLy + (d?.soChiDeBiet ?? (d?.suKien ?? []).length - coCanXuLy.length);
-  const ds = (d?.suKien ?? []).filter(x => !boLoc || (boLoc === 'can_xu_ly' ? canXuLy(x) : ((x.co as string[]) ?? []).includes(boLoc)));
+  const ds = (d?.suKien ?? []).filter(x => khopBatKy(boLoc, v => (v === 'can_xu_ly' ? canXuLy(x) : ((x.co as string[]) ?? []).includes(v))));
+  const chiCanXuLy = boLoc.length === 1 && boLoc[0] === 'can_xu_ly';
   // Máy chủ giữ 300 dòng mới nhất mỗi nhóm
-  const catBot = boLoc === 'can_xu_ly' ? soCanXuLy > ds.length : !boLoc && soMoiCo > ds.length;
+  const catBot = boLoc.includes('can_xu_ly') ? soCanXuLy > ds.filter(canXuLy).length : !boLoc.length && soMoiCo > ds.length;
   // Hạng mục có cờ: máy chủ giữ 300 dòng (lệch số lượng lên đầu) và báo catBot; máy chủ cũ chưa báo thì đếm dòng
   const catBotTt = d?.catBot ?? (d?.trangThai.length ?? 0) >= 300;
   const ngayGio = (s: unknown) => { const t = Date.parse(String(s)); return `${hhmm(t)} ${gioVN(t).ngay.split('-').reverse().join('/')}`; };
@@ -513,15 +517,13 @@ export function XuongCanXem({ xuong, congDoan, to, bao, chiXem = false }: {
       <div className={KHUNG}>
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3">
           <p className="text-base font-semibold text-slate-900">Thao tác có cờ <span className="text-sm font-normal text-slate-500">· 30 ngày · {ds.length}</span></p>
-          <select value={boLoc} onChange={e => setBoLoc(e.target.value)} className="rounded-md border border-slate-300 px-2 py-1 text-sm">
-            <option value="can_xu_ly">Cần xử lý ({soCanXuLy})</option>
-            <option value="">Mọi cờ, kể cả chỉ để biết ({soMoiCo})</option>
-            {cacCo.map(c => <option key={c} value={c}>{tenCo(c)}</option>)}
-          </select>
+          <LocNhieu kieu="gon" label="Lọc cờ" emptyLabel={`Mọi cờ, kể cả chỉ để biết (${soMoiCo})`} widthClass="w-64"
+            options={[{ value: 'can_xu_ly', label: `Cần xử lý (${soCanXuLy})` }, ...cacCo.map(c => ({ value: c, label: tenCo(c) }))]}
+            selectedValues={boLoc} onChange={setBoLoc} />
           <button type="button" className={`${BTN} ml-auto`} onClick={tai}><RefreshCw size={13} /> Tải lại</button>
         </div>
         {ds.length === 0 ? <p className="px-4 py-6 text-sm text-slate-500">
-          {boLoc === 'can_xu_ly' ? `Không có thao tác nào cần xử lý.${soMoiCo ? ` (${soMoiCo} thao tác chỉ để biết — chọn "Mọi cờ" để xem.)` : ''}` : 'Không có thao tác nào cần xem.'}</p> : (
+          {chiCanXuLy ? `Không có thao tác nào cần xử lý.${soMoiCo ? ` (${soMoiCo} thao tác chỉ để biết — bỏ chọn để xem mọi cờ.)` : ''}` : 'Không có thao tác nào cần xem.'}</p> : (
           <>
           {catBot && <p className="border-b border-slate-100 px-4 py-2 text-xs text-slate-500">Hiện {ds.length} thao tác mới nhất.</p>}
           <div className={khung}><table className={`${table} min-w-[36rem] rmd:min-w-0`}>

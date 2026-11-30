@@ -36,7 +36,7 @@ interface StockFilterParams {
 }
 const parseStockFilters = (req: Request): StockFilterParams => ({
   // Mọi cách viết của công trình được chọn (xem server/projectAlias.ts)
-  congTrinh: expandProjectNames(parseNameList(req.query.congTrinh)),
+  congTrinh: expandProjectNames(parseNameList(req.query.congTrinh)).sort(), // sắp xếp => khoá cache không theo thứ tự chọn
   // Xưởng đã gộp -> mọi mã gốc (setup gộp xưởng)
   xuong: expandWorkshops(String(req.query.xuong || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean)),
   tinhTrang: String(req.query.tinhTrang || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean).sort(),
@@ -235,6 +235,90 @@ app.get('/api/stock/by-project', async (req: Request, res: Response) => {
     res.json(rows);
   } catch (error) {
     console.error('Lỗi stock/by-project:', error);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
+// Tồn kho theo công trình × nhóm sản phẩm × khu vực × khách hàng (thẻ Nhóm đơn hàng khi chọn thanh Tồn kho của
+// phễu). Cùng tập dòng, cùng phạm vi lọc với /api/stock/by-project (tổng value / count bằng nhau).
+// Thông tin của dòng tồn tra sang bảng sản xuất: theo HEX (như XLOOKUP HEX -> PHÂN LOẠI NHÓM của file TON_KHO),
+// không có HEX (hoặc HEX 0 / không có trong bảng) thì theo mã ID SAP đã chuẩn hoá 12 số (PSA_SAP_KEY). Nhóm SP còn tra
+// thêm bảng phân loại của file TON_KHO (ton_kho_phan_loai): HEX -> bảng sản xuất, HEX -> bảng đó, mã SAP -> bảng sản
+// xuất, mã SAP -> bảng đó; vẫn không ra => null. Khu vực / khách hàng null thì trình duyệt tra tiếp theo tên công trình.
+// count: mỗi mã SAP của 1 công trình chỉ đếm 1 lần, ở nhóm của dòng tồn giá trị lớn nhất của mã (bằng by-project).
+app.get('/api/stock/by-project-nhom', async (req: Request, res: Response) => {
+  try {
+    const { date } = req.query as { date: string };
+    if (!date) return res.status(400).json({ error: 'Missing date' });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !parseSafeDate(date)) return res.status(400).json({ error: 'Invalid date' });
+
+    const filters = parseStockFilters(req);
+    const needsJoin = hasProductionFilter(filters);
+
+    const rows = await cachedByVersions(stockQueryCache, `by-project-nhom3|${date}|${JSON.stringify(filters)}`, STOCK_VERSION_KEYS, async () => {
+      const giaTri = numericColQualified('ton_kho', 's', 'gia_tri');
+      const conds: string[] = ['s.date_parsed = $1', `${giaTri} <> 0`];
+      const params: any[] = [date];
+      if (filters.congTrinh.length) {
+        params.push(filters.congTrinh);
+        conds.push(`${normNameSql('s.ten_cong_trinh')} = ANY($${params.length}::text[])`);
+      }
+      const ttCot = `NULLIF(TRIM(phan_loai_nhom_san_pham), '') AS pl, NULLIF(TRIM(khu_vuc_du_an), '') AS kv, NULLIF(TRIM(khach_hang), '') AS kh`;
+      const ctes: string[] = [];
+      let joinClause = '';
+      if (needsJoin) {
+        ctes.push(`matched_ids AS (${matchedIdsSql(productionConds(filters, params))})`);
+        joinClause = `INNER JOIN matched_ids m ON m.ma_id_sap::text = s.ma_id_sap::text`;
+      }
+      // Chỉ tra các HEX / mã có trong tồn kho của ngày đó (đỡ quét cả bảng sản xuất 2 lần)
+      ctes.push(
+        `ton AS (SELECT s.ten_cong_trinh, s.ma_id_sap::text AS ma,
+                  CASE WHEN s.hex > 0 AND s.hex = TRUNC(s.hex) AND s.hex < 9e15 THEN s.hex::bigint END AS hex,
+                  ${giaTri} AS gia
+           FROM ton_kho s ${joinClause} WHERE ${conds.join(' AND ')})`,
+        `tt_hex AS (SELECT DISTINCT ON (hex) hex, ${ttCot}
+           FROM production_status_app WHERE hex IN (SELECT hex FROM ton WHERE hex IS NOT NULL)
+           ORDER BY hex, updated_at DESC NULLS LAST, id DESC)`,
+        `tt_sap AS (SELECT DISTINCT ON (${PSA_SAP_KEY}) ${PSA_SAP_KEY} AS ms, ${ttCot}
+           FROM production_status_app
+           WHERE ma_id_sap IS NOT NULL AND ${PSA_SAP_KEY} IN (SELECT ma FROM ton)
+             AND NULLIF(TRIM(phan_loai_nhom_san_pham), '') IS NOT NULL
+           ORDER BY ${PSA_SAP_KEY}, updated_at DESC NULLS LAST, id DESC)`,
+        `dong AS (SELECT t.ten_cong_trinh, ${normNameSql('t.ten_cong_trinh')} AS ct, t.ma, t.gia,
+                  COALESCE(th.pl, ph.phan_loai, ts.pl, ps.phan_loai) AS nhom,
+                  CASE WHEN th.hex IS NOT NULL THEN th.kv ELSE ts.kv END AS kv,
+                  CASE WHEN th.hex IS NOT NULL THEN th.kh ELSE ts.kh END AS kh
+           FROM ton t LEFT JOIN tt_hex th ON th.hex = t.hex LEFT JOIN tt_sap ts ON ts.ms = t.ma
+           -- Bảng phân loại của file TON_KHO (DEMAND theo HEX, MASTER_TON_KHO theo mã SAP) — 2026-11-28_ton_kho_phan_loai.sql
+           LEFT JOIN ton_kho_phan_loai ph ON ph.loai = 'hex' AND ph.khoa = t.hex::text
+           LEFT JOIN ton_kho_phan_loai ps ON ps.loai = 'sap' AND ps.khoa = t.ma)`,
+        // Mỗi (công trình, mã) đếm 1 lần — ở nhóm của dòng giá trị lớn nhất
+        `dem AS (SELECT DISTINCT ON (ct, ma) ct, ma, nhom, kv, kh FROM dong ORDER BY ct, ma, ABS(gia) DESC, nhom, kv, kh)`,
+      )
+      const q = `
+        WITH ${ctes.join(',\n')}
+        SELECT COALESCE(NULLIF(MIN(TRIM(REGEXP_REPLACE(d.ten_cong_trinh, '\\s+', ' ', 'g'))), ''), 'Chưa xác định') AS name,
+               d.nhom, d.kv, d.kh, SUM(d.gia) AS value,
+               (SELECT COUNT(*) FROM dem x WHERE x.ct = d.ct AND x.nhom IS NOT DISTINCT FROM d.nhom
+                  AND x.kv IS NOT DISTINCT FROM d.kv AND x.kh IS NOT DISTINCT FROM d.kh) AS count
+        FROM dong d
+        GROUP BY d.ct, d.nhom, d.kv, d.kh
+      `;
+      const r = await timedQuery(q, params);
+      const merged = new Map<string, { name: string; nhom: string | null; kv: string | null; kh: string | null; count: number; value: number }>();
+      for (const row of r.rows) {
+        const name = row.name === 'Chưa xác định' ? row.name : canonicalProjectName(row.name);
+        const khoa = [name, row.nhom ?? '', row.kv ?? '', row.kh ?? ''].join('|');
+        const e = merged.get(khoa) ?? { name, nhom: row.nhom ?? null, kv: row.kv ?? null, kh: row.kh ?? null, count: 0, value: 0 };
+        e.count += Number(row.count);
+        e.value += Number(row.value);
+        merged.set(khoa, e);
+      }
+      return [...merged.values()].sort((a, b) => b.value - a.value);
+    }, workshopGroupsVersion());
+    res.json(rows);
+  } catch (error) {
+    console.error('Lỗi stock/by-project-nhom:', error);
     res.status(500).json({ error: 'Internal Server Error' });
   }
 });

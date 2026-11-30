@@ -96,3 +96,46 @@ describe('nhóm tình trạng theo tiền tố mã', () => {
     expect(khopNhomTinhTrang(m)).toBe(true);
   });
 });
+
+describe('Năm nhận đơn (biểu đồ Nhóm đơn hàng)', () => {
+  it('đọc năm từ nhiều dạng ngày', async () => {
+    const { namCuaNgay } = await import('./tongQuanSanXuat');
+    expect(namCuaNgay('2026-01-01')).toBe('2026');
+    expect(namCuaNgay('05/03/2024')).toBe('2024');
+    expect(namCuaNgay(new Date(2025, 0, 1))).toBe('2025');
+    expect(namCuaNgay('')).toBe('(Chưa có)');
+    expect(namCuaNgay(null)).toBe('(Chưa có)');
+  });
+  it('danh sách năm mới nhất trước, năm mặc định bỏ (Chưa có), lọc theo năm', async () => {
+    const { danhSachNam, namMacDinh, locTheoNam } = await import('./tongQuanSanXuat');
+    const r = (nam: string) => ({ ct: 'A', kv: 'B', kh: 'K', pl: 'P', total: 1, nam, row: {} });
+    const recs = [r('2024'), r('(Chưa có)'), r('2026'), r('2025'), r('2026')];
+    expect(danhSachNam(recs)).toEqual(['2026', '2025', '2024', '(Chưa có)']);
+    expect(namMacDinh(recs)).toBe('2026');
+    expect(locTheoNam(recs, '2026')).toHaveLength(2);
+    expect(locTheoNam(recs, '')).toHaveLength(5);
+    expect(namMacDinh([r('(Chưa có)')])).toBe('');
+  });
+});
+
+describe('Thẻ Nhóm đơn hàng theo thanh Tồn kho', () => {
+  it('khu vực / khách hàng: máy chủ trả theo HEX thì dùng, không thì tra theo công trình (nhiều hạng mục nhất, kể cả HỦY)', async () => {
+    const { mixTuTonKho, bangTraCongTrinh, mixSummary, mixBuild } = await import('./tongQuanSanXuat');
+    const cols = [{ key: 'ten_cong_trinh', label: '' }, { key: 'khu_vuc_du_an', label: '' }, { key: 'khach_hang', label: '' }] as never;
+    const sx = [
+      { ten_cong_trinh: 'A', khu_vuc_du_an: 'BẮC', khach_hang: 'K1', tinh_trang_ipo: '04. HỦY' },
+      { ten_cong_trinh: 'A', khu_vuc_du_an: 'NAM', khach_hang: 'K2' },
+      { ten_cong_trinh: 'A', khu_vuc_du_an: 'NAM', khach_hang: 'K2' },
+    ];
+    const tra = bangTraCongTrinh(sx, cols);
+    const recs = mixTuTonKho([
+      { name: 'A', nhom: '01. BÀN', kv: null, kh: null, count: 3, value: 1500 },
+      { name: 'A', nhom: null, kv: 'TRUNG', kh: 'K9', count: 1, value: 500 },
+      { name: 'B', nhom: '02. GHẾ', kv: null, kh: null, count: 2, value: 1000 },
+    ], tra);
+    expect(recs.map(r => [r.kv, r.kh, r.pl])).toEqual([['NAM', 'K2', '01. BÀN'], ['TRUNG', 'K9', '(Chưa có)'], ['(Chưa có)', '(Chưa có)', '02. GHẾ']]);
+    const none = { kv: [], kh: [], pl: [] };
+    expect(mixSummary(recs, none)).toEqual({ cts: 2, items: 6, totalTy: 3 });
+    expect(mixBuild(recs, none, 'pl', 'count').map(d => [d.name, d.value])).toEqual([['01. BÀN', 3], ['02. GHẾ', 2], ['(Chưa có)', 1]]);
+  });
+});

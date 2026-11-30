@@ -151,6 +151,19 @@ export function locCrossFilterBase(source: DataRow[], t: TapLoc, k: KhoaLoc): Da
   );
 }
 
+/**
+ * Thẻ "Nhóm đơn hàng" khi đang chọn 1 thanh phễu: cùng tập với phễu (locFunnel — không áp ô "Tình trạng") nhưng
+ * CHƯA lọc Khách hàng / Khu vực / Nhóm SP theo dòng, vì thẻ tự áp 3 tiêu chí này (lọc chéo) => tóm tắt của thẻ
+ * = đúng các hạng mục của thanh.
+ */
+export function locPheuChoThe(productionData: DataRow[], t: TapLoc, k: KhoaLoc): DataRow[] {
+  return productionData.filter(row =>
+    matchesFilter(t.congTrinhSet, row, k.congTrinhKey) &&
+    matchesFilter(t.xuongSet, row, k.xuongKey) &&
+    matchesFilter(t.tinhTrangIpoSet, row, k.tinhTrangIpoKey)
+  );
+}
+
 /** Phễu "TÌNH TRẠNG ĐƠN HÀNG AATN": mọi bộ lọc TRỪ ô "Tình trạng" (phễu chính là phân bổ theo tình trạng) */
 export function locFunnel(productionData: DataRow[], t: TapLoc, k: KhoaLoc): DataRow[] {
   const khRowKey = k.khachHangKey ?? 'khach_hang';
@@ -245,7 +258,7 @@ export function hamGiaTri(k: KhoaPivot) {
   return { isCancelledRow, rowRemain, calculateMetricValue: funnelValue, funnelValue };
 }
 
-const statusOf = (row: DataRow, k: KhoaPivot, mode: BottleneckViewMode): string => {
+export const statusOf = (row: DataRow, k: KhoaPivot, mode: BottleneckViewMode): string => {
   let status = '';
   if (mode === 'BOP') {
     status = k.bopKey ? String(row[k.bopKey] || 'Chưa xác định').trim() : 'Chưa xác định';
@@ -532,6 +545,10 @@ export interface MixRec {
   /** Khoá đếm công trình (tên chuẩn) */
   ct: string;
   kv: string; kh: string; pl: string; total: number;
+  /** Năm nhận đơn từ PM (ngay_nhan_tu_pm), vd. "2026"; thiếu ngày => NO_DATA_LABEL */
+  nam: string;
+  /** Số "hạng mục" của bản ghi (mặc định 1); bản ghi tồn kho theo công trình = số mã tồn */
+  so?: number;
   row: DataRow;  // dòng gốc — cho file xuất Excel
 }
 
@@ -548,6 +565,7 @@ export interface MixSummary { cts: number; items: number; totalTy: number }
 /** Gom các dòng theo `dimOf`, trả về danh sách lát (đã bỏ lát = 0), sắp giảm dần theo value. */
 export function aggregateMix<R>(
   rows: R[], dimOf: (r: R) => string, ctOf: (r: R) => string, totalTrieuOf: (r: R) => number, metric: MixMetric,
+  countOf: (r: R) => number = () => 1,
 ): MixItem[] {
   const m = new Map<string, MixItem>();
   for (const r of rows) {
@@ -555,20 +573,23 @@ export function aggregateMix<R>(
     let e = m.get(name);
     if (!e) { e = { name, value: 0, items: 0, totalTy: 0, cts: new Set() }; m.set(name, e); }
     const ty = totalTrieuOf(r) / UNIT;
-    e.items++;
+    const so = countOf(r);
+    e.items += so;
     e.totalTy += ty;
     e.cts.add(ctOf(r));
-    e.value += metric === 'count' ? 1 : ty;
+    e.value += metric === 'count' ? so : ty;
   }
   return [...m.values()].filter(d => d.value > 0).sort((a, b) => b.value - a.value);
 }
 
 /** Tóm tắt (số công trình / hạng mục / giá trị) của 1 tập dòng. */
-export function summarizeMix<R>(rows: R[], ctOf: (r: R) => string, totalTrieuOf: (r: R) => number): MixSummary {
+export function summarizeMix<R>(
+  rows: R[], ctOf: (r: R) => string, totalTrieuOf: (r: R) => number, countOf: (r: R) => number = () => 1,
+): MixSummary {
   const cts = new Set<string>();
-  let total = 0;
-  for (const r of rows) { cts.add(ctOf(r)); total += totalTrieuOf(r); }
-  return { cts: cts.size, items: rows.length, totalTy: total / UNIT };
+  let total = 0, items = 0;
+  for (const r of rows) { cts.add(ctOf(r)); total += totalTrieuOf(r); items += countOf(r); }
+  return { cts: cts.size, items, totalTy: total / UNIT };
 }
 
 /** Giữ top N (và luôn giữ mục đang chọn), phần còn lại gộp thành "Khác". `list` đã sắp giảm dần. */
@@ -603,8 +624,25 @@ export const orderMix = (list: MixItem[]): MixItem[] => {
   return [...head, ...tail];
 };
 
+/** Năm của ô ngày (ISO "2026-03-05", "05/03/2026", Date…); không đọc được => NO_DATA_LABEL */
+export function namCuaNgay(v: unknown): string {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? NO_DATA_LABEL : String(v.getFullYear());
+  const m = /(?:^|\D)((?:19|20)\d{2})(?:\D|$)/.exec(String(v ?? ''));
+  return m ? m[1] : NO_DATA_LABEL;
+}
+
+/** Các năm nhận đơn có trong dữ liệu, mới nhất trước ("(Chưa có)" cuối) */
+export function danhSachNam(records: MixRec[]): string[] {
+  const set = new Set(records.map(r => r.nam));
+  return [...set].sort((a, b) => (a === NO_DATA_LABEL ? 1 : b === NO_DATA_LABEL ? -1 : b.localeCompare(a)));
+}
+/** Năm mặc định của thẻ Nhóm đơn hàng: năm nhận đơn mới nhất có dữ liệu ('' = không có năm nào) */
+export const namMacDinh = (records: MixRec[]): string => danhSachNam(records).find(n => n !== NO_DATA_LABEL) ?? '';
+/** Chỉ giữ dòng của năm `nam` ('' = mọi năm) */
+export const locTheoNam = (records: MixRec[], nam: string): MixRec[] => (nam ? records.filter(r => r.nam === nam) : records);
+
 /** Dòng cho biểu đồ tròn: bỏ dòng không tên công trình / đơn HỦY; công trình gom theo tên chuẩn (projectMatchKey) */
-export function mixRecords(data: DataRow[], columns: ColumnDefinition[]): MixRec[] {
+export function mixRecords(data: DataRow[], columns: ColumnDefinition[], giaTri?: (row: DataRow) => number): MixRec[] {
   const key = (target: string, fallback: string) => findColumnKey(columns, target) || fallback;
   const kvK = key('khu_vuc_du_an', 'khu_vuc_du_an');
   const khK = key('khach_hang', 'khach_hang');
@@ -612,6 +650,7 @@ export function mixRecords(data: DataRow[], columns: ColumnDefinition[]): MixRec
   const ipoK = key(TARGET_COLUMN_NAMES.TINH_TRANG_IPO, 'tinh_trang_ipo');
   const totK = key(TARGET_COLUMN_NAMES.TRI_GIA_DON_HANG_TONG, 'tri_gia_don_hang_tong');
   const ctK = key(TARGET_COLUMN_NAMES.CONG_TRINH, 'ten_cong_trinh');
+  const namK = key('ngay_nhan_tu_pm', 'ngay_nhan_tu_pm');
   const out: MixRec[] = [];
   for (const row of data) {
     if (!String(row[ctK] ?? '').trim()) continue;
@@ -620,7 +659,8 @@ export function mixRecords(data: DataRow[], columns: ColumnDefinition[]): MixRec
     out.push({
       ct: projectMatchKey(row[ctK]),
       kv: categoryValue(row[kvK]), kh: categoryValue(row[khK]), pl: categoryValue(row[plK]),
-      total: parseNumber(row[totK]),
+      total: giaTri ? giaTri(row) : parseNumber(row[totK]),
+      nam: namCuaNgay(row[namK]),
       row,
     });
   }
@@ -629,6 +669,57 @@ export function mixRecords(data: DataRow[], columns: ColumnDefinition[]): MixRec
 
 const recCt = (r: MixRec) => r.ct;
 const recTotal = (r: MixRec) => r.total;
+const recSo = (r: MixRec) => r.so ?? 1;
+
+/**
+ * Bảng tra khu vực / khách hàng theo công trình (tên chuẩn) từ bảng sản xuất CHƯA lọc, kể cả dòng HỦY — chỉ để
+ * tra cho tồn kho (công trình còn tồn có thể đã hoàn thành / huỷ). Lấy giá trị nhiều hạng mục nhất (không phụ
+ * thuộc thứ tự dòng).
+ */
+export function bangTraCongTrinh(data: DataRow[], columns: ColumnDefinition[]): Map<string, { kv: string; kh: string }> {
+  const key = (target: string, fallback: string) => findColumnKey(columns, target) || fallback;
+  const kvK = key('khu_vuc_du_an', 'khu_vuc_du_an');
+  const khK = key('khach_hang', 'khach_hang');
+  const ctK = key(TARGET_COLUMN_NAMES.CONG_TRINH, 'ten_cong_trinh');
+  const dem = new Map<string, { kv: Map<string, number>; kh: Map<string, number> }>();
+  const cong = (m: Map<string, number>, v: string) => { if (v !== NO_DATA_LABEL) m.set(v, (m.get(v) ?? 0) + 1); };
+  for (const row of data) {
+    if (!String(row[ctK] ?? '').trim()) continue;
+    const ct = projectMatchKey(row[ctK]);
+    let e = dem.get(ct);
+    if (!e) { e = { kv: new Map(), kh: new Map() }; dem.set(ct, e); }
+    cong(e.kv, categoryValue(row[kvK]));
+    cong(e.kh, categoryValue(row[khK]));
+  }
+  const nhieuNhat = (m: Map<string, number>) =>
+    [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? NO_DATA_LABEL;
+  const out = new Map<string, { kv: string; kh: string }>();
+  dem.forEach((e, ct) => out.set(ct, { kv: nhieuNhat(e.kv), kh: nhieuNhat(e.kh) }));
+  return out;
+}
+
+/**
+ * Bản ghi biểu đồ từ tồn kho THỰC TẾ (bảng tồn kho theo mã SAP — cùng nguồn thanh P022 của phễu): mỗi
+ * công trình × nhóm SP × khu vực × khách hàng 1 bản ghi. Nhóm / khu vực / khách hàng do máy chủ tra theo HEX
+ * (rồi mã SAP) của dòng tồn; khu vực / khách hàng không ra thì tra theo công trình (bangTraCongTrinh).
+ * totalTrieu = giá trị tồn (triệu), so = số mã tồn (mỗi mã đếm 1 lần trong công trình).
+ */
+export function mixTuTonKho(
+  ton: { name: string; count: number; value: number; nhom?: string | null; kv?: string | null; kh?: string | null }[],
+  traCt: Map<string, { kv: string; kh: string }>,
+): MixRec[] {
+  return ton.filter(t => t.value !== 0 || t.count > 0).map(t => {
+    const ct = projectMatchKey(t.name);
+    const tt = traCt.get(ct);
+    const kv = categoryValue(t.kv), kh = categoryValue(t.kh);
+    return {
+      ct,
+      kv: kv !== NO_DATA_LABEL ? kv : tt?.kv ?? NO_DATA_LABEL,
+      kh: kh !== NO_DATA_LABEL ? kh : tt?.kh ?? NO_DATA_LABEL,
+      pl: categoryValue(t.nhom), total: t.value, nam: NO_DATA_LABEL, so: t.count, row: { ten_cong_trinh: t.name },
+    };
+  });
+}
 
 /** Các dòng khớp lựa chọn của mọi biểu đồ, trừ `exclude` (lọc chéo: mỗi biểu đồ bỏ qua lựa chọn của chính nó) */
 export function mixMatching(records: MixRec[], selection: OrderMixSelection, exclude?: DKey): MixRec[] {
@@ -639,12 +730,12 @@ export function mixMatching(records: MixRec[], selection: OrderMixSelection, exc
 }
 
 export function mixBuild(records: MixRec[], selection: OrderMixSelection, k: DKey, metric: MixMetric, topN?: number): MixItem[] {
-  const list = aggregateMix(mixMatching(records, selection, k), r => r[k], recCt, recTotal, metric);
+  const list = aggregateMix(mixMatching(records, selection, k), r => r[k], recCt, recTotal, metric, recSo);
   return orderMix(topN ? groupTopN(list, topN, selection[k]) : list);
 }
 
 export function mixSummary(records: MixRec[], selection: OrderMixSelection): MixSummary {
-  return summarizeMix(mixMatching(records, selection), recCt, recTotal);
+  return summarizeMix(mixMatching(records, selection), recCt, recTotal, recSo);
 }
 
 /** Đủ 3 biểu đồ + tóm tắt */
@@ -677,6 +768,8 @@ export const TUY_CHON_MAC_DINH: TuyChonTongQuan = {
 export interface MixItemJson extends Omit<MixItem, 'cts'> { cts: string[] }
 const mixJson = (l: MixItem[]): MixItemJson[] => l.map(d => ({ ...d, cts: [...d.cts] }));
 export const mixTuJson = (l: MixItemJson[]): MixItem[] => l.map(d => ({ ...d, cts: new Set(d.cts) }));
+export interface CoCauJson { kv: MixItemJson[]; kh: MixItemJson[]; pl: MixItemJson[]; summary: MixSummary }
+const coCauJson = (c: CoCauDonHang): CoCauJson => ({ kv: mixJson(c.kv), kh: mixJson(c.kh), pl: mixJson(c.pl), summary: c.summary });
 
 export function tinhTongQuanSanXuat(
   productionData: DataRow[], productionColumns: ColumnDefinition[], applied: DashboardFiltersState, tuy: TuyChonTongQuan,
@@ -690,7 +783,13 @@ export function tinhTongQuanSanXuat(
   const funnel = locFunnel(productionData, t, kLoc);
   const crossBase = locCrossFilterBase(productionData, t, kLoc);
   const mixMetric: MixMetric = tuy.workshopMetric === 'COUNT_HEX' ? 'count' : 'value';
-  const coCau = tinhCoCauDonHang(mixRecords(crossBase, productionColumns), { kv: applied.khuVucDuAn, kh: applied.khachHang, pl: applied.phanLoai }, mixMetric);
+  const mixRecs = mixRecords(crossBase, productionColumns);
+  const mixSel = { kv: applied.khuVucDuAn, kh: applied.khachHang, pl: applied.phanLoai };
+  const coCau = tinhCoCauDonHang(mixRecs, mixSel, mixMetric);
+  // Thẻ Nhóm đơn hàng mặc định chỉ tính năm nhận đơn mới nhất => tính sẵn cho từng năm
+  const nams = danhSachNam(mixRecs);
+  const theoNam: Record<string, CoCauJson> = {};
+  for (const n of nams) theoNam[n] = coCauJson(tinhCoCauDonHang(locTheoNam(mixRecs, n), mixSel, mixMetric));
   return {
     soDong: productionData.length,
     luaChon: luaChonSanXuat(productionData, k),
@@ -704,7 +803,7 @@ export function tinhTongQuanSanXuat(
     pivotProjectData: tinhPivotProject(filtered, k, tuy.projectMetric, tuy.excludeFabrics),
     bottleneckData: tinhBottleneck(filtered, k, tuy.bottleneckViewMode),
     topBottlenecks: tinhTopBottlenecks(filtered, k, tuy.bottleneckViewMode),
-    coCau: { kv: mixJson(coCau.kv), kh: mixJson(coCau.kh), pl: mixJson(coCau.pl), summary: coCau.summary },
+    coCau: { ...coCauJson(coCau), nams, theoNam },
   };
 }
 export type TongQuanSanXuat = ReturnType<typeof tinhTongQuanSanXuat>;

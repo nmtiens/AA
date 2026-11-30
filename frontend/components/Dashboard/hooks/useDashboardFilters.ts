@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { DataRow } from '../../../types';
 import { toFilterSet, toProjectSet, matchesProject } from '../utils/filterMatch';
 import {
-  DEFAULT_FILTERS, tinhScopedProjects, tinhEffectiveCongTrinh, locFiltered, locCrossFilterBase, locFunnel,
+  DEFAULT_FILTERS, tinhScopedProjects, tinhEffectiveCongTrinh, locFiltered, locCrossFilterBase, locFunnel, locPheuChoThe,
   type DashboardFiltersState, type TapLoc, type TongQuanSanXuat,
 } from '../core/tongQuanSanXuat';
 
@@ -142,6 +142,8 @@ export function useDashboardFilters({
   // Dataset cho phễu "TÌNH TRẠNG ĐƠN HÀNG AATN" — theo bộ lọc Tình trạng IPO của trang (mặc định
   // 01. ĐANG SẢN XUẤT) như mọi khối khác; không áp ô "Tình trạng" vì phễu chính là phân bổ theo tình trạng.
   const funnelProductionData = useMemo(() => locFunnel(productionData, tap, khoaLoc), [productionData, tap, khoaLoc]);
+  // Thẻ Nhóm đơn hàng khi đang chọn 1 thanh phễu (xem locPheuChoThe)
+  const pheuChoTheData = useMemo(() => locPheuChoThe(productionData, tap, khoaLoc), [productionData, tap, khoaLoc]);
 
   const filteredMaterialData = useMemo(() => {
     // Vật tư ghi tên công trình riêng -> so theo tên chuẩn
@@ -177,6 +179,7 @@ export function useDashboardFilters({
 
     filteredProductionData,
     funnelProductionData,
+    pheuChoTheData,
     crossFilterBaseData,
     filteredMaterialData,
     displayedMaterialData,

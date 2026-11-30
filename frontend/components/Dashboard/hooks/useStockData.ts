@@ -5,9 +5,11 @@ import { parseVNDate, toISODateLocal, computeMtdRows } from '../utils/dateHelper
 import {
   fetchStockDates,
   fetchStockByProject,
+  fetchStockByProjectNhom,
   fetchStockTotalCount,
   type StockDateEntry,
   type StockByProjectRow,
+  type StockByProjectNhomRow,
 } from '../../../services/dataService';
 import { docNho } from '../../../services/nhoApi';
 import { useMocBang } from '../../../hooks/useMocBang';
@@ -59,6 +61,10 @@ interface UseStockDataResult {
   /** Số mã giá trị 0 ở ngày thẻ Tồn kho, không tính vào thẻ */
   stockOverviewMa0: number;
   loadStockByProject: () => void;
+  /** Tồn kho theo công trình × nhóm SP (thẻ Nhóm đơn hàng khi chọn thanh Tồn kho) — tải khi cần */
+  /** khoa = ngày + phạm vi đã tải; dangTai khi đang gọi cho phạm vi hiện tại; loi khi lần gọi lỗi */
+  stockByProjectNhom: { ds: StockByProjectNhomRow[]; khoa: string; dangTai: boolean; loi: boolean };
+  loadStockByProjectNhom: () => void;
   /** Danh sách công trình đang dùng để lọc tồn kho (đã giao với whitelist của view nếu có) */
   stockScopeCongTrinh: string[];
   stockTotalCount: number; // tổng số dòng thật (COUNT(*)) — ĐÃ scope theo view nếu có
@@ -218,6 +224,24 @@ export function useStockData({
 
 // moc trong deps: có dữ liệu mới thì hàm đổi, cửa sổ đang mở gọi lại
 const byProject = useRef({ id: 0, khoa: '' });
+const [stockByProjectNhom, setStockByProjectNhom] = useState<{ ds: StockByProjectNhomRow[]; khoa: string; dangTai: boolean; loi: boolean }>(
+  { ds: [], khoa: '', dangTai: false, loi: false });
+const byProjectNhom = useRef(0);
+const loadStockByProjectNhom = useCallback(() => {
+    const id = ++byProjectNhom.current;
+    if (isScopedWithNoProjects || !closestStockDate) { setStockByProjectNhom({ ds: [], khoa: 'rong', dangTai: false, loi: false }); return; }
+    const ngay = toISODateLocal(closestStockDate);
+    const khoa = `${ngay}#${effectiveCongTrinh.join('|')}#${filters.xuong.join('|')}`;
+    // Phạm vi đổi => không hiện số của phạm vi cũ trong lúc chờ
+    setStockByProjectNhom(c => (c.khoa === khoa && !c.loi ? c : { ds: [], khoa, dangTai: true, loi: false }));
+    fetchStockByProjectNhom(ngay, { congTrinh: effectiveCongTrinh, xuong: filters.xuong })
+      .then(ds => {
+        if (id !== byProjectNhom.current) return;
+        setStockByProjectNhom(ds ? { ds, khoa, dangTai: false, loi: false } : { ds: [], khoa, dangTai: false, loi: true });
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isScopedWithNoProjects, closestStockDate, effectiveCongTrinh, filters.xuong, moc]);
+
 const loadStockByProject = useCallback(() => {
     const id = ++byProject.current.id;
     if (isScopedWithNoProjects) {
@@ -254,6 +278,8 @@ const loadStockByProject = useCallback(() => {
     stockOverviewCardValue,
     stockOverviewMa0,
     loadStockByProject,
+    stockByProjectNhom,
+    loadStockByProjectNhom,
     stockTotalCount,
   };
 }

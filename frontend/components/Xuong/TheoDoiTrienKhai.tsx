@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Search, Play, Pause, Inbox, PackageCheck, Check, Clock, Undo2, ChevronDown, ChevronRight } from 'lucide-react';
+import { LocNhieu } from '../shared/LocNhieu';
+import { khopBatKy, thayNhom, batTat } from './locChonNhieu';
 import { xuongSetupApi, type TheoDoiHangMuc, type TheoDoiCongDoan, type DotTrienKhai } from '../../services/xuongSetupApi';
 import { INPUT, BTN, KHUNG } from './xuongDesktopUi';
 import { tyLe } from './chiSoXuong';
@@ -116,7 +118,8 @@ export default function TheoDoiTrienKhai({ xuong }: { xuong: string }) {
   const [ds, setDs] = useState<TheoDoiHangMuc[] | null>(null);
   const [dang, setDang] = useState(false);
   const [loi, setLoi] = useState('');
-  const [loc, setLoc] = useState<Loc>('can_xu_ly');
+  // Chọn nhiều trạng thái (khớp bất kỳ); rỗng = mọi hạng mục
+  const [loc, setLoc] = useState<Loc[]>(['can_xu_ly']);
   const [q, setQ] = useState('');
   const [soNgay, setSoNgay] = useState(90);
   const [moChiTiet, setMoChiTiet] = useState<Set<string>>(new Set());
@@ -152,36 +155,43 @@ export default function TheoDoiTrienKhai({ xuong }: { xuong: string }) {
   const hien = useMemo(() => {
     const t = q.trim().toLowerCase();
     // Đang tìm: tìm trong mọi hạng mục, không theo bộ lọc
-    return (ds ?? []).filter(h => (t ? true
-      : loc === 'can_xu_ly' ? !!th.get(h.hex)?.canXuLy : loc === 'dang_lam' ? !h.xong && h.dangLam > 0
-        : loc === 'cho_khai' ? !h.xong && h.choKhai.length > 0 : loc === 'dang_chay' ? !h.xong
-          : loc === 'chua_tk' ? h.chuaTrienKhai && !h.xong : loc === 'ngoai_kh' ? !h.keHoach && !h.xong : h.xong)
+    const khop = (h: NonNullable<typeof ds>[number], k: Loc) => (k === 'can_xu_ly' ? !!th.get(h.hex)?.canXuLy : k === 'dang_lam' ? !h.xong && h.dangLam > 0
+      : k === 'cho_khai' ? !h.xong && h.choKhai.length > 0 : k === 'dang_chay' ? !h.xong
+        : k === 'chua_tk' ? h.chuaTrienKhai && !h.xong : k === 'ngoai_kh' ? !h.keHoach && !h.xong : h.xong);
+    return (ds ?? []).filter(h => (t ? true : khopBatKy(loc, k => khop(h, k)))
       && (!t || `${h.hex} ${h.ten ?? ''} ${h.tenCongTrinh ?? ''}`.toLowerCase().includes(t)))
       // Trễ / kẹt / sát hạn lên đầu, còn lại triển khai mới nhất trước
       .sort((a, b) => (th.get(a.hex)?.hang ?? 3) - (th.get(b.hex)?.hang ?? 3)
         || (b.trienKhaiCuoi ?? '').localeCompare(a.trienKhaiCuoi ?? ''));
   }, [ds, loc, q, th]);
-  const nutLoc = (k: Loc) => (
-    <button key={k} type="button" aria-pressed={loc === k} onClick={() => setLoc(k)}
-      className={`rounded-full border px-3 py-1 text-sm tabular-nums ${loc === k ? 'border-slate-900 bg-slate-900 font-semibold text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
+  const nutLoc = (k: Loc) => {
+    const bat = loc.includes(k);
+    return (
+    <button key={k} type="button" aria-pressed={bat} onClick={() => setLoc(l => batTat(l, k))} title="Bấm để thêm / bỏ (chọn được nhiều)"
+      className={`rounded-full border px-3 py-1 text-sm tabular-nums ${bat ? 'border-slate-900 bg-slate-900 font-semibold text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
       {TEN_LOC[k]} {dem[k]}
       {k === 'can_xu_ly' && dem.can_xu_ly > 0 && (
-        <span className={`ml-1 text-xs font-normal ${loc === k ? 'text-slate-200' : 'text-slate-500'}`}>
+        <span className={`ml-1 text-xs font-normal ${bat ? 'text-slate-200' : 'text-slate-500'}`}>
           ({[dem.tre ? `${dem.tre} trễ` : '', dem.tamNgung ? `${dem.tamNgung} tạm ngưng` : '', dem.choNhan ? `${dem.choNhan} chờ nhận` : '', dem.ket ? `${dem.ket} kẹt` : ''].filter(Boolean).join(' · ')})
         </span>
       )}
     </button>
-  );
+    );
+  };
+  const themOpts = useMemo(() => LOC_THEM.map(k => ({ value: k, label: `${TEN_LOC[k]} (${dem[k]})` })), [dem]);
+  const tenDangLoc = loc.length ? loc.map(k => TEN_LOC[k].toLowerCase()).join(' + ') : 'mọi trạng thái';
 
   return (
     <div className="space-y-4">
       <div className={`${KHUNG} flex flex-wrap items-center gap-2 px-4 py-3`}>
+        <button type="button" aria-pressed={!loc.length} onClick={() => setLoc([])}
+          className={`rounded-full border px-3 py-1 text-sm ${!loc.length ? 'border-slate-900 bg-slate-900 font-semibold text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>
+          Tất cả {(ds ?? []).length}
+        </button>
         {LOC_CHINH.map(nutLoc)}
-        <select value={LOC_THEM.includes(loc) ? loc : ''} onChange={e => e.target.value && setLoc(e.target.value as Loc)} aria-label="Lọc thêm"
-          className={`rounded-full border px-3 py-1 text-sm ${LOC_THEM.includes(loc) ? 'border-slate-900 bg-slate-900 font-semibold text-white' : 'border-slate-300 bg-white text-slate-700'}`}>
-          <option value="" disabled>Lọc thêm</option>
-          {LOC_THEM.map(k => <option key={k} value={k}>{TEN_LOC[k]} ({dem[k]})</option>)}
-        </select>
+        <LocNhieu kieu="gon" label="Lọc thêm" emptyLabel="Lọc thêm" options={themOpts} widthClass="w-48"
+          selectedValues={loc.filter(k => LOC_THEM.includes(k))}
+          onChange={v => setLoc(l => thayNhom(l, LOC_THEM, v as Loc[]))} />
         <div className="relative ml-auto w-64">
           <Search size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
           <input className={`${INPUT} pl-8`} value={q} onChange={e => setQ(e.target.value)} placeholder="Tìm hex, hạng mục, công trình" aria-label="Tìm hạng mục" />
@@ -194,7 +204,7 @@ export default function TheoDoiTrienKhai({ xuong }: { xuong: string }) {
       </div>
       {loi && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">{loi}</p>}
       {ds && q.trim() && <p className="text-sm text-slate-500">Đang tìm trong mọi hạng mục (kể cả đã xong), không theo bộ lọc.</p>}
-      {ds && hien.length === 0 && <p className="text-sm text-slate-500">{q.trim() ? 'Không tìm thấy hạng mục nào.' : `Không có hạng mục nào (${TEN_LOC[loc].toLowerCase()}).`}</p>}
+      {ds && hien.length === 0 && <p className="text-sm text-slate-500">{q.trim() ? 'Không tìm thấy hạng mục nào.' : `Không có hạng mục nào (${tenDangLoc}).`}</p>}
       <div className="space-y-3">
         {hien.map(h => {
           const dv = h.dvt || 'cái';

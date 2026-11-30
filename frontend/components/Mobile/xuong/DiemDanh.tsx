@@ -7,6 +7,7 @@ import {
 } from '../../../services/xuongModel';
 import { xuongApi, type CongNhanTim } from '../../../services/xuongApi';
 import { NUT_CHINH, NUT_PHU, CHU_PHU, MAU } from './xuongUi';
+import { khopBatKy, batTat } from '../../Xuong/locChonNhieu';
 
 // ============================================================================
 // CHẤM CÔNG THEO NGƯỜI (docs/designs/xuong-cham-cong.md)
@@ -166,7 +167,8 @@ export function DiemDanhSheet({ ca, cv, now, onLuu, onChiNhapSo, onClose }: {
   const [them, setThem] = useState(false);
   // Tổ đông: dòng gọn hơn (mã NV cùng dòng với tên), thanh trên dính (đếm, tìm, lọc) khi cuộn
   const gon = ds.length > 12;
-  const [loc, setLoc] = useState<'tat_ca' | 'vang' | 'tre_ve'>('tat_ca');
+  // Lọc nhanh chọn nhiều (vắng + trễ/về sớm cùng lúc được); rỗng = cả tổ
+  const [loc, setLoc] = useState<Array<'vang' | 'tre_ve'>>([]);
   // Đổi lọc / tìm: cuộn danh sách về đầu (không thì danh sách ngắn lại bị khuất dưới thanh dính)
   const thanhTren = useRef<HTMLDivElement>(null);
   useEffect(() => { thanhTren.current?.closest('.overflow-y-auto')?.scrollTo({ top: 0 }); }, [loc, tim]);
@@ -181,7 +183,7 @@ export function DiemDanhSheet({ ca, cv, now, onLuu, onChiNhapSo, onClose }: {
   const soVang = ds.filter(x => !chon.has(x.mnv)).length;
   const soTreVe = ds.filter(x => tre[x.mnv] || ve[x.mnv]).length;
   const hop = (x: CongNhanTo) => (!tu || boDau(`${x.hoTen} ${x.mnv}`).includes(tu))
-    && (loc === 'tat_ca' || (loc === 'vang' ? !chon.has(x.mnv) : !!(tre[x.mnv] || ve[x.mnv])));
+    && khopBatKy(loc, k => (k === 'vang' ? !chon.has(x.mnv) : !!(tre[x.mnv] || ve[x.mnv])));
   const tenMuon = ds.filter(x => x.toKhac && hop(x));
   const cuaTo = ds.filter(x => !x.toKhac && hop(x));
 
@@ -332,13 +334,16 @@ export function DiemDanhSheet({ ca, cv, now, onLuu, onChiNhapSo, onClose }: {
               )}
             </label>
             {/* Lọc nhanh: soát lại người vắng / người trễ – về sớm mà không phải cuộn cả tổ */}
-            <div className="-mx-5 flex gap-2 overflow-x-auto px-5" role="radiogroup" aria-label="Lọc danh sách">
-              {([['tat_ca', `Cả tổ ${ds.length}`], ['vang', `Vắng ${soVang}`], ['tre_ve', `Trễ, về sớm ${soTreVe}`]] as const).map(([k, ten]) => (
-                <button key={k} type="button" role="radio" aria-checked={loc === k} onClick={() => setLoc(k)}
-                  className={`h-10 shrink-0 whitespace-nowrap rounded-full border px-3 text-base tabular-nums ${loc === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>
-                  {ten}
-                </button>
-              ))}
+            <div className="-mx-5 flex gap-2 overflow-x-auto px-5" role="group" aria-label="Lọc danh sách (chọn được nhiều)">
+              {([['tat_ca', `Cả tổ ${ds.length}`], ['vang', `Vắng ${soVang}`], ['tre_ve', `Trễ, về sớm ${soTreVe}`]] as const).map(([k, ten]) => {
+                const dangBat = k === 'tat_ca' ? !loc.length : loc.includes(k);
+                return (
+                  <button key={k} type="button" aria-pressed={dangBat} onClick={() => setLoc(l => (k === 'tat_ca' ? [] : batTat(l, k)))}
+                    className={`h-10 shrink-0 whitespace-nowrap rounded-full border px-3 text-base tabular-nums ${dangBat ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700'}`}>
+                    {ten}
+                  </button>
+                );
+              })}
             </div>
           </>)}
         </div>
@@ -351,7 +356,7 @@ export function DiemDanhSheet({ ca, cv, now, onLuu, onChiNhapSo, onClose }: {
 
         {ds.length > 0 && !cuaTo.length && !tenMuon.length && (
           <p className={`rounded-2xl bg-slate-50 p-4 text-center ${CHU_PHU}`}>
-            {tu ? `Không có ai khớp "${tim.trim()}".` : loc === 'vang' ? 'Không ai vắng.' : 'Không ai trễ / về sớm.'}
+            {tu ? `Không có ai khớp "${tim.trim()}".` : loc.length > 1 ? 'Không ai vắng, trễ hay về sớm.' : loc[0] === 'vang' ? 'Không ai vắng.' : 'Không ai trễ / về sớm.'}
           </p>
         )}
         {cuaTo.length > 0 && <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">{cuaTo.map(dong)}</ul>}

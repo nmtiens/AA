@@ -55616,9 +55616,9 @@ var hang = (v) => {
     }
   }
   if (!hopLe) return null;
-  const chu = prepareValue(v);
-  if (typeof chu !== "string" || chu.includes("\0")) return null;
-  return `(${esm_default.escapeLiteral(chu).trimStart()})`;
+  const chu2 = prepareValue(v);
+  if (typeof chu2 !== "string" || chu2.includes("\0")) return null;
+  return `(${esm_default.escapeLiteral(chu2).trimStart()})`;
 };
 var laKyTuTu = (c) => c !== void 0 && (/[A-Za-z0-9_$]/.test(c) || c.charCodeAt(0) >= 128);
 var TU_CAM = /* @__PURE__ */ new Set(["INSERT", "UPDATE", "DELETE", "MERGE", "INTO", "TRUNCATE", "DROP", "ALTER", "CREATE", "GRANT", "COPY", "CALL"]);
@@ -55680,17 +55680,17 @@ var gopThamSo = (text, params, chatChe = false) => {
       let j = i + 1;
       while (j < n && text[j] >= "0" && text[j] <= "9") j++;
       if (j === i + 1 || text[i + 1] === "0" || laKyTuTu(text[j])) return null;
-      const so10 = Number(text.slice(i + 1, j));
-      if (so10 > params.length || trongBy.some(Boolean)) return null;
-      let h = hangDa.get(so10);
+      const so11 = Number(text.slice(i + 1, j));
+      if (so11 > params.length || trongBy.some(Boolean)) return null;
+      let h = hangDa.get(so11);
       if (h === void 0) {
-        const x = hang(params[so10 - 1]);
+        const x = hang(params[so11 - 1]);
         if (x === null) return null;
-        hangDa.set(so10, h = x);
+        hangDa.set(so11, h = x);
       }
-      const ep = epKieuSau(text, j), epTruoc = epDa.get(so10);
+      const ep = epKieuSau(text, j), epTruoc = epDa.get(so11);
       if (epTruoc !== void 0 && (epTruoc !== ep || chatChe && ep === "")) return null;
-      epDa.set(so10, ep);
+      epDa.set(so11, ep);
       ra += text.slice(dau, i) + h;
       dau = i = j;
       tuTruoc = "";
@@ -56031,8 +56031,8 @@ var loadUserAccess = async (userId, ttlMs = ACCESS_CACHE_TTL_MS) => {
   const key = accessKey(userId);
   const hit = accessCache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.access;
-  const dangDoc = accessInflight.get(key);
-  if (dangDoc) return dangDoc;
+  const dangDoc2 = accessInflight.get(key);
+  if (dangDoc2) return dangDoc2;
   const p = queryUserRow(Number(userId), COT_QUYEN).then((row) => {
     const access = accessTuDong(row);
     if (accessInflight.get(key) === p) ghiCache(key, access);
@@ -57136,15 +57136,15 @@ var xacThucChung = authenticateActiveUserKichSom((path) => kichNapSom(path));
 app.use((req, res, next) => {
   const path = req.path.toLowerCase();
   if (req.method === "OPTIONS" || !path.startsWith("/api/")) return next();
-  const gon2 = path.replace(/\/+$/, "");
-  if (PUBLIC_API_PATHS.has(gon2) || PUBLIC_API_PREFIXES.some((p) => path.startsWith(p))) return next();
-  if (gon2 === "/api/auth/me") return authenticateJWT(req, res, next);
+  const gon3 = path.replace(/\/+$/, "");
+  if (PUBLIC_API_PATHS.has(gon3) || PUBLIC_API_PREFIXES.some((p) => path.startsWith(p))) return next();
+  if (gon3 === "/api/auth/me") return authenticateJWT(req, res, next);
   return xacThucChung(req, res, next);
 });
 var PROJECT_ALIAS_WAIT_MS = 0;
 var NO_WAIT_PROJECT_ALIASES = /^\/api\/(auth|users|notifications|push|check-versions|table-column-config|view-project-mapping|workshop-groups|data-update-log|cron|warmup|xuong)(\/|$)/i;
 var NO_WORKSHOP_GROUPS = /^\/api\/(cron|warmup|xuong\/tram|all-data|check-versions|table-column-config|view-project-mapping|data-update-log|project-aliases|auth|notifications|push)(\/|$)/i;
-var DUNG_PHIEN_BAN = /^\/api\/(all-data|check-versions|material|production|overview|trend(-by-[a-z]+)?|filters|detail|revenue|khsx(-nam|-nhapkho)?|stock|ton-kho-vt|vat-tu|tong-quan|cong-trinh|bot-tong-hop)(\/|$)/i;
+var DUNG_PHIEN_BAN = /^\/api\/(all-data|check-versions|material|production|overview|trend(-by-[a-z]+)?|filters|detail|revenue|khsx(-nam|-nhapkho)?|stock|ton-kho-vt|nhap-kho-sap\/doi-chieu|vat-tu|tong-quan|cong-trinh|bot-tong-hop)(\/|$)/i;
 var napSomCho = (path) => ({
   gopXuong: path.startsWith("/api/") && !NO_WORKSHOP_GROUPS.test(path),
   phienBan: DUNG_PHIEN_BAN.test(path)
@@ -76458,16 +76458,16 @@ var NHOM_MOC = {
   tieuHao: ["xuat_tieu_hao_vt", "xuat_tieu_hao_vt_gop"],
   nhanVt: ["vat_tu_nhan_ls"],
   banVt: ["ban_vt_ton", "ban_vt_master", "ban_vt_anh", "ban_vt_thong_tin"],
-  nhapKhoSap: ["nhap_kho_sap"],
+  nhapKhoSap: ["nhap_kho_mb51"],
   hoSo: ["bien_ban_hop", "cong_trinh_tai_lieu", "ct_vl", "ct_vl_anh_dong", "ct_vl_file"],
   vuongMac: ["vuong_mac", "vuong_mac_log"]
 };
 var gopMoc = (rows) => {
   const dem2 = new Map(rows.map((r) => [r.t, String(r.n)]));
   const ra = {};
-  for (const [nhom, bang] of Object.entries(NHOM_MOC)) {
-    const co2 = bang.filter((b) => dem2.has(b));
-    if (co2.length) ra[nhom] = co2.map((b) => dem2.get(b)).join(".");
+  for (const [nhom, bang2] of Object.entries(NHOM_MOC)) {
+    const co3 = bang2.filter((b) => dem2.has(b));
+    if (co3.length) ra[nhom] = co3.map((b) => dem2.get(b)).join(".");
   }
   return ra;
 };
@@ -76659,10 +76659,10 @@ var SNAPSHOT_NHO_MAX = 24;
 var snapshotBat = true;
 var snapshotNho = /* @__PURE__ */ new Map();
 var docSnapshot = async (khoa, ver, nguon) => {
-  const nho5 = snapshotNho.get(khoa);
-  if (nho5 && nho5.ver === ver) {
+  const nho6 = snapshotNho.get(khoa);
+  if (nho6 && nho6.ver === ver) {
     nguon.v = "mem";
-    return nho5.buf;
+    return nho6.buf;
   }
   if (!snapshotBat) {
     nguon.v = "off";
@@ -76790,7 +76790,7 @@ function manhThieu(can, verDaCo) {
   });
 }
 async function docNhieuManh(thieu) {
-  const co2 = /* @__PURE__ */ new Set();
+  const co3 = /* @__PURE__ */ new Set();
   try {
     const r = await pool.query(
       `SELECT s.khoa, s.du_lieu FROM all_data_snapshot s
@@ -76803,12 +76803,12 @@ async function docNhieuManh(thieu) {
       const ver = verCua.get(khoa);
       if (ver === void 0 || !row.du_lieu) continue;
       nhoManh(khoa, ver, row.du_lieu);
-      co2.add(khoa);
+      co3.add(khoa);
     }
   } catch (e) {
     if (e?.code !== "42P01") console.error("[all-data] \u0111\u1ECDc g\u1ED9p m\u1EA3nh l\u1ED7i", e);
   }
-  return co2;
+  return co3;
 }
 async function manhBang(key, gia, verGoc, nguon, cot = false) {
   const khoa = khoaBang(key, gia, cot);
@@ -76845,9 +76845,9 @@ async function dungGoi(keys, gia, versions, cot = false, br = false) {
   const thieu = manhThieu(can, (k) => manhNho.get(k)?.ver);
   const vuaDoc = thieu.length >= 2 ? await docNhieuManh(thieu) : /* @__PURE__ */ new Set();
   for (const m of can) {
-    const nho5 = manhNho.get(m.khoa);
-    if (nho5 && nho5.ver === m.ver) {
-      manh.push(`${JSON.stringify(m.key)}:${(await gunzip(nho5.buf)).toString("utf8")}`);
+    const nho6 = manhNho.get(m.khoa);
+    if (nho6 && nho6.ver === m.ver) {
+      manh.push(`${JSON.stringify(m.key)}:${(await gunzip(nho6.buf)).toString("utf8")}`);
       nguon.push(`${m.key}=${vuaDoc.has(m.khoa) ? "db" : "mem"}`);
       continue;
     }
@@ -76862,8 +76862,8 @@ async function dungGoi(keys, gia, versions, cot = false, br = false) {
 // src/server/lamNong.ts
 var BANG = ["production", "inventory", "material", "order", "export", "pthsp", "tkbv", "khsx", "analysis", "stock", "attendance", "yearlyPlan"];
 var viecThem = [];
-var dangKyLamNong = (ten, chay2) => {
-  viecThem.push({ ten, chay: chay2 });
+var dangKyLamNong = (ten, chay3) => {
+  viecThem.push({ ten, chay: chay3 });
 };
 var daLamCho = "";
 var dangLam = null;
@@ -77054,43 +77054,43 @@ function sqlHangMuc(cot = COT_CT, kieuApp = {}) {
 function moDoi(doi) {
   if (!doi || typeof doi !== "object") return 0;
   const ra = {};
-  let co2 = false;
+  let co3 = false;
   for (const [k, v] of Object.entries(doi)) {
     if (Array.isArray(v)) {
       ra[k] = v[0] ?? null;
-      co2 = true;
+      co3 = true;
     }
   }
-  return co2 ? ra : 0;
+  return co3 ? ra : 0;
 }
 function taoNhoCoHan(hanMs, doc2, bayGio = Date.now) {
-  let nho5 = null;
-  let dangDoc = null;
+  let nho6 = null;
+  let dangDoc2 = null;
   let luot = 0;
   const docMoi = () => {
-    if (dangDoc) return dangDoc;
+    if (dangDoc2) return dangDoc2;
     const l = luot;
     const p = doc2().then((v) => {
-      if (l === luot) nho5 = { luc: bayGio(), v };
+      if (l === luot) nho6 = { luc: bayGio(), v };
       return v;
     }).finally(() => {
-      if (dangDoc === p) dangDoc = null;
+      if (dangDoc2 === p) dangDoc2 = null;
     });
-    dangDoc = p;
+    dangDoc2 = p;
     return p;
   };
   return {
-    lay: () => nho5 && bayGio() - nho5.luc < hanMs ? Promise.resolve(nho5.v) : docMoi(),
+    lay: () => nho6 && bayGio() - nho6.luc < hanMs ? Promise.resolve(nho6.v) : docMoi(),
     docMoi,
     dat: (v) => {
       luot++;
-      dangDoc = null;
-      nho5 = { luc: bayGio(), v };
+      dangDoc2 = null;
+      nho6 = { luc: bayGio(), v };
     },
     xoa: () => {
       luot++;
-      dangDoc = null;
-      nho5 = null;
+      dangDoc2 = null;
+      nho6 = null;
     }
   };
 }
@@ -77211,7 +77211,7 @@ var phanBang = (khoa) => khoa.slice(khoa.lastIndexOf("|") + 1);
 async function layBanTruoc() {
   const [k, ver] = await Promise.all([layMocFile(), getVersions()]);
   if (!k.coBang) return null;
-  const bang = verBang2(ver.production), khoa = `${k.khoa}|${bang}`;
+  const bang2 = verBang2(ver.production), khoa = `${k.khoa}|${bang2}`;
   if (nho2?.khoa === khoa) return null;
   const x = await docSnapshotMoiNhat(KHOA_NEN);
   const giai = async (buf) => {
@@ -77226,8 +77226,8 @@ async function layBanTruoc() {
     if (body) nho2 = { khoa, kq: { khoa: k.khoa, body } };
     return null;
   }
-  if (nho2 && phanBang(nho2.khoa) === bang) return nho2.kq.body;
-  if (!x || phanBang(x.ver) !== bang) return null;
+  if (nho2 && phanBang(nho2.khoa) === bang2) return nho2.kq.body;
+  if (!x || phanBang(x.ver) !== bang2) return null;
   return giai(x.buf);
 }
 app.get("/api/cong-trinh/hang-muc", async (req, res) => {
@@ -77291,10 +77291,10 @@ function tuyenTheoThanhPhan(evts) {
   return [...m.entries()].map(([thanhPhan, tuyen]) => ({ thanhPhan, tuyen }));
 }
 function slGiaoDenDongBo(incoming, tuyen, congDoanId) {
-  const tong2 = incoming.reduce((a, e) => a + so(e.soLuong), 0);
-  if (!congDoanId) return tong2;
+  const tong3 = incoming.reduce((a, e) => a + so(e.soLuong), 0);
+  if (!congDoanId) return tong3;
   const qua = tuyen.filter((t) => t.tuyen.includes(congDoanId));
-  if (qua.length < 2) return tong2;
+  if (qua.length < 2) return tong3;
   const theoTp = new Map(qua.map((t) => [t.thanhPhan, 0]));
   let chung = 0;
   for (const e of incoming) {
@@ -77322,7 +77322,7 @@ var nhanNgoaiApp = (e) => !!(e.congDoanNguonId || e.xuongNguon);
 function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
   const own2 = suKienConHieuLuc(cuaCongDoan);
   const incoming = suKienConHieuLuc(giaoDen2).filter((e) => e.loai === "giao" || e.loai === "khai_bao_cd");
-  const co2 = /* @__PURE__ */ new Set();
+  const co3 = /* @__PURE__ */ new Set();
   const slGiaoDen = slGiaoDenDongBo(incoming, tuyen, congDoanId);
   let slNhan = 0;
   let slNhanTrongApp = 0;
@@ -77335,7 +77335,7 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
   const doanChay = [];
   const batDauChay = (e) => {
     if (dangChayTu !== null) {
-      co2.add("bat_dau_hai_lan");
+      co3.add("bat_dau_hai_lan");
     } else {
       dangChayTu = e.ts;
       doanChay.push({ start: e.ts, end: null });
@@ -77360,15 +77360,15 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
         batDauChay(e);
         break;
       case "tiep_tuc":
-        if (dangChayTu === null && !tamNgung) co2.add("tiep_tuc_khi_chua_tam_ngung");
+        if (dangChayTu === null && !tamNgung) co3.add("tiep_tuc_khi_chua_tam_ngung");
         batDauChay(e);
         break;
       case "tam_ngung":
-        if (!dungChay(e)) co2.add("tam_ngung_khi_khong_chay");
+        if (!dungChay(e)) co3.add("tam_ngung_khi_khong_chay");
         tamNgung = true;
         break;
       case "hoan_thanh":
-        if (!daBatDau) co2.add("hoan_thanh_chua_bat_dau");
+        if (!daBatDau) co3.add("hoan_thanh_chua_bat_dau");
         slHoanThanh += so(e.soLuong);
         if (slHoanThanh >= slNhan) {
           dungChay(e);
@@ -77382,9 +77382,9 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
         break;
     }
   }
-  if (slNhanTrongApp > slGiaoDen) co2.add("nhan_chua_thay_giao");
-  if (slGiao > slHoanThanh) co2.add("giao_vuot_hoan_thanh");
-  if (slHoanThanh > slNhan && slNhan > 0) co2.add("hoan_thanh_vuot_nhan");
+  if (slNhanTrongApp > slGiaoDen) co3.add("nhan_chua_thay_giao");
+  if (slGiao > slHoanThanh) co3.add("giao_vuot_hoan_thanh");
+  if (slHoanThanh > slNhan && slNhan > 0) co3.add("hoan_thanh_vuot_nhan");
   let trangThai;
   if (dangChayTu !== null) trangThai = "dang_lam";
   else if (tamNgung) trangThai = "tam_ngung";
@@ -77405,7 +77405,7 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
     dangChayTu,
     suKienCuoi,
     doanChay,
-    co: [...co2].sort()
+    co: [...co3].sort()
   };
 }
 
@@ -77636,7 +77636,7 @@ function taoNguonBanDo(deps) {
   let dangChay = null;
   let daBaoTat = false;
   let loi = null;
-  async function chay2() {
+  async function chay3() {
     const r = await deps.q(SQL_DO);
     const dauMoi = `${r.rows[0]?.n ?? 0}|${iso(r.rows[0]?.m) ?? ""}|${iso(r.rows[0]?.e) ?? ""}`;
     const now = bayGio();
@@ -77664,7 +77664,7 @@ function taoNguonBanDo(deps) {
     if (ban && bayGio() - lucDo < DO_MS) return ban;
     if (!ban && loi && bayGio() - loi.luc < DO_MS) throw loi.e;
     if (!dangChay) {
-      dangChay = chay2().then((b) => {
+      dangChay = chay3().then((b) => {
         loi = null;
         return b;
       }).catch((e) => {
@@ -78080,8 +78080,8 @@ var ngayDaDoc = /* @__PURE__ */ new Map();
 var parsePlanDate = (v) => {
   const s = String(v ?? "").trim();
   if (!s) return null;
-  const nho5 = ngayDaDoc.get(s);
-  if (nho5 !== void 0) return nho5 === null ? null : new Date(nho5);
+  const nho6 = ngayDaDoc.get(s);
+  if (nho6 !== void 0) return nho6 === null ? null : new Date(nho6);
   const d = docNgayKeHoach(s);
   if (ngayDaDoc.size > 5e4) ngayDaDoc.clear();
   ngayDaDoc.set(s, d ? d.getTime() : null);
@@ -78170,8 +78170,8 @@ var khoaTenDaDoi = () => {
 };
 var projectMatchKey = (name) => {
   const raw = typeof name === "string" ? name : String(name ?? "");
-  const nho5 = khoaCongTrinh2.get(raw);
-  if (nho5 !== void 0) return nho5;
+  const nho6 = khoaCongTrinh2.get(raw);
+  if (nho6 !== void 0) return nho6;
   const k = normProjectName(canonicalProjectName2(raw));
   if (khoaCongTrinh2.size > 2e4) khoaCongTrinh2.clear();
   khoaCongTrinh2.set(raw, k);
@@ -78944,7 +78944,7 @@ function tinhPivotProject(rows, k, metric, excludeFabrics) {
 var UNIT = 1e3;
 var OTHERS = "Kh\xE1c";
 var TOP_CUSTOMERS = 6;
-function aggregateMix(rows, dimOf, ctOf, totalTrieuOf, metric) {
+function aggregateMix(rows, dimOf, ctOf, totalTrieuOf, metric, countOf = () => 1) {
   const m = /* @__PURE__ */ new Map();
   for (const r of rows) {
     const name = dimOf(r);
@@ -78954,21 +78954,23 @@ function aggregateMix(rows, dimOf, ctOf, totalTrieuOf, metric) {
       m.set(name, e);
     }
     const ty = totalTrieuOf(r) / UNIT;
-    e.items++;
+    const so11 = countOf(r);
+    e.items += so11;
     e.totalTy += ty;
     e.cts.add(ctOf(r));
-    e.value += metric === "count" ? 1 : ty;
+    e.value += metric === "count" ? so11 : ty;
   }
   return [...m.values()].filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
 }
-function summarizeMix(rows, ctOf, totalTrieuOf) {
+function summarizeMix(rows, ctOf, totalTrieuOf, countOf = () => 1) {
   const cts = /* @__PURE__ */ new Set();
-  let total = 0;
+  let total = 0, items = 0;
   for (const r of rows) {
     cts.add(ctOf(r));
     total += totalTrieuOf(r);
+    items += countOf(r);
   }
-  return { cts: cts.size, items: rows.length, totalTy: total / UNIT };
+  return { cts: cts.size, items, totalTy: total / UNIT };
 }
 var groupTopN = (list, topN, selected = []) => {
   if (list.length <= topN) return list;
@@ -78995,7 +78997,17 @@ var orderMix = (list) => {
   }
   return [...head, ...tail];
 };
-function mixRecords(data, columns) {
+function namCuaNgay(v) {
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? NO_DATA_LABEL : String(v.getFullYear());
+  const m = /(?:^|\D)((?:19|20)\d{2})(?:\D|$)/.exec(String(v ?? ""));
+  return m ? m[1] : NO_DATA_LABEL;
+}
+function danhSachNam(records) {
+  const set2 = new Set(records.map((r) => r.nam));
+  return [...set2].sort((a, b) => a === NO_DATA_LABEL ? 1 : b === NO_DATA_LABEL ? -1 : b.localeCompare(a));
+}
+var locTheoNam = (records, nam) => nam ? records.filter((r) => r.nam === nam) : records;
+function mixRecords(data, columns, giaTri) {
   const key = (target, fallback) => findColumnKey(columns, target) || fallback;
   const kvK = key("khu_vuc_du_an", "khu_vuc_du_an");
   const khK = key("khach_hang", "khach_hang");
@@ -79003,6 +79015,7 @@ function mixRecords(data, columns) {
   const ipoK = key(TARGET_COLUMN_NAMES.TINH_TRANG_IPO, "tinh_trang_ipo");
   const totK = key(TARGET_COLUMN_NAMES.TRI_GIA_DON_HANG_TONG, "tri_gia_don_hang_tong");
   const ctK = key(TARGET_COLUMN_NAMES.CONG_TRINH, "ten_cong_trinh");
+  const namK = key("ngay_nhan_tu_pm", "ngay_nhan_tu_pm");
   const out = [];
   for (const row of data) {
     if (!String(row[ctK] ?? "").trim()) continue;
@@ -79012,7 +79025,8 @@ function mixRecords(data, columns) {
       kv: categoryValue(row[kvK]),
       kh: categoryValue(row[khK]),
       pl: categoryValue(row[plK]),
-      total: parseNumber(row[totK]),
+      total: giaTri ? giaTri(row) : parseNumber(row[totK]),
+      nam: namCuaNgay(row[namK]),
       row
     });
   }
@@ -79020,16 +79034,17 @@ function mixRecords(data, columns) {
 }
 var recCt = (r) => r.ct;
 var recTotal = (r) => r.total;
+var recSo = (r) => r.so ?? 1;
 function mixMatching(records, selection, exclude) {
   const active = ["kv", "kh", "pl"].filter((x) => x !== exclude && selection[x].length > 0).map((x) => [x, new Set(selection[x])]);
   return active.length ? records.filter((r) => active.every(([o, set2]) => set2.has(r[o]))) : records;
 }
 function mixBuild(records, selection, k, metric, topN) {
-  const list = aggregateMix(mixMatching(records, selection, k), (r) => r[k], recCt, recTotal, metric);
+  const list = aggregateMix(mixMatching(records, selection, k), (r) => r[k], recCt, recTotal, metric, recSo);
   return orderMix(topN ? groupTopN(list, topN, selection[k]) : list);
 }
 function mixSummary(records, selection) {
-  return summarizeMix(mixMatching(records, selection), recCt, recTotal);
+  return summarizeMix(mixMatching(records, selection), recCt, recTotal, recSo);
 }
 function tinhCoCauDonHang(records, selection, metric) {
   return {
@@ -79047,6 +79062,7 @@ var TUY_CHON_MAC_DINH = {
   bottleneckViewMode: "BOP"
 };
 var mixJson = (l) => l.map((d) => ({ ...d, cts: [...d.cts] }));
+var coCauJson = (c) => ({ kv: mixJson(c.kv), kh: mixJson(c.kh), pl: mixJson(c.pl), summary: c.summary });
 function tinhTongQuanSanXuat(productionData, productionColumns, applied, tuy) {
   const k = khoaSanXuat(productionColumns);
   const kLoc = { ...k, phanLoaiKey: k.phanLoaiNhomSanPhamKey };
@@ -79057,7 +79073,12 @@ function tinhTongQuanSanXuat(productionData, productionColumns, applied, tuy) {
   const funnel = locFunnel(productionData, t, kLoc);
   const crossBase = locCrossFilterBase(productionData, t, kLoc);
   const mixMetric = tuy.workshopMetric === "COUNT_HEX" ? "count" : "value";
-  const coCau = tinhCoCauDonHang(mixRecords(crossBase, productionColumns), { kv: applied.khuVucDuAn, kh: applied.khachHang, pl: applied.phanLoai }, mixMetric);
+  const mixRecs = mixRecords(crossBase, productionColumns);
+  const mixSel = { kv: applied.khuVucDuAn, kh: applied.khachHang, pl: applied.phanLoai };
+  const coCau = tinhCoCauDonHang(mixRecs, mixSel, mixMetric);
+  const nams = danhSachNam(mixRecs);
+  const theoNam = {};
+  for (const n of nams) theoNam[n] = coCauJson(tinhCoCauDonHang(locTheoNam(mixRecs, n), mixSel, mixMetric));
   return {
     soDong: productionData.length,
     luaChon: luaChonSanXuat(productionData, k),
@@ -79071,7 +79092,7 @@ function tinhTongQuanSanXuat(productionData, productionColumns, applied, tuy) {
     pivotProjectData: tinhPivotProject(filtered, k, tuy.projectMetric, tuy.excludeFabrics),
     bottleneckData: tinhBottleneck(filtered, k, tuy.bottleneckViewMode),
     topBottlenecks: tinhTopBottlenecks(filtered, k, tuy.bottleneckViewMode),
-    coCau: { kv: mixJson(coCau.kv), kh: mixJson(coCau.kh), pl: mixJson(coCau.pl), summary: coCau.summary }
+    coCau: { ...coCauJson(coCau), nams, theoNam }
   };
 }
 
@@ -79201,13 +79222,13 @@ function nenBanGhi(recs) {
     }
     return i;
   };
-  const chu = Object.fromEntries(COT_CHU.map((k) => [k, recs.map((r) => ma(String(r[k])))]));
-  const so10 = Object.fromEntries(COT_SO.map((k) => [k, recs.map((r) => r[k])]));
+  const chu2 = Object.fromEntries(COT_CHU.map((k) => [k, recs.map((r) => ma(String(r[k])))]));
+  const so11 = Object.fromEntries(COT_SO.map((k) => [k, recs.map((r) => r[k])]));
   return {
     n: recs.length,
     tu,
-    chu,
-    so: so10,
+    chu: chu2,
+    so: so11,
     open: recs.map((r) => r.open ? 1 : 0),
     qtyDone: recs.map((r) => r.qtyDone ? 1 : 0),
     planMet: recs.map((r) => r.planMet ? 1 : 0),
@@ -79733,8 +79754,8 @@ var dangKyNhanBop = (f) => {
 var nhanHex = null;
 var NHAN_HEX_MS = 36e5;
 async function nhanBopChoHex() {
-  const co2 = nhanBopHienCo();
-  if (co2) return co2;
+  const co3 = nhanBopHienCo();
+  if (co3) return co3;
   if (nhanHex && Date.now() - nhanHex.luc < NHAN_HEX_MS) return nhanHex.nhan;
   try {
     const r = await timedQuery(
@@ -80383,7 +80404,7 @@ var buildRoleFilter = (tinhTrangList, tinhTrangIpoList, params, joinCols) => {
 };
 app.get("/api/overview/summary", async (req, res) => {
   try {
-    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh));
+    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh)).sort();
     const xuongList = expandWorkshops(splitUpper(req.query.xuong));
     const tinhTrangList = splitUpper(req.query.tinhTrang).sort();
     const tinhTrangIpoList = splitUpper(req.query.tinhTrangIpo).sort();
@@ -80519,7 +80540,7 @@ app.get("/api/overview/by-group", async (req, res) => {
     const groupColRaw = groupBy === "congtrinh" ? cfg.congTrinhCol : cfg.xuongCol;
     if (!groupColRaw) return res.json([]);
     const groupCol = colBare(groupColRaw);
-    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh));
+    const congTrinhList = expandProjectNames(parseNameList(req.query.congTrinh)).sort();
     const xuongList = expandWorkshops(splitUpper(req.query.xuong));
     const tinhTrangList = splitUpper(req.query.tinhTrang).sort();
     const tinhTrangIpoList = splitUpper(req.query.tinhTrangIpo).sort();
@@ -80722,8 +80743,8 @@ var laDonCon = (p) => /ĐANG SẢN XUẤT|CẦN XỬ LÝ|TẠM/.test(p.ipo ?? ""
 var tinhTonKhoV5 = (input2) => phanTichV5(input2).kq;
 var daPhanTich = /* @__PURE__ */ new WeakMap();
 var phanTichV5 = (input2) => {
-  const co2 = daPhanTich.get(input2);
-  if (co2) return co2;
+  const co3 = daPhanTich.get(input2);
+  if (co3) return co3;
   const pt = tinhPhanTich(input2);
   daPhanTich.set(input2, pt);
   return pt;
@@ -81028,9 +81049,9 @@ var tinhPhanTich = (input2) => {
   }).sort((a, b) => b.ton - a.ton);
   const H = /* @__PURE__ */ new Map();
   for (const t of O) {
-    const co2 = t.hex ? P.has(t.hex) : false;
-    const k = co2 ? t.hex : `_${t.sap}${t.ct}`;
-    const e = H.get(k) ?? { hex: co2 ? t.hex : null, rows: [] };
+    const co3 = t.hex ? P.has(t.hex) : false;
+    const k = co3 ? t.hex : `_${t.sap}${t.ct}`;
+    const e = H.get(k) ?? { hex: co3 ? t.hex : null, rows: [] };
     e.rows.push(t);
     H.set(k, e);
   }
@@ -81585,16 +81606,16 @@ var LOAI_CHI_TIET = [
 var LoiChiTiet = class extends Error {
 };
 var ghepDocThem = (ngay3, tonNgay, nhap, xuat, don) => {
-  const so10 = (x) => Number(x) || 0;
+  const so11 = (x) => Number(x) || 0;
   const them = {};
   if (tonNgay) {
     const m = Object.fromEntries(ngay3.map((d) => [d, []]));
     for (const r of tonNgay) m[r.d]?.push(ghepDongTon(r));
     them.tonNgay = m;
   }
-  if (nhap) them.nhap = nhap.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, sl: r.sl === null ? null : so10(r.sl), tt: so10(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
-  if (xuat) them.xuat = xuat.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, tn: r.tn, ipo: r.ipo, co: r.co, sl: so10(r.sl), tt: so10(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
-  if (don) them.don = don.map((r) => ({ hex: r.hex, ct: r.ct, ten: r.ten, hm: r.hm, pm: r.pm, ipo: r.ipo, ttda: r.ttda, tn: r.tn, gtd: so10(r.gtd), nhapCap: so10(r.nhap_cap), con: so10(r.con) }));
+  if (nhap) them.nhap = nhap.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, sl: r.sl === null ? null : so11(r.sl), tt: so11(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
+  if (xuat) them.xuat = xuat.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, tn: r.tn, ipo: r.ipo, co: r.co, sl: so11(r.sl), tt: so11(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
+  if (don) them.don = don.map((r) => ({ hex: r.hex, ct: r.ct, ten: r.ten, hm: r.hm, pm: r.pm, ipo: r.ipo, ttda: r.ttda, tn: r.tn, gtd: so11(r.gtd), nhapCap: so11(r.nhap_cap), con: so11(r.con) }));
   return them;
 };
 var SO_DONG_TOI_DA = 5e3;
@@ -82107,7 +82128,8 @@ var stockHealthMoTaCache = createCache(1);
 var stockHealthDetailCache = createCache(20);
 var parseStockFilters = (req) => ({
   // Mọi cách viết của công trình được chọn (xem server/projectAlias.ts)
-  congTrinh: expandProjectNames(parseNameList(req.query.congTrinh)),
+  congTrinh: expandProjectNames(parseNameList(req.query.congTrinh)).sort(),
+  // sắp xếp => khoá cache không theo thứ tự chọn
   // Xưởng đã gộp -> mọi mã gốc (setup gộp xưởng)
   xuong: expandWorkshops(String(req.query.xuong || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean)),
   tinhTrang: String(req.query.tinhTrang || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean).sort(),
@@ -82274,6 +82296,79 @@ app.get("/api/stock/by-project", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+app.get("/api/stock/by-project-nhom", async (req, res) => {
+  try {
+    const { date: date5 } = req.query;
+    if (!date5) return res.status(400).json({ error: "Missing date" });
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date5) || !parseSafeDate(date5)) return res.status(400).json({ error: "Invalid date" });
+    const filters = parseStockFilters(req);
+    const needsJoin = hasProductionFilter(filters);
+    const rows = await cachedByVersions(stockQueryCache, `by-project-nhom3|${date5}|${JSON.stringify(filters)}`, STOCK_VERSION_KEYS, async () => {
+      const giaTri = numericColQualified("ton_kho", "s", "gia_tri");
+      const conds = ["s.date_parsed = $1", `${giaTri} <> 0`];
+      const params = [date5];
+      if (filters.congTrinh.length) {
+        params.push(filters.congTrinh);
+        conds.push(`${normNameSql("s.ten_cong_trinh")} = ANY($${params.length}::text[])`);
+      }
+      const ttCot = `NULLIF(TRIM(phan_loai_nhom_san_pham), '') AS pl, NULLIF(TRIM(khu_vuc_du_an), '') AS kv, NULLIF(TRIM(khach_hang), '') AS kh`;
+      const ctes = [];
+      let joinClause = "";
+      if (needsJoin) {
+        ctes.push(`matched_ids AS (${matchedIdsSql(productionConds(filters, params))})`);
+        joinClause = `INNER JOIN matched_ids m ON m.ma_id_sap::text = s.ma_id_sap::text`;
+      }
+      ctes.push(
+        `ton AS (SELECT s.ten_cong_trinh, s.ma_id_sap::text AS ma,
+                  CASE WHEN s.hex > 0 AND s.hex = TRUNC(s.hex) AND s.hex < 9e15 THEN s.hex::bigint END AS hex,
+                  ${giaTri} AS gia
+           FROM ton_kho s ${joinClause} WHERE ${conds.join(" AND ")})`,
+        `tt_hex AS (SELECT DISTINCT ON (hex) hex, ${ttCot}
+           FROM production_status_app WHERE hex IN (SELECT hex FROM ton WHERE hex IS NOT NULL)
+           ORDER BY hex, updated_at DESC NULLS LAST, id DESC)`,
+        `tt_sap AS (SELECT DISTINCT ON (${PSA_SAP_KEY}) ${PSA_SAP_KEY} AS ms, ${ttCot}
+           FROM production_status_app
+           WHERE ma_id_sap IS NOT NULL AND ${PSA_SAP_KEY} IN (SELECT ma FROM ton)
+             AND NULLIF(TRIM(phan_loai_nhom_san_pham), '') IS NOT NULL
+           ORDER BY ${PSA_SAP_KEY}, updated_at DESC NULLS LAST, id DESC)`,
+        `dong AS (SELECT t.ten_cong_trinh, ${normNameSql("t.ten_cong_trinh")} AS ct, t.ma, t.gia,
+                  COALESCE(th.pl, ph.phan_loai, ts.pl, ps.phan_loai) AS nhom,
+                  CASE WHEN th.hex IS NOT NULL THEN th.kv ELSE ts.kv END AS kv,
+                  CASE WHEN th.hex IS NOT NULL THEN th.kh ELSE ts.kh END AS kh
+           FROM ton t LEFT JOIN tt_hex th ON th.hex = t.hex LEFT JOIN tt_sap ts ON ts.ms = t.ma
+           -- B\u1EA3ng ph\xE2n lo\u1EA1i c\u1EE7a file TON_KHO (DEMAND theo HEX, MASTER_TON_KHO theo m\xE3 SAP) \u2014 2026-11-28_ton_kho_phan_loai.sql
+           LEFT JOIN ton_kho_phan_loai ph ON ph.loai = 'hex' AND ph.khoa = t.hex::text
+           LEFT JOIN ton_kho_phan_loai ps ON ps.loai = 'sap' AND ps.khoa = t.ma)`,
+        // Mỗi (công trình, mã) đếm 1 lần — ở nhóm của dòng giá trị lớn nhất
+        `dem AS (SELECT DISTINCT ON (ct, ma) ct, ma, nhom, kv, kh FROM dong ORDER BY ct, ma, ABS(gia) DESC, nhom, kv, kh)`
+      );
+      const q = `
+        WITH ${ctes.join(",\n")}
+        SELECT COALESCE(NULLIF(MIN(TRIM(REGEXP_REPLACE(d.ten_cong_trinh, '\\s+', ' ', 'g'))), ''), 'Ch\u01B0a x\xE1c \u0111\u1ECBnh') AS name,
+               d.nhom, d.kv, d.kh, SUM(d.gia) AS value,
+               (SELECT COUNT(*) FROM dem x WHERE x.ct = d.ct AND x.nhom IS NOT DISTINCT FROM d.nhom
+                  AND x.kv IS NOT DISTINCT FROM d.kv AND x.kh IS NOT DISTINCT FROM d.kh) AS count
+        FROM dong d
+        GROUP BY d.ct, d.nhom, d.kv, d.kh
+      `;
+      const r = await timedQuery(q, params);
+      const merged = /* @__PURE__ */ new Map();
+      for (const row of r.rows) {
+        const name = row.name === "Ch\u01B0a x\xE1c \u0111\u1ECBnh" ? row.name : canonicalProjectName(row.name);
+        const khoa = [name, row.nhom ?? "", row.kv ?? "", row.kh ?? ""].join("|");
+        const e = merged.get(khoa) ?? { name, nhom: row.nhom ?? null, kv: row.kv ?? null, kh: row.kh ?? null, count: 0, value: 0 };
+        e.count += Number(row.count);
+        e.value += Number(row.value);
+        merged.set(khoa, e);
+      }
+      return [...merged.values()].sort((a, b) => b.value - a.value);
+    }, workshopGroupsVersion());
+    res.json(rows);
+  } catch (error61) {
+    console.error("L\u1ED7i stock/by-project-nhom:", error61);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
 var parseHealthFilters = (req) => ({ ...parseStockFilters(req), tinhTrang: [] });
 var healthCoLoc = (filters) => filters.congTrinh.length > 0 || hasProductionFilter(filters);
 var thamSoHealth = (date5, filters, cuoiThang) => ({
@@ -82335,13 +82430,13 @@ app.get("/api/stock/health", async (req, res) => {
 });
 var docMoTaHealth = () => cachedByVersions(stockHealthMoTaCache, "mo-ta", ["production"], async () => {
   const c = sqlMoTaPsa(PSA_SAP_KEY, workshopGroupSql);
-  const bang = { hex: /* @__PURE__ */ new Map(), sap: /* @__PURE__ */ new Map() };
+  const bang2 = { hex: /* @__PURE__ */ new Map(), sap: /* @__PURE__ */ new Map() };
   for (const r of (await timedQuery(c.sql, c.params, { workMemMb: 32 })).rows) {
     const m = { hm: r.hm ?? null, xg: r.xg || null, nsp: r.nsp ?? null };
-    if (r.hex && !bang.hex.has(r.hex)) bang.hex.set(r.hex, m);
-    if (r.sap && !bang.sap.has(r.sap)) bang.sap.set(r.sap, m);
+    if (r.hex && !bang2.hex.has(r.hex)) bang2.hex.set(r.hex, m);
+    if (r.sap && !bang2.sap.has(r.sap)) bang2.sap.set(r.sap, m);
   }
-  return bang;
+  return bang2;
 }, workshopGroupsVersion());
 app.get("/api/stock/health/chi-tiet", async (req, res) => {
   try {
@@ -83515,13 +83610,13 @@ var docCo = (v, macDinh) => {
 var tachTimKiem = (q) => {
   const tu = q.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
   if (tu.length > SO_TU_TOI_DA) return null;
-  const so10 = /* @__PURE__ */ new Set(), chu = /* @__PURE__ */ new Set();
+  const so11 = /* @__PURE__ */ new Set(), chu2 = /* @__PURE__ */ new Set();
   for (const t of tu) {
     const m = /^0*(\d{1,15})(?:\.0+)?$/.exec(t);
-    if (m) so10.add(m[1]);
-    else chu.add(t.normalize("NFC"));
+    if (m) so11.add(m[1]);
+    else chu2.add(t.normalize("NFC"));
   }
-  return { so: [...so10].sort(), chu: [...chu].sort() };
+  return { so: [...so11].sort(), chu: [...chu2].sort() };
 };
 var docBoLoc = (q) => {
   const tu = q.tu === void 0 || q.tu === "" ? null : q.tu;
@@ -83534,12 +83629,12 @@ var docBoLoc = (q) => {
   if (!ct) return { hopLe: false, loi: "Danh s\xE1ch c\xF4ng tr\xECnh kh\xF4ng h\u1EE3p l\u1EC7" };
   if (!nhom || nhom.some((n) => n !== NHOM_TRONG_MA && !/^\d{1,5}$/.test(n))) return { hopLe: false, loi: "Danh s\xE1ch nh\xF3m kh\xF4ng h\u1EE3p l\u1EC7" };
   if (!tt || tt.some((t) => !TRANG_THAI.includes(t))) return { hopLe: false, loi: "Tr\u1EA1ng th\xE1i kh\xF4ng h\u1EE3p l\u1EC7" };
-  let so10 = [], chu = [];
+  let so11 = [], chu2 = [];
   if (q.q !== void 0 && q.q !== "") {
     if (typeof q.q !== "string" || q.q.length > 4e3) return { hopLe: false, loi: "\xD4 t\xECm qu\xE1 d\xE0i" };
     const t = tachTimKiem(q.q);
     if (!t) return { hopLe: false, loi: "\xD4 t\xECm c\xF3 qu\xE1 nhi\u1EC1u m\u1EE5c" };
-    ({ so: so10, chu } = t);
+    ({ so: so11, chu: chu2 } = t);
   }
   return {
     hopLe: true,
@@ -83549,8 +83644,8 @@ var docBoLoc = (q) => {
       ct,
       nhom,
       trangThai: tt,
-      so: so10,
-      chu,
+      so: so11,
+      chu: chu2,
       an806: docCo(q.an806, true),
       an401: docCo(q.an401, true),
       an800: docCo(q.an800, true),
@@ -83636,22 +83731,22 @@ var docGop = (r) => {
 };
 var boGia = (x) => ({ ...x, giaTriPr: null, giaTriCho: null });
 var chayMacDinh = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_MS3, workMemMb: 32 });
-var tinhTheoNhom = async (loc, homNay, capNhat, chay2 = chayMacDinh) => {
+var tinhTheoNhom = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
   const where = sqlDieuKien(loc, params);
-  const r = await chay2(
+  const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")})
      SELECT b.ma_nhom, MIN(btrim(b.nhom_vt)) AS ten, COUNT(DISTINCT b.ma) AS so_ma, GROUPING(b.ma_nhom) AS la_tong, ${SQL_GOP}
      FROM b ${where}
      GROUP BY GROUPING SETS ((b.ma_nhom), ())`,
     params
   );
-  let tong2 = null;
+  let tong3 = null;
   const nhom = [];
   for (const row of r.rows) {
     const g = docGop(row);
     if (so5(row.la_tong) === 1) {
-      tong2 = { ...g, soMa: so5(row.so_ma) };
+      tong3 = { ...g, soMa: so5(row.so_ma) };
       continue;
     }
     const ma = String(row.ma_nhom ?? NHOM_TRONG_MA);
@@ -83679,12 +83774,12 @@ var tinhTheoNhom = async (loc, homNay, capNhat, chay2 = chayMacDinh) => {
     ve7Ngay: 0,
     soMa: 0
   };
-  return { capNhat, homNay, coGia: true, nhom, tong: tong2 ?? rong };
+  return { capNhat, homNay, coGia: true, nhom, tong: tong3 ?? rong };
 };
-var tinhTheoMa = async (loc, homNay, capNhat, chay2 = chayMacDinh) => {
+var tinhTheoMa = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
   const where = sqlDieuKien(loc, params);
-  const r = await chay2(
+  const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")})
      SELECT b.ma, NULLIF(btrim(b.dvt), '') AS dvt,
             (ARRAY_AGG(b.ten_vat_tu ORDER BY b.ngay_pr DESC NULLS LAST, b.id DESC))[1] AS ten,
@@ -83736,11 +83831,11 @@ var dieuKienDong = (loc, chon, params) => {
   if (!them.length) return where;
   return where ? `${where} AND ${them.join(" AND ")}` : `WHERE ${them.join(" AND ")}`;
 };
-var tinhDong = async (loc, chon, trang, co2, homNay, capNhat, chay2 = chayMacDinh) => {
+var tinhDong = async (loc, chon, trang, co3, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
   const where = dieuKienDong(loc, chon, params);
-  params.push(co2, (trang - 1) * co2);
-  const r = await chay2(
+  params.push(co3, (trang - 1) * co3);
+  const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")})
      SELECT b.id, b.so_pr_txt, b.pr_line, to_char(b.ngay_pr, 'YYYY-MM-DD') AS ngay_pr, b.trackingno, b.ten_cong_trinh,
             b.ma, b.ten_vat_tu, b.nhom_vt, b.dvt, b.so_luong_yeu_cau, b.so_luong_da_nhan_sap, b.so_luong_con_lai,
@@ -83756,11 +83851,11 @@ var tinhDong = async (loc, chon, trang, co2, homNay, capNhat, chay2 = chayMacDin
     params
   );
   const rows = r.rows;
-  let tong2 = rows.length ? so5(rows[0].tong) : 0;
+  let tong3 = rows.length ? so5(rows[0].tong) : 0;
   if (!rows.length && trang > 1) {
     const p2 = [homNay];
-    const c = await chay2(`WITH b AS (${sqlNguon("$1::date")}) SELECT COUNT(*) AS n FROM b ${dieuKienDong(loc, chon, p2)}`, p2);
-    tong2 = so5(c.rows[0]?.n);
+    const c = await chay3(`WITH b AS (${sqlNguon("$1::date")}) SELECT COUNT(*) AS n FROM b ${dieuKienDong(loc, chon, p2)}`, p2);
+    tong3 = so5(c.rows[0]?.n);
   }
   const soHoacNull3 = (v) => {
     if (v === null || v === void 0) return null;
@@ -83800,9 +83895,9 @@ var tinhDong = async (loc, chon, trang, co2, homNay, capNhat, chay2 = chayMacDin
     codeVatLieu: chuoiHoacNull2(x.code_vat_lieu),
     itemNote: chuoiHoacNull2(x.item_note_pr)
   }));
-  return { capNhat, homNay, coGia: true, tong: tong2, trang, co: co2, dong: dong2 };
+  return { capNhat, homNay, coGia: true, tong: tong3, trang, co: co3, dong: dong2 };
 };
-var tinhTheoThang = async (loc, homNay, capNhat, chay2 = chayMacDinh) => {
+var tinhTheoThang = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
   const where = sqlDieuKien(loc, params, true);
   const khoang = (cot) => {
@@ -83819,7 +83914,7 @@ var tinhTheoThang = async (loc, homNay, capNhat, chay2 = chayMacDinh) => {
   };
   const kPr = khoang("l.ngay_pr");
   const kVe = khoang("l.ngay_thuc_te_ve");
-  const r = await chay2(
+  const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")}),
           l AS (SELECT * FROM b ${where})
      SELECT thang, SUM(pr_dong) AS pr_dong, SUM(pr_gt) AS pr_gt, SUM(ve_dong) AS ve_dong, SUM(ve_gt) AS ve_gt
@@ -83897,12 +83992,12 @@ var docBoLocTieuHao = (q) => {
   if (!xuong) return { hopLe: false, loi: "Danh s\xE1ch x\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7" };
   const mvt = q.mvt === void 0 ? "" : q.mvt;
   if (typeof mvt !== "string" || !MVT_TIEU_HAO.includes(mvt)) return { hopLe: false, loi: "Lo\u1EA1i xu\u1EA5t (mvt) kh\xF4ng h\u1EE3p l\u1EC7" };
-  let so10 = [], chu = [];
+  let so11 = [], chu2 = [];
   if (q.q !== void 0 && q.q !== "") {
     if (typeof q.q !== "string" || q.q.length > 4e3) return { hopLe: false, loi: "\xD4 t\xECm qu\xE1 d\xE0i" };
     const t = tachTimKiem(q.q);
     if (!t) return { hopLe: false, loi: "\xD4 t\xECm c\xF3 qu\xE1 nhi\u1EC1u m\u1EE5c" };
-    ({ so: so10, chu } = t);
+    ({ so: so11, chu: chu2 } = t);
   }
   return {
     hopLe: true,
@@ -83914,8 +84009,8 @@ var docBoLocTieuHao = (q) => {
       hex: hex3,
       xuong,
       mvt,
-      so: so10,
-      chu,
+      so: so11,
+      chu: chu2,
       an806: docCo(q.an806, true),
       an401: docCo(q.an401, true),
       anBtp: docCo(q.anBtp, true),
@@ -84097,9 +84192,9 @@ var SQL_TEN_NHOM = `
     WHERE NULLIF(btrim(nhom_sap), '') IS NOT NULL AND NULLIF(btrim(ten_nhom_sap), '') IS NOT NULL
   ) t
   GROUP BY ma`;
-var docTenNhom = async (chay2) => {
+var docTenNhom = async (chay3) => {
   try {
-    const r = await chay2(SQL_TEN_NHOM, []);
+    const r = await chay3(SQL_TEN_NHOM, []);
     const ra = {};
     for (const x of r.rows) if (x.ma) ra[String(x.ma)] = String(x.ten);
     return ra;
@@ -84110,8 +84205,8 @@ var docTenNhom = async (chay2) => {
 };
 var laThieuBangTH = (e) => e?.code === "42P01";
 var laThieuBangHoacCot2 = (e) => laThieuBangTH(e) || e?.code === "42703";
-var docMaxNgay = async (chay2) => {
-  const r = await chay2(
+var docMaxNgay = async (chay3) => {
+  const r = await chay3(
     // Bỏ chứng từ ghi ngày tương lai (vd 1 dòng Posting Date 30/11 trong file T11 lấy ngày 21/11) — không thì "Dữ liệu tới" sai
     `SELECT to_char(MAX(ngay), 'YYYY-MM-DD') AS d FROM ${BANG_TIEU_HAO}
       WHERE thang = (SELECT MAX(thang) FROM ${BANG_TIEU_HAO}) AND ngay <= (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`,
@@ -84119,11 +84214,11 @@ var docMaxNgay = async (chay2) => {
   );
   return chuoiHoacNull2(r.rows[0]?.d);
 };
-var docTon = async (ma, chay2) => {
+var docTon = async (ma, chay3) => {
   const ra = /* @__PURE__ */ new Map();
   if (!ma.length) return ra;
   try {
-    const r = await chay2(
+    const r = await chay3(
       `SELECT ltrim(btrim(t.ma_vat_tu), '0') AS ma, COALESCE(SUM(t.so_luong), 0) AS ton, MAX(NULLIF(upper(btrim(t.dvt)), '')) AS dvt
        FROM ton_kho_vt t
        WHERE t."date" = (SELECT MAX(x."date") FROM ton_kho_vt x) AND ltrim(btrim(t.ma_vat_tu), '0') = ANY($1::text[])
@@ -84136,8 +84231,8 @@ var docTon = async (ma, chay2) => {
   }
   return ra;
 };
-var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh, coGop = false) => {
-  const maxNgay = await docMaxNgay(chay2);
+var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay3 = chayMacDinh, coGop = false) => {
+  const maxNgay = await docMaxNgay(chay3);
   const tb3 = thangTb3(maxNgay);
   const thangMoi = maxNgay ? maxNgay.slice(0, 7) : null;
   const gop = coGop && dungDuocGop(loc, theo);
@@ -84150,7 +84245,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
   const trongKhoang = [kTu ? `b.thang >= ${kTu}` : "", kDen ? `b.thang <= ${kDen}` : ""].filter(Boolean).join(" AND ") || "TRUE";
   pThe.push(thangMoi ?? "", thangMoi ? congThang(thangMoi, -1) : "", tb3);
   const [iMoi, iTruoc, iTb3] = [pThe.length - 2, pThe.length - 1, pThe.length];
-  const pheThe = () => chay2(
+  const pheThe = () => chay3(
     `WITH m AS (SELECT b.k_ma, b.thang, SUM(b.th_gt) AS th, SUM(b.hh_gt) AS hh, SUM(b.sd) AS sd,
                        SUM(b.sd) FILTER (WHERE b.chua_ghep) AS cg
                 FROM ${nguonThe} b ${whereThe} GROUP BY 1, 2)
@@ -84168,7 +84263,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
   const pTong = [];
   const nguonTong = nguonGop(loc, gop, pTong);
   const whereTong = sqlDieuKienGop(loc, pTong);
-  const pheTong = () => chay2(
+  const pheTong = () => chay3(
     `WITH m AS (SELECT b.thang, b.k_ma, ${SQL_COT_M} FROM ${nguonTong} b ${whereTong} GROUP BY 1, 2)
      SELECT thang, 0 AS la_tong, ${SQL_O}, COUNT(k_ma) AS so_ma FROM m GROUP BY thang
      UNION ALL
@@ -84181,7 +84276,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
   const pDong = [];
   const nguonDong = nguonGop(loc, gop, pDong, theoHex, laMa);
   const whereDong = sqlDieuKienGop(loc, pDong);
-  const pheDong = () => chay2(
+  const pheDong = () => chay3(
     `WITH l AS (SELECT ${khoaSql} AS khoa, b.thang, b.k_ma, ${SQL_COT_M}, ${phuSql} AS phu, MAX(b.k_nhom) AS nhom,
                        MAX(b.ma_goc) AS ma, MAX(b.k_dvt) AS dvt${laMa ? `, ${tenMoi("b")} AS ten, MAX(b.ngay_ten) AS ngay_ten` : ""}
                 FROM ${nguonDong} b ${whereDong} GROUP BY 1, 2, 3),
@@ -84202,14 +84297,14 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
   const nguonTb3 = nguonGop(loc, gop, pTb3, theoHex);
   const whereTb3 = sqlDieuKienGop(loc, pTb3, true);
   pTb3.push(tb3);
-  const pheTb3 = () => tb3.length ? chay2(
+  const pheTb3 = () => tb3.length ? chay3(
     `SELECT ${khoaSql} AS khoa, COALESCE(SUM(b.th_gt), 0) / 3 AS gt, COALESCE(SUM(b.th_sl), 0) / 3 AS sl
      FROM ${nguonTb3} b ${whereTb3 ? `${whereTb3} AND` : "WHERE"} b.thang = ANY($${pTb3.length}::text[])
      GROUP BY 1`,
     pTb3
   ) : Promise.resolve({ rows: [] });
-  const phe262 = () => chay2(coGop ? `SELECT MIN(thang) AS t FROM ${BANG_GOP_TIEU_HAO} WHERE sd_262 > 0` : `SELECT MIN(thang) AS t FROM ${BANG_TIEU_HAO} WHERE upper(btrim(mvt::text)) = '262'`, []);
-  const pheTenNhom = async () => ({ rows: [theo === "nhom" ? await docTenNhom(chay2) : {}] });
+  const phe262 = () => chay3(coGop ? `SELECT MIN(thang) AS t FROM ${BANG_GOP_TIEU_HAO} WHERE sd_262 > 0` : `SELECT MIN(thang) AS t FROM ${BANG_TIEU_HAO} WHERE upper(btrim(mvt::text)) = '262'`, []);
+  const pheTenNhom = async () => ({ rows: [theo === "nhom" ? await docTenNhom(chay3) : {}] });
   const [rThe, rTong, rDong, rTb3, r262, rTenNhom] = await chayTungDot([pheThe, pheTong, pheDong, pheTb3, phe262, pheTenNhom]);
   const tenNhom = rTenNhom.rows[0];
   const x = rThe.rows[0] ?? {};
@@ -84227,14 +84322,14 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
     soDongChuaGhep: chuaGhep,
     ptChuaGhep: soDong > 0 ? chuaGhep / soDong * 100 : null
   };
-  const tong2 = { thang: {}, tong: { ...O_RONG }, soMa: 0 };
+  const tong3 = { thang: {}, tong: { ...O_RONG }, soMa: 0 };
   for (const r of rTong.rows) {
     if (so5(r.la_tong) === 1) {
-      tong2.tong = oTH(r);
-      tong2.soMa = so5(r.so_ma);
-    } else if (r.thang) tong2.thang[String(r.thang)] = oTH(r);
+      tong3.tong = oTH(r);
+      tong3.soMa = so5(r.so_ma);
+    } else if (r.thang) tong3.thang[String(r.thang)] = oTH(r);
   }
-  const thang2 = Object.keys(tong2.thang).sort();
+  const thang2 = Object.keys(tong3.thang).sort();
   const tb3Map = /* @__PURE__ */ new Map();
   for (const r of rTb3.rows) tb3Map.set(String(r.khoa), { gt: so5(r.gt), sl: so5(r.sl) });
   const theoKhoa = /* @__PURE__ */ new Map();
@@ -84272,7 +84367,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
     }
   }
   if (laMa) {
-    const ton = await docTon([...new Set(dong2.map((d) => d.khoa.split("|")[0]).filter((m) => m && m !== KHOA_TRONG))], chay2);
+    const ton = await docTon([...new Set(dong2.map((d) => d.khoa.split("|")[0]).filter((m) => m && m !== KHOA_TRONG))], chay3);
     for (const d of dong2) {
       const t = ton.get(d.khoa.split("|")[0]);
       d.ton = t ? t.ton : null;
@@ -84295,7 +84390,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay2 = chayMacDinh,
     dong: dong2,
     catBot: soKhoa > dong2.length,
     soKhoa,
-    tong: tong2,
+    tong: tong3,
     the
   };
 };
@@ -84322,12 +84417,12 @@ var docThamSoChiTietTH = (q) => {
     dvt = q.dvt === KHOA_TRONG ? "" : q.dvt.trim().toUpperCase();
   }
   const trang = q.trang === void 0 || q.trang === "" ? 1 : Number(q.trang);
-  const co2 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
+  const co3 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
   if (!Number.isInteger(trang) || trang < 1 || trang > 1e5) return null;
-  if (!Number.isInteger(co2) || co2 < 1 || co2 > TRANG_TOI_DA) return null;
-  return { ma, dvt, trang, co: co2 };
+  if (!Number.isInteger(co3) || co3 < 1 || co3 > TRANG_TOI_DA) return null;
+  return { ma, dvt, trang, co: co3 };
 };
-var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay2 = chayMacDinh) => {
+var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [];
   let where = sqlDieuKienTieuHao(loc, params);
   const them = [];
@@ -84344,7 +84439,7 @@ var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay2 = chayMacDinh) =>
   }
   if (them.length) where = where ? `${where} AND ${them.join(" AND ")}` : `WHERE ${them.join(" AND ")}`;
   params.push(t.co, (t.trang - 1) * t.co);
-  const r = await chay2(
+  const r = await chay3(
     `WITH b AS (${sqlNguonTieuHao()})
      SELECT b.nam, b.so_ct::text AS so_ct, b.dong, to_char(b.ngay, 'YYYY-MM-DD') AS ngay, b.thang, b.k_mvt AS mvt,
             btrim(b.ma_vat_tu::text) AS ma, b.ten_vat_tu, b.k_nhom, b.dvt, -b.so_luong AS sl, -b.gia_tri AS gia_tri,
@@ -84357,10 +84452,10 @@ var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay2 = chayMacDinh) =>
     params
   );
   const rows = r.rows;
-  let tong2 = rows.length ? so5(rows[0].tong) : 0;
+  let tong3 = rows.length ? so5(rows[0].tong) : 0;
   if (!rows.length && t.trang > 1) {
-    const c = await chay2(`WITH b AS (${sqlNguonTieuHao()}) SELECT COUNT(*) AS n FROM b ${where}`, params.slice(0, -2));
-    tong2 = so5(c.rows[0]?.n);
+    const c = await chay3(`WITH b AS (${sqlNguonTieuHao()}) SELECT COUNT(*) AS n FROM b ${where}`, params.slice(0, -2));
+    tong3 = so5(c.rows[0]?.n);
   }
   const dong2 = rows.map((x) => ({
     nam: soHoacNullTH(x.nam),
@@ -84388,15 +84483,15 @@ var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay2 = chayMacDinh) =>
     nguonNhom: chuoiHoacNull2(x.nguon_nhom),
     nguonFile: chuoiHoacNull2(x.nguon_file)
   }));
-  return { chuaCo: false, capNhat, homNay, coGia: true, tong: tong2, trang: t.trang, co: t.co, dong: dong2 };
+  return { chuaCo: false, capNhat, homNay, coGia: true, tong: tong3, trang: t.trang, co: t.co, dong: dong2 };
 };
-var tinhTieuHaoNhom = async (ct, chay2 = chayMacDinh, coGop = false) => {
-  const tb3 = thangTb3(await docMaxNgay(chay2));
+var tinhTieuHaoNhom = async (ct, chay3 = chayMacDinh, coGop = false) => {
+  const tb3 = thangTb3(await docMaxNgay(chay3));
   const gt = /* @__PURE__ */ new Map();
   if (!tb3.length) return { thangTb3: tb3, gt };
   const params = [tb3];
   const dkCt = ct.length ? (params.push(ct.map((c) => c.toUpperCase())), `AND b.k_ct = ANY($2::text[])`) : "";
-  const r = await chay2(
+  const r = await chay3(
     `SELECT b.k_nhom, COALESCE(SUM(b.th_gt), 0) / 3 AS gt FROM ${nguonGop(null, coGop, params)} b
      WHERE b.thang = ANY($1::text[]) AND b.k_nhom NOT IN ('BTP','TP') ${dkCt} GROUP BY 1`,
     params
@@ -84404,8 +84499,8 @@ var tinhTieuHaoNhom = async (ct, chay2 = chayMacDinh, coGop = false) => {
   for (const x of r.rows) gt.set(String(x.k_nhom), so5(x.gt));
   return { thangTb3: tb3, gt };
 };
-var tinhTieuHaoMa = async (ma, ct, chay2 = chayMacDinh, coGop = false) => {
-  const tb3 = thangTb3(await docMaxNgay(chay2));
+var tinhTieuHaoMa = async (ma, ct, chay3 = chayMacDinh, coGop = false) => {
+  const tb3 = thangTb3(await docMaxNgay(chay3));
   const ra = /* @__PURE__ */ new Map();
   const ds2 = [...new Set(ma.map((m) => m.replace(/^0+(?=\d)/, "")).filter(Boolean))];
   if (!ds2.length) return { thangTb3: tb3, ma: ra };
@@ -84413,14 +84508,14 @@ var tinhTieuHaoMa = async (ma, ct, chay2 = chayMacDinh, coGop = false) => {
     tb3.length ? (() => {
       const params = [tb3, ds2];
       const dkCt = ct.length ? (params.push(ct.map((c) => c.toUpperCase())), `AND b.k_ct = ANY($3::text[])`) : "";
-      return chay2(
+      return chay3(
         `SELECT b.k_ma, COALESCE(SUM(b.th_gt), 0) / 3 AS gt, COALESCE(SUM(b.th_sl), 0) / 3 AS sl,
                 MAX(b.k_dvt) AS dvt, COUNT(DISTINCT b.k_dvt) AS so_dvt
          FROM ${nguonGop(null, coGop, params)} b WHERE b.thang = ANY($1::text[]) AND b.k_ma = ANY($2::text[]) ${dkCt} GROUP BY 1`,
         params
       );
     })() : Promise.resolve({ rows: [] }),
-    docTon(ds2, chay2)
+    docTon(ds2, chay3)
   ]);
   const tieuHao = /* @__PURE__ */ new Map();
   for (const x of r.rows) tieuHao.set(String(x.k_ma), x);
@@ -84512,13 +84607,13 @@ var dangKy = (duong, xuLy) => {
 };
 var ganTieuHaoNhom = (x, th) => {
   if (!th) return { ...x, tieuHao: null };
-  let tong2 = 0;
+  let tong3 = 0;
   const nhom = x.nhom.map((n) => {
     const v = th.gt.get(n.ma) ?? 0;
-    tong2 += v;
+    tong3 += v;
     return { ...n, tieuHaoTb3: v };
   });
-  return { ...x, nhom, tong: { ...x.tong, tieuHaoTb3: tong2 }, tieuHao: { thangTb3: th.thangTb3 } };
+  return { ...x, nhom, tong: { ...x.tong, tieuHaoTb3: tong3 }, tieuHao: { thangTb3: th.thangTb3 } };
 };
 var ganTieuHaoMa = (x, th) => {
   if (!th) return { ...x, tieuHao: null };
@@ -84608,10 +84703,10 @@ var docThamSoDong = (q) => {
     loai = q.loai;
   }
   const trang = q.trang === void 0 || q.trang === "" ? 1 : Number(q.trang);
-  const co2 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
+  const co3 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
   if (!Number.isInteger(trang) || trang < 1 || trang > 1e5) return null;
-  if (!Number.isInteger(co2) || co2 < 1 || co2 > TRANG_TOI_DA) return null;
-  return { ma, dvt, loai, trang, co: co2 };
+  if (!Number.isInteger(co3) || co3 < 1 || co3 > TRANG_TOI_DA) return null;
+  return { ma, dvt, loai, trang, co: co3 };
 };
 var CO_CACHE_TOI_DA = 500;
 dangKy("dong", async (req, loc, homNay, coGia) => {
@@ -84703,6 +84798,492 @@ dangKyTH("chi-tiet", async (req, loc, homNay, coGia, pb) => {
   );
   if (coGia) return { ...tho, homNay };
   return { ...tho, homNay, coGia: false, dong: tho.dong.map((d) => ({ ...d, giaTri: null })) };
+});
+
+// src/server/doiChieuMb51.ts
+var SAI_SO_0 = 1e-6;
+var dungSai = (a, b) => Math.max(0.01, 1e-6 * Math.max(Math.abs(a), Math.abs(b)));
+var laThang2 = (v) => typeof v === "string" && /^20\d{2}-(0[1-9]|1[0-2])$/.test(v);
+var khoangThang = (t) => {
+  const y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7));
+  return [`${t}-01`, m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`];
+};
+var KET_QUA = ["khop", "lechThang", "boPhan", "choSap", "appNhieu", "sapNhieu", "chiSap", "daHuy", "khacDvt", "khongLenh"];
+var khongDau = (v) => {
+  const s = String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "D").replace(/\s+/g, "").toUpperCase();
+  return s === "PC" ? "PCS" : s;
+};
+var cungDvt = (sap, app2) => sap === app2 || sap.length >= 3 && app2.startsWith(sap);
+var khacDonVi = (dvtSap, dvtApp) => {
+  const sap = dvtSap.map(khongDau).filter(Boolean);
+  return dvtApp.map(khongDau).some((a) => !!a && sap.some((s) => !cungDvt(s, a)));
+};
+var co2 = (v) => Math.abs(v) > SAI_SO_0;
+var gon2 = (v) => Math.round(v * 1e6) / 1e6;
+var bang = (a, b) => gon2(Math.abs(a - b)) <= dungSai(a, b);
+var tyLeKhop = (sap, app2) => app2 <= SAI_SO_0 ? 0 : Math.max(0, Math.min(1, sap / app2));
+var buSau = (sap, app2, sapSau) => {
+  if (sapSau <= SAI_SO_0 || app2 <= sap || bang(sap, app2)) return 0;
+  return bang(sap + sapSau, app2) ? sapSau : gon2(Math.min(sapSau, app2 - sap));
+};
+var phanLoai = (o, lk) => {
+  const app2 = gon2(o.app - o.appSau), huy = gon2(o.huy - o.huySau), tt = o.tt - o.ttSau;
+  const bu = buSau(gon2(o.sap - o.sapSau), app2, o.sapSau), sap = gon2(o.sap - o.sapSau + bu), sapSau = gon2(o.sapSau - bu);
+  const coSau = co2(sapSau) || co2(o.appSau) || co2(o.ttSau);
+  const choApp = co2(sapSau) && !co2(o.appSau) && !co2(o.ttSau) ? "choApp" : null;
+  const ra = (ketQua, khop2, cho, phu2 = ketQua === "choSap" ? choApp : null) => ({ ketQua, phu: phu2, bu, ttKhop: khop2, ttCho: cho + o.ttSau, ttKiem: tt - khop2 - cho });
+  if (!co2(sap) && !co2(app2) && !co2(tt) && coSau) return ra("choSap", 0, 0);
+  if (khacDonVi(o.dvtSap, o.dvtApp)) return ra("khacDvt", 0, 0);
+  if (bang(sap, app2)) {
+    if (!co2(sap) && !co2(app2)) return coSau ? ra("choSap", 0, tt) : co2(tt) ? ra("boPhan", 0, tt) : ra("khop", 0, 0);
+    return ra(coSau ? "choSap" : "khop", tt, 0);
+  }
+  if (lk && !lk.khacDvt && bang(lk.sap, lk.app)) return ra("lechThang", tt, 0);
+  const huyDu = o.appLk > SAI_SO_0 && (-sap >= o.appLk || bang(-sap, o.appLk));
+  if (huy < -SAI_SO_0 && sap <= SAI_SO_0 && sap < app2 && (app2 > SAI_SO_0 || huyDu)) return ra("daHuy", 0, 0);
+  const khop = tt * tyLeKhop(sap, app2);
+  if (sap > app2 && o.sapNgayDo > SAI_SO_0 && sap - app2 <= o.sapNgayDo + dungSai(sap, app2)) {
+    const k = app2 > SAI_SO_0 ? tt : 0;
+    return ra("choSap", k, tt - k, "choApp");
+  }
+  if (o.soDong === 0) return ra("chiSap", khop, 0);
+  if (app2 > sap) {
+    const doNgay = o.appNgayDo > SAI_SO_0 && app2 - sap <= o.appNgayDo + dungSai(sap, app2);
+    return doNgay ? ra("choSap", khop, tt - khop) : ra("appNhieu", khop, 0, co2(sap) || co2(huy) ? null : "sapChuaNhap");
+  }
+  return ra("sapNhieu", khop, 0);
+};
+var mocThang = (f, ngayApp) => {
+  const sau = khoangThang(f.thang)[1];
+  const lui = (n) => new Date(Date.parse(`${sau}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
+  const tron2 = f.ngayChot >= sau && f.ngayCuoi >= lui(3);
+  const sap = tron2 ? lui(1) : f.ngayCuoi < f.ngayChot ? f.ngayCuoi : f.ngayChot;
+  return { thang: f.thang, den: ngayApp < sap ? ngayApp : sap, dangDo: !tron2 && ngayApp >= sap, appDo: ngayApp <= sap };
+};
+var LENH = `CASE WHEN n.lenh_san_xuat > 0 THEN n.lenh_san_xuat::bigint::text ELSE '' END`;
+var sqlMaTran = (coGia) => `
+WITH c AS (SELECT * FROM unnest($1::text[], $2::date[]) AS c(thang, den)
+), a AS (
+  SELECT c.thang, ${LENH} AS lenh, n.date_parsed > c.den AS sau, n.date_parsed = c.den AS dung,
+         COALESCE(n.so_luong_nhap_kho, 0) AS sl, COALESCE(n.thanh_tien_nhap_kho, 0) AS tt, NULLIF(btrim(n.dvt), '') AS dvt
+  FROM nhap_kho n JOIN c ON c.thang = to_char(n.date_parsed, 'YYYY-MM')
+  WHERE n.date_parsed >= $3::date AND n.date_parsed < $4::date
+), ag AS (
+  SELECT a.thang, a.lenh, SUM(a.sl) AS app, SUM(a.sl) FILTER (WHERE a.sau) AS app_sau, SUM(a.sl) FILTER (WHERE a.dung) AS app_dung,
+         SUM(a.tt) AS tt, SUM(a.tt) FILTER (WHERE a.sau) AS tt_sau, COUNT(*)::int AS so_dong,
+         array_agg(DISTINCT a.dvt) FILTER (WHERE a.dvt IS NOT NULL AND a.sl <> 0) AS dvt_app
+  FROM a GROUP BY a.thang, a.lenh
+), sg AS (
+  SELECT c.thang, c.den, m.lenh, SUM(m.so_luong) AS sap, SUM(m.so_luong) FILTER (WHERE m.ngay > c.den) AS sap_sau, COUNT(*)::int AS so_ct,
+         SUM(m.so_luong) FILTER (WHERE m.ngay = c.den) AS sap_dung,
+         SUM(m.so_luong) FILTER (WHERE m.mvt = '102') AS huy, SUM(m.so_luong) FILTER (WHERE m.mvt = '102' AND m.ngay > c.den) AS huy_sau,
+${coGia ? `         SUM(m.gia_tri) AS gt, SUM(m.gia_tri) FILTER (WHERE m.ngay > c.den) AS gt_sau,
+         SUM(m.gia_tri) FILTER (WHERE m.mvt = '102' AND m.ngay <= c.den) AS gt_huy, bool_or(m.gia_tri IS NULL) AS gt_trong,
+` : ""}         array_agg(DISTINCT m.dvt) FILTER (WHERE m.dvt IS NOT NULL) AS dvt_sap
+  FROM nhap_kho_mb51 m JOIN c ON c.thang = m.thang GROUP BY c.thang, c.den, m.lenh
+), hl AS (
+  SELECT sg.thang, sg.lenh, SUM(n.so_luong_nhap_kho) AS app_lk
+  FROM sg JOIN nhap_kho n ON n.lenh_san_xuat = sg.lenh::double precision AND n.date_parsed <= sg.den
+  WHERE sg.huy < 0 GROUP BY sg.thang, sg.lenh
+)
+SELECT COALESCE(ag.thang, sg.thang) AS thang, COALESCE(ag.lenh, sg.lenh) AS lenh, ag.app, ag.app_sau, ag.app_dung, ag.tt, ag.tt_sau,
+       ag.so_dong, ag.dvt_app, sg.sap, sg.sap_sau, sg.sap_dung, sg.huy, sg.huy_sau, sg.so_ct, sg.dvt_sap, hl.app_lk${coGia ? ", sg.gt, sg.gt_sau, sg.gt_huy, sg.gt_trong" : ""}
+FROM ag FULL JOIN sg ON sg.thang = ag.thang AND sg.lenh = ag.lenh
+LEFT JOIN hl ON hl.thang = sg.thang AND hl.lenh = sg.lenh`;
+var COT_APP = `
+       array_agg(DISTINCT x.hex) FILTER (WHERE x.hex IS NOT NULL) AS hex, array_agg(DISTINCT x.ct) FILTER (WHERE x.ct IS NOT NULL) AS ct,
+       array_agg(DISTINCT x.xuong) FILTER (WHERE x.xuong IS NOT NULL) AS xuong, array_agg(DISTINCT x.dvt) FILTER (WHERE x.dvt IS NOT NULL) AS dvt,
+       array_agg(DISTINCT x.id_sap) FILTER (WHERE x.id_sap IS NOT NULL) AS id_sap,
+       (array_agg(x.ten_ct ORDER BY x.ngay DESC, x.id DESC) FILTER (WHERE x.ten_ct IS NOT NULL))[1] AS ten_ct,
+       (array_agg(x.ten ORDER BY x.ngay DESC, x.id DESC) FILTER (WHERE x.ten IS NOT NULL))[1] AS ten`;
+var DONG_APP = `n.id, n.date_parsed AS ngay, NULLIF(NULLIF(btrim(n.id_sap), ''), '0') AS id_sap,
+         CASE WHEN n.hex <> 0 THEN n.hex::bigint::text END AS hex, NULLIF(btrim(n.ma_cong_trinh), '') AS ct, NULLIF(btrim(n.xuong_chinh), '') AS xuong,
+         NULLIF(btrim(n.dvt), '') AS dvt, NULLIF(btrim(n.ten_cong_trinh), '') AS ten_ct, NULLIF(btrim(n.ten_hang_muc), '') AS ten,
+         COALESCE(n.so_luong_nhap_kho, 0) AS sl, COALESCE(n.thanh_tien_nhap_kho, 0) AS tt`;
+var SQL_APP_THANG = `
+SELECT x.khoa, ${COT_APP}, SUM(x.sl) AS sl, SUM(x.tt) AS tt, MAX(x.ngay)::text AS ngay,
+       array_agg(EXTRACT(DAY FROM x.ngay)::int) AS nd, array_agg(x.tt::double precision) AS nt
+FROM (
+  SELECT CASE WHEN n.lenh_san_xuat > 0 THEN n.lenh_san_xuat::bigint::text ELSE 'd:' || n.id::text END AS khoa, ${DONG_APP}
+  FROM nhap_kho n WHERE n.date_parsed >= $1::date AND n.date_parsed < $2::date
+) x GROUP BY x.khoa`;
+var sqlSapThang = (coGia) => `
+WITH s AS (
+  SELECT m.lenh, MAX(m.ten) AS ten, array_agg(DISTINCT m.id_sap) AS id_sap, array_agg(DISTINCT m.plant) AS plant,
+         array_agg(EXTRACT(DAY FROM m.ngay)::int) AS nd, array_agg(m.mvt = '102') AS nh${coGia ? ", array_agg(m.gia_tri::double precision) AS nt" : ""}
+  FROM nhap_kho_mb51 m WHERE m.thang = $1 GROUP BY m.lenh
+), k AS (
+  SELECT s.lenh FROM s EXCEPT
+  SELECT n.lenh_san_xuat::bigint::text FROM nhap_kho n WHERE n.date_parsed >= $2::date AND n.date_parsed < $3::date AND n.lenh_san_xuat > 0
+), a AS (
+  SELECT x.lenh, ${COT_APP}
+  FROM (SELECT k.lenh, ${DONG_APP} FROM k JOIN nhap_kho n ON n.lenh_san_xuat = k.lenh::double precision) x GROUP BY x.lenh
+), ma AS MATERIALIZED (
+  SELECT DISTINCT m.id_sap FROM nhap_kho_mb51 m JOIN k ON k.lenh = m.lenh LEFT JOIN a ON a.lenh = m.lenh WHERE m.thang = $1 AND a.lenh IS NULL
+), xm AS MATERIALIZED (
+  SELECT ma.id_sap, mode() WITHIN GROUP (ORDER BY btrim(n.xuong_chinh)) AS xuong
+  FROM nhap_kho n JOIN ma ON ma.id_sap = btrim(n.id_sap) WHERE btrim(n.xuong_chinh) <> '' GROUP BY ma.id_sap
+)
+SELECT s.lenh, s.ten AS ten_sap, s.id_sap AS id_sap_sap, s.plant, s.nd, s.nh${coGia ? ", s.nt" : ""}, (SELECT MIN(xm.xuong) FROM xm WHERE xm.id_sap = ANY(s.id_sap)) AS xuong_id, a.hex, a.ct, a.xuong, a.dvt, a.ten_ct, a.ten
+FROM s LEFT JOIN a ON a.lenh = s.lenh`;
+var SQL_LENH_APP = `
+SELECT n.id::text AS id, n.date_parsed AS ngay, n.hex::bigint::text AS hex, btrim(n.ma_cong_trinh) AS ct, n.ten_hang_muc AS ten,
+       n.ten_chi_tiet, n.dvt, n.so_luong_nhap_kho AS sl, n.thanh_tien_nhap_kho AS tt, btrim(n.xuong_chinh) AS xuong, n.ghi_chu
+FROM nhap_kho n WHERE n.lenh_san_xuat = $1::double precision
+ORDER BY n.date_parsed, n.id`;
+var SQL_LENH_SAP = `
+SELECT m.nam_ct, m.so_ct, m.dong, m.ngay, m.mvt, m.mvt_ten, m.plant, m.sloc, m.dvt, m.so_luong AS sl,
+       (to_jsonb(m)->>'gia_tri')::double precision AS tt
+FROM nhap_kho_mb51 m WHERE m.lenh = $1
+ORDER BY m.ngay, m.nam_ct, m.so_ct, m.dong`;
+var so6 = (v) => {
+  const n = Number(v ?? 0);
+  return Number.isFinite(n) ? n : 0;
+};
+var chu = (v) => {
+  const s = String(v ?? "").trim();
+  return s || null;
+};
+var mang = (v) => Array.isArray(v) ? v.map((x) => String(x)) : [];
+var tong2 = (ds2, f) => gon2(ds2.reduce((t, x) => t + f(x), 0));
+var demTrong = () => Object.fromEntries(KET_QUA.map((k) => [k, 0]));
+var chuoiThang = (thang2) => {
+  const chuoi2 = [];
+  for (const t of [...thang2].sort()) {
+    const c = chuoi2.at(-1);
+    if (c && khoangThang(c.at(-1))[1] === `${t}-01`) c.push(t);
+    else chuoi2.push([t]);
+  }
+  return new Map(chuoi2.flatMap((c, i) => c.map((t) => [t, [i, c.length]])));
+};
+var dungMaTran = (moc2, rows, coGia = false) => {
+  const ds2 = [...moc2].sort((a, b) => a.thang.localeCompare(b.thang));
+  const tra = new Map(ds2.map((m) => [m.thang, m]));
+  const chuoi2 = chuoiThang(ds2.map((m) => m.thang));
+  const theoThang = new Map(ds2.map((m) => [m.thang, /* @__PURE__ */ new Map()]));
+  const tongThang = new Map(ds2.map((m) => [m.thang, { thang: m.thang, tt: 0, ttKhop: 0, ttCho: 0, ttKiem: 0, dem: demTrong(), ttSau: 0, gt: coGia ? 0 : null, gtSau: 0, gtHuy: 0 }]));
+  const cong3 = (thang2, k, n = 1) => {
+    const t = tongThang.get(thang2);
+    t.dem[k.ketQua] += n;
+    t.ttKhop += k.ttKhop;
+    t.ttCho += k.ttCho;
+    t.ttKiem += k.ttKiem;
+    t.tt += k.ttKhop + k.ttCho + k.ttKiem;
+  };
+  const nhom = /* @__PURE__ */ new Map();
+  for (const r of rows) {
+    const thang2 = String(r.thang), lenh = String(r.lenh ?? ""), m = tra.get(thang2);
+    if (!m) continue;
+    const t = tongThang.get(thang2);
+    t.ttSau += so6(r.tt_sau);
+    if (r.gt_trong === true) t.gt = null;
+    if (t.gt !== null) {
+      t.gt += so6(r.gt);
+      t.gtSau += so6(r.gt_sau);
+      t.gtHuy += so6(r.gt_huy);
+    }
+    if (!lenh) {
+      cong3(thang2, { ketQua: "khongLenh", ttKhop: 0, ttCho: 0, ttKiem: so6(r.tt) }, so6(r.so_dong));
+      continue;
+    }
+    const o = {
+      thang: thang2,
+      lenh,
+      sap: gon2(so6(r.sap)),
+      sapSau: gon2(so6(r.sap_sau)),
+      huy: gon2(so6(r.huy)),
+      huySau: gon2(so6(r.huy_sau)),
+      app: gon2(so6(r.app)),
+      appSau: gon2(so6(r.app_sau)),
+      appNgayDo: m.dangDo ? gon2(so6(r.app_dung)) : 0,
+      sapNgayDo: m.appDo ? gon2(so6(r.sap_dung)) : 0,
+      appLk: gon2(so6(r.app_lk)),
+      tt: so6(r.tt),
+      ttSau: so6(r.tt_sau),
+      gt: so6(r.gt),
+      gtSau: so6(r.gt_sau),
+      gtHuy: so6(r.gt_huy),
+      dvtSap: mang(r.dvt_sap),
+      dvtApp: mang(r.dvt_app),
+      soDong: so6(r.so_dong),
+      soCt: so6(r.so_ct)
+    };
+    const khoa = `${chuoi2.get(thang2)[0]}|${lenh}`, l = nhom.get(khoa);
+    if (l) l.push(o);
+    else nhom.set(khoa, [o]);
+  }
+  for (const l of nhom.values()) {
+    const sapLk = tong2(l, (o) => o.sap - o.sapSau), appLk = tong2(l, (o) => o.app - o.appSau);
+    const lk = chuoi2.get(l[0].thang)[1] < 2 ? null : {
+      sap: gon2(sapLk + buSau(sapLk, appLk, tong2(l, (o) => o.sapSau))),
+      app: appLk,
+      khacDvt: khacDonVi(l.flatMap((o) => o.dvtSap), l.flatMap((o) => o.dvtApp))
+    };
+    for (const o of l) {
+      const k = phanLoai(o, lk);
+      theoThang.get(o.thang).set(o.lenh, { ...o, ...k });
+      cong3(o.thang, k);
+    }
+  }
+  for (const t of tongThang.values()) if (t.gt === null) {
+    t.gtSau = 0;
+    t.gtHuy = 0;
+  }
+  return { cacThang: ds2.map((m) => tongThang.get(m.thang)), theoThang };
+};
+var dungDongThang = (lenh, app2, sap, gopXuong = (x) => x, coGt = false, den = "9999-12-31") => {
+  const ttSap = new Map(sap.map((r) => [String(r.lenh), r])), ttApp = new Map(app2.map((r) => [String(r.khoa), r]));
+  const chung = (r) => ({
+    hex: mang(r?.hex),
+    ct: mang(r?.ct),
+    tenCt: chu(r?.ten_ct),
+    xuong: [...new Set(mang(r?.xuong).map(gopXuong))].sort()
+  });
+  const ra = [];
+  for (const o of lenh.values()) {
+    const a = ttApp.get(o.lenh), s = ttSap.get(o.lenh), idSap = mang(s?.id_sap_sap), c = chung(a ?? s);
+    if (!a && !c.xuong.length) {
+      const x = chu(s?.xuong_id);
+      c.xuong = x ? [gopXuong(x)] : mang(s?.plant).map((p) => `Plant ${p}`);
+    }
+    ra.push({
+      khoa: o.lenh,
+      lenh: o.lenh,
+      idSap: idSap.length ? idSap : mang(a?.id_sap),
+      ...c,
+      ten: chu(a?.ten) ?? chu(s?.ten) ?? chu(s?.ten_sap),
+      dvt: (o.dvtSap.length ? o.dvtSap : mang(a?.dvt)).join(", ") || null,
+      dvtApp: o.dvtApp,
+      sap101: gon2(o.sap - o.huy),
+      sap102: o.huy,
+      sap: o.sap,
+      app: o.app,
+      chenh: o.ketQua === "khacDvt" ? null : gon2(o.app - o.appSau - o.sap + o.sapSau - o.bu),
+      sapSau: gon2(o.sapSau - o.bu),
+      appSau: o.appSau,
+      tt: o.tt,
+      soDong: o.soDong,
+      soCt: o.soCt,
+      ketQua: o.ketQua,
+      phu: o.phu,
+      ttKhop: o.ttKhop,
+      ttCho: o.ttCho,
+      ttKiem: o.ttKiem,
+      ttSau: o.ttSau,
+      ttSap: coGt ? o.gt - o.gtSau : null,
+      ttSap102: coGt ? o.gtHuy : null,
+      ttSapSau: coGt ? o.gtSau : null
+    });
+  }
+  for (const r of app2) {
+    const khoa = String(r.khoa);
+    if (!khoa.startsWith("d:")) continue;
+    const tt = so6(r.tt);
+    ra.push({
+      khoa,
+      lenh: null,
+      idSap: mang(r.id_sap),
+      ...chung(r),
+      ten: chu(r.ten),
+      dvt: mang(r.dvt).join(", ") || null,
+      dvtApp: mang(r.dvt),
+      sap101: 0,
+      sap102: 0,
+      sap: 0,
+      app: gon2(so6(r.sl)),
+      chenh: null,
+      sapSau: 0,
+      appSau: 0,
+      tt,
+      soDong: 1,
+      soCt: 0,
+      ketQua: "khongLenh",
+      phu: null,
+      ttKhop: 0,
+      ttCho: 0,
+      ttKiem: tt,
+      ttSau: String(r.ngay ?? "") > den ? tt : 0,
+      ttSap: coGt ? 0 : null,
+      ttSap102: coGt ? 0 : null,
+      ttSapSau: coGt ? 0 : null
+    });
+  }
+  return ra;
+};
+var dungNgay = (app2, sap, coGt = false) => {
+  const m = /* @__PURE__ */ new Map();
+  const o = (khoa, ngay3) => {
+    const l = m.get(khoa) ?? /* @__PURE__ */ new Map(), n = so6(ngay3), v = l.get(n) ?? [0, 0, 0];
+    m.set(khoa, l.set(n, v));
+    return v;
+  };
+  const ds2 = (v) => Array.isArray(v) ? v : [];
+  for (const r of app2) ds2(r.nd).forEach((n, i) => {
+    o(String(r.khoa), n)[0] += so6(ds2(r.nt)[i]);
+  });
+  for (const r of sap) {
+    ds2(r.nd).forEach((n, i) => {
+      const v = o(String(r.lenh), n), t = coGt ? so6(ds2(r.nt)[i]) : 0;
+      v[1] += t;
+      if (ds2(r.nh)[i] === true) v[2] += t;
+    });
+  }
+  return Object.fromEntries([...m].map(([khoa, l]) => [khoa, [...l].sort((a, b) => a[0] - b[0]).map(([n, v]) => {
+    const muc = [n, ...v.map((x) => gon2(x) || 0)];
+    while (muc.length > 1 && muc.at(-1) === 0) muc.pop();
+    return muc;
+  })]));
+};
+var tinhMaTran = async (moc2, chay3, coGia = false) => {
+  const t = moc2.map((m) => m.thang).sort();
+  const p = [moc2.map((m) => m.thang), moc2.map((m) => m.den), khoangThang(t[0])[0], khoangThang(t.at(-1))[1]];
+  return dungMaTran(moc2, (await chay3(sqlMaTran(coGia), p)).rows, coGia);
+};
+var taiDongThang = async (thang2, chay3, coGia = false) => {
+  const k = khoangThang(thang2);
+  const app2 = (await chay3(SQL_APP_THANG, k)).rows;
+  return { app: app2, sap: (await chay3(sqlSapThang(coGia), [thang2, ...k])).rows };
+};
+
+// src/routes/nhapKhoSap.ts
+var QUYEN = "inventory";
+var LOI_QUYEN3 = { error: "B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem d\u1EEF li\u1EC7u Nh\u1EADp kho" };
+var TIMEOUT_MS4 = 15e3;
+var chay = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_MS4, workMemMb: 32, gopThamSo: true });
+var laThieuBang3 = (e) => e?.code === "42P01";
+var luc = (v) => {
+  if (v === null || v === void 0) return null;
+  const d = v instanceof Date ? v : new Date(String(v));
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+};
+var ngayChu = (v) => String(v ?? "").slice(0, 10);
+var TTL_MS = 3e4;
+var nho3 = null;
+var dangDoc = null;
+var docPhienBan3 = async () => {
+  if (nho3 && Date.now() - nho3.at < hanPhienBan(TTL_MS)) return nho3.pb;
+  dangDoc ??= (async () => {
+    try {
+      let pb = null;
+      try {
+        const r = await timedQuery(
+          `SELECT m.thang, MAX(m.ngay)::text AS ngay_cuoi, MAX(m.chot_luc) AS chot,
+                  (SELECT MAX(last_updated) FROM table_versions WHERE table_name = 'nhap_kho_mb51') AS tv,
+                  (SELECT MAX(last_updated) FROM table_versions WHERE table_name = 'nhap_kho') AS app,
+                  (SELECT MAX(date_parsed)::text FROM nhap_kho) AS ngay_app,
+                  EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = 'nhap_kho_mb51'::regclass AND attname = 'gia_tri' AND NOT attisdropped) AS co_gia
+           FROM nhap_kho_mb51 m GROUP BY m.thang ORDER BY m.thang DESC`
+        );
+        const ds2 = r.rows;
+        if (ds2.length) {
+          pb = {
+            tv: luc(ds2[0].tv) ?? "",
+            capNhatApp: luc(ds2[0].app),
+            ngayApp: ngayChu(ds2[0].ngay_app),
+            coGia: ds2[0].co_gia === true,
+            file: ds2.map((x) => {
+              const chotLuc = luc(x.chot);
+              return { thang: String(x.thang), ngayCuoi: ngayChu(x.ngay_cuoi), chotLuc, ngayChot: vnDayKey(chotLuc ? new Date(chotLuc) : /* @__PURE__ */ new Date()) };
+            })
+          };
+        }
+      } catch (e) {
+        if (!laThieuBang3(e)) throw e;
+      }
+      nho3 = pb ? { at: Date.now(), pb } : null;
+      return pb;
+    } finally {
+      dangDoc = null;
+    }
+  })();
+  return dangDoc;
+};
+var cacheMaTran = createCache(2);
+var cacheThang2 = createCache(14);
+app.get("/api/nhap-kho-sap/doi-chieu", async (req, res) => {
+  try {
+    if (!await userHasPermission(req, QUYEN)) return res.status(403).json(LOI_QUYEN3);
+    const q = req.query.thang;
+    if (q !== void 0 && q !== "" && !laThang2(q)) return res.status(400).json({ error: "Th\xE1ng kh\xF4ng h\u1EE3p l\u1EC7 (YYYY-MM)" });
+    const pb = await docPhienBan3();
+    if (!pb) return res.json({ chuaCo: true });
+    const thang2 = laThang2(q) ? q : pb.file[0].thang;
+    const f = pb.file.find((x) => x.thang === thang2);
+    if (!f) return res.json({ chuaCo: true, thang: thang2 });
+    const moc2 = pb.file.map((x) => mocThang(x, pb.ngayApp));
+    const khoaPb = `${pb.tv}|${pb.capNhatApp ?? ""}|${JSON.stringify(moc2)}|${pb.coGia ? 1 : 0}`;
+    res.json(await cachedByVersions(cacheThang2, thang2, ["inventory"], async () => {
+      const [mt, d] = await Promise.all([
+        cachedByVersions(cacheMaTran, "tatCa", ["inventory"], () => tinhMaTran(moc2, chay, pb.coGia), khoaPb, "", false),
+        taiDongThang(thang2, chay, pb.coGia)
+      ]);
+      const { den } = mocThang(f, pb.ngayApp), coGt = mt.cacThang.some((t) => t.thang === thang2 && t.gt !== null);
+      return {
+        chuaCo: false,
+        thangCo: pb.file.map((x) => x.thang),
+        thang: thang2,
+        chotLuc: f.chotLuc,
+        den,
+        capNhatApp: pb.capNhatApp,
+        // đủ mọi năm cho cột Theo năm (28/11/2026); SAP chỉ tính nhà máy, không gia công (30/11/2026)
+        cacThang: mt.cacThang.map((t) => {
+          const ngaySap = pb.file.find((x) => x.thang === t.thang)?.ngayCuoi ?? null;
+          return { ...t, ngaySap };
+        }),
+        dong: dungDongThang(mt.theoThang.get(thang2) ?? /* @__PURE__ */ new Map(), d.app, d.sap, workshopGroupOf, coGt, den),
+        ngay: dungNgay(d.app, d.sap, coGt)
+      };
+    }, `${khoaPb}|${workshopGroupsVersion()}`, "", false));
+  } catch (error61) {
+    if (laThieuBang3(error61)) {
+      nho3 = null;
+      return res.json({ chuaCo: true });
+    }
+    console.error("L\u1ED7i nhap-kho-sap/doi-chieu:", error61);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
+app.get("/api/nhap-kho-sap/lenh/:lenh", async (req, res) => {
+  try {
+    if (!await userHasPermission(req, QUYEN)) return res.status(403).json(LOI_QUYEN3);
+    const lenh = String(req.params.lenh ?? "");
+    if (!/^[1-9]\d{0,14}$/.test(lenh)) return res.status(400).json({ error: "S\u1ED1 l\u1EC7nh kh\xF4ng h\u1EE3p l\u1EC7" });
+    const [a, s] = await Promise.all([chay(SQL_LENH_APP, [lenh]), chay(SQL_LENH_SAP, [lenh])]);
+    const ngay3 = (v) => v === null ? null : ngayChu(v);
+    res.json({
+      lenh,
+      app: a.rows.map((x) => ({
+        id: x.id,
+        ngay: ngay3(x.ngay),
+        hex: x.hex,
+        ct: x.ct,
+        ten: x.ten,
+        tenChiTiet: x.ten_chi_tiet,
+        dvt: x.dvt,
+        sl: x.sl,
+        tt: x.tt,
+        xuong: x.xuong ? workshopGroupOf(String(x.xuong)) : null,
+        ghiChu: x.ghi_chu
+      })),
+      sap: s.rows.map((x) => ({
+        nam: x.nam_ct,
+        soCt: x.so_ct,
+        dong: x.dong,
+        ngay: ngay3(x.ngay),
+        mvt: x.mvt,
+        mvtTen: x.mvt_ten,
+        plant: x.plant,
+        sloc: x.sloc,
+        dvt: x.dvt,
+        sl: x.sl,
+        tt: x.tt
+      }))
+    });
+  } catch (error61) {
+    if (laThieuBang3(error61)) return res.status(404).json({ error: "Ch\u01B0a c\xF3 d\u1EEF li\u1EC7u MB51" });
+    console.error("L\u1ED7i nhap-kho-sap/lenh:", error61);
+    res.status(500).json({ error: "Internal Server Error" });
+  }
 });
 
 // src/routes/bopM2.ts
@@ -84969,13 +85550,13 @@ app.get("/api/bot-tong-hop/chi-tiet", async (req, res) => {
 // src/routes/khnkSheet.ts
 import { gzipSync as gzipSync2 } from "zlib";
 var TEN2 = "PRODUCTION STATUS";
-var nho3 = null;
+var nho4 = null;
 app.get("/api/khnk-sheet", async (_req, res) => {
   try {
     const k = await timedQuery(`SELECT nap_luc::text AS khoa FROM khnk_sheet WHERE ten = '${TEN2}'`);
     if (!k.rows.length) return res.json({ coBang: true, tieuDe: [], dong: [] });
     const khoa = String(k.rows[0].khoa);
-    if (nho3?.khoa !== khoa) {
+    if (nho4?.khoa !== khoa) {
       const r = await timedQuery(`SELECT sheet, loi, tieu_de, dong,
              to_char(mtime AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS cap_nhat,
              to_char(nap_luc AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS nap_luc
@@ -84990,9 +85571,9 @@ app.get("/api/khnk-sheet", async (_req, res) => {
         tieuDe: x.tieu_de ?? [],
         dong: x.dong ?? []
       };
-      nho3 = { khoa, gz: gzipSync2(JSON.stringify(body)) };
+      nho4 = { khoa, gz: gzipSync2(JSON.stringify(body)) };
     }
-    guiGzip(res, nho3.gz);
+    guiGzip(res, nho4.gz);
   } catch (e) {
     if (e?.code === "42P01") return res.json({ coBang: false, tieuDe: [], dong: [] });
     console.error("[khnk-sheet]", e);
@@ -85070,7 +85651,7 @@ app.get("/api/khnk-sheet/kho-dong-chuan", async (req, res) => {
   try {
     const dk = cfg.bang === "ton_kho" ? " AND date_parsed = (SELECT max(date_parsed) FROM ton_kho)" : "";
     const q = await timedQuery(`SELECT to_char(date_parsed, 'YYYY-MM-DD') AS ngay, (hex)::bigint::text AS hex, ${cfg.hm} AS hang_muc,
-                                       ten_cong_trinh AS cong_trinh, (${cfg.sl})::float8 AS so_luong, dvt, (${cfg.gt})::float8 AS gia_tri
+                                       ten_cong_trinh AS cong_trinh, (${cfg.sl})::float8 AS so_luong, dvt, (${cfg.gt})::float8 AS gia_tri, NULLIF(TRIM(ghi_chu), '') AS ghi_chu
                                   FROM ${cfg.bang} WHERE UPPER(TRIM(ma_cong_trinh)) = $1${dk}
                                  ORDER BY date_parsed DESC NULLS LAST, hex LIMIT 20001`, [ma]);
     const cat = q.rows.length > 2e4;
@@ -85092,17 +85673,32 @@ app.get("/api/khnk-sheet/kho-chenh", async (req, res) => {
     const hx = (c) => `COALESCE((${c})::bigint::text, '(kh\xF4ng HEX)')`;
     const q = await timedQuery(`
       WITH n AS (SELECT ${hx("hex")} AS hex, SUM(${numericCol("nhap_kho", "thanh_tien_nhap_kho")}) AS v, MAX(ten_hang_muc) AS hm FROM nhap_kho WHERE ${W} GROUP BY 1),
-           x AS (SELECT ${hx("hex")} AS hex, SUM(${numericCol("xuat_kho", "thanh_tien_xuat_kho")}) AS v, MAX(ten_hang_muc) AS hm FROM xuat_kho WHERE ${W} GROUP BY 1),
+           -- SL + phi\u1EBFu xu\u1EA5t: HEX c\xF3 d\xF2ng xu\u1EA5t (SL > 0) m\xE0 th\xE0nh ti\u1EC1n 0 l\xE0 \u0110\xC3 XU\u1EA4T, ch\u1EC9 thi\u1EBFu gi\xE1 \u1EDF b\u1EA3ng xu\u1EA5t kho
+           -- (ng\u01B0\u1EDDi d\xF9ng 26/11/2026 "coi l\u1EA1i" CT26-108: 4 HEX xu\u1EA5t 09/11 phi\u1EBFu AATN/26/11181, th\xE0nh ti\u1EC1n 0 => b\u1ECB coi l\xE0 ch\u01B0a xu\u1EA5t)
+           x AS (SELECT ${hx("hex")} AS hex, SUM(${numericCol("xuat_kho", "thanh_tien_xuat_kho")}) AS v, MAX(ten_hang_muc) AS hm,
+                        COUNT(*) FILTER (WHERE COALESCE(so_luong_xuat_kho_num, 0) > 0) AS sl_dong, string_agg(DISTINCT so_phieu, ', ') AS phieu
+                   FROM xuat_kho WHERE ${W} GROUP BY 1),
            m AS (SELECT max(date_parsed) AS d FROM ton_kho),
            t AS (SELECT ${hx("hex")} AS hex, SUM(gia_tri_num) AS v, MAX(ten_san_pham) AS hm FROM ton_kho, m WHERE ${W} AND date_parsed = m.d GROUP BY 1),
            k AS (SELECT hex FROM n UNION SELECT hex FROM x UNION SELECT hex FROM t)
       SELECT k.hex, COALESCE(p.hm, n.hm, x.hm, t.hm) AS hang_muc, p.ipo,
              COALESCE(n.v, 0)::float8 AS nhap, COALESCE(x.v, 0)::float8 AS xuat, COALESCE(t.v, 0)::float8 AS ton,
-             (COALESCE(n.v, 0) - COALESCE(x.v, 0) - COALESCE(t.v, 0))::float8 AS chenh, (SELECT d FROM m)::text AS ngay_ton
+             (COALESCE(n.v, 0) - COALESCE(x.v, 0) - COALESCE(t.v, 0))::float8 AS chenh, (SELECT d FROM m)::text AS ngay_ton,
+             (COALESCE(x.sl_dong, 0) > 0 AND abs(COALESCE(x.v, 0)) < 0.0005) AS xuat_khong_gia, x.phieu
         FROM k LEFT JOIN n ON n.hex = k.hex LEFT JOIN x ON x.hex = k.hex LEFT JOIN t ON t.hex = k.hex
         LEFT JOIN LATERAL (SELECT ten_hang_muc AS hm, tinh_trang_ipo AS ipo FROM production_status_app WHERE hex::text = k.hex LIMIT 1) p ON true
        ORDER BY abs(COALESCE(n.v, 0) - COALESCE(x.v, 0) - COALESCE(t.v, 0)) DESC`, [ma]);
-    res.json({ rows: q.rows.map((r) => ({ hex: r.hex, hangMuc: r.hang_muc, ipo: r.ipo, nhap: r.nhap, xuat: r.xuat, ton: r.ton, chenh: r.chenh })), ngayTon: q.rows[0]?.ngay_ton ?? null });
+    res.json({ rows: q.rows.map((r) => ({
+      hex: r.hex,
+      hangMuc: r.hang_muc,
+      ipo: r.ipo,
+      nhap: r.nhap,
+      xuat: r.xuat,
+      ton: r.ton,
+      chenh: r.chenh,
+      xuatKhongGia: r.xuat_khong_gia === true,
+      phieu: r.xuat_khong_gia ? r.phieu ?? null : null
+    })), ngayTon: q.rows[0]?.ngay_ton ?? null });
   } catch (e) {
     console.error("[khnk-sheet/kho-chenh]", e);
     res.status(500).json({ error: "Kh\xF4ng t\xEDnh \u0111\u01B0\u1EE3c ch\xEAnh nh\u1EADp / xu\u1EA5t / t\u1ED3n" });
@@ -85151,6 +85747,33 @@ app.get("/api/khnk-sheet/thong-tin", async (_req, res) => {
 // src/routes/hoSoCongTrinh.ts
 var MA = /^[A-Z]{2,3}\d{2}-[0-9A-Z]{1,12}$/;
 var HUY = `(UPPER(COALESCE(tinh_trang_ipo, '')) LIKE '%H\u1EE6Y%' OR UPPER(COALESCE(tinh_trang_ipo, '')) LIKE '%HU\u1EF6%')`;
+var TU_BAN_VE = `production_status_app p
+        LEFT JOIN (SELECT DISTINCT ON (hex) hex, tinh_trang_ipo FROM cong_trinh_hang_muc WHERE UPPER(TRIM(ma_cong_trinh)) = $1
+                    ORDER BY hex, (COALESCE(tinh_trang_ipo, '') LIKE '04%'), nguon DESC, stt) c ON c.hex = p.hex::text
+       WHERE UPPER(TRIM(p.ma_cong_trinh)) = $1 AND NOT ${HUY.replace(/tinh_trang_ipo/g, "COALESCE(NULLIF(TRIM(c.tinh_trang_ipo), ''), p.tinh_trang_ipo)")}`;
+var PR_COT = `trang_thai, so_pr, pr_line, ma_vat_tu_sap, ten_vat_tu, nhom_vt, dvt, so_luong_yeu_cau, so_luong_con_lai, so_po, nha_cung_cap,
+                         to_char(ngay_pr, 'YYYY-MM-DD') AS ngay_pr, to_char(ngay_can_vat_tu, 'YYYY-MM-DD') AS ngay_can,
+                         to_char(ngay_du_kien_giao_hang_pmh_nhap, 'YYYY-MM-DD') AS ngay_du_kien, to_char(ngay_thuc_te_ve, 'YYYY-MM-DD') AS ngay_ve,
+                         code_vat_lieu, team_pr_note, thanh_tien`;
+var PR_TOP = `SELECT ${PR_COT} FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 ORDER BY trang_thai, ngay_pr DESC NULLS LAST, so_pr, pr_line LIMIT 500`;
+var TL_DIEU_KIEN = `ma_ct = $1 AND (duong_dan = '' OR NOT la_thu_muc OR array_length(string_to_array(duong_dan, '/'), 1) <= 3)`;
+var TL_NHOM = [
+  ["concept", "01_H\u1ED2 S\u01A0 \u0110\u1EA6U V\xC0O/02_CONCEPT"],
+  ["khoi-cong", "01_H\u1ED2 S\u01A0 \u0110\u1EA6U V\xC0O/01_"],
+  ["boq", "01_H\u1ED2 S\u01A0 \u0110\u1EA6U V\xC0O/03_BOQ"],
+  ["masterplan", "02_MASTERPLAN"],
+  ["ban-ve", "04_B\u1EA2N V\u1EBC PM"],
+  ["thay-doi", "07_H\u1ED2 S\u01A0 QU\u1EA2N L\xDD S\u1EF0 THAY \u0110\u1ED4I"]
+];
+var TL_RAC = `(COALESCE(lower(substring(ten from '\\.([A-Za-z0-9]+)$')), '') IN ('bak', 'dwl', 'dwl2', 'tmp', 'log', 'lnk', 'crdownload', 'ini', 'db') OR ten LIKE '~$%')`;
+var nhoPhu = (m, khoa, vkey) => {
+  const x = m.get(khoa);
+  return x && x.vkey === vkey && Date.now() - x.luc < HS_TTL ? x.payload : void 0;
+};
+var ghiPhu = (m, khoa, vkey, payload) => {
+  m.set(khoa, { vkey, luc: Date.now(), payload });
+  if (m.size > 30) m.delete(m.keys().next().value);
+};
 var doc = (text, params) => timedQuery(text, params, { gopThamSo: true });
 var neuCoBang = async (viec) => {
   try {
@@ -85160,8 +85783,12 @@ var neuCoBang = async (viec) => {
     throw e;
   }
 };
-var so6 = (v) => v == null ? 0 : Number(v) || 0;
+var so7 = (v) => v == null ? 0 : Number(v) || 0;
 var cacheDs = createCache(1);
+var HS_TTL = 10 * 60 * 1e3;
+var hsCache = /* @__PURE__ */ new Map();
+var hsDangTinh = /* @__PURE__ */ new Map();
+var khoaHs = async () => JSON.stringify(await getRelevantVersions(["production", "material", "stock", "inventory", "export", "khsx"]));
 app.get("/api/ho-so-cong-trinh/danh-sach", async (_req, res) => {
   try {
     res.json(await cachedByVersions(cacheDs, "ds", ["production"], async () => {
@@ -85178,11 +85805,100 @@ app.get("/api/ho-so-cong-trinh/danh-sach", async (_req, res) => {
         LEFT JOIN (SELECT UPPER(TRIM(ma_cong_trinh)) AS ma, string_agg(DISTINCT TRIM(ten_pc), '|') AS pcs
                      FROM production_status_app WHERE COALESCE(TRIM(ten_pc), '') <> '' GROUP BY 1) pc ON pc.ma = x.ma
        GROUP BY x.ma ORDER BY x.ma DESC`);
-      return { ds: r.rows.map((x) => ({ ma: x.ma, ten: x.ten, pm: x.pm, pcs: x.pcs ? String(x.pcs).split("|") : [], soHex: x.so_hex, giaTri: so6(x.gia_tri), bot: x.bot })) };
+      return { ds: r.rows.map((x) => ({ ma: x.ma, ten: x.ten, pm: x.pm, pcs: x.pcs ? String(x.pcs).split("|") : [], soHex: x.so_hex, giaTri: so7(x.gia_tri), bot: x.bot })) };
     }, "", "ho-so-ct/danh-sach", false));
   } catch (e) {
     console.error("[ho-so-cong-trinh/danh-sach]", e);
     res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c danh s\xE1ch c\xF4ng tr\xECnh" });
+  }
+});
+app.get("/api/ho-so-cong-trinh/:ma/ban-ve", async (req, res) => {
+  const ma = String(req.params.ma ?? "").trim().toUpperCase();
+  if (!MA.test(ma)) {
+    res.status(400).json({ error: "Sai m\xE3 c\xF4ng tr\xECnh (vd CT26-116)" });
+    return;
+  }
+  try {
+    const [r, ml] = await Promise.all([
+      doc(`SELECT p.hex::text AS hex, ten_hang_muc AS ten, COALESCE(NULLIF(TRIM(tinh_trang_trien_khai_ban_ve), ''), '(tr\u1ED1ng)') AS tt,
+             to_char(ngay_trien_khai_ban_ve, 'YYYY-MM-DD') AS ngay, NULLIF(TRIM(nguoi_trien_khai_ban_ve), '') AS nguoi, COALESCE(NULLIF(TRIM(c.tinh_trang_ipo), ''), p.tinh_trang_ipo) AS ipo,
+             NULLIF(TRIM(xuong_chinh), '') AS xuong, NULLIF(TRIM(bop), '') AS bop, COALESCE(tri_gia_don_hang_tong, 0)::float8 AS tri_gia
+        FROM ${TU_BAN_VE}
+       ORDER BY tri_gia_don_hang_tong DESC NULLS LAST`, [ma]),
+      neuCoBang(() => doc(`SELECT drive_id AS "driveId", trang, hex, ma_mon AS ma FROM ban_ve_muc_luc WHERE ma_ct = $1 AND trang > 0 ORDER BY drive_id, trang`, [ma]))
+    ]);
+    res.json({ rows: r.rows, mucLuc: ml ? ml.rows : null });
+  } catch (e) {
+    console.error("[ho-so-cong-trinh/ban-ve]", e);
+    res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c danh s\xE1ch b\u1EA3n v\u1EBD" });
+  }
+});
+var prCache = /* @__PURE__ */ new Map();
+app.get("/api/ho-so-cong-trinh/:ma/pr", async (req, res) => {
+  const ma = String(req.params.ma ?? "").trim().toUpperCase();
+  if (!MA.test(ma)) {
+    res.status(400).json({ error: "Sai m\xE3 c\xF4ng tr\xECnh (vd CT26-116)" });
+    return;
+  }
+  try {
+    const coGia = await userHasPermission(req, MATERIAL_PRICE_PERMISSION);
+    const khoa = `${ma}|${coGia ? 1 : 0}`, vkey = JSON.stringify(await getRelevantVersions(["material"]));
+    const daNho = req.query.moi === void 0 ? nhoPhu(prCache, khoa, vkey) : void 0;
+    if (daNho) {
+      res.json(daNho);
+      return;
+    }
+    const r = await doc(PR_TOP, [ma]);
+    const payload = { prDong: r.rows.map((x) => ({ ...x, thanh_tien: coGia ? so7(x.thanh_tien) : null, nha_cung_cap: coGia ? x.nha_cung_cap : null })) };
+    ghiPhu(prCache, khoa, vkey, payload);
+    res.json(payload);
+  } catch (e) {
+    console.error("[ho-so-cong-trinh/pr]", e);
+    res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c danh s\xE1ch PR" });
+  }
+});
+var tlCache = /* @__PURE__ */ new Map();
+app.get("/api/ho-so-cong-trinh/:ma/tai-lieu", async (req, res) => {
+  const ma = String(req.params.ma ?? "").trim().toUpperCase();
+  if (!MA.test(ma)) {
+    res.status(400).json({ error: "Sai m\xE3 c\xF4ng tr\xECnh (vd CT26-116)" });
+    return;
+  }
+  try {
+    const vkey = String(req.query.q ?? "");
+    const daNho = req.query.moi === void 0 && vkey ? nhoPhu(tlCache, ma, vkey) : void 0;
+    if (daNho !== void 0) {
+      res.json(daNho);
+      return;
+    }
+    const tl = await neuCoBang(() => doc(`SELECT thu_muc_ct, duong_dan, nhom, ten, la_thu_muc, drive_id, mime, kich_thuoc,
+                                          to_char(sua_luc, 'YYYY-MM-DD') AS sua, to_char(quet_luc, 'YYYY-MM-DD HH24:MI') AS quet
+                                     FROM cong_trinh_tai_lieu WHERE ${TL_DIEU_KIEN}
+                                    ORDER BY duong_dan`, [ma]));
+    let taiLieu = null;
+    if (tl) {
+      const goc2 = tl.rows.find((x) => x.duong_dan === "");
+      taiLieu = {
+        thuMuc: goc2?.thu_muc_ct ?? null,
+        driveId: goc2?.drive_id ?? null,
+        quetLuc: tl.rows[0]?.quet ?? null,
+        files: tl.rows.filter((x) => x.duong_dan !== "").map((x) => ({
+          duongDan: x.duong_dan,
+          nhom: x.nhom,
+          ten: x.ten,
+          laThuMuc: x.la_thu_muc,
+          driveId: x.drive_id,
+          mime: x.mime,
+          kichThuoc: x.kich_thuoc == null ? null : Number(x.kich_thuoc),
+          sua: x.sua
+        }))
+      };
+    }
+    ghiPhu(tlCache, ma, taiLieu?.quetLuc ?? "", taiLieu);
+    res.json(taiLieu);
+  } catch (e) {
+    console.error("[ho-so-cong-trinh/tai-lieu]", e);
+    res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c danh s\xE1ch file" });
   }
 });
 app.get("/api/ho-so-cong-trinh/anh-vl/:hash", async (req, res) => {
@@ -85219,8 +85935,31 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
   }
   try {
     const coGia = await userHasPermission(req, MATERIAL_PRICE_PERMISSION);
+    const khoa = `${ma}|${coGia ? 1 : 0}`, vkey = await khoaHs();
+    const daNho = hsCache.get(khoa);
+    if (daNho && daNho.vkey === vkey && Date.now() - daNho.luc < HS_TTL && req.query.moi === void 0) {
+      res.json(daNho.payload);
+      return;
+    }
+    const dang2 = hsDangTinh.get(khoa);
+    if (dang2) {
+      await dang2.catch(() => void 0);
+      const x = hsCache.get(khoa);
+      if (x && x.vkey === vkey) {
+        res.json(x.payload);
+        return;
+      }
+    }
+    let xong = () => void 0;
+    hsDangTinh.set(khoa, new Promise((ok) => {
+      xong = ok;
+    }));
+    res.on("finish", () => {
+      hsDangTinh.delete(khoa);
+      xong();
+    });
     const W = `UPPER(TRIM(ma_cong_trinh)) = $1`;
-    const [dau, nguoi, ipo, bop, kho, khsx, nhapThang, tkbv, botTh, botCd, khnk, pr, prDong, tonVt, bopM2, nvl, vm, khsxDong, danhMucVl, bienBan, hm, tl] = await Promise.all([
+    const [dau, nguoi, ipo, bop, kho, khsx, nhapThang, tkbv, botTh, botCd, khnk, pr, prTomR, tonVt, bopM2, nvl, vm, khsxDong, danhMucVl, bienBan, hm, tl] = await Promise.all([
       // 1. Thông tin chung (mode các cột lặp theo HEX)
       doc(`SELECT
           (SELECT ten_cong_trinh FROM production_status_app WHERE ${W} GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) AS ten,
@@ -85255,7 +85994,19 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
           (SELECT COALESCE(SUM(thanh_tien_nhap_kho), 0) FROM nhap_kho WHERE ${W})::float8 AS nhap,
           (SELECT COALESCE(SUM(thanh_tien_xuat_kho), 0) FROM xuat_kho WHERE ${W})::float8 AS xuat,
           (SELECT COALESCE(SUM(gia_tri_num), 0) FROM ton_kho WHERE ${W} AND date_parsed = (SELECT max(date_parsed) FROM ton_kho))::float8 AS ton,
-          (SELECT max(date_parsed)::text FROM ton_kho) AS ngay_ton`, [ma]),
+          (SELECT max(date_parsed)::text FROM ton_kho) AS ngay_ton,
+          -- D\xF2ng c\xF3 SL m\xE0 th\xE0nh ti\u1EC1n 0 (vd phi\u1EBFu "\u0110I\u1EC0U CH\u1EC8NH TEM" d\u1EDDi tem t\u1EEB HEX c\xF4ng tr\xECnh kh\xE1c, xu\u1EA5t "GIAO TR\u01AF\u1EDAC" ch\u01B0a c\xF3 gi\xE1):
+          -- s\u1ED1 ti\u1EC1n nh\u1EADp/xu\u1EA5t kh\xF4ng c\xF3 nh\u01B0ng h\xE0ng c\xF3 => gi\u1EA3i th\xEDch ph\u1EA7n l\u1EC7ch nh\u1EADp \u2212 xu\u1EA5t \u2212 t\u1ED3n (r\xE0 so\xE1t 28/11/2026 CT26-143)
+          (SELECT count(*) FROM xuat_kho WHERE ${W} AND COALESCE(${numericCol("xuat_kho", "so_luong_xuat_kho")}, 0) <> 0
+             AND abs(COALESCE(${numericCol("xuat_kho", "thanh_tien_xuat_kho")}, 0)) < 0.0005)::int AS xuat_khong_gia,
+          (SELECT json_build_object('so', count(*), 'hex', COALESCE(json_agg(DISTINCT hex::bigint::text) FILTER (WHERE hex IS NOT NULL), '[]'::json),
+                    'uoc', COALESCE((SELECT SUM(t.gia_tri_num) FROM ton_kho t WHERE UPPER(TRIM(t.ma_cong_trinh)) = $1
+                                      AND t.date_parsed = (SELECT max(date_parsed) FROM ton_kho)
+                                      AND t.hex::bigint::text IN (SELECT n2.hex::bigint::text FROM nhap_kho n2 WHERE UPPER(TRIM(n2.ma_cong_trinh)) = $1 AND n2.hex IS NOT NULL
+                                        AND COALESCE(${numericColQualified("nhap_kho", "n2", "so_luong_nhap_kho")}, 0) <> 0
+                                        AND abs(COALESCE(${numericColQualified("nhap_kho", "n2", "thanh_tien_nhap_kho")}, 0)) < 0.0005)), 0))
+             FROM nhap_kho WHERE ${W} AND COALESCE(${numericCol("nhap_kho", "so_luong_nhap_kho")}, 0) <> 0
+              AND abs(COALESCE(${numericCol("nhap_kho", "thanh_tien_nhap_kho")}, 0)) < 0.0005) AS nhap_khong_gia`, [ma]),
       // 4. Masterplan: KH sản xuất tháng / tuần
       doc(`SELECT UPPER(TRIM(phan_loai_kh)) AS loai, nam::int AS nam, thang::int AS thang, tuan::int AS tuan,
                          count(DISTINCT hex)::int AS so_hex, COALESCE(SUM(thanh_tien_ke_hoach_num), 0)::float8 AS gia_tri
@@ -85267,7 +86018,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       // 2/4. Triển khai bản vẽ
       doc(`SELECT COALESCE(NULLIF(TRIM(tinh_trang_trien_khai_ban_ve), ''), '(tr\u1ED1ng)') AS tt, count(*)::int AS so_hex,
                          to_char(MIN(ngay_trien_khai_ban_ve), 'YYYY-MM-DD') AS tu, to_char(MAX(ngay_trien_khai_ban_ve), 'YYYY-MM-DD') AS den
-                    FROM production_status_app WHERE ${W} AND NOT ${HUY} GROUP BY 1 ORDER BY 2 DESC`, [ma]),
+                    FROM ${TU_BAN_VE} GROUP BY 1 ORDER BY 2 DESC`, [ma]),
       // 5. BOT: ngày cần giao (file tổng hợp BOT)
       doc(`SELECT to_char(MIN(ngay_can_giao), 'YYYY-MM-DD') AS tu, to_char(MAX(ngay_can_giao), 'YYYY-MM-DD') AS den, count(*)::int AS so_hex,
                          COALESCE(SUM(tt_con_lai), 0)::float8 AS con_lai
@@ -85283,16 +86034,20 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       doc(`SELECT COALESCE(NULLIF(TRIM(trang_thai), ''), '(tr\u1ED1ng)') AS tt, count(*)::int AS so_dong, count(DISTINCT so_pr)::int AS so_pr,
                          COALESCE(SUM(thanh_tien), 0)::float8 AS thanh_tien, count(*) FILTER (WHERE COALESCE(thanh_tien, 0) > 0)::int AS co_gia
                     FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 GROUP BY 1 ORDER BY 1`, [ma]),
-      doc(`SELECT trang_thai, so_pr, pr_line, ma_vat_tu_sap, ten_vat_tu, nhom_vt, dvt, so_luong_yeu_cau, so_luong_con_lai, so_po, nha_cung_cap,
-                         to_char(ngay_pr, 'YYYY-MM-DD') AS ngay_pr, to_char(ngay_can_vat_tu, 'YYYY-MM-DD') AS ngay_can,
-                         to_char(ngay_du_kien_giao_hang_pmh_nhap, 'YYYY-MM-DD') AS ngay_du_kien, to_char(ngay_thuc_te_ve, 'YYYY-MM-DD') AS ngay_ve,
-                         code_vat_lieu, team_pr_note, thanh_tien
-                    FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 ORDER BY trang_thai, ngay_pr DESC NULLS LAST LIMIT 500`, [ma]),
+      // Dòng PR đầy đủ tải sau ở GET /:ma/pr (28/11/2026: 499 dòng CT26-041 = 211 KB, đường DB chậm). Ở đây chỉ tóm tắt trên ĐÚNG
+      // 500 dòng route /pr trả: số dòng, dòng còn lại > 0 theo trạng thái + ngày dự kiến về (giao diện tính "PR quá ngày về"), mã SAP (ảnh)
+      doc(`WITH d AS (${PR_TOP})
+           SELECT (SELECT count(*) FROM d)::int AS so,
+                  (SELECT COALESCE(json_agg(json_build_object('tt', tt, 'ngay', ngay, 'n', n)), '[]'::json)
+                     FROM (SELECT trang_thai AS tt, ngay_du_kien AS ngay, count(*)::int AS n FROM d
+                            WHERE so_luong_con_lai > 0 AND so_luong_con_lai <> 'NaN'::float8 GROUP BY 1, 2) g) AS mo,
+                  (SELECT COALESCE(json_agg(DISTINCT ma_vat_tu_sap), '[]'::json) FROM d WHERE ma_vat_tu_sap IS NOT NULL) AS ma`, [ma]),
       doc(`SELECT to_char(date, 'YYYY-MM-DD') AS ngay, ma_vat_tu, ten_vat_tu, nhom_vat_tu, so_luong::float8 AS so_luong, dvt, gia_tri::float8 AS gia_tri
                     FROM ton_kho_vt WHERE ${W} AND date = (SELECT max(date) FROM ton_kho_vt)
                    ORDER BY ${coGia ? "gia_tri" : "so_luong"} DESC NULLS LAST LIMIT 300`, [ma]),
       doc(`SELECT (SELECT count(*) FROM bop_m2_vat_lieu WHERE UPPER(TRIM(ma_ct)) = $1)::int AS vat_lieu,
-                         (SELECT count(*) FROM bop_m2_hex WHERE UPPER(TRIM(ma_ct)) = $1)::int AS hex`, [ma]),
+                         (SELECT count(*) FROM bop_m2_hex WHERE UPPER(TRIM(ma_ct)) = $1)::int AS hex,
+                         (SELECT to_char(max(nap_luc), 'YYYY-MM-DD') FROM bop_m2_file WHERE UPPER(TRIM(ma_ct)) = $1 AND loi IS NULL) AS nap_luc`, [ma]),
       // 7. Rủi ro: tình trạng NVL theo hạng mục (giao diện tách dòng bằng nvlParse)
       doc(`SELECT hex::text AS hex, ten_hang_muc, bop, tinh_trang_nvl_khac_item_by_item, tinh_trang_nvl_kinh_da_item_by_item,
                          tinh_trang_nvl_sofa_item_by_item, tinh_trang_gcn_chua_ve
@@ -85333,6 +86088,8 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       doc(`
       SELECT p.hex::text AS hex,
              COALESCE(NULLIF(TRIM(c.tinh_trang_ipo), ''), NULLIF(TRIM(p.tinh_trang_ipo), ''), '(tr\u1ED1ng)') AS ipo,
+             -- IPO theo b\u1EA3ng s\u1EA3n xu\u1EA5t (PRODUCTION STATUS) \u0111\u1EC3 b\xE1o l\u1EC7ch v\u1EDBi file c\xF4ng tr\xECnh (ng\u01B0\u1EDDi d\xF9ng ch\u1ECDn 27/11/2026)
+             COALESCE(NULLIF(TRIM(p.tinh_trang_ipo), ''), '(tr\u1ED1ng)') AS ipo_ps,
              COALESCE(NULLIF(TRIM(c.bop), ''), NULLIF(TRIM(p.bop), ''), '(tr\u1ED1ng)') AS bop,
              COALESCE(NULLIF(TRIM(c.phan_loai_nhom_san_pham), ''), NULLIF(TRIM(p.phan_loai_nhom_san_pham), ''), '(tr\u1ED1ng)') AS pl,
              COALESCE(NULLIF(TRIM(c.dvt), ''), NULLIF(TRIM(p.dvt), ''), '(tr\u1ED1ng)') AS dvt,
@@ -85341,18 +86098,23 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
              to_char(c.ngay_can_giao_pc, 'YYYY-MM-DD') AS ngay_giao,
              p.ten_hang_muc AS ten, NULLIF(TRIM(p.ten_pc), '') AS pc, NULLIF(TRIM(p.xuong_chinh), '') AS xuong,
              COALESCE(p.tri_gia_don_hang_tong, 0)::float8 AS tri_gia, COALESCE(p.thanh_tien_nhap_kho_luy_ke, 0)::float8 AS da_nhap,
-             COALESCE(p.thanh_tien_tinh_phieu, 0)::float8 AS tinh_phieu
+             COALESCE(p.thanh_tien_tinh_phieu, 0)::float8 AS tinh_phieu,
+             -- BOP-M2 theo t\u1EEBng nh\xF3m v\u1EADt li\u1EC7u (9 c\u1ED9t "BOP-M2 <nh\xF3m>" \u1EDF 02_DATA, n\u1EA1p b\u1EB1ng nap_bop_m2.py) \u2014 ng\u01B0\u1EDDi d\xF9ng 28/11/2026
+             b.m2 AS bom_nhom
         FROM production_status_app p
+        LEFT JOIN (SELECT DISTINCT ON (hex) hex, m2 FROM bop_m2_hex WHERE UPPER(TRIM(ma_ct)) = $1 ORDER BY hex) b ON b.hex = p.hex::text
         LEFT JOIN (SELECT DISTINCT ON (hex) hex, tinh_trang_ipo, bop, phan_loai_nhom_san_pham, dvt, tinh_trang_bop_m2, ngay_can_giao_pc
                      FROM cong_trinh_hang_muc WHERE UPPER(TRIM(ma_cong_trinh)) = $1
                     ORDER BY hex, (COALESCE(tinh_trang_ipo, '') LIKE '04%'), nguon DESC, stt) c ON c.hex = p.hex::text
        WHERE UPPER(TRIM(p.ma_cong_trinh)) = $1`, [ma]),
-      // Tài liệu thư mục dự án trên Drive (bảng cong_trinh_tai_lieu). Chưa tạo bảng => null
-      neuCoBang(() => doc(`SELECT thu_muc_ct, duong_dan, nhom, ten, la_thu_muc, drive_id, mime, kich_thuoc,
-                                          to_char(sua_luc, 'YYYY-MM-DD') AS sua, to_char(quet_luc, 'YYYY-MM-DD HH24:MI') AS quet
-                                     FROM cong_trinh_tai_lieu WHERE ma_ct = $1
-                                      AND (duong_dan = '' OR NOT la_thu_muc OR array_length(string_to_array(duong_dan, '/'), 1) <= 3)
-                                    ORDER BY duong_dan`, [ma]))
+      // Tài liệu thư mục dự án trên Drive (bảng cong_trinh_tai_lieu): chỉ gốc + số file từng nhóm mục hồ sơ; danh sách file tải sau
+      // ở GET /:ma/tai-lieu (525 file CT26-041 = 202 KB). Chưa tạo bảng => null
+      neuCoBang(() => doc(`SELECT (SELECT thu_muc_ct FROM cong_trinh_tai_lieu WHERE ma_ct = $1 AND duong_dan = '' LIMIT 1) AS thu_muc_ct,
+                                          (SELECT drive_id FROM cong_trinh_tai_lieu WHERE ma_ct = $1 AND duong_dan = '' LIMIT 1) AS drive_id,
+                                          (SELECT to_char(quet_luc, 'YYYY-MM-DD HH24:MI') FROM cong_trinh_tai_lieu WHERE ${TL_DIEU_KIEN} ORDER BY duong_dan LIMIT 1) AS quet,
+                                          count(*)::int AS so_dong,
+                                          ${TL_NHOM.map(([, re], i) => `count(*) FILTER (WHERE NOT la_thu_muc AND NOT ${TL_RAC} AND duong_dan ~* '${re.replace(/'/g, "''")}')::int AS n${i}`).join(",\n                                          ")}
+                                     FROM cong_trinh_tai_lieu WHERE ${TL_DIEU_KIEN}`, [ma]))
     ]);
     const d = dau.rows[0] ?? {};
     if (!d.so_hex) {
@@ -85362,21 +86124,28 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
     const ks = khnk.rows[0];
     let khnkDong = [];
     let khnkBot = null;
+    let coDongKhnk = false;
     if (ks) {
       const td = typeof ks.tieu_de === "string" ? JSON.parse(ks.tieu_de) : ks.tieu_de;
       const dong2 = typeof ks.dong === "string" ? JSON.parse(ks.dong) : ks.dong;
       const iMa = td.findIndex((t) => String(t.nhan).trim().toUpperCase() === "M\xC3 CT");
       const iBot = td.findIndex((t) => String(t.nhan).trim().toUpperCase() === "BOT D\u1EF0 \xC1N");
       const row = iMa >= 0 ? dong2.find((x) => String(x.o[iMa] ?? "").trim().toUpperCase() === ma) : void 0;
+      coDongKhnk = !!row;
       if (row) {
         khnkBot = iBot >= 0 && typeof row.o[iBot] === "string" ? String(row.o[iBot]).slice(0, 10) : null;
-        khnkDong = td.map((t, i) => ({ t, i })).filter(({ t }) => !t.an && t.kieu === "so" && /^(KHNK\s*T\s*\d{1,2}|\d{2}-\d{2})$/i.test(String(t.nhan).trim())).map(({ t, i }) => ({ nhan: String(t.nhan).trim(), v: so6(row.o[i]) }));
+        khnkDong = td.map((t, i) => ({ t, i })).filter(({ t }) => !t.an && t.kieu === "so" && /^(KHNK\s*T\s*\d{1,2}|\d{2}-\d{2})$/i.test(String(t.nhan).trim())).map(({ t, i }) => ({ nhan: String(t.nhan).trim(), v: so7(row.o[i]) }));
       }
     }
     const k = kho.rows[0] ?? {};
+    const prTom = prTomR.rows[0] ?? {};
+    for (const f of ["mo", "ma"]) if (typeof prTom[f] === "string") prTom[f] = JSON.parse(prTom[f]);
+    prTom.mo ??= [];
+    prTom.ma ??= [];
+    const nkg = typeof k.nhap_khong_gia === "string" ? JSON.parse(k.nhap_khong_gia) : k.nhap_khong_gia ?? {};
     const anhTheoMa = {}, anhTheoCode = {};
     try {
-      const dsMa = [...new Set([...prDong.rows.map((x) => x.ma_vat_tu_sap), ...tonVt.rows.map((x) => x.ma_vat_tu)].filter((x) => x != null && String(x).trim() !== "").map((x) => String(x).trim()))];
+      const dsMa = [...new Set([...prTom.ma, ...tonVt.rows.map((x) => x.ma_vat_tu)].filter((x) => x != null && String(x).trim() !== "").map((x) => String(x).trim()))];
       const an = await doc(`
         SELECT id::text AS id, ma_vat_tu, cong_trinh, code_vat_lieu, chac_chan, trang_thai, (UPPER(TRIM(cong_trinh)) = $1) AS cung_ct
           FROM ban_vt_anh
@@ -85406,25 +86175,16 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       if (code !== "42P01" && code !== "42703") throw e;
     }
     let taiLieu = null;
-    if (tl) {
-      const goc2 = tl.rows.find((x) => x.duong_dan === "");
+    const tlx = tl?.rows[0];
+    if (tlx) {
       taiLieu = {
-        thuMuc: goc2?.thu_muc_ct ?? null,
-        driveId: goc2?.drive_id ?? null,
-        quetLuc: tl.rows[0]?.quet ?? null,
-        files: tl.rows.filter((x) => x.duong_dan !== "").map((x) => ({
-          duongDan: x.duong_dan,
-          nhom: x.nhom,
-          ten: x.ten,
-          laThuMuc: x.la_thu_muc,
-          driveId: x.drive_id,
-          mime: x.mime,
-          kichThuoc: x.kich_thuoc == null ? null : Number(x.kich_thuoc),
-          sua: x.sua
-        }))
+        thuMuc: tlx.thu_muc_ct ?? null,
+        driveId: tlx.drive_id ?? null,
+        quetLuc: tlx.quet ?? null,
+        soFile: Object.fromEntries(TL_NHOM.map(([k2], i) => [k2, so7(tlx[`n${i}`])]))
       };
     }
-    res.json({
+    const payload = {
       ma,
       thongTin: {
         ten: d.ten,
@@ -85437,33 +86197,45 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
         nhanTuPm: d.nhan_tu_pm,
         nhanTuPmCuoi: d.nhan_tu_pm_cuoi,
         soHex: d.so_hex,
-        giaTri: so6(d.gia_tri),
-        daNhapHm: so6(d.da_nhap_hm),
-        tinhPhieu: so6(d.tinh_phieu),
+        giaTri: so7(d.gia_tri),
+        daNhapHm: so7(d.da_nhap_hm),
+        tinhPhieu: so7(d.tinh_phieu),
         pm: nguoi.rows.filter((x) => x.vai === "pm").map((x) => ({ ten: x.ten, n: x.n })),
         pc: nguoi.rows.filter((x) => x.vai === "pc").map((x) => ({ ten: x.ten, n: x.n })),
-        ipo: ipo.rows.map((x) => ({ ipo: x.ipo, soHex: x.so_hex, giaTri: so6(x.gia_tri) })),
-        kho: { nhap: so6(k.nhap), xuat: so6(k.xuat), ton: so6(k.ton), ngayTon: k.ngay_ton ?? null }
+        ipo: ipo.rows.map((x) => ({ ipo: x.ipo, soHex: x.so_hex, giaTri: so7(x.gia_tri) })),
+        kho: {
+          nhap: so7(k.nhap),
+          xuat: so7(k.xuat),
+          ton: so7(k.ton),
+          ngayTon: k.ngay_ton ?? null,
+          xuatKhongGia: so7(k.xuat_khong_gia),
+          nhapKhongGia: { so: so7(nkg.so), hex: Array.isArray(nkg.hex) ? nkg.hex.map(String) : [], uoc: so7(nkg.uoc) }
+        }
       },
       masterplan: {
-        khsx: khsx.rows.map((x) => ({ loai: x.loai, nam: x.nam, thang: x.thang, tuan: x.tuan, soHex: x.so_hex, giaTri: so6(x.gia_tri) })),
-        khsxDong: khsxDong.rows.map((x) => ({ ...x, gia_tri: so6(x.gia_tri) })),
-        nhapTheoThang: nhapThang.rows.map((x) => ({ thang: x.thang, giaTri: so6(x.gia_tri), soHex: x.so_hex })),
+        khsx: khsx.rows.map((x) => ({ loai: x.loai, nam: x.nam, thang: x.thang, tuan: x.tuan, soHex: x.so_hex, giaTri: so7(x.gia_tri) })),
+        khsxDong: khsxDong.rows.map((x) => ({ ...x, gia_tri: so7(x.gia_tri) })),
+        nhapTheoThang: nhapThang.rows.map((x) => ({ thang: x.thang, giaTri: so7(x.gia_tri), soHex: x.so_hex })),
         khnk: khnkDong,
+        // công trình có dòng trong sheet KHNK đang nạp không (không có => mọi tháng đều không có KHNK)
+        coDongKhnk,
+        sheetKhnk: ks?.sheet ?? null,
         tkbv: tkbv.rows.map((x) => ({ tt: x.tt, soHex: x.so_hex, tu: x.tu, den: x.den }))
       },
       bopBomBot: {
-        bop: bop.rows.map((x) => ({ bop: x.bop, soHex: x.so_hex, giaTri: so6(x.gia_tri), conLai: so6(x.con_lai) })),
-        bom: { vatLieu: so6(bopM2.rows[0]?.vat_lieu), hex: so6(bopM2.rows[0]?.hex) },
-        bot: { canGiaoTu: botTh.rows[0]?.tu ?? null, canGiaoDen: botTh.rows[0]?.den ?? null, soHex: so6(botTh.rows[0]?.so_hex), conLai: so6(botTh.rows[0]?.con_lai) },
+        bop: bop.rows.map((x) => ({ bop: x.bop, soHex: x.so_hex, giaTri: so7(x.gia_tri), conLai: so7(x.con_lai) })),
+        bom: { vatLieu: so7(bopM2.rows[0]?.vat_lieu), hex: so7(bopM2.rows[0]?.hex), napLuc: bopM2.rows[0]?.nap_luc ?? null },
+        bot: { canGiaoTu: botTh.rows[0]?.tu ?? null, canGiaoDen: botTh.rows[0]?.den ?? null, soHex: so7(botTh.rows[0]?.so_hex), conLai: so7(botTh.rows[0]?.con_lai) },
         botCongDoan: botCd.rows.map((x) => ({ congDoan: x.cong_doan, soHex: x.so_hex, tu: x.tu, den: x.den }))
       },
       vatLieu: {
         coGia,
-        pr: pr.rows.map((x) => ({ tt: x.tt, soDong: x.so_dong, soPr: x.so_pr, coGia: x.co_gia, thanhTien: coGia ? so6(x.thanh_tien) : null })),
+        pr: pr.rows.map((x) => ({ tt: x.tt, soDong: x.so_dong, soPr: x.so_pr, coGia: x.co_gia, thanhTien: coGia ? so7(x.thanh_tien) : null })),
         prTong: pr.rows.reduce((s, x) => s + Number(x.so_dong || 0), 0),
-        prDong: prDong.rows.map((x) => ({ ...x, thanh_tien: coGia ? so6(x.thanh_tien) : null, nha_cung_cap: coGia ? x.nha_cung_cap : null })),
-        tonKhoVt: tonVt.rows.map((x) => ({ ...x, gia_tri: coGia ? so6(x.gia_tri) : null })),
+        // số dòng PR route /pr trả (tối đa 500) + dòng còn lại > 0 gộp theo trạng thái / ngày dự kiến về (tính "PR quá ngày về")
+        prSoTai: so7(prTom.so),
+        prMo: prTom.mo,
+        tonKhoVt: tonVt.rows.map((x) => ({ ...x, gia_tri: coGia ? so7(x.gia_tri) : null })),
         anhTheoMa,
         anhTheoCode,
         danhMuc: danhMucVl
@@ -85472,7 +86244,10 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       taiLieu,
       hangMuc: hm.rows,
       bienBanHop: bienBan
-    });
+    };
+    hsCache.set(khoa, { vkey, luc: Date.now(), payload });
+    if (hsCache.size > 30) hsCache.delete(hsCache.keys().next().value);
+    res.json(payload);
   } catch (e) {
     console.error("[ho-so-cong-trinh]", e);
     res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c h\u1ED3 s\u01A1 c\xF4ng tr\xECnh" });
@@ -85554,7 +86329,7 @@ var boPhanNho = taoNhoCoHan(3e5, async () => {
   const bp = await timedQuery(`SELECT DISTINCT department FROM users WHERE is_active AND COALESCE(TRIM(department), '') NOT IN ('', '0') ORDER BY 1`);
   return [...new Set(bp.rows.map((x) => chuanTen2(x.department)))];
 });
-var laThieuBang3 = (e) => e?.code === "42P01" && /bot_cong_doan/.test(String(e?.message ?? ""));
+var laThieuBang4 = (e) => e?.code === "42P01" && /bot_cong_doan/.test(String(e?.message ?? ""));
 var chuanHex = (h) => /^\d{6,15}$/.test(h) ? BigInt(h).toString() : null;
 app.get("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
   try {
@@ -85585,7 +86360,7 @@ app.get("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
       boPhanDs
     });
   } catch (e) {
-    if (laThieuBang3(e)) return res.json({ coBang: false, congDoan: CONG_DOAN, ngay: {}, soLan: {}, gioiHan: GIOI_HAN_NHAP, quyen: null, setup: SETUP_RONG, boPhanDs: [] });
+    if (laThieuBang4(e)) return res.json({ coBang: false, congDoan: CONG_DOAN, ngay: {}, soLan: {}, gioiHan: GIOI_HAN_NHAP, quyen: null, setup: SETUP_RONG, boPhanDs: [] });
     console.error("[bot-cong-doan]", e);
     res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c BOT c\xF4ng \u0111o\u1EA1n" });
   }
@@ -85686,7 +86461,7 @@ app.post("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
     }
     res.json({ ghi: soDoi, bo });
   } catch (e) {
-    if (laThieuBang3(e)) return res.status(503).json({ error: "Ch\u01B0a t\u1EA1o b\u1EA3ng BOT c\xF4ng \u0111o\u1EA1n (backend/sql/2026-11-13_bot_cong_doan.sql)" });
+    if (laThieuBang4(e)) return res.status(503).json({ error: "Ch\u01B0a t\u1EA1o b\u1EA3ng BOT c\xF4ng \u0111o\u1EA1n (backend/sql/2026-11-13_bot_cong_doan.sql)" });
     console.error("[bot-cong-doan POST]", e);
     res.status(500).json({ error: "Kh\xF4ng l\u01B0u \u0111\u01B0\u1EE3c BOT c\xF4ng \u0111o\u1EA1n" });
   }
@@ -85696,7 +86471,7 @@ app.get("/api/bot-cong-doan/quyen", authenticateJWT, async (req, res) => {
     const [setup, nguoi] = await Promise.all([setupNho.lay(), nguoiNhapNho(req)]);
     res.json({ admin: nguoi.admin, boPhan: nguoi.boPhan, congDoan: nguoi.active ? congDoanDuocNhap(nguoi, setup) : [], xuong: xuongDuocNhap(nguoi, setup) });
   } catch (e) {
-    if (laThieuBang3(e)) return res.json({ admin: false, boPhan: null, congDoan: [], xuong: null });
+    if (laThieuBang4(e)) return res.json({ admin: false, boPhan: null, congDoan: [], xuong: null });
     console.error("[bot-cong-doan/quyen]", e);
     res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c quy\u1EC1n" });
   }
@@ -85783,7 +86558,7 @@ app.get("/api/bot-cong-doan/lich-su", authenticateJWT, async (req, res) => {
        ORDER BY t DESC LIMIT 200`, [hex3]);
     res.json({ ds: r.rows, gioiHan: GIOI_HAN_NHAP });
   } catch (e) {
-    if (laThieuBang3(e)) return res.json({ ds: [] });
+    if (laThieuBang4(e)) return res.json({ ds: [] });
     console.error("[bot-cong-doan/lich-su]", e);
     res.status(500).json({ error: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c l\u1ECBch s\u1EED" });
   }
@@ -85805,7 +86580,7 @@ app.post("/api/bot-cong-doan/setup", authenticateJWT, requireRole("ADMIN"), asyn
     setupNho.dat(setup);
     res.json({ ok: true, setup });
   } catch (e) {
-    if (laThieuBang3(e)) return res.status(503).json({ error: "Ch\u01B0a t\u1EA1o b\u1EA3ng BOT c\xF4ng \u0111o\u1EA1n" });
+    if (laThieuBang4(e)) return res.status(503).json({ error: "Ch\u01B0a t\u1EA1o b\u1EA3ng BOT c\xF4ng \u0111o\u1EA1n" });
     console.error("[bot-cong-doan/setup]", e);
     res.status(500).json({ error: "Kh\xF4ng l\u01B0u \u0111\u01B0\u1EE3c setup" });
   }
@@ -85842,6 +86617,32 @@ var ghepDoanhSoNam = (year, keHoach, thucHien) => {
   };
 };
 var khoaChungDoanhSo = (year, namHienTai) => year === namHienTai ? "revenue-nam-nay" : "";
+
+// src/server/locNhieu.ts
+var tachMot = (s, ngan) => {
+  if (!s) return [];
+  const k = ngan ?? (s.includes("|") ? "|" : ",");
+  return s.split(k);
+};
+var docDanhSach2 = (raw, tuyChon = {}) => {
+  const { ngan, chuanHoa: chuanHoa2 = (v) => v.trim(), toiDa } = tuyChon;
+  const nguon = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+  const ra = [];
+  const daCo = /* @__PURE__ */ new Set();
+  for (const muc of nguon) {
+    if (muc == null || typeof muc === "object") continue;
+    for (const phan of tachMot(String(muc), ngan)) {
+      const v = chuanHoa2(phan);
+      if (!v || daCo.has(v)) continue;
+      daCo.add(v);
+      ra.push(v);
+      if (toiDa != null && ra.length >= toiDa) return ra;
+    }
+  }
+  return ra;
+};
+var vietHoa = (v) => v.trim().replace(/\s+/g, " ").toUpperCase();
+var docDanhSachHoa = (raw, toiDa) => docDanhSach2(raw, { chuanHoa: vietHoa, toiDa });
 
 // src/routes/revenue.ts
 var revenueCache = createCache(20);
@@ -85898,11 +86699,11 @@ app.get("/api/khsx-nam/plan", async (req, res) => {
     if (!mf || !mt) return res.status(400).json({ error: "from/to ph\u1EA3i d\u1EA1ng YYYY-MM" });
     const fromKey = Number(mf[1]) * 100 + Number(mf[2]);
     const toKey = Number(mt[1]) * 100 + Number(mt[2]);
-    const payload = await cachedByVersions(revenueCache, `plan|${fromKey}|${toKey}|${req.query.xuong || ""}`, ["yearlyPlan"], async () => {
+    const dsXuong = docDanhSachHoa(req.query.xuong, 100).sort();
+    const payload = await cachedByVersions(revenueCache, `plan|${fromKey}|${toKey}|${dsXuong.join(",")}`, ["yearlyPlan"], async () => {
       const params = [fromKey, toKey];
       let where = `(nam::int * 100 + thang::int) BETWEEN $1 AND $2`;
-      const xuong = String(req.query.xuong || "").trim();
-      if (xuong) where += ` AND ${workshopCondition("xuong_chinh", xuong, params)}`;
+      if (dsXuong.length) where += ` AND ${workshopCondition("xuong_chinh", dsXuong, params)}`;
       const value = numericCol("khsx_nam", "thanh_tien_ke_hoach");
       const [byMonth, byXuong] = await Promise.all([
         timedQuery(
@@ -86831,20 +87632,54 @@ app.get("/api/khsx/ke-hoach-ngay", async (req, res) => {
   }
 });
 
+// src/routes/trendLoc.ts
+var TOI_DA_LOC = 300;
+var docDsLoc = (raw) => docDanhSach2(raw, { toiDa: TOI_DA_LOC });
+var docDsCongTrinh = (raw) => {
+  const nguon = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+  return docDanhSach2(nguon.map((v) => typeof v === "string" && !v.includes("|") ? `${v}|` : v), { ngan: "|", toiDa: TOI_DA_LOC });
+};
+var tachXuong = (raw) => docDsLoc(raw);
+var dkCongTrinh = (colExpr, raw, params) => {
+  const ds2 = docDsCongTrinh(raw);
+  if (!ds2.length) return "TRUE";
+  params.push(expandProjectNames(ds2));
+  return `${normNameSql(colExpr)} = ANY($${params.length}::text[])`;
+};
+var dkDvt = (colExpr, raw, params) => {
+  const ds2 = docDsLoc(raw);
+  if (!ds2.length) return "TRUE";
+  params.push(ds2);
+  return `UPPER(TRIM(${colExpr})) = ANY(SELECT UPPER(TRIM(x)) FROM unnest($${params.length}::text[]) x)`;
+};
+var dkPhanLoai = (raw, params) => {
+  const ds2 = docDsLoc(raw);
+  if (!ds2.length) return "TRUE";
+  params.push(ds2);
+  return `p.phan_loai_nhom_san_pham = ANY($${params.length}::text[])`;
+};
+var khoaQueryLoc = (query) => {
+  const o = { ...query };
+  for (const k of ["xuong", "dvt", "phanLoai"]) {
+    if (o[k] != null) o[k] = docDsLoc(o[k]).map((v) => k === "phanLoai" ? v : v.toUpperCase()).sort().join(",");
+  }
+  if (o.congTrinh != null) o.congTrinh = docDsCongTrinh(o.congTrinh).sort().join("|");
+  return o;
+};
+
 // src/routes/trend.ts
 var trendCache = createCache(120);
 var detailCache = createCache(10);
 var filterCache = createCache(8);
 var TREND_PARAMS = ["source", "granularity", "dateFrom", "dateTo", "dates", "xuong", "congTrinh", "dvt", "phanLoai", "ctWhitelist", "dimension", "value", "chiHex", "ky"];
 var sourceVersionKeys = (source) => [source === "stock" ? "stock" : source, "production"];
-var tachXuong = (s) => s.split(",").map((x) => x.trim()).filter(Boolean);
 var BadRequest = class extends Error {
   status = 400;
 };
 var cachedGet = (path, cache4, versionKeysOf, compute2, shared = false) => {
   app.get(path, async (req, res) => {
     try {
-      const key = `${path}|${queryKey(req.query, TREND_PARAMS)}`;
+      const key = `${path}|${queryKey(khoaQueryLoc(req.query), TREND_PARAMS)}`;
       const data = await cachedByVersions(cache4, shared ? path : key, versionKeysOf(req), () => compute2(req), workshopGroupsVersion(), shared ? path : "");
       res.json(data);
     } catch (error61) {
@@ -86869,9 +87704,9 @@ cachedGet("/api/trend", trendCache, (req) => sourceVersionKeys(String(req.query.
   const xuong = req.query.xuong || "";
   const congTrinh = req.query.congTrinh || "";
   const dvt = req.query.dvt || "";
-  const phanLoai = req.query.phanLoai || "";
+  const phanLoai2 = req.query.phanLoai || "";
   const needsDvtJoin = !!(dvt && !cfg.dvtCol);
-  const needsPhanLoaiJoin = !!phanLoai;
+  const needsPhanLoaiJoin = !!phanLoai2;
   const needsXuongJoin = !!(xuong && !cfg.xuongCol && cfg.xuongViaProductionJoin);
   const needsJoin = !!(cfg.joinProductionForFilters && cfg.hexCol && (needsDvtJoin || needsPhanLoaiJoin || needsXuongJoin));
   const mainAlias = needsJoin ? "m" : "";
@@ -86900,22 +87735,19 @@ cachedGet("/api/trend", trendCache, (req) => sourceVersionKeys(String(req.query.
     }
   }
   if (congTrinh && cfg.congTrinhCol) {
-    conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+    conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
   }
   applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : void 0, conditions, params);
   if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
   if (dvt) {
     if (cfg.dvtCol) {
-      params.push(dvt);
-      conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+      conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
     } else if (needsJoin) {
-      params.push(dvt);
-      conditions.push(eqNormalized("p.dvt", params.length));
+      conditions.push(dkDvt("p.dvt", dvt, params));
     }
   }
-  if (phanLoai && needsJoin) {
-    params.push(phanLoai);
-    conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+  if (phanLoai2 && needsJoin) {
+    conditions.push(dkPhanLoai(phanLoai2, params));
   }
   const useDefaultLimit = !dateFrom && !dateTo && explicitDates.length === 0;
   const limit = granularity === "day" ? 15 : 12;
@@ -87079,9 +87911,9 @@ cachedGet("/api/trend-by-xuong", trendCache, (req) => sourceVersionKeys(String(r
   const xuong = req.query.xuong || "";
   const congTrinh = req.query.congTrinh || "";
   const dvt = req.query.dvt || "";
-  const phanLoai = req.query.phanLoai || "";
+  const phanLoai2 = req.query.phanLoai || "";
   const needsDvtJoin = !!(dvt && !cfg.dvtCol);
-  const needsPhanLoaiJoin = !!phanLoai;
+  const needsPhanLoaiJoin = !!phanLoai2;
   const needsXuongJoin = !!(cfg.xuongViaProductionJoin && !cfg.xuongCol);
   const needsJoin = !!(cfg.joinProductionForFilters && cfg.hexCol && (needsDvtJoin || needsPhanLoaiJoin || needsXuongJoin));
   const mainAlias = needsJoin ? "m" : "";
@@ -87101,22 +87933,19 @@ cachedGet("/api/trend-by-xuong", trendCache, (req) => sourceVersionKeys(String(r
     }
   }
   if (congTrinh && cfg.congTrinhCol) {
-    conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+    conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
   }
   applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : void 0, conditions, params);
   if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
   if (dvt) {
     if (cfg.dvtCol) {
-      params.push(dvt);
-      conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+      conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
     } else if (needsJoin) {
-      params.push(dvt);
-      conditions.push(eqNormalized("p.dvt", params.length));
+      conditions.push(dkDvt("p.dvt", dvt, params));
     }
   }
-  if (phanLoai && needsJoin) {
-    params.push(phanLoai);
-    conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+  if (phanLoai2 && needsJoin) {
+    conditions.push(dkPhanLoai(phanLoai2, params));
   }
   const valueRowExpr = needsJoin ? numericColQualified(cfg.table, mainAlias, cfg.valueCol) : numericCol(cfg.table, cfg.valueCol);
   const countBase = cfg.hexCol ? `COUNT(DISTINCT hx)${isStock ? " FILTER (WHERE v <> 0)" : ""}` : "COUNT(*)";
@@ -87176,9 +88005,9 @@ cachedGet("/api/trend-by-congtrinh", trendCache, (req) => sourceVersionKeys(Stri
   const xuong = req.query.xuong || "";
   const congTrinh = req.query.congTrinh || "";
   const dvt = req.query.dvt || "";
-  const phanLoai = req.query.phanLoai || "";
+  const phanLoai2 = req.query.phanLoai || "";
   const needsDvtJoin = !!(dvt && !cfg.dvtCol);
-  const needsPhanLoaiJoin = !!phanLoai;
+  const needsPhanLoaiJoin = !!phanLoai2;
   const needsXuongJoin = !!(xuong && !cfg.xuongCol && cfg.xuongViaProductionJoin);
   const needsJoin = !!(cfg.joinProductionForFilters && cfg.hexCol && (needsDvtJoin || needsPhanLoaiJoin || needsXuongJoin));
   const mainAlias = needsJoin ? "m" : "";
@@ -87198,22 +88027,19 @@ cachedGet("/api/trend-by-congtrinh", trendCache, (req) => sourceVersionKeys(Stri
     }
   }
   if (congTrinh && cfg.congTrinhCol) {
-    conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+    conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
   }
   applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : void 0, conditions, params);
   if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
   if (dvt) {
     if (cfg.dvtCol) {
-      params.push(dvt);
-      conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+      conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
     } else if (needsJoin) {
-      params.push(dvt);
-      conditions.push(eqNormalized("p.dvt", params.length));
+      conditions.push(dkDvt("p.dvt", dvt, params));
     }
   }
-  if (phanLoai && needsJoin) {
-    params.push(phanLoai);
-    conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+  if (phanLoai2 && needsJoin) {
+    conditions.push(dkPhanLoai(phanLoai2, params));
   }
   const valueRowExpr = needsJoin ? numericColQualified(cfg.table, mainAlias, cfg.valueCol) : numericCol(cfg.table, cfg.valueCol);
   const countBase = cfg.hexCol ? `COUNT(DISTINCT hx)${isStock ? " FILTER (WHERE v <> 0)" : ""}` : "COUNT(*)";
@@ -87259,9 +88085,9 @@ cachedGet("/api/trend-by-dvt", trendCache, (req) => sourceVersionKeys(String(req
   const xuong = req.query.xuong || "";
   const congTrinh = req.query.congTrinh || "";
   const dvt = req.query.dvt || "";
-  const phanLoai = req.query.phanLoai || "";
+  const phanLoai2 = req.query.phanLoai || "";
   const needsDvtJoin = !cfg.dvtCol;
-  const needsPhanLoaiJoin = !!phanLoai;
+  const needsPhanLoaiJoin = !!phanLoai2;
   const needsXuongJoin = !!(xuong && !cfg.xuongCol && cfg.xuongViaProductionJoin);
   const needsJoin = !!(cfg.joinProductionForFilters && cfg.hexCol && (needsDvtJoin || needsPhanLoaiJoin || needsXuongJoin));
   const mainAlias = needsJoin ? "m" : "";
@@ -87281,22 +88107,19 @@ cachedGet("/api/trend-by-dvt", trendCache, (req) => sourceVersionKeys(String(req
     }
   }
   if (congTrinh && cfg.congTrinhCol) {
-    conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+    conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
   }
   applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : void 0, conditions, params);
   if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
   if (dvt) {
     if (cfg.dvtCol) {
-      params.push(dvt);
-      conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+      conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
     } else if (needsJoin) {
-      params.push(dvt);
-      conditions.push(eqNormalized("p.dvt", params.length));
+      conditions.push(dkDvt("p.dvt", dvt, params));
     }
   }
-  if (phanLoai && needsJoin) {
-    params.push(phanLoai);
-    conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+  if (phanLoai2 && needsJoin) {
+    conditions.push(dkPhanLoai(phanLoai2, params));
   }
   const valueRowExpr = needsJoin ? numericColQualified(cfg.table, mainAlias, cfg.valueCol) : numericCol(cfg.table, cfg.valueCol);
   const countBase = cfg.hexCol ? `COUNT(DISTINCT hx)${isStock ? " FILTER (WHERE v <> 0)" : ""}` : "COUNT(*)";
@@ -87337,7 +88160,7 @@ cachedGet("/api/trend-by-phanloai", trendCache, (req) => sourceVersionKeys(Strin
   const xuong = req.query.xuong || "";
   const congTrinh = req.query.congTrinh || "";
   const dvt = req.query.dvt || "";
-  const phanLoai = req.query.phanLoai || "";
+  const phanLoai2 = req.query.phanLoai || "";
   const mainAlias = "m";
   const colBare = (name) => `${mainAlias}.${name}`;
   const conditions = [`${colBare(cfg.dateCol)} IS NOT NULL`];
@@ -87355,22 +88178,19 @@ cachedGet("/api/trend-by-phanloai", trendCache, (req) => sourceVersionKeys(Strin
     }
   }
   if (congTrinh && cfg.congTrinhCol) {
-    conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+    conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
   }
   applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : void 0, conditions, params);
   if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
   if (dvt) {
     if (cfg.dvtCol) {
-      params.push(dvt);
-      conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+      conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
     } else {
-      params.push(dvt);
-      conditions.push(eqNormalized("p.dvt", params.length));
+      conditions.push(dkDvt("p.dvt", dvt, params));
     }
   }
-  if (phanLoai) {
-    params.push(phanLoai);
-    conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+  if (phanLoai2) {
+    conditions.push(dkPhanLoai(phanLoai2, params));
   }
   const valueRowExpr = numericColQualified(cfg.table, mainAlias, cfg.valueCol);
   const joinKey = cfg.productionJoinCol || "hex";
@@ -87414,11 +88234,11 @@ cachedGet("/api/detail", detailCache, (req) => sourceVersionKeys(String(req.quer
   const xuong = req.query.xuong || "";
   const congTrinh = req.query.congTrinh || "";
   const dvt = req.query.dvt || "";
-  const phanLoai = req.query.phanLoai || "";
+  const phanLoai2 = req.query.phanLoai || "";
   const dateFrom = parseSafeDate(req.query.dateFrom);
   const dateTo = parseSafeDate(req.query.dateTo);
   const needsDvtJoin = dimension === "dvt" ? !cfg.dvtCol : !!(dvt && !cfg.dvtCol);
-  const needsPhanLoaiJoin = dimension === "phanloai" || !!phanLoai;
+  const needsPhanLoaiJoin = dimension === "phanloai" || !!phanLoai2;
   const needsXuongJoin = dimension === "xuong" ? !cfg.xuongCol && !!cfg.xuongViaProductionJoin : !!(xuong && !cfg.xuongCol && cfg.xuongViaProductionJoin);
   const needsJoin = !!(cfg.joinProductionForFilters && cfg.hexCol && (needsDvtJoin || needsPhanLoaiJoin || needsXuongJoin));
   const alias = needsJoin ? "m" : "";
@@ -87474,7 +88294,7 @@ cachedGet("/api/detail", detailCache, (req) => sourceVersionKeys(String(req.quer
       conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), value, params));
     }
   } else if (congTrinh && cfg.congTrinhCol) {
-    conditions.push(projectNameCondition(colBare(cfg.congTrinhCol), congTrinh, params));
+    conditions.push(dkCongTrinh(colBare(cfg.congTrinhCol), congTrinh, params));
   }
   applyCtWhitelist(req, cfg.congTrinhCol ? colBare(cfg.congTrinhCol) : void 0, conditions, params);
   if (cfg.hexCol && cfg !== STOCK_TREND_CONFIG) conditions.push(notCancelledHexCond(colBare(cfg.hexCol)));
@@ -87488,11 +88308,9 @@ cachedGet("/api/detail", detailCache, (req) => sourceVersionKeys(String(req.quer
     }
   } else if (dvt) {
     if (cfg.dvtCol) {
-      params.push(dvt);
-      conditions.push(eqNormalized(colBare(cfg.dvtCol), params.length));
+      conditions.push(dkDvt(colBare(cfg.dvtCol), dvt, params));
     } else if (needsJoin) {
-      params.push(dvt);
-      conditions.push(eqNormalized("p.dvt", params.length));
+      conditions.push(dkDvt("p.dvt", dvt, params));
     }
   }
   if (dimension === "phanloai") {
@@ -87502,9 +88320,8 @@ cachedGet("/api/detail", detailCache, (req) => sourceVersionKeys(String(req.quer
       params.push(value);
       conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
     }
-  } else if (phanLoai && needsJoin) {
-    params.push(phanLoai);
-    conditions.push(`p.phan_loai_nhom_san_pham = $${params.length}`);
+  } else if (phanLoai2 && needsJoin) {
+    conditions.push(dkPhanLoai(phanLoai2, params));
   }
   const joinKey = cfg.productionJoinCol || "hex";
   const joinClause = needsJoin ? `LEFT JOIN p ON p."${joinKey}"::text = ${colBare(cfg.hexCol)}::text` : "";
@@ -87626,15 +88443,15 @@ var taoNhoTheoKhoa = (ttlMs, toiDa = 2e3, now = Date.now) => {
   const map2 = /* @__PURE__ */ new Map();
   return {
     tach(khoa) {
-      const co2 = /* @__PURE__ */ new Map();
+      const co3 = /* @__PURE__ */ new Map();
       const thieu = [];
       const t = now();
       for (const k of khoa) {
         const hit = map2.get(k);
-        if (hit && t - hit.at < ttlMs) co2.set(k, hit.v);
+        if (hit && t - hit.at < ttlMs) co3.set(k, hit.v);
         else thieu.push(k);
       }
-      return { co: co2, thieu };
+      return { co: co3, thieu };
     },
     ghi(khoa, v) {
       map2.delete(khoa);
@@ -87646,6 +88463,70 @@ var taoNhoTheoKhoa = (ttlMs, toiDa = 2e3, now = Date.now) => {
       }
     }
   };
+};
+
+// src/server/vuongMacLoc.ts
+var VM_NONE = "__none__";
+var VM_STAGE_UNKNOWN = "CH\u01AFA R\xD5";
+var MA2 = { ngan: ",", toiDa: 50 };
+var TEN3 = { ngan: "|", toiDa: 100 };
+var docLocVuongMac = (q, hop) => {
+  const trongDs2 = (ds2) => (v) => ds2.includes(v);
+  const category = docDanhSach2(q.category, MA2).filter(trongDs2(hop.categories));
+  const loaiTien = docDanhSach2(q.loaiTien, MA2).filter((v) => v === "none" || hop.loaiTien.includes(v));
+  const priority = docDanhSach2(q.priority, MA2).filter(trongDs2(hop.priorities));
+  const due = docDanhSach2(q.due, MA2).filter((v) => v === "overdue" || v === "soon");
+  const stageAll = docDanhSach2(q.stage, { ...MA2, chuanHoa: (v) => v.trim().toUpperCase() });
+  const stageChuaRo = stageAll.some((v) => v === VM_STAGE_UNKNOWN || v === VM_NONE.toUpperCase());
+  const stage = stageAll.filter((v) => v !== VM_STAGE_UNKNOWN && v !== VM_NONE.toUpperCase());
+  const handlerAll = docDanhSach2(q.handler, TEN3);
+  const handlerNone = handlerAll.includes(VM_NONE);
+  const handler = [...new Set(handlerAll.filter((v) => v !== VM_NONE).map((v) => v.toLowerCase()))];
+  const ctAll = docDanhSach2(q.congTrinh, TEN3);
+  const congTrinhNone = ctAll.includes(VM_NONE);
+  const congTrinh = ctAll.filter((v) => v !== VM_NONE);
+  return { category, loaiTien, priority, due, stage, stageChuaRo, handler, handlerNone, congTrinh, congTrinhNone };
+};
+var hoac = (ve) => !ve.length ? null : ve.length === 1 ? ve[0] : `(${ve.join(" OR ")})`;
+var dkLoai = (ds2, params) => {
+  if (!ds2.length) return null;
+  params.push(ds2);
+  return `b.category = ANY($${params.length}::text[])`;
+};
+var dkLoaiTien = (category, loaiTien, params) => {
+  if (!category.includes("money") || !loaiTien.length) return null;
+  const ve = [];
+  if (loaiTien.includes("none")) ve.push(`(b.chi_tiet IS NULL OR b.chi_tiet->>'loai' IS NULL)`);
+  const co3 = loaiTien.filter((v) => v !== "none");
+  if (co3.length) {
+    params.push(co3);
+    ve.push(`b.chi_tiet->>'loai' = ANY($${params.length}::text[])`);
+  }
+  const dk = hoac(ve);
+  return category.length > 1 ? `(b.category <> 'money' OR ${dk})` : dk;
+};
+var dkNguoiXuLy = (ds2, none, params) => {
+  const ve = [];
+  if (none) ve.push(`COALESCE(TRIM(b.handler), '') = ''`);
+  if (ds2.length) {
+    params.push(ds2);
+    ve.push(`LOWER(TRIM(b.handler)) = ANY($${params.length}::text[])`);
+  }
+  return hoac(ve);
+};
+var dkCongDoan = (stageExpr, ds2, chuaRo, params) => {
+  const ve = [];
+  if (chuaRo) ve.push(`${stageExpr} IS NULL`);
+  if (ds2.length) {
+    params.push(ds2);
+    ve.push(`${stageExpr} = ANY($${params.length}::text[])`);
+  }
+  return hoac(ve);
+};
+var dkUuTien = (ds2, params) => {
+  if (!ds2.length) return null;
+  params.push(ds2);
+  return `b.priority = ANY($${params.length}::text[])`;
 };
 
 // src/server/vuongMacTien.ts
@@ -87784,15 +88665,15 @@ var locGoiYVatTu = (dongs, tongVatTuTheoHex, toiDa = 300, tenCt = (t) => t) => {
   for (const d of dongs) {
     if (laHuy3(d.tinh_trang)) continue;
     const triGia = trieuSangVnd(d.tri_gia_don_hang_tong);
-    const tong2 = lamTronVnd(tongVatTuTheoHex[d.hex]);
-    if (triGia === null || triGia <= 0 || tong2 === null || tong2 <= triGia) continue;
+    const tong3 = lamTronVnd(tongVatTuTheoHex[d.hex]);
+    if (triGia === null || triGia <= 0 || tong3 === null || tong3 <= triGia) continue;
     out.push({
       hex: d.hex,
       tenHangMuc: d.ten_hang_muc ?? null,
       tenCongTrinh: d.ten_cong_trinh ? tenCt(d.ten_cong_trinh) : null,
       triGia,
-      tongVatTu: tong2,
-      chenh: tong2 - triGia
+      tongVatTu: tong3,
+      chenh: tong3 - triGia
     });
   }
   out.sort((a, b) => b.chenh - a.chenh || a.hex.localeCompare(b.hex));
@@ -88271,29 +89152,24 @@ app.get("/api/vuong-mac/item/:id", authenticateJWT, requireActiveUser, async (re
     res.status(500).json({ success: false, message: "L\u1ED7i h\u1EC7 th\u1ED1ng" });
   }
 });
-var HANDLER_NONE = "__none__";
 var STAGE_UNKNOWN = "CH\u01AFA R\xD5";
 var PROJECT_NONE = "__none__";
 app.get("/api/vuong-mac/all", authenticateJWT, requireActiveUser, async (req, res) => {
   try {
     const status = String(req.query.status || "open");
     const stList = String(req.query.st || "").split(",").map((s) => s.trim()).filter((s) => VM_STATUSES.includes(s));
-    const category = String(req.query.category || "");
+    const loc = docLocVuongMac(req.query, { categories: FIVE_M_CATEGORIES, loaiTien: LOAI_TIEN, priorities: PRIORITIES });
     const q = String(req.query.q || "").trim();
     const page = Math.max(1, Number(req.query.page) || 1);
     const pageSize = Math.min(200, Math.max(1, Number(req.query.pageSize) || 30));
     const mine = String(req.query.mine || "");
-    const due = String(req.query.due || "");
+    const dueSet = new Set(loc.due);
     const sort = String(req.query.sort || "");
     const from = String(req.query.from || "");
     const to = String(req.query.to || "");
     const xuongRaw = String(req.query.xuong || "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
     const xuongNone = xuongRaw.some((x) => x === PROJECT_NONE.toUpperCase() || x === STAGE_UNKNOWN);
     const xuongList = expandWorkshops(xuongRaw.filter((x) => x !== PROJECT_NONE.toUpperCase() && x !== STAGE_UNKNOWN));
-    const congTrinh = String(req.query.congTrinh || "").trim();
-    const handler = String(req.query.handler || "").trim();
-    const stage = String(req.query.stage || "").trim().toUpperCase();
-    const priority = String(req.query.priority || "").trim();
     if (from && !DAY_RE.test(from) || to && !DAY_RE.test(to)) {
       return res.status(400).json({ success: false, message: "Ng\xE0y kh\xF4ng h\u1EE3p l\u1EC7" });
     }
@@ -88309,17 +89185,11 @@ app.get("/api/vuong-mac/all", authenticateJWT, requireActiveUser, async (req, re
     } else if (status === "open") conds.push("b.is_resolved = FALSE");
     else if (status === "resolved") conds.push("b.is_resolved = TRUE");
     else if (status === "notclosed") conds.push(ready ? `b.status <> 'closed'` : "b.is_resolved = FALSE");
-    if (FIVE_M_CATEGORIES.includes(category)) {
-      params.push(category);
-      conds.push(`b.category = $${params.length}`);
-    }
-    const loaiTien = String(req.query.loaiTien || "").trim();
-    if (category === "money" && loaiTien && coCotChiTiet()) {
-      if (loaiTien === "none") conds.push(`(b.chi_tiet IS NULL OR b.chi_tiet->>'loai' IS NULL)`);
-      else if (LOAI_TIEN.includes(loaiTien)) {
-        params.push(loaiTien);
-        conds.push(`b.chi_tiet->>'loai' = $${params.length}`);
-      }
+    const dkCat = dkLoai(loc.category, params);
+    if (dkCat) conds.push(dkCat);
+    if (coCotChiTiet()) {
+      const dkTien = dkLoaiTien(loc.category, loc.loaiTien, params);
+      if (dkTien) conds.push(dkTien);
     }
     const likeEsc = (v) => v.replace(/[\\%_]/g, (m) => `\\${m}`);
     if (q) {
@@ -88363,40 +89233,50 @@ app.get("/api/vuong-mac/all", authenticateJWT, requireActiveUser, async (req, re
       conds.push(`(${ors.join(" OR ")})`);
     }
     const projectExpr = `COALESCE(NULLIF(TRIM(b.p_ten_cong_trinh), ''), b.ten_cong_trinh)`;
-    if (congTrinh === PROJECT_NONE) conds.push(`COALESCE(TRIM(${projectExpr}), '') = ''`);
-    else if (congTrinh) {
-      let names = [];
+    if (loc.congTrinhNone || loc.congTrinh.length) {
+      const ve = [];
+      if (loc.congTrinhNone) ve.push(`COALESCE(TRIM(${projectExpr}), '') = ''`);
+      let daSan = true;
       try {
         await ensureProjectAliases();
-        names = expandProjectNames([congTrinh]);
       } catch (error61) {
+        daSan = false;
         console.error("L\u1ED7i m\u1EDF r\u1ED9ng t\xEAn c\xF4ng tr\xECnh (v\u01B0\u1EDBng m\u1EAFc):", error61);
       }
-      if (names.length > 1) {
-        params.push(names);
-        conds.push(`${normNameSql(projectExpr)} = ANY($${params.length}::text[])`);
-      } else {
-        params.push(`%${likeEsc(congTrinh)}%`);
-        conds.push(`${projectExpr} ILIKE $${params.length}`);
+      const chinhXac = [];
+      for (const ten of loc.congTrinh) {
+        let names = [];
+        if (daSan) {
+          try {
+            names = expandProjectNames([ten]);
+          } catch (error61) {
+            console.error("L\u1ED7i m\u1EDF r\u1ED9ng t\xEAn c\xF4ng tr\xECnh (v\u01B0\u1EDBng m\u1EAFc):", error61);
+          }
+        }
+        if (names.length > 1) chinhXac.push(...names);
+        else {
+          params.push(`%${likeEsc(ten)}%`);
+          ve.push(`${projectExpr} ILIKE $${params.length}`);
+        }
       }
+      if (chinhXac.length) {
+        params.push([...new Set(chinhXac)]);
+        ve.push(`${normNameSql(projectExpr)} = ANY($${params.length}::text[])`);
+      }
+      const dk = hoac(ve);
+      if (dk) conds.push(dk);
     }
-    if (handler === HANDLER_NONE) conds.push(`COALESCE(TRIM(b.handler), '') = ''`);
-    else if (handler) {
-      params.push(handler);
-      conds.push(`LOWER(TRIM(b.handler)) = LOWER(TRIM($${params.length}))`);
-    }
+    const dkHandler = dkNguoiXuLy(loc.handler, loc.handlerNone, params);
+    if (dkHandler) conds.push(dkHandler);
     const stageExpr = `COALESCE(b.stage, substring(UPPER(TRIM(b.p_bop)) from '^(P[0-9]{3}|GCVT)'))`;
-    if (stage === STAGE_UNKNOWN || stage === PROJECT_NONE.toUpperCase()) conds.push(`${stageExpr} IS NULL`);
-    else if (stage) {
-      params.push(stage);
-      conds.push(`${stageExpr} = $${params.length}`);
+    const dkStage = dkCongDoan(stageExpr, loc.stage, loc.stageChuaRo, params);
+    if (dkStage) conds.push(dkStage);
+    if (ready) {
+      const dkPri = dkUuTien(loc.priority, params);
+      if (dkPri) conds.push(dkPri);
     }
-    if (priority && ready && PRIORITIES.includes(priority)) {
-      params.push(priority);
-      conds.push(`b.priority = $${params.length}`);
-    }
-    const byBot = due === "overdue" || due === "soon" || sort === "bot";
-    if (due === "overdue" || due === "soon") conds.push("b.is_resolved = FALSE");
+    const byBot = dueSet.size > 0 || sort === "bot";
+    if (dueSet.size) conds.push("b.is_resolved = FALSE");
     if (!byBot) params.push(pageSize, (page - 1) * pageSize);
     const orderBy = sort === "oldest" ? "b.is_resolved ASC, b.created_at ASC" : sort === "priority" && ready ? `b.is_resolved ASC, CASE b.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 ELSE 2 END, b.created_at DESC` : "b.is_resolved ASC, b.created_at DESC";
     const r = await timedQuery(
@@ -88413,7 +89293,7 @@ app.get("/api/vuong-mac/all", authenticateJWT, requireActiveUser, async (req, re
     let total = rows[0] ? Number(rows[0].total) : 0;
     if (byBot) {
       const now = Date.now();
-      if (due === "overdue" || due === "soon") rows = rows.filter((row) => dueState(row, now) === due);
+      if (dueSet.size) rows = rows.filter((row) => dueSet.has(dueState(row, now)));
       if (sort === "bot") {
         const endOf = (row) => hanCua(row)?.getTime() ?? Number.POSITIVE_INFINITY;
         rows = [...rows].sort((a, b) => Number(a.is_resolved) - Number(b.is_resolved) || endOf(a) - endOf(b));
@@ -88929,8 +89809,8 @@ app.put(
         if (!kiem.ok) return res.status(400).json({ success: false, message: kiem.message });
         chiTietMoi = kiem.value;
         if (chiTietMoi?.anhSp) {
-          const co2 = await pool.query("SELECT 1 FROM vuong_mac_photo WHERE vuong_mac_id = $1 AND id = $2", [id, chiTietMoi.anhSp]);
-          if (!co2.rows.length) delete chiTietMoi.anhSp;
+          const co3 = await pool.query("SELECT 1 FROM vuong_mac_photo WHERE vuong_mac_id = $1 AND id = $2", [id, chiTietMoi.anhSp]);
+          if (!co3.rows.length) delete chiTietMoi.anhSp;
         }
       } else if (effCategory !== "money" && old.chi_tiet != null) {
         chiTietMoi = null;
@@ -89415,10 +90295,10 @@ app.get("/api/vuong-mac/tra-gia", authenticateJWT, requireActiveUser, async (req
       ),
       duocXemTienVatTu(req)
     ]);
-    let tong2 = null;
+    let tong3 = null;
     if (coGiaVatTu && r.rows.length) {
       try {
-        tong2 = await layTongVatTuTheoHex();
+        tong3 = await layTongVatTuTheoHex();
       } catch (error61) {
         console.error("L\u1ED7i t\u1ED5ng v\u1EADt t\u01B0 theo HEX (M6):", error61);
       }
@@ -89426,7 +90306,7 @@ app.get("/api/vuong-mac/tra-gia", authenticateJWT, requireActiveUser, async (req
     const theoHex = /* @__PURE__ */ new Map();
     for (const row of r.rows) theoHex.set(String(row.hex), row);
     const ketQua = {};
-    const chu = (v) => v == null || String(v).trim() === "" ? null : String(v).trim();
+    const chu2 = (v) => v == null || String(v).trim() === "" ? null : String(v).trim();
     for (const m of ma) {
       const h = hexOf.get(m);
       const row = theoHex.get(h);
@@ -89441,17 +90321,17 @@ app.get("/api/vuong-mac/tra-gia", authenticateJWT, requireActiveUser, async (req
         // triệu -> VNĐ
         dvt: row.dvt ?? null,
         coGiaCongNgoai: coGiaCongNgoai(row.co_gia_cong_ngoai),
-        tongVatTu: tong2 ? tong2[h] ?? null : null,
+        tongVatTu: tong3 ? tong3[h] ?? null : null,
         // VNĐ
-        maNhaMay: chu(row.ma_nha_may),
-        moTa: chu(row.mo_ta_san_pham),
-        nhomSp: chu(row.phan_loai_nhom_san_pham),
-        xuong: chu(row.xuong_chinh),
-        bop: chu(row.bop),
-        ipo: chu(row.tinh_trang_ipo),
+        maNhaMay: chu2(row.ma_nha_may),
+        moTa: chu2(row.mo_ta_san_pham),
+        nhomSp: chu2(row.phan_loai_nhom_san_pham),
+        xuong: chu2(row.xuong_chinh),
+        bop: chu2(row.bop),
+        ipo: chu2(row.tinh_trang_ipo),
         soLuong: row.so_luong_don_hang_tong == null || !Number.isFinite(Number(row.so_luong_don_hang_tong)) ? null : Number(row.so_luong_don_hang_tong),
-        pm: chu(row.ten_pm),
-        pc: chu(row.ten_pc)
+        pm: chu2(row.ten_pm),
+        pc: chu2(row.ten_pc)
       };
     }
     res.json({ ketQua, coGiaVatTu });
@@ -89465,8 +90345,8 @@ app.get("/api/vuong-mac/m6/goi-y-vat-tu", authenticateJWT, async (req, res) => {
   try {
     if (!await userHasPermission(req, "vuong_mac")) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem g\u1EE3i \xFD M6" });
     const ds2 = await cachedByVersions(goiYVatTuCache, "goi-y-vat-tu", ["material", "production"], async () => {
-      const tong2 = await layTongVatTuTheoHex();
-      const hexes = Object.keys(tong2).filter((h) => tong2[h] > 0);
+      const tong3 = await layTongVatTuTheoHex();
+      const hexes = Object.keys(tong3).filter((h) => tong3[h] > 0);
       if (hexes.length === 0) return [];
       const r = await timedQuery(
         `SELECT DISTINCT ON (hex::text) hex::text AS hex, ten_hang_muc, ten_cong_trinh, tri_gia_don_hang_tong, tinh_trang
@@ -89476,7 +90356,7 @@ app.get("/api/vuong-mac/m6/goi-y-vat-tu", authenticateJWT, async (req, res) => {
         [hexes],
         { timeoutMs: 2e4 }
       );
-      return locGoiYVatTu(r.rows, tong2, 300, canonicalProjectName);
+      return locGoiYVatTu(r.rows, tong3, 300, canonicalProjectName);
     });
     const daBao = /* @__PURE__ */ new Map();
     const ready = await hasWorkflowSchema();
@@ -89782,14 +90662,14 @@ import { createHash as createHash5 } from "node:crypto";
 var NGUONG_LECH_MS = 5 * 6e4;
 var DUNG_SAI_TUONG_LAI_MS = 2 * 6e4;
 function hieuChinhGio(deviceTs, lechMs, sauDoiGio, serverNow) {
-  const co2 = [];
+  const co3 = [];
   const lech = typeof lechMs === "number" && Number.isFinite(lechMs) ? Math.round(lechMs) : null;
-  if (lech === null) co2.push("chua_do_lech");
-  else if (Math.abs(lech) > NGUONG_LECH_MS) co2.push("lech_dong_ho_lon");
-  if (sauDoiGio) co2.push("doi_gio_may");
+  if (lech === null) co3.push("chua_do_lech");
+  else if (Math.abs(lech) > NGUONG_LECH_MS) co3.push("lech_dong_ho_lon");
+  if (sauDoiGio) co3.push("doi_gio_may");
   const ts = deviceTs + (lech ?? 0);
-  if (ts > serverNow + DUNG_SAI_TUONG_LAI_MS) co2.push("gio_tuong_lai");
-  return { ts, co: co2 };
+  if (ts > serverNow + DUNG_SAI_TUONG_LAI_MS) co3.push("gio_tuong_lai");
+  return { ts, co: co3 };
 }
 
 // src/server/xuong/mraLichSu.ts
@@ -89824,13 +90704,13 @@ function gioTrongCa(a, b, khung) {
   for (let d = Math.floor((a + VN) / NGAY) * NGAY - VN; d < b; d += NGAY) t += gioTrongCaNgay(a, b, d, khung);
   return t;
 }
-var nho4 = /* @__PURE__ */ new Map();
+var nho5 = /* @__PURE__ */ new Map();
 async function taiMra(xuong, toSuKien2, cot, moi = false) {
   return taiCap(xuong, "mra", toSuKien2, cot, moi);
 }
 async function taiCap(xuong, nguon, toSuKien2, cot, moi = false) {
   const khoa = `${nguon}|${xuong}`;
-  const n = nho4.get(khoa);
+  const n = nho5.get(khoa);
   if (n && !moi && Date.now() - n.luc < (nguon === "mra" ? GIO : 5 * 6e4)) return n.caps;
   let rows = [];
   try {
@@ -89886,11 +90766,11 @@ async function taiCap(xuong, nguon, toSuKien2, cot, moi = false) {
       evs
     });
   }
-  nho4.set(khoa, { luc: Date.now(), caps });
+  nho5.set(khoa, { luc: Date.now(), caps });
   return caps;
 }
-function trangThaiMraLuc(cap, luc) {
-  const evs = cap.evs.filter((e) => e.ts <= luc);
+function trangThaiMraLuc(cap, luc2) {
+  const evs = cap.evs.filter((e) => e.ts <= luc2);
   if (!evs.length) return null;
   const t = tinhTrangThai(evs, []);
   const trangThai = t.trangThai === "cho_nhan" || t.trangThai === "cho_giao" ? t.slNhan > 0 && t.slHoanThanh >= t.slNhan ? "xong" : t.slNhan > 0 ? "da_nhan" : t.trangThai : t.trangThai;
@@ -89942,8 +90822,8 @@ function nguoiTrongSuKien(duLieu) {
     const o = typeof x === "string" ? { mnv: x } : x;
     const mnv = chuanMnv(o?.mnv);
     if (!MNV_RE.test(mnv)) continue;
-    const luc = typeof o.luc === "number" && Number.isFinite(o.luc) ? o.luc : null;
-    out.push({ mnv, luc, lyDo: typeof o.lyDo === "string" ? o.lyDo.slice(0, 40) : null });
+    const luc2 = typeof o.luc === "number" && Number.isFinite(o.luc) ? o.luc : null;
+    out.push({ mnv, luc: luc2, lyDo: typeof o.lyDo === "string" ? o.lyDo.slice(0, 40) : null });
   }
   return out;
 }
@@ -89963,8 +90843,8 @@ function doanCoMat(evts) {
     const ca = String(e.duLieu?.loaiCa ?? "");
     if (!LOAI_CA.includes(ca)) continue;
     for (const n of nguoiTrongSuKien(e.duLieu)) {
-      const luc = Math.min(n.luc ?? e.ts, e.ts + 3 * 36e5);
-      mocs.push({ mnv: n.mnv, ca, luc, vao: e.loai === "vao_ca", thuTu: i++ });
+      const luc2 = Math.min(n.luc ?? e.ts, e.ts + 3 * 36e5);
+      mocs.push({ mnv: n.mnv, ca, luc: luc2, vao: e.loai === "vao_ca", thuTu: i++ });
     }
   }
   mocs.sort((a, b) => a.luc - b.luc || a.thuTu - b.thuTu);
@@ -90177,8 +91057,8 @@ function phanBoGioCong(input2) {
       const s = ds2[i];
       const gio = (ds2[i + 1] - s) / GIO_MS;
       if (gio <= 0) continue;
-      const chay2 = ks.filter((k) => dangChayLuc(k, s));
-      for (const k of chay2) out[k].gioChay += gio;
+      const chay3 = ks.filter((k) => dangChayLuc(k, s));
+      for (const k of chay3) out[k].gioChay += gio;
       const coMatDd = /* @__PURE__ */ new Set();
       if (coDiemDanh) {
         for (const d of coMat) if (d.start <= s && s < (d.end ?? input2.now)) coMatDd.add(d.mnv);
@@ -90187,12 +91067,12 @@ function phanBoGioCong(input2) {
         const ds3 = nguoiLuc(k, s);
         return ds3 && coDiemDanh ? ds3.filter((m) => coMatDd.has(m) || !coDiemDanhNgay.has(m)) : ds3;
       };
-      const khai = chay2.map((k) => {
+      const khai = chay3.map((k) => {
         const t = tenLuc(k);
         return [k, t ? t.length : soNguoiLuc(k, s)];
       });
       const coMatLuc = new Set(coMatDd);
-      for (const k of chay2) for (const m of tenLuc(k) ?? []) coMatLuc.add(m);
+      for (const k of chay3) for (const m of tenLuc(k) ?? []) coMatLuc.add(m);
       for (const [k, n] of khai) {
         out[k].gioNguoiKhai += n * gio;
         if (n > out[k].soNguoiMax) out[k].soNguoiMax = n;
@@ -90205,7 +91085,7 @@ function phanBoGioCong(input2) {
       };
       const tinhNguoi = (heSo) => {
         const daGan = /* @__PURE__ */ new Set();
-        for (const k of chay2) {
+        for (const k of chay3) {
           for (const m of tenLuc(k) ?? []) {
             const x = nguoi(m);
             const h = gio * heSo;
@@ -90727,14 +91607,14 @@ function chuyenDoiTram(evts, opts) {
 var TRONG_TOI_DA_MS = 30 * 6e4;
 var DOAN_TOI_DA_MS = 4 * GIO_MS2;
 function coSuaNgay(doan, coMat, now) {
-  const co2 = /* @__PURE__ */ new Set();
+  const co3 = /* @__PURE__ */ new Set();
   const ds2 = [...doan].sort((a, b) => a.start - b.start);
   for (const d of ds2) {
-    if (d.ketThuc === "tu_dong") co2.add("tu_dong");
-    if (d.ketThuc === "ngoai_ca") co2.add("ngoai_ca");
-    if ((d.end ?? now) - d.start > DOAN_TOI_DA_MS) co2.add("doan_dai");
+    if (d.ketThuc === "tu_dong") co3.add("tu_dong");
+    if (d.ketThuc === "ngoai_ca") co3.add("ngoai_ca");
+    if ((d.end ?? now) - d.start > DOAN_TOI_DA_MS) co3.add("doan_dai");
   }
-  if (coMat.length && !ds2.length) co2.add("khong_vao_hang");
+  if (coMat.length && !ds2.length) co3.add("khong_vao_hang");
   for (const c of coMat) {
     const cEnd = c.end ?? now;
     let t = c.start;
@@ -90742,12 +91622,12 @@ function coSuaNgay(doan, coMat, now) {
       const s = Math.max(d.start, c.start);
       const e = Math.min(d.end ?? now, cEnd);
       if (e <= s) continue;
-      if (s - t > TRONG_TOI_DA_MS) co2.add("khoang_trong");
+      if (s - t > TRONG_TOI_DA_MS) co3.add("khoang_trong");
       t = Math.max(t, e);
     }
-    if (ds2.length && cEnd - t > TRONG_TOI_DA_MS && c.end !== null) co2.add("khoang_trong");
+    if (ds2.length && cEnd - t > TRONG_TOI_DA_MS && c.end !== null) co3.add("khoang_trong");
   }
-  return [...co2].sort();
+  return [...co3].sort();
 }
 function nhomLanTruoc(doan, key) {
   const dong2 = doan.filter((d) => d.key === key && d.end !== null);
@@ -90760,7 +91640,7 @@ function nhomLanTruoc(doan, key) {
 var URL_XUONG = "/xuong";
 var clip2 = (s, n = 140) => s.length > n ? s.slice(0, n - 1) + "\u2026" : s;
 async function guiTinXuong(tins, actorId) {
-  let tong2 = 0;
+  let tong3 = 0;
   try {
     const users = await activeUsers();
     const byId = new Map(users.map((u) => [u.id, u]));
@@ -90796,12 +91676,12 @@ async function guiTinXuong(tins, actorId) {
         tag: `${t.kind}-${t.hex ?? ""}-${vnDayKey(/* @__PURE__ */ new Date())}`,
         target: { hex: t.hex ?? "", category: "xuong", id: 0, url: t.url ?? URL_XUONG }
       });
-      tong2 += ids.length;
+      tong3 += ids.length;
     }
   } catch (e) {
     console.error("[xuong-thong-bao] l\u1ED7i", e);
   }
-  return tong2;
+  return tong3;
 }
 async function nguoiCuaTo(toIds) {
   const out = /* @__PURE__ */ new Map();
@@ -90853,7 +91733,7 @@ async function mocCheDoTo(toIds) {
 var sqlDaChotCa = (a, toSql, caSql) => `EXISTS (SELECT 1 FROM xuong_su_kien ${a} WHERE ${a}.to_id = ${toSql} AND ${a}.loai IN ('quan_so','vao_ca') AND ${a}.du_lieu->>'loaiCa' = ${caSql}
              AND (${a}.device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = $1::date
              AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h_${a} WHERE h_${a}.loai = 'huy' AND h_${a}.sua_cho = ${a}.id))`;
-var so7 = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+var so8 = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 async function baoHangChoNhan(ds2, actorId) {
   try {
     if (!ds2.length) return;
@@ -90872,7 +91752,7 @@ async function baoHangChoNhan(ds2, actorId) {
         kind: "xuong_cho_nhan",
         userIds: nguoi.get(Number(x.to_id)) ?? [],
         title: `C\xF3 h\xE0ng giao t\u1EDBi ${x.cd_chi_tiet}`,
-        body: cua.slice(0, 5).map((d) => `${d.hex}: ${so7(d.soLuong)} c\xE1i`).join(" \xB7 ") + (cua.length > 5 ? ` \xB7 v\xE0 ${cua.length - 5} h\u1EA1ng m\u1EE5c kh\xE1c` : ""),
+        body: cua.slice(0, 5).map((d) => `${d.hex}: ${so8(d.soLuong)} c\xE1i`).join(" \xB7 ") + (cua.length > 5 ? ` \xB7 v\xE0 ${cua.length - 5} h\u1EA1ng m\u1EE5c kh\xE1c` : ""),
         hex: cua.length === 1 ? cua[0].hex : null
       });
     }
@@ -90894,13 +91774,13 @@ async function baoXuongPhu(xuongChinh, items, actorId) {
     for (const it of items) {
       for (const t of it.thanhPhan) {
         if (t.xuong !== xuongChinh && !t.tuyen.length) {
-          them(t.xuong, `${it.hex} \xB7 ${so7(it.soLuong)} c\xE1i \u2014 ${t.ten.toLowerCase()}: c\u1EA7n khai C\u0110 chi ti\u1EBFt`);
+          them(t.xuong, `${it.hex} \xB7 ${so8(it.soLuong)} c\xE1i \u2014 ${t.ten.toLowerCase()}: c\u1EA7n khai C\u0110 chi ti\u1EBFt`);
           continue;
         }
         for (const id of t.tuyen) {
           const c = cdMap.get(id);
           if (!c || c.xuong === xuongChinh) continue;
-          them(c.xuong, `${it.hex} \xB7 ${so7(it.soLuong)} c\xE1i (${c.cd_chi_tiet})`);
+          them(c.xuong, `${it.hex} \xB7 ${so8(it.soLuong)} c\xE1i (${c.cd_chi_tiet})`);
         }
       }
     }
@@ -90967,12 +91847,12 @@ async function nhacSang(ngay3) {
       body: `${ds2.length} h\u1EA1ng m\u1EE5c: ${ds2.slice(0, 5).join(" \xB7 ")} \u2014 ki\u1EC3m tra: c\xF2n l\xE0m, t\u1EA1m ng\u01B0ng hay \u0111\xE3 xong?`
     });
   }
-  const co2 = await poolMra.query(
+  const co3 = await poolMra.query(
     `SELECT xuong, to_id, count(*)::int AS n FROM xuong_su_kien e WHERE ${sqlThaoTacCanXuLy("e", 24)} AND xuong IS NOT NULL
      GROUP BY xuong, to_id`
   );
   const theoXuongCo = /* @__PURE__ */ new Map();
-  for (const x of co2.rows) {
+  for (const x of co3.rows) {
     const k = String(x.xuong);
     if (!theoXuongCo.has(k)) theoXuongCo.set(k, []);
     theoXuongCo.get(k).push({ toId: x.to_id === null ? null : Number(x.to_id), n: Number(x.n) });
@@ -91677,7 +92557,7 @@ app.post("/api/xuong/events", async (req, res) => {
             huyDaLuu: huyDaLuu.has(e.id)
           })) daTruCho.add(e.suaCho);
         }
-        const co2 = [];
+        const co3 = [];
         let duLieu = e.duLieu ?? null;
         if (e.loai === "nguoi_vao" || e.loai === "nguoi_ra" || (e.loai === "vao_ca" || e.loai === "ra_ca") && duLieu?.tram === true) {
           if (!(toId && (laToTruong.has(toId) || quanLyDuoc(quanLy, xuongTo.get(toId) ?? null)))) {
@@ -91685,7 +92565,7 @@ app.post("/api/xuong/events", async (req, res) => {
             continue;
           }
           duLieu = { ...duLieu ?? {}, tram: true, ...duLieu?.phanCong === true ? {} : { ghiHo: true } };
-          co2.push(duLieu.phanCong === true ? "phan_cong" : "to_truong_ghi_ho");
+          co3.push(duLieu.phanCong === true ? "phan_cong" : "to_truong_ghi_ho");
         }
         if (e.loai !== "huy") {
           if (toId) {
@@ -91694,7 +92574,7 @@ app.post("/api/xuong/events", async (req, res) => {
                 tuChoi.push({ id: e.id, reason: "T\xE0i kho\u1EA3n kh\xF4ng thu\u1ED9c t\u1ED5 n\xE0y" });
                 continue;
               }
-              co2.push("quan_ly_ghi_ho");
+              co3.push("quan_ly_ghi_ho");
             }
           } else if (!quanLyDuoc(quanLy, xuong)) {
             tuChoi.push({ id: e.id, reason: "Thao t\xE1c kh\xF4ng g\u1EAFn t\u1ED5 ch\u1EC9 qu\u1EA3n l\xFD x\u01B0\u1EDFng \u0111\u01B0\u1EE3c ghi" });
@@ -91706,10 +92586,10 @@ app.post("/api/xuong/events", async (req, res) => {
         if (e.userId && e.userId !== sentBy) {
           if (nguoiTrenMay.has(e.userId)) {
             userId = e.userId;
-            co2.push("gui_ho");
+            co3.push("gui_ho");
           } else {
             userIdKhai = e.userId;
-            co2.push("tac_gia_khong_xac_minh");
+            co3.push("tac_gia_khong_xac_minh");
           }
         }
         if (hex3 && congDoanId && (e.loai === "nhan" || e.loai === "hoan_thanh" || e.loai === "giao")) {
@@ -91738,10 +92618,10 @@ app.post("/api/xuong/events", async (req, res) => {
           }
           soCap.set(k, c);
         }
-        if ((e.loai === "bat_dau" || e.loai === "tiep_tuc") && !e.soNguoi) co2.push("thieu_so_nguoi");
+        if ((e.loai === "bat_dau" || e.loai === "tiep_tuc") && !e.soNguoi) co3.push("thieu_so_nguoi");
         const gio = hieuChinhGio(e.deviceTs, e.lechMs ?? null, e.sauDoiGio, serverNow);
-        co2.push(...gio.co);
-        if (e.duLieu && e.duLieu.khaiBu === true) co2.push("khai_bu");
+        co3.push(...gio.co);
+        if (e.duLieu && e.duLieu.khaiBu === true) co3.push("khai_bu");
         ghi.push({
           id: e.id,
           loai: e.loai,
@@ -91766,7 +92646,7 @@ app.post("/api/xuong/events", async (req, res) => {
           sent_by: sentBy,
           device_id: deviceId,
           sua_cho: e.suaCho ?? null,
-          co: co2
+          co: co3
         });
       }
       const moi = await ghiVaTinhLai(client, ghi, dichDb);
@@ -93196,10 +94076,10 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
             const [moThuong, lan] = [...dem2.entries()].sort((p, q) => q[1] - p[1] || q[0] - p[0])[0];
             const lonNhat = Math.max(...xs.map((x) => x.soNguoiMax));
             if (!(lan >= 2 && lan / xs.length >= 0.5 && moThuong === lonNhat)) continue;
-            const tong3 = xs.reduce((a, x) => a + x.gioCongThuong, 0);
+            const tong4 = xs.reduce((a, x) => a + x.gioCongThuong, 0);
             const tran = lonNhat * Math.max(...xs.map((x) => x.gioChay));
-            if (tong3 > tran && tong3 > 0) {
-              const he = tran / tong3;
+            if (tong4 > tran && tong4 > 0) {
+              const he = tran / tong4;
               for (const x of xs) {
                 m.gioCong -= x.gioCongThuong * (1 - he);
                 x.gioCongThuong *= he;
@@ -93252,7 +94132,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
         for (const [ly, h2] of Object.entries(kq.gioChoLyDo ?? {})) gioChoLyDo[ly] = (gioChoLyDo[ly] ?? 0) + h2;
         let gcNgay = 0;
         let tcNgay = 0;
-        let chay2 = 0;
+        let chay3 = 0;
         const hmNgay = [];
         for (const [k, h2] of Object.entries(kq.theoHangMuc)) {
           tcNgay += h2.gioCongTangCa;
@@ -93272,7 +94152,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
           gioCong.thuong += h2.gioCongThuong;
           gioCong.tangCa += h2.gioCongTangCa;
           gcNgay += h2.gioCongThuong + h2.gioCongTangCa;
-          chay2 += h2.gioChay;
+          chay3 += h2.gioChay;
           const cur = hm.get(k) ?? { gioChay: 0, thuong: 0, tangCa: 0, gnk: 0, max: 0, min: 0 };
           cur.gioChay += h2.gioChay;
           cur.thuong += h2.gioCongThuong;
@@ -93283,7 +94163,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
           hm.set(k, cur);
           tatCaHex.add(k.split("|")[0]);
         }
-        if (chay2 > 0) {
+        if (chay3 > 0) {
           ngayCoChay++;
           if (!kq.co.includes("chua_chot_quan_so")) ngayChot++;
         }
@@ -93659,7 +94539,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
       const tk = tkHm.get(h.hex) ?? (mh ? { sl: mh.sl, luc: new Date(mh.luc).toISOString(), tuyen: [], mra: true } : null);
       Object.assign(h, { trienKhai: tk, keHoach: khHm.get(h.hex) ?? null });
     }
-    const tong2 = theoTo.reduce((a, t) => ({
+    const tong3 = theoTo.reduce((a, t) => ({
       ngayCoChay: a.ngayCoChay + t.ngayCoChay,
       ngayChot: a.ngayChot + t.ngayChot,
       khaiVuot: a.khaiVuot + t.khaiVuot
@@ -93682,8 +94562,8 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
       chiSo: {
         nhatKy: { tong: kpiNk.rows[0]?.tong ?? 0, du: kpiNk.rows[0]?.du ?? 0 },
         guiTrong1Gio: { tong: kpiGui.rows[0]?.tong ?? 0, nhanh: kpiGui.rows[0]?.nhanh ?? 0 },
-        chotQuanSo: { ngayCoChay: tong2.ngayCoChay, ngayChot: tong2.ngayChot },
-        khaiVuotQuanSo: tong2.khaiVuot
+        chotQuanSo: { ngayCoChay: tong3.ngayCoChay, ngayChot: tong3.ngayChot },
+        khaiVuotQuanSo: tong3.khaiVuot
       },
       // Khoảng > 2 tháng: không gửi chi tiết hạng mục từng ngày (6 tháng xưởng lớn > 8 MB) — chỉ số đếm
       rutGon,
@@ -93716,7 +94596,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
 });
 
 // src/server/xuong/huyTrienKhai.ts
-var so8 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
+var so9 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
 var EPS2 = 5e-4;
 function suKienCuaDot(evts, trienKhaiId) {
   const con = suKienConHieuLuc(evts);
@@ -93747,7 +94627,7 @@ function kiemTraHuyDot(evts, trienKhaiId) {
   const chan = [];
   for (const cd of [...new Set(huy.map((e) => e.congDoanDenId).filter((x) => !!x))]) {
     const nhan = suKienConHieuLuc(evts.filter((e) => e.congDoanId === cd || e.loai === "huy")).filter((e) => e.loai === "nhan" && !e.congDoanNguonId && !e.xuongNguon);
-    const slNhan = nhan.reduce((a, e) => a + so8(e.soLuong), 0);
+    const slNhan = nhan.reduce((a, e) => a + so9(e.soLuong), 0);
     const truoc = giaoDen(evts, cd);
     const conLai = giaoDen(sau, cd);
     if (slNhan > conLai + EPS2 && conLai < truoc - EPS2) {
@@ -96048,8 +96928,8 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
           continue;
         }
         const gio = hieuChinhGio(e.deviceTs, e.lechMs ?? null, e.sauDoiGio, serverNow);
-        const co2 = ["tram", ...gio.co];
-        if (e.duLieu?.ngoaiCa === true) co2.push("ngoai_ca");
+        const co3 = ["tram", ...gio.co];
+        if (e.duLieu?.ngoaiCa === true) co3.push("ngoai_ca");
         let soLuong = null;
         if (e.loai === "nhan" || e.loai === "hoan_thanh") {
           const k = pairKey(e.hex, e.congDoanId);
@@ -96065,7 +96945,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
             soLuong = lamTron3(con);
             c.nhan += soLuong;
             lamDuoc.add(k);
-            co2.push("nhan_du");
+            co3.push("nhan_du");
           } else {
             const con = c.nhan - c.ht;
             if (con <= SAI_SO) {
@@ -96075,7 +96955,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
             soLuong = lamTron3(con);
             c.ht += soLuong;
             lamDuoc.delete(k);
-            co2.push("xong_het");
+            co3.push("xong_het");
           }
           soCap.set(k, c);
         }
@@ -96094,7 +96974,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
             continue;
           }
           e.duLieu.khaiBoi = kb;
-          co2.push("khai_ho");
+          co3.push("khai_ho");
         }
         ghi2.push({
           id: e.id,
@@ -96120,7 +97000,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
           sent_by: t.sentBy,
           device_id: t.deviceId,
           sua_cho: null,
-          co: co2
+          co: co3
         });
       }
       if (ghi2.length) await ghiVaTinhLai(client, ghi2);
@@ -96356,9 +97236,9 @@ async function sanXuatChuan(ver, verSanXuat) {
     setServerProjectAliases(listProjectAliases());
     applyWorkshopMapping(getWorkshopMapping());
     const rows = canonicalizeWorkshops(canonicalizePersonNames(canonicalizeProjectNames(tho, cols), cols), cols);
-    const bang = { ver, rows, cols };
-    chuan = bang;
-    return bang;
+    const bang2 = { ver, rows, cols };
+    chuan = bang2;
+    return bang2;
   })().finally(() => {
     if (chuanDang?.ver === ver) chuanDang = null;
   });
@@ -96376,9 +97256,9 @@ async function sanXuatPhu(verChuan, verSanXuat, ban, ngayVN) {
   const khoa = JSON.stringify([verChuan, ban.ver, ngayVN]);
   if (phu?.khoa === khoa) return phu.bang;
   const { rows } = phuViTriMra(c.rows, c.cols, ban, Date.now(), nhanBop.nhan);
-  const bang = { ver: c.ver, rows, cols: c.cols };
-  phu = { khoa, bang };
-  return bang;
+  const bang2 = { ver: c.ver, rows, cols: c.cols };
+  phu = { khoa, bang: bang2 };
+  return bang2;
 }
 var dangDung2 = /* @__PURE__ */ new Map();
 async function phienBanChuan() {
@@ -96404,12 +97284,12 @@ var nhoKetQua = (k, buf) => {
     ketQuaNho.delete(cu);
   }
 };
-var PHIEN_BAN_TINH3 = "r4";
+var PHIEN_BAN_TINH3 = "r6";
 function layHoacDung(khoa, ver, luuDb, dung2) {
   khoa = `${PHIEN_BAN_TINH3}:${khoa}`;
   const k = `${khoa}|${ver}`;
-  const nho5 = ketQuaNho.get(k);
-  if (nho5) return Promise.resolve({ buf: nho5, nguon: "mem", timing: "" });
+  const nho6 = ketQuaNho.get(k);
+  if (nho6) return Promise.resolve({ buf: nho6, nguon: "mem", timing: "" });
   let p = dangDung2.get(k);
   if (!p) {
     p = (async () => {
@@ -96496,7 +97376,7 @@ app.get("/api/cron/tong-quan", cronAuth, async (_req, res) => {
   if (laGioNghiDb()) return res.json({ ok: true, boQua: "gio-nghi-db" });
   const t0 = Date.now();
   const ketQua = {};
-  const chay2 = async (ten, f) => {
+  const chay3 = async (ten, f) => {
     const t = Date.now();
     try {
       ketQua[ten] = `${(await f()).nguon} ${Date.now() - t}ms`;
@@ -96505,9 +97385,9 @@ app.get("/api/cron/tong-quan", cronAuth, async (_req, res) => {
       console.error(`[cron/tong-quan] ${ten}`, e);
     }
   };
-  await chay2("cong-trinh", tongQuanCongTrinh);
-  await chay2("tong-quan", () => tongQuanSanXuat(DEFAULT_FILTERS, TUY_CHON_MAC_DINH));
-  await chay2("tong-quan-hang-muc", () => tongQuanSanXuat(DEFAULT_FILTERS, { ...TUY_CHON_MAC_DINH, workshopMetric: "COUNT_HEX" }));
+  await chay3("cong-trinh", tongQuanCongTrinh);
+  await chay3("tong-quan", () => tongQuanSanXuat(DEFAULT_FILTERS, TUY_CHON_MAC_DINH));
+  await chay3("tong-quan-hang-muc", () => tongQuanSanXuat(DEFAULT_FILTERS, { ...TUY_CHON_MAC_DINH, workshopMetric: "COUNT_HEX" }));
   res.json({ ok: true, ketQua, ms: Date.now() - t0 });
 });
 
@@ -96557,7 +97437,7 @@ app.get("/api/do-db", authenticateJWT, requireRole("ADMIN"), async (_req, res) =
 });
 
 // src/server/hoiDapDanhMuc.ts
-var so9 = (col) => numericExprQualified(`t."${col}"`);
+var so10 = (col) => numericExprQualified(`t."${col}"`);
 var XUONG2 = { id: "xuong_chinh", ten: "X\u01B0\u1EDFng", dn: ["x\u01B0\u1EDFng", "xuong chinh"], kieu: "xuong" };
 var CT2 = { id: "ten_cong_trinh", ten: "C\xF4ng tr\xECnh", dn: ["c\xF4ng tr\xECnh", "d\u1EF1 \xE1n", "t\xEAn c\xF4ng tr\xECnh", "ct"], kieu: "ct" };
 var MA_CT2 = { id: "ma_cong_trinh", ten: "M\xE3 c\xF4ng tr\xECnh", dn: ["m\xE3 c\xF4ng tr\xECnh", "m\xE3 ct", "m\xE3 d\u1EF1 \xE1n"], kieu: "ma" };
@@ -96803,7 +97683,7 @@ var DANH_MUC = [
       { id: "tri_gia_don_hang_tong", ten: "Tr\u1ECB gi\xE1 \u0111\u01A1n h\xE0ng", dn: ["tr\u1ECB gi\xE1", "gi\xE1 tr\u1ECB"], kieu: "so", tien: true },
       { id: "thanh_tien_tinh_phieu", ten: "\u0110\xE3 t\xEDnh phi\u1EBFu", dn: ["gi\xE1 tr\u1ECB t\xEDnh phi\u1EBFu"], kieu: "so", tien: true },
       { id: "thanh_tien_nhap_kho_luy_ke", ten: "\u0110\xE3 nh\u1EADp kho", dn: ["nh\u1EADp kho l\u0169y k\u1EBF", "\u0111\xE3 nh\u1EADp"], kieu: "so", tien: true },
-      { id: "thanh_tien_xuat_kho_luy_ke", ten: "\u0110\xE3 xu\u1EA5t kho", dn: ["xu\u1EA5t kho l\u0169y k\u1EBF", "\u0111\xE3 xu\u1EA5t"], kieu: "so", sql: so9("thanh_tien_xuat_kho_luy_ke"), tien: true },
+      { id: "thanh_tien_xuat_kho_luy_ke", ten: "\u0110\xE3 xu\u1EA5t kho", dn: ["xu\u1EA5t kho l\u0169y k\u1EBF", "\u0111\xE3 xu\u1EA5t"], kieu: "so", sql: so10("thanh_tien_xuat_kho_luy_ke"), tien: true },
       { id: "thanh_tien_ton_kho_hien_tai", ten: "T\u1ED3n kho hi\u1EC7n t\u1EA1i", dn: ["gi\xE1 tr\u1ECB t\u1ED3n"], kieu: "so", tien: true },
       { id: "gia_tri_con_lai", ten: "Gi\xE1 tr\u1ECB c\xF2n l\u1EA1i", dn: ["c\xF2n l\u1EA1i", "ch\u01B0a nh\u1EADp"], kieu: "so", tien: true, sql: CON_LAI },
       { id: "so_luong_don_hang_tong", ten: "S\u1ED1 l\u01B0\u1EE3ng \u0111\u01A1n h\xE0ng", dn: ["s\u1ED1 l\u01B0\u1EE3ng", "sl"], kieu: "so" },
@@ -96877,7 +97757,7 @@ var DANH_MUC = [
       HM2,
       HEX2,
       { id: "thanh_tien_ke_hoach", ten: "Gi\xE1 tr\u1ECB k\u1EBF ho\u1EA1ch", dn: ["gi\xE1 tr\u1ECB", "k\u1EBF ho\u1EA1ch"], kieu: "so", sql: "t.thanh_tien_ke_hoach_num", tien: true },
-      { id: "so_luong_kh", ten: "S\u1ED1 l\u01B0\u1EE3ng k\u1EBF ho\u1EA1ch", dn: ["s\u1ED1 l\u01B0\u1EE3ng", "sl"], kieu: "so", sql: so9("so_luong_kh") }
+      { id: "so_luong_kh", ten: "S\u1ED1 l\u01B0\u1EE3ng k\u1EBF ho\u1EA1ch", dn: ["s\u1ED1 l\u01B0\u1EE3ng", "sl"], kieu: "so", sql: so10("so_luong_kh") }
     ]
   },
   {
@@ -96921,8 +97801,8 @@ var DANH_MUC = [
       HM2,
       HEX2,
       { id: "tinh_trang_thuc_hien_ke_hoach", ten: "T\xECnh tr\u1EA1ng th\u1EF1c hi\u1EC7n", tuDien: true, dn: ["t\xECnh tr\u1EA1ng", "k\u1EBFt qu\u1EA3"], kieu: "chu" },
-      { id: "thanh_tien_ke_hoach", ten: "Gi\xE1 tr\u1ECB k\u1EBF ho\u1EA1ch", dn: ["k\u1EBF ho\u1EA1ch", "gi\xE1 tr\u1ECB"], kieu: "so", sql: so9("thanh_tien_ke_hoach"), tien: true },
-      { id: "nhap_kho_tuan", ten: "Nh\u1EADp kho tu\u1EA7n", dn: ["th\u1EF1c hi\u1EC7n", "nh\u1EADp kho"], kieu: "so", sql: so9("nhap_kho_tuan"), tien: true },
+      { id: "thanh_tien_ke_hoach", ten: "Gi\xE1 tr\u1ECB k\u1EBF ho\u1EA1ch", dn: ["k\u1EBF ho\u1EA1ch", "gi\xE1 tr\u1ECB"], kieu: "so", sql: so10("thanh_tien_ke_hoach"), tien: true },
+      { id: "nhap_kho_tuan", ten: "Nh\u1EADp kho tu\u1EA7n", dn: ["th\u1EF1c hi\u1EC7n", "nh\u1EADp kho"], kieu: "so", sql: so10("nhap_kho_tuan"), tien: true },
       { id: "dung_ke_hoach", ten: "\u0110\xFAng k\u1EBF ho\u1EA1ch", kieu: "so", tien: true },
       { id: "thuc_hien_dung_ke_hoach_1_phan", ten: "\u0110\xFAng KH 1 ph\u1EA7n", kieu: "so", tien: true },
       { id: "rot_ke_hoach", ten: "R\u1EDBt k\u1EBF ho\u1EA1ch", kieu: "so", tien: true },
@@ -97378,7 +98258,7 @@ function chonViDu(cau, bangs, sx, soVd = 8) {
   const duocXem = new Map(bangs.map((x) => [x.b.id, new Set(x.cot.map((c) => c.id))]));
   const sxXem = new Set(sx.map((c) => `sx:${c.id}`));
   const q = tuCua(cau);
-  const coCot = (bang, id) => !id || duocXem.get(bang).has(id.split("@")[0]) || sxXem.has(id);
+  const coCot = (bang2, id) => !id || duocXem.get(bang2).has(id.split("@")[0]) || sxXem.has(id);
   const hop = VI_DU_AI.filter((v) => {
     const tv = v.tv;
     return duocXem.has(tv.bang) && tv.do.every((d) => coCot(tv.bang, d.cot)) && tv.nhom.every((n) => coCot(tv.bang, n)) && tv.loc.every((l) => coCot(tv.bang, l.cot));
@@ -97555,14 +98435,14 @@ async function quyenCua(req) {
   if (!a.active) return null;
   return (q) => a.role === "ADMIN" || a.perms.has(q);
 }
-var xemBang = (b, co2) => b.quyen.some(co2);
-var xemCot = (c, co2) => !c.quyen || co2(c.quyen);
+var xemBang = (b, co3) => b.quyen.some(co3);
+var xemCot = (c, co3) => !c.quyen || co3(c.quyen);
 var cotNgay = (b) => b.cot.find((x) => x.id === b.ngay);
 var CO_DAU = "\xE0\xE1\u1EA3\xE3\u1EA1\u0103\u1EB1\u1EAF\u1EB3\u1EB5\u1EB7\xE2\u1EA7\u1EA5\u1EA9\u1EAB\u1EAD\xE8\xE9\u1EBB\u1EBD\u1EB9\xEA\u1EC1\u1EBF\u1EC3\u1EC5\u1EC7\xEC\xED\u1EC9\u0129\u1ECB\xF2\xF3\u1ECF\xF5\u1ECD\xF4\u1ED3\u1ED1\u1ED5\u1ED7\u1ED9\u01A1\u1EDD\u1EDB\u1EDF\u1EE1\u1EE3\xF9\xFA\u1EE7\u0169\u1EE5\u01B0\u1EEB\u1EE9\u1EED\u1EEF\u1EF1\u1EF3\xFD\u1EF7\u1EF9\u1EF5\u0111\xF0";
 var goc = (ch) => ch === "\u0111" || ch === "\xF0" ? "d" : ch.normalize("NFD").replace(/[̀-ͯ]/g, "");
 var TU = CO_DAU + CO_DAU.toUpperCase();
 var SANG = [...CO_DAU].map(goc).join("").repeat(2);
-var khongDau = (e) => `translate(lower(COALESCE((${e})::text, '')), '${TU}', '${SANG}')`;
+var khongDau2 = (e) => `translate(lower(COALESCE((${e})::text, '')), '${TU}', '${SANG}')`;
 var boDau2 = (s) => [...String(s).toLowerCase()].map((ch) => TU.includes(ch) ? SANG[TU.indexOf(ch)] : ch).join("").replace(/\s+/g, " ").trim();
 var thich = (s) => `%${boDau2(s).replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 var gonTen = (e) => `NULLIF(TRIM(REGEXP_REPLACE(COALESCE((${e})::text, ''), '\\s+', ' ', 'g')), '')`;
@@ -97606,23 +98486,23 @@ var SX = "production_status_app";
 var laSx = (id) => id.startsWith("sx:");
 var NOI_SX2 = `LEFT JOIN ${SX} p ON p.hex::text = t.hex::text`;
 var tuBang = (b, ids) => `${b.id} t${ids.some(laSx) ? ` ${NOI_SX2}` : ""}`;
-function timCot(b, id, co2) {
+function timCot(b, id, co3) {
   if (laSx(id)) {
     const sx = bangTheoId.get(SX);
     if (!b.noiSx) throw new LoiHoi(`B\u1EA3ng ${b.ten} kh\xF4ng n\u1ED1i \u0111\u01B0\u1EE3c sang b\u1EA3ng s\u1EA3n xu\u1EA5t`);
-    if (!xemBang(sx, co2)) throw new LoiHoi("B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem b\u1EA3ng s\u1EA3n xu\u1EA5t");
+    if (!xemBang(sx, co3)) throw new LoiHoi("B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem b\u1EA3ng s\u1EA3n xu\u1EA5t");
     const g = sx.cot.find((x) => x.id === id.slice(3));
-    if (!g || !xemCot(g, co2)) throw new LoiHoi(`B\u1EA3ng s\u1EA3n xu\u1EA5t kh\xF4ng c\xF3 c\u1ED9t "${id.slice(3)}"`);
+    if (!g || !xemCot(g, co3)) throw new LoiHoi(`B\u1EA3ng s\u1EA3n xu\u1EA5t kh\xF4ng c\xF3 c\u1ED9t "${id.slice(3)}"`);
     return { ...g, id, sql: sqlCot(g).replace(/(?<![\w."])t\./g, "p.") };
   }
   const c = b.cot.find((x) => x.id === id);
   if (!c) throw new LoiHoi(`B\u1EA3ng ${b.ten} kh\xF4ng c\xF3 c\u1ED9t "${id}"`);
-  if (!xemCot(c, co2)) throw new LoiHoi(`B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem c\u1ED9t ${c.ten}`);
+  if (!xemCot(c, co3)) throw new LoiHoi(`B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem c\u1ED9t ${c.ten}`);
   return c;
 }
 var mangGt = (gt) => (gt === void 0 ? [] : Array.isArray(gt) ? gt : [gt]).map((v) => String(v).trim()).filter(Boolean);
-function dieuKienLoc(b, l, co2, p) {
-  const c = timCot(b, l.cot, co2);
+function dieuKienLoc(b, l, co3, p) {
+  const c = timCot(b, l.cot, co3);
   const e = sqlCot(c);
   const ds2 = mangGt(l.gt);
   const thamSo = (v) => {
@@ -97668,13 +98548,13 @@ function dieuKienLoc(b, l, co2, p) {
   const coMaCt = !laSx(c.id) && b.cot.some((x) => x.id === "ma_cong_trinh");
   const giongChu = (phu2) => {
     const a = thamSo(ds2.map(thich));
-    const k = `${khongDau(e)} LIKE ANY(${a}::text[])`;
-    return phu2 && c.kieu === "ct" && coMaCt ? `(${k} OR ${khongDau(sqlCot(timCot(b, "ma_cong_trinh", co2)))} LIKE ANY(${a}::text[]))` : k;
+    const k = `${khongDau2(e)} LIKE ANY(${a}::text[])`;
+    return phu2 && c.kieu === "ct" && coMaCt ? `(${k} OR ${khongDau2(sqlCot(timCot(b, "ma_cong_trinh", co3)))} LIKE ANY(${a}::text[]))` : k;
   };
   const bangChu = () => {
     if (c.kieu === "xuong") return `UPPER(TRIM(COALESCE(${e}, ''))) = ANY(${thamSo(expandWorkshops(ds2))}::text[])`;
     if (c.kieu === "ct") return `${normNameSql(e)} = ANY(${thamSo(expandProjectNames(ds2))}::text[])`;
-    return `${khongDau(e)} = ANY(${thamSo(ds2.map(boDau2))}::text[])`;
+    return `${khongDau2(e)} = ANY(${thamSo(ds2.map(boDau2))}::text[])`;
   };
   switch (l.op) {
     case "bang":
@@ -97689,7 +98569,7 @@ function dieuKienLoc(b, l, co2, p) {
       throw new LoiHoi(`${c.ten}: ch\u1EC9 l\u1ECDc b\u1EB1ng / kh\xE1c / ch\u1EE9a v\u1EDBi c\u1ED9t ch\u1EEF`);
   }
 }
-async function phanLoc(b, q, co2, p, coNhomNgay, loaiKh = null) {
+async function phanLoc(b, q, co3, p, coNhomNgay, loaiKh = null) {
   const dk = [];
   if (!q.gomHuy && b.huy === "hex") dk.push(notCancelledHexCond("t.hex"));
   if (!q.gomHuy && b.huy === "ipo") dk.push(`UPPER(COALESCE(t.tinh_trang_ipo, '')) NOT LIKE '%H\u1EE6Y%'`);
@@ -97707,7 +98587,7 @@ async function phanLoc(b, q, co2, p, coNhomNgay, loaiKh = null) {
     p.push(`%${loaiKh}%`);
     dk.push(`UPPER(TRIM(${sqlCot(cotLoaiKh)})) LIKE $${p.length}`);
   }
-  q.loc.forEach((l) => dk.push(dieuKienLoc(b, l, co2, p)));
+  q.loc.forEach((l) => dk.push(dieuKienLoc(b, l, co3, p)));
   let ngayChot;
   if (b.chot && !coNhomNgay && !q.loc.some((l) => l.cot === b.ngay)) {
     const pp = [];
@@ -97745,11 +98625,11 @@ async function ngayMoiNhat(b) {
   const d = b.phienBan ? await cachedByVersions(cacheMaxNgay, b.id, [b.phienBan], tinh) : await tinh();
   return d ?? void 0;
 }
-async function chay(b, q, co2) {
+async function chay2(b, q, co3) {
   const p = [];
   const nhom = q.nhom.map((n) => {
     const [id, moc2] = n.split("@");
-    const c = timCot(b, id, co2);
+    const c = timCot(b, id, co3);
     if (moc2) {
       if (c.kieu !== "ngay" || !Object.hasOwn(MOC, moc2)) throw new LoiHoi(`Kh\xF4ng nh\xF3m ${c.ten} theo "${moc2}"`);
       return { c, moc: moc2, sql: MOC[moc2](sqlCot(c)) };
@@ -97760,16 +98640,16 @@ async function chay(b, q, co2) {
   });
   const coNhomNgay = nhom.some((n) => n.c.kieu === "ngay");
   const loaiKh = loaiKhsx(b.id, q) ?? void 0;
-  const { where, ngayChot } = await phanLoc(b, q, co2, p, coNhomNgay, loaiKh);
+  const { where, ngayChot } = await phanLoc(b, q, co3, p, coNhomNgay, loaiKh);
   const tu = tuBang(b, [...q.nhom.map((n) => n.split("@")[0]), ...q.do.map((d) => d.cot ?? ""), ...q.loc.map((l) => l.cot), ...q.kieu === "dong" ? q.cotXem ?? [] : []]);
   const boHuy = !q.gomHuy && !!b.huy;
   const maxNgay = await ngayMoiNhat(b);
   if (q.kieu === "dong") {
     const ids = (q.cotXem?.length ? q.cotXem : b.hien).filter((id) => {
       const c = b.cot.find((x) => x.id === id);
-      return c && xemCot(c, co2);
+      return c && xemCot(c, co3);
     });
-    const cots = ids.map((id) => timCot(b, id, co2));
+    const cots = ids.map((id) => timCot(b, id, co3));
     const chon = cots.map((c, i) => `${c.kieu === "ngay" ? MOC.ngay(sqlCot(c)) : sqlCot(c)} AS c${i}`);
     const gioiHan = Math.min(q.gioiHan ?? 100, 200);
     const sapCot = q.sap && cots[q.sap.cot] ? `c${q.sap.cot} ${q.sap.giam ? "DESC" : "ASC"} NULLS LAST` : `${sqlCot(cotNgay(b))} DESC NULLS LAST`;
@@ -97794,11 +98674,11 @@ async function chay(b, q, co2) {
       loaiKh
     };
   }
-  const doList = q.do.length ? q.do : b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co2)));
+  const doList = q.do.length ? q.do : b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co3)));
   const doDa = doList.map((d) => {
     if (d.ham === "dem") return { d, c: void 0, sql: ["COUNT(*)"] };
     if (!d.cot) throw new LoiHoi("Thi\u1EBFu c\u1ED9t c\u1EA7n t\xEDnh");
-    const c = timCot(b, d.cot, co2);
+    const c = timCot(b, d.cot, co3);
     const e = sqlCot(c);
     if (d.ham === "dem_khac") return { d, c, sql: [`COUNT(DISTINCT ${c.kieu === "ngay" || c.kieu === "so" ? e : gonTen(e)})`] };
     if (d.ham === "max" || d.ham === "min") {
@@ -97829,7 +98709,7 @@ async function chay(b, q, co2) {
   });
   const rows = r.rows;
   const dongTong = nhom.length ? rows.find((x) => Number(x.la_tong) !== 0) : rows[0];
-  const tong2 = dongTong ? [...nhom.map(() => null), ...raVal(docDo(dongTong)).map((v) => typeof v === "number" ? v : null)] : null;
+  const tong3 = dongTong ? [...nhom.map(() => null), ...raVal(docDo(dongTong)).map((v) => typeof v === "number" ? v : null)] : null;
   const gop = /* @__PURE__ */ new Map();
   rows.filter((x) => !nhom.length || Number(x.la_tong) === 0).forEach((row) => {
     const g = nhom.map((n, i) => {
@@ -97879,7 +98759,7 @@ async function chay(b, q, co2) {
       tien: x.d.ham !== "dem" && x.d.ham !== "dem_khac" && !!x.c?.tien
     }))
   ];
-  return { cot, dong: dong2, tong: nhom.length ? tong2 : null, soDong: nhom.length ? soDong : 1, ngayChot, maxNgay, boHuy, loaiKh };
+  return { cot, dong: dong2, tong: nhom.length ? tong3 : null, soDong: nhom.length ? soDong : 1, ngayChot, maxNgay, boHuy, loaiKh };
 }
 var tenDo = (b, ham, c) => {
   if (ham === "dem" || !c) return `S\u1ED1 ${b.dong}`;
@@ -97893,9 +98773,9 @@ var cacheGt = createCache(300);
 var phienBanCua = (b) => [b.phienBan, ...b.huy ? ["production"] : []];
 app.get("/api/hoi-dap/danh-muc", limiter, async (req, res) => {
   try {
-    const co2 = await quyenCua(req);
-    if (!co2) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
-    const bang = DANH_MUC.filter((b) => xemBang(b, co2)).map((b) => ({
+    const co3 = await quyenCua(req);
+    if (!co3) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
+    const bang2 = DANH_MUC.filter((b) => xemBang(b, co3)).map((b) => ({
       id: b.id,
       ten: b.ten,
       dn: b.dn,
@@ -97904,11 +98784,11 @@ app.get("/api/hoi-dap/danh-muc", limiter, async (req, res) => {
       huy: !!b.huy,
       dong: b.dong,
       soChinh: b.soChinh,
-      noiSx: !!b.noiSx && xemBang(bangTheoId.get(SX), co2),
-      mac: b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co2))),
-      cot: b.cot.filter((c) => xemCot(c, co2)).map((c) => ({ id: c.id, ten: c.ten, dn: c.dn ?? [], kieu: c.kieu, tien: !!c.tien, ...c.gt ? { gt: c.gt } : {} }))
+      noiSx: !!b.noiSx && xemBang(bangTheoId.get(SX), co3),
+      mac: b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co3))),
+      cot: b.cot.filter((c) => xemCot(c, co3)).map((c) => ({ id: c.id, ten: c.ten, dn: c.dn ?? [], kieu: c.kieu, tien: !!c.tien, ...c.gt ? { gt: c.gt } : {} }))
     }));
-    res.json({ success: true, bang, ai: aiBat() });
+    res.json({ success: true, bang: bang2, ai: aiBat() });
   } catch (e) {
     console.error("hoi-dap/danh-muc", e);
     res.status(500).json({ success: false, message: "L\u1ED7i \u0111\u1ECDc danh m\u1EE5c" });
@@ -97916,10 +98796,10 @@ app.get("/api/hoi-dap/danh-muc", limiter, async (req, res) => {
 });
 var cacheTd = createCache(40);
 var ctNho = null;
-async function layTuDien(co2, coTenCt = true) {
+async function layTuDien(co3, coTenCt = true) {
   const gt = {};
-  for (const b of DANH_MUC.filter((x) => xemBang(x, co2))) {
-    const cots = b.cot.filter((c) => c.tuDien && xemCot(c, co2));
+  for (const b of DANH_MUC.filter((x) => xemBang(x, co3))) {
+    const cots = b.cot.filter((c) => c.tuDien && xemCot(c, co3));
     if (!cots.length) continue;
     const tinh = async () => {
       const out = {};
@@ -97943,7 +98823,7 @@ async function layTuDien(co2, coTenCt = true) {
     gt[b.id] = b.phienBan ? await cachedByVersions(cacheTd, khoaTd, [b.phienBan], tinh, "", coPhienBan ? `hoi-dap-td:${khoaTd}` : "") : await tinh();
   }
   let ct = [];
-  if (coTenCt && DANH_MUC.some((b) => xemBang(b, co2) && b.cot.some((c) => c.kieu === "ct"))) {
+  if (coTenCt && DANH_MUC.some((b) => xemBang(b, co3) && b.cot.some((c) => c.kieu === "ct"))) {
     const r = await cachedByVersions(cacheTd, "ct-tho", ["production"], async () => {
       const x = await timedQuery(`SELECT DISTINCT ${gonTen("t.ten_cong_trinh")} AS v FROM ${SX} t`, [], { timeoutMs: 15e3 });
       return { tho: x.rows.map((y) => y.v) };
@@ -97958,9 +98838,9 @@ async function layTuDien(co2, coTenCt = true) {
 }
 app.get("/api/hoi-dap/tu-dien", limiter, async (req, res) => {
   try {
-    const co2 = await quyenCua(req);
-    if (!co2) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
-    res.json({ success: true, ...await layTuDien(co2) });
+    const co3 = await quyenCua(req);
+    if (!co3) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
+    res.json({ success: true, ...await layTuDien(co3) });
   } catch (e) {
     console.error("hoi-dap/tu-dien", e);
     res.status(500).json({ success: false, message: "L\u1ED7i \u0111\u1ECDc t\u1EEB \u0111i\u1EC3n gi\xE1 tr\u1ECB" });
@@ -97968,20 +98848,20 @@ app.get("/api/hoi-dap/tu-dien", limiter, async (req, res) => {
 });
 app.get("/api/hoi-dap/gia-tri", limiter, async (req, res) => {
   try {
-    const co2 = await quyenCua(req);
+    const co3 = await quyenCua(req);
     const b = bangTheoId.get(String(req.query.bang ?? ""));
-    if (!co2 || !b || !xemBang(b, co2)) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem b\u1EA3ng n\xE0y" });
-    const c = timCot(b, String(req.query.cot ?? ""), co2);
+    if (!co3 || !b || !xemBang(b, co3)) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem b\u1EA3ng n\xE0y" });
+    const c = timCot(b, String(req.query.cot ?? ""), co3);
     if (c.kieu === "so" || c.kieu === "ngay") return res.json({ success: true, gt: [] });
     const q = String(req.query.q ?? "").slice(0, 100).trim();
     const tinh = async () => {
       const p = [];
-      const { where } = await phanLoc(b, { loc: [], gomHuy: false }, co2, p, false);
+      const { where } = await phanLoc(b, { loc: [], gomHuy: false }, co3, p, false);
       const e = c.kieu === "xuong" ? `NULLIF(${workshopGroupSql(sqlCot(c))}, '')` : gonTen(sqlCot(c));
       const dk = [`${e} IS NOT NULL`];
       if (q) {
         p.push(thich(q));
-        dk.push(`${khongDau(sqlCot(c))} LIKE $${p.length}`);
+        dk.push(`${khongDau2(sqlCot(c))} LIKE $${p.length}`);
       }
       const r = await timedQuery(
         await thayKhDat(`SELECT ${e} AS v, COUNT(*) AS n FROM ${tuBang(b, [c.id])} ${where ? `${where} AND` : "WHERE"} ${dk.join(" AND ")} GROUP BY 1 ORDER BY 2 DESC LIMIT 60`, p),
@@ -98008,13 +98888,13 @@ app.post("/api/hoi-dap/truy-van", limiter, async (req, res) => {
   if (!kq.success) return res.status(400).json({ success: false, message: "Truy v\u1EA5n kh\xF4ng h\u1EE3p l\u1EC7" });
   const q = kq.data;
   try {
-    const co2 = await quyenCua(req);
+    const co3 = await quyenCua(req);
     const b = bangTheoId.get(q.bang);
-    if (!co2 || !b || !xemBang(b, co2)) return res.status(403).json({ success: false, message: "B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem s\u1ED1 li\u1EC7u b\u1EA3ng n\xE0y" });
-    [...q.nhom.map((n) => n.split("@")[0]), ...q.do.map((d) => d.cot).filter((x) => !!x), ...q.loc.map((l) => l.cot), ...q.cotXem ?? []].forEach((id) => timCot(b, id, co2));
-    const tinh = () => chay(b, q, co2);
+    if (!co3 || !b || !xemBang(b, co3)) return res.status(403).json({ success: false, message: "B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem s\u1ED1 li\u1EC7u b\u1EA3ng n\xE0y" });
+    [...q.nhom.map((n) => n.split("@")[0]), ...q.do.map((d) => d.cot).filter((x) => !!x), ...q.loc.map((l) => l.cot), ...q.cotXem ?? []].forEach((id) => timCot(b, id, co3));
+    const tinh = () => chay2(b, q, co3);
     const bot = coBot(q);
-    const khoa = hashKey({ q, gia: co2("materials_view_price"), ...bot ? { ngay: (/* @__PURE__ */ new Date()).toDateString() } : {} });
+    const khoa = hashKey({ q, gia: co3("materials_view_price"), ...bot ? { ngay: (/* @__PURE__ */ new Date()).toDateString() } : {} });
     const ketQua = b.phienBan ? await cachedByVersions(cacheKq, khoa, bot ? [...phienBanCua(b), "inventory"] : phienBanCua(b), tinh, workshopGroupsVersion()) : await tinh();
     res.json({ success: true, ...ketQua });
   } catch (e) {
@@ -98044,13 +98924,13 @@ app.post("/api/hoi-dap/ai", aiLimiter, async (req, res) => {
   if (!cau) return res.status(400).json({ success: false, message: "Thi\u1EBFu c\xE2u h\u1ECFi" });
   if (!aiBat()) return res.status(503).json({ success: false, message: "Ch\u01B0a b\u1EADt AI" });
   try {
-    const co2 = await quyenCua(req);
-    if (!co2) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
-    const bangs = DANH_MUC.filter((b2) => xemBang(b2, co2)).map((b2) => ({ b: b2, cot: b2.cot.filter((c) => xemCot(c, co2)) }));
+    const co3 = await quyenCua(req);
+    if (!co3) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
+    const bangs = DANH_MUC.filter((b2) => xemBang(b2, co3)).map((b2) => ({ b: b2, cot: b2.cot.filter((c) => xemCot(c, co3)) }));
     if (!bangs.length) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 b\u1EA3ng n\xE0o \u0111\u01B0\u1EE3c xem" });
     const sxB = bangTheoId.get(SX);
-    const sx = xemBang(sxB, co2) ? sxB.cot.filter((c) => xemCot(c, co2) && c.kieu !== "so" && c.kieu !== "ct" && c.kieu !== "xuong" && c.id !== "hex") : [];
-    const { gt } = await layTuDien(co2, false);
+    const sx = xemBang(sxB, co3) ? sxB.cot.filter((c) => xemCot(c, co3) && c.kieu !== "so" && c.kieu !== "ct" && c.kieu !== "xuong" && c.id !== "hex") : [];
+    const { gt } = await layTuDien(co3, false);
     const homNay = /* @__PURE__ */ new Date();
     const loiDan = taoLoiDan(bangs, sx, gt, homNay, cau);
     const noiDung = truoc ? `C\xE2u h\u1ECFi tr\u01B0\u1EDBc (ch\u1EC9 \u0111\u1EC3 hi\u1EC3u c\xE2u n\u1ED1i ti\u1EBFp, n\u1EBFu c\xE2u b\xE2y gi\u1EDD kh\xF4ng n\xF3i \u0111\u1ED1i t\u01B0\u1EE3ng th\xEC d\xF9ng \u0111\u1ED1i t\u01B0\u1EE3ng c\u1EE7a c\xE2u tr\u01B0\u1EDBc): "${truoc}"
@@ -98060,9 +98940,9 @@ C\xE2u h\u1ECFi b\xE2y gi\u1EDD: "${cau}"` : cau;
     const tv = TruyVanAISchema.safeParse(kq.tv);
     if (!tv.success) return res.json({ success: true, loai: "khong_hieu", giaiThich: "AI vi\u1EBFt truy v\u1EA5n sai d\u1EA1ng" });
     const b = bangTheoId.get(tv.data.bang);
-    if (!b || !xemBang(b, co2)) return res.json({ success: true, loai: "khong_hieu", giaiThich: "AI ch\u1ECDn b\u1EA3ng kh\xF4ng c\xF3 ho\u1EB7c b\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem" });
+    if (!b || !xemBang(b, co3)) return res.json({ success: true, loai: "khong_hieu", giaiThich: "AI ch\u1ECDn b\u1EA3ng kh\xF4ng c\xF3 ho\u1EB7c b\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem" });
     try {
-      [...tv.data.nhom.map((n) => n.split("@")[0]), ...tv.data.do.map((d) => d.cot).filter((x) => !!x), ...tv.data.loc.map((l) => l.cot), ...tv.data.cotXem ?? []].forEach((id) => timCot(b, id, co2));
+      [...tv.data.nhom.map((n) => n.split("@")[0]), ...tv.data.do.map((d) => d.cot).filter((x) => !!x), ...tv.data.loc.map((l) => l.cot), ...tv.data.cotXem ?? []].forEach((id) => timCot(b, id, co3));
     } catch (e) {
       return res.json({ success: true, loai: "khong_hieu", giaiThich: e instanceof LoiHoi ? `AI d\xF9ng c\u1ED9t kh\xF4ng h\u1EE3p l\u1EC7: ${e.message}` : "AI d\xF9ng c\u1ED9t kh\xF4ng h\u1EE3p l\u1EC7" });
     }

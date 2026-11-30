@@ -43,6 +43,8 @@ const BanVatTu = lazyPage(() => import('./components/BanVatTu/BanVatTu'));
 const DatMua = lazyPage(() => import('./components/VatTu/DatMua'));
 // Xuất tiêu hao vật tư (bảng xuat_tieu_hao_vt, /api/vat-tu/tieu-hao/*) — module Vật tư đợt 4, quyền 'vt_tieu_hao'
 const TieuHao = lazyPage(() => import('./components/VatTu/TieuHao'));
+// Đối chiếu nhập kho SAP với app (bảng nhap_kho_sap, /api/nhap-kho-sap/*), quyền 'inventory'
+const DoiChieuNhapKho = lazyPage(() => import('./components/NhapKhoSap/DoiChieuNhapKho'));
 // Hồ sơ công trình (1 công trình theo cây mục — bản thử 20/11/2026), số lấy qua API
 const HoSoCongTrinh = lazyPage(() => import('./components/Construction/HoSoCongTrinh'));
 const HoiDapPopup = React.lazy(() => import('./components/HoiDap/HoiDapPopup'));
@@ -60,6 +62,7 @@ const WorkshopGroupSetup = lazyPage(() => import('./components/Construction/Work
 import type { SetupTab } from './components/Setup/DataSetupPage';
 import { LogoAANgang } from './components/LogoAA';
 import { CanhBaoFileLoi } from './components/shared/CanhBaoFileLoi';
+import { datOCay } from './components/shared/oCaySidebar';
 const DataSetupPage = lazyPage(() => import('./components/Setup/DataSetupPage'));
 // Thẻ Xưởng trong Setup (mục Xưởng: triển khai, tổ, công đoạn, lịch ca, cần xem) — tải riêng khi mở thẻ
 const XuongSetup = React.lazy(() => import('./components/Xuong/XuongSetup'));
@@ -109,6 +112,8 @@ const VAT_TU_VIEW_IDS = ['materials'];
 const VAT_TU_PATHS = ['/ban-vat-tu', '/vat-tu/dat-mua', '/vat-tu/tieu-hao', '/charts/ton-kho-vat-tu', '/materials'];
 
 const CONSTRUCTION_PATH = '/cong-trinh/tong-quan';
+/** Đối chiếu nhập kho SAP: mục con ngay sau "Nhập kho" trong nhóm Dữ liệu, cùng quyền 'inventory' */
+const DOI_CHIEU_NK_PATH = '/doi-chieu-nhap-kho';
 // Lúc mở app chờ tối đa bấy nhiêu cho setup gộp xưởng / KH đã đạt / bảng tên công trình trước khi áp dữ liệu
 const META_WAIT_MS = 1500;
 
@@ -131,6 +136,7 @@ const tablesForPath = (path: string): string[] => {
   // sản xuất thì trang tự tính như cũ (lọc tức thì, danh sách hạng mục, xuất Excel).
   if (path === '/') return [];
   if (path === '/tra-cuu-hex' || path === '/vuong-mac' || path === '/users' || path === '/ban-vat-tu' || path.startsWith('/charts/')) return [];
+  if (path === DOI_CHIEU_NK_PATH) return []; // số liệu qua /api/nhap-kho-sap/*
   // Module Vật tư (/vat-tu/*): số liệu tổng hợp ở máy chủ, không tải bảng vat_tu ~30 nghìn dòng
   if (path.startsWith('/vat-tu/')) return [];
   // Setup dữ liệu: theo thẻ đang mở (trangKey) — Xưởng / Gộp xưởng chỉ gọi API; Nhóm công trình cần bảng sản xuất;
@@ -196,6 +202,7 @@ const App: React.FC = () => {
                   <Route path="/yearly-plan" element={<RequirePermission viewId="yearly_plan_data"><YearlyPlanDataWrapper /></RequirePermission>} />
                   <Route path="/orders" element={<RequirePermission viewId="orders"><OrderDataWrapper /></RequirePermission>} />
                   <Route path="/inventory" element={<RequirePermission viewId="inventory"><InventoryDataWrapper /></RequirePermission>} />
+                  <Route path={DOI_CHIEU_NK_PATH} element={<RequirePermission viewId="inventory"><DoiChieuNhapKho /></RequirePermission>} />
                   <Route path="/export" element={<RequirePermission viewId="export"><ExportDataWrapper /></RequirePermission>} />
                   <Route path="/stock" element={<RequirePermission viewId="stock"><StockDataWrapper /></RequirePermission>} />
                   <Route path="/attendance" element={<RequirePermission viewId="attendance"><AttendanceDataWrapper /></RequirePermission>} />
@@ -465,11 +472,12 @@ const MraWrapper = () => {
   );
 };
 
+// Lọc cột chọn nhiều như các bảng khác (cột không có trong dữ liệu thì DataGrid tự bỏ qua)
 const YearlyPlanDataWrapper = () => {
   const context = useOutletContext<MainLayoutContext>();
   const { columns, defaultVisibleColumns } = applyTableColumnConfig(context.yearlyPlanColumns, 'yearlyPlan');
   const primarySearchCol = columns.length > 0 ? { header: columns[0].key, label: 'Tìm kiếm' } : { header: 'ID', label: 'Tìm kiếm' };
-  return <DataGrid data={context.yearlyPlanData} columns={columns} defaultVisibleColumns={defaultVisibleColumns} primarySearchColumn={primarySearchCol} exportFileNamePrefix="du_lieu_ke_hoach_nam" enableAggregation={true} />;
+  return <DataGrid data={context.yearlyPlanData} columns={columns} defaultVisibleColumns={defaultVisibleColumns} primarySearchColumn={primarySearchCol} filterHeaders={[TARGET_COLUMN_NAMES.CONG_TRINH, TARGET_COLUMN_NAMES.XUONG]} exportFileNamePrefix="du_lieu_ke_hoach_nam" enableAggregation={true} />;
 };
 
 const OrderDataWrapper = () => {
@@ -648,6 +656,7 @@ const MainLayout: React.FC = () => {
   // Máy tính bảng: menu trái mặc định là dải biểu tượng; mở ra thì đè lên trang, chọn trang / chạm ngoài là thu lại
   const mtb = useMayTinhBang();
   const [isCollapsed, setIsCollapsed] = useState(mtb);
+  const [moCayHs, setMoCayHs] = useState(true);
   useEffect(() => { setIsCollapsed(mtb); }, [mtb]);
 
   // Trạng thái đóng/mở của các nhóm menu - mặc định đóng
@@ -729,6 +738,7 @@ const MainLayout: React.FC = () => {
     if (CHART_SUB_ITEMS.some(item => item.path === location.pathname)) {
       setIsChartMenuOpen(true);
     }
+    if (location.pathname === DOI_CHIEU_NK_PATH) { setIsDataMenuOpen(true); return; }
     const v = APP_VIEWS.find(x => x.path === location.pathname);
     if (v && !STANDALONE_VIEW_IDS.includes(v.id)) setIsDataMenuOpen(true);
   }, [location.pathname]);
@@ -1324,15 +1334,27 @@ const MainLayout: React.FC = () => {
           )}
 
           {canSeeConstruction && (
-            <NavLink
-              to="/cong-trinh/ho-so"
-              icon={<FolderOpen size={18} className="shrink-0" />}
-              label="Hồ sơ công trình"
-              active={location.pathname === '/cong-trinh/ho-so'}
-              onClick={closeMobileSidebar}
-              collapsed={isCollapsed}
-            />
+            <div className="relative">
+              <NavLink
+                to="/cong-trinh/ho-so"
+                icon={<FolderOpen size={18} className="shrink-0" />}
+                label="Hồ sơ công trình"
+                active={location.pathname === '/cong-trinh/ho-so'}
+                onClick={closeMobileSidebar}
+                collapsed={isCollapsed}
+              />
+              {/* Mũi tên ẩn / hiện cây mục bên dưới, như các nhóm Biểu đồ / Dữ liệu */}
+              {location.pathname === '/cong-trinh/ho-so' && !isCollapsed && !mtb && (
+                <button type="button" onClick={() => setMoCayHs(v => !v)} aria-expanded={moCayHs} aria-label={moCayHs ? 'Ẩn cây hồ sơ' : 'Hiện cây hồ sơ'}
+                  className="absolute right-1.5 top-1/2 hidden -translate-y-1/2 rounded p-1.5 text-slate-400 hover:bg-white/70 hover:text-slate-700 md:block">
+                  <ChevronDown size={15} className={`transition-transform duration-200 ${moCayHs ? 'rotate-180' : ''}`} />
+                </button>
+              )}
+            </div>
           )}
+          {/* Cây mục của Hồ sơ công trình gắn ngay dưới mục (trang tự đưa vào bằng portal); ẩn bằng mũi tên thì khung vẫn còn (cây không nhảy vào trang);
+              menu thu nhỏ / máy tính bảng thì không có khung => cây nằm trong trang */}
+          {canSeeConstruction && location.pathname === '/cong-trinh/ho-so' && !isCollapsed && !mtb && <div ref={datOCay} className={moCayHs ? 'hidden md:block' : 'hidden'} />}
 
           {/* Tra cứu hex - đặt dưới Tổng quan công trình (người dùng 18/11/2026) */}
           {hexLookupView && (
@@ -1368,7 +1390,7 @@ const MainLayout: React.FC = () => {
               label="Dữ liệu"
               collapsed={isCollapsed}
               open={isDataMenuOpen}
-              active={groupedViews.some(v => v.path === location.pathname)}
+              active={groupedViews.some(v => v.path === location.pathname) || location.pathname === DOI_CHIEU_NK_PATH}
               onToggle={makeGroupToggle(isDataMenuOpen, setIsDataMenuOpen)}
             >
               {CUM_DU_LIEU.map(cum => {
@@ -1377,7 +1399,10 @@ const MainLayout: React.FC = () => {
                 return (
                   <div key={cum.ten} className="pb-1">
                     <p className="px-3 pb-0.5 pt-1.5 text-[0.625rem] font-semibold uppercase tracking-wider text-slate-400">{cum.ten}</p>
-                    {renderSubLinks(ds.map(v => ({ key: v.id, label: v.label.replace(/^Dữ liệu\s+/i, '').replace(/^./, c => c.toUpperCase()), path: v.path })))}
+                    {renderSubLinks(ds.flatMap(v => [
+                      { key: v.id, label: v.label.replace(/^Dữ liệu\s+/i, '').replace(/^./, c => c.toUpperCase()), path: v.path },
+                      ...(v.id === 'inventory' ? [{ key: 'doi_chieu_nhap_kho', label: 'Đối chiếu nhập kho SAP', path: DOI_CHIEU_NK_PATH }] : []),
+                    ]))}
                   </div>
                 );
               })}

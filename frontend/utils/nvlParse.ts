@@ -111,9 +111,9 @@ export function parseNvlStatus(raw: NvlRaw | undefined | null): NvlStatusLine[] 
   return [...byBody.values()].flat();
 }
 
-/** Dòng tình trạng còn chờ về (còn lại > 0, chưa đóng / hoàn thành / hủy, không phải CCLD). */
+/** Dòng tình trạng còn chờ về (còn lại > 0, chưa đóng / hoàn thành / hủy, ghi chú không phải CCLD / DONE / HOÀN THÀNH). */
 export const nvlLinePending = (l: NvlStatusLine): boolean =>
-  (l.left ?? 0) > 0 && !/^(Hoàn thành|Đóng|Hủy)$/i.test(l.state) && !/CCLD|DONE/i.test(l.note);
+  (l.left ?? 0) > 0 && !/^(Hoàn thành|Đóng|Hủy)$/i.test(l.state) && !/CCLD|DONE|HOÀN THÀNH/i.test(l.note);
 
 /** Rút gọn định mức để hiện trong 1 ô bảng: "Ván ép E2 C/A 9 LY 44 TAM · MDF … +2". */
 export function summarizeNeeds(needs: NvlNeed[], max = 2): string {

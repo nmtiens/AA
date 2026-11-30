@@ -18,6 +18,7 @@ import { giuHamSong } from '../server/sharedCache.js';
 import { taoNhoNgan, taoNhoTheoKhoa } from '../server/nhoNgan.js';
 import { cachedByVersions, createCache } from '../server/cache.js';
 import { materialCodesCte } from './data.js';
+import { docLocVuongMac, dkLoai, dkLoaiTien, dkNguoiXuLy, dkCongDoan, dkUuTien, hoac } from '../server/vuongMacLoc.js';
 import {
   chiTietTienSchema, kiemChiTietTien, docChiTietTien, cungChiTiet, moTaChiTietTien, tachDanhSachHex,
   trieuSangVnd, lamTronVnd, coGiaCongNgoai, locGoiYVatTu, chuanHoaHex, LOAI_TIEN, type ChiTietTien, type DongSanPham,
@@ -605,10 +606,11 @@ app.get('/api/vuong-mac/item/:id', authenticateJWT, requireActiveUser, async (re
 //   mine   : 1 (tôi tạo hoặc tôi xử lý) | assignee (tôi xử lý, hoặc tôi tạo mà chưa giao ai) | reporter (tôi tạo) | confirm (tôi tạo, chờ tôi xác nhận)
 //   handler: tên người xử lý | __none__ (chưa giao);  stage: P001… | GCVT | "Chưa rõ" (theo cột lưu, không có thì theo bop)
 //   due    : overdue | soon (theo hạn BOT, chỉ dòng chưa xong)
+//   Chọn nhiều: category, loaiTien, priority, due, stage, xuong ngăn ","; handler, congTrinh ngăn "|" (luôn có "|" cuối) — xem server/vuongMacLoc.ts
 //   sort   : bot (hạn BOT gần nhất) | oldest | priority | (mặc định: mới tạo trước)
 //   xuong, congTrinh, handler, stage, priority, category, q, from, to, page, pageSize
 // ============================================================================
-const HANDLER_NONE = '__none__';
+// handler=__none__ (chưa giao) — đọc ở server/vuongMacLoc.ts (VM_NONE)
 const STAGE_UNKNOWN = 'CHƯA RÕ';
 // congTrinh=__none__ : không xác định được công trình (tên rỗng ở cả dòng sản xuất lẫn bản ghi) — nhóm "Chưa rõ" của dashboard
 const PROJECT_NONE = '__none__';
@@ -616,13 +618,14 @@ app.get('/api/vuong-mac/all', authenticateJWT, requireActiveUser, async (req: Re
   try {
     const status = String(req.query.status || 'open');
     const stList = String(req.query.st || '').split(',').map(s => s.trim()).filter(s => (VM_STATUSES as readonly string[]).includes(s)) as VmStatus[];
-    const category = String(req.query.category || '');
+    // Bộ lọc chọn nhiều (category / loaiTien / priority / due / stage: phẩy; handler / congTrinh: "|") — 1 giá trị cũ vẫn đọc được
+    const loc = docLocVuongMac(req.query as Record<string, unknown>, { categories: FIVE_M_CATEGORIES, loaiTien: LOAI_TIEN, priorities: PRIORITIES });
     const q = String(req.query.q || '').trim();
     const page = Math.max(1, Number(req.query.page) || 1);
     const pageSize = Math.min(200, Math.max(1, Number(req.query.pageSize) || 30));
 
     const mine = String(req.query.mine || '');
-    const due = String(req.query.due || '');
+    const dueSet = new Set<string>(loc.due);
     const sort = String(req.query.sort || '');
     const from = String(req.query.from || '');
     const to = String(req.query.to || '');
@@ -630,10 +633,6 @@ app.get('/api/vuong-mac/all', authenticateJWT, requireActiveUser, async (req: Re
     const xuongRaw = String(req.query.xuong || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
     const xuongNone = xuongRaw.some(x => x === PROJECT_NONE.toUpperCase() || x === STAGE_UNKNOWN);
     const xuongList = expandWorkshops(xuongRaw.filter(x => x !== PROJECT_NONE.toUpperCase() && x !== STAGE_UNKNOWN));
-    const congTrinh = String(req.query.congTrinh || '').trim();
-    const handler = String(req.query.handler || '').trim();
-    const stage = String(req.query.stage || '').trim().toUpperCase();
-    const priority = String(req.query.priority || '').trim();
     if ((from && !DAY_RE.test(from)) || (to && !DAY_RE.test(to))) {
       return res.status(400).json({ success: false, message: 'Ngày không hợp lệ' });
     }
@@ -655,19 +654,13 @@ app.get('/api/vuong-mac/all', authenticateJWT, requireActiveUser, async (req: Re
     // Chưa đóng (open+doing+done) — khớp phép đếm "Việc tôi đã báo" (stats mine.reported)
     else if (status === 'notclosed') conds.push(ready ? `b.status <> 'closed'` : 'b.is_resolved = FALSE');
 
-    if ((FIVE_M_CATEGORIES as readonly string[]).includes(category)) {
-      params.push(category);
-      conds.push(`b.category = $${params.length}`);
-    }
-    // loaiTien (chỉ khi category=money, cột chi_tiet đã có): nhieu_gia | gia_thap_gcvt | vat_tu_vuot_gia | none (chưa phân loại)
+    const dkCat = dkLoai(loc.category, params);
+    if (dkCat) conds.push(dkCat);
+    // loaiTien (chỉ khi danh sách loại có money, cột chi_tiet đã có): nhieu_gia | gia_thap_gcvt | vat_tu_vuot_gia | none (chưa phân loại)
     // Lọc ở câu SQL nên tổng + phân trang đúng theo bộ lọc
-    const loaiTien = String(req.query.loaiTien || '').trim();
-    if (category === 'money' && loaiTien && coCotChiTiet()) {
-      if (loaiTien === 'none') conds.push(`(b.chi_tiet IS NULL OR b.chi_tiet->>'loai' IS NULL)`);
-      else if ((LOAI_TIEN as readonly string[]).includes(loaiTien)) {
-        params.push(loaiTien);
-        conds.push(`b.chi_tiet->>'loai' = $${params.length}`);
-      }
+    if (coCotChiTiet()) {
+      const dkTien = dkLoaiTien(loc.category, loc.loaiTien, params);
+      if (dkTien) conds.push(dkTien);
     }
     // Thoát ký tự đại diện % _ \ trong chữ tìm (như hex-search)
     const likeEsc = (v: string) => v.replace(/[\\%_]/g, m => `\\${m}`);
@@ -716,42 +709,40 @@ app.get('/api/vuong-mac/all', authenticateJWT, requireActiveUser, async (req: Re
     }
     // Tên công trình: dòng sản xuất trước, rỗng thì lấy tên lưu lúc báo (như dashboard byProject)
     const projectExpr = `COALESCE(NULLIF(TRIM(b.p_ten_cong_trinh), ''), b.ten_cong_trinh)`;
-    if (congTrinh === PROJECT_NONE) conds.push(`COALESCE(TRIM(${projectExpr}), '') = ''`);
-    else if (congTrinh) {
+    if (loc.congTrinhNone || loc.congTrinh.length) {
+      const ve: string[] = [];
+      if (loc.congTrinhNone) ve.push(`COALESCE(TRIM(${projectExpr}), '') = ''`);
       // Client gửi tên chuẩn (canonicalProjectName) => mở rộng ra mọi cách viết của cùng công trình, so khớp
-      // chính xác (đã chuẩn hoá). Không mở rộng được (tên lạ / bảng tên lỗi) => giữ ILIKE '%tên%' như cũ.
-      let names: string[] = [];
-      try {
-        await ensureProjectAliases();
-        names = expandProjectNames([congTrinh]);
-      } catch (error) {
-        console.error('Lỗi mở rộng tên công trình (vướng mắc):', error);
+      // chính xác (đã chuẩn hoá). Tên không mở rộng được (tên lạ / bảng tên lỗi) => giữ ILIKE '%tên%' như cũ.
+      let daSan = true;
+      try { await ensureProjectAliases(); } catch (error) { daSan = false; console.error('Lỗi mở rộng tên công trình (vướng mắc):', error); }
+      const chinhXac: string[] = [];
+      for (const ten of loc.congTrinh) {
+        let names: string[] = [];
+        if (daSan) {
+          try { names = expandProjectNames([ten]); } catch (error) { console.error('Lỗi mở rộng tên công trình (vướng mắc):', error); }
+        }
+        if (names.length > 1) chinhXac.push(...names);
+        else { params.push(`%${likeEsc(ten)}%`); ve.push(`${projectExpr} ILIKE $${params.length}`); }
       }
-      if (names.length > 1) {
-        params.push(names);
-        conds.push(`${normNameSql(projectExpr)} = ANY($${params.length}::text[])`);
-      } else {
-        params.push(`%${likeEsc(congTrinh)}%`);
-        conds.push(`${projectExpr} ILIKE $${params.length}`);
-      }
+      if (chinhXac.length) { params.push([...new Set(chinhXac)]); ve.push(`${normNameSql(projectExpr)} = ANY($${params.length}::text[])`); }
+      const dk = hoac(ve);
+      if (dk) conds.push(dk);
     }
-    // handler=__none__ : "Chưa giao" (chưa có người xử lý)
-    if (handler === HANDLER_NONE) conds.push(`COALESCE(TRIM(b.handler), '') = ''`);
-    else if (handler) {
-      params.push(handler);
-      conds.push(`LOWER(TRIM(b.handler)) = LOWER(TRIM($${params.length}))`);
-    }
+    // handler=__none__ : "Chưa giao" (chưa có người xử lý); nhiều người => ngăn "|"
+    const dkHandler = dkNguoiXuLy(loc.handler, loc.handlerNone, params);
+    if (dkHandler) conds.push(dkHandler);
     // Công đoạn như byStage của dashboard: cột lưu lúc báo, không có thì suy từ bop dòng sản xuất (stageOf);
     // "Chưa rõ" = không xác định được
     const stageExpr = `COALESCE(b.stage, substring(UPPER(TRIM(b.p_bop)) from '^(P[0-9]{3}|GCVT)'))`;
-    if (stage === STAGE_UNKNOWN || stage === PROJECT_NONE.toUpperCase()) conds.push(`${stageExpr} IS NULL`);
-    else if (stage) { params.push(stage); conds.push(`${stageExpr} = $${params.length}`); }
-    if (priority && ready && (PRIORITIES as readonly string[]).includes(priority)) { params.push(priority); conds.push(`b.priority = $${params.length}`); }
+    const dkStage = dkCongDoan(stageExpr, loc.stage, loc.stageChuaRo, params);
+    if (dkStage) conds.push(dkStage);
+    if (ready) { const dkPri = dkUuTien(loc.priority, params); if (dkPri) conds.push(dkPri); }
 
     // Lọc / sắp theo hạn BOT phải đọc BOT (dạng chữ) nên làm ở Node: lấy hết dòng khớp rồi tự phân trang.
     // Chỉ áp cho vướng mắc CHƯA xong nên số dòng nhỏ.
-    const byBot = (due === 'overdue' || due === 'soon') || sort === 'bot';
-    if (due === 'overdue' || due === 'soon') conds.push('b.is_resolved = FALSE');
+    const byBot = dueSet.size > 0 || sort === 'bot';
+    if (dueSet.size) conds.push('b.is_resolved = FALSE');
     if (!byBot) params.push(pageSize, (page - 1) * pageSize);
 
     const orderBy = sort === 'oldest'
@@ -775,7 +766,7 @@ app.get('/api/vuong-mac/all', authenticateJWT, requireActiveUser, async (req: Re
     let total = rows[0] ? Number(rows[0].total) : 0;
     if (byBot) {
       const now = Date.now();
-      if (due === 'overdue' || due === 'soon') rows = rows.filter(row => dueState(row, now) === due);
+      if (dueSet.size) rows = rows.filter(row => dueSet.has(dueState(row, now)));
       if (sort === 'bot') {
         // Chưa xong trước; trong đó hạn BOT sớm nhất trước, không có BOT xuống cuối
         const endOf = (row: any) => hanCua(row)?.getTime() ?? Number.POSITIVE_INFINITY;

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { ModalShell } from '../shared/ModalShell';
+import { LocNhieu } from '../shared/LocNhieu';
 import { pivotM2, TRONG_M2 } from './core/bopM2';
 import { fmtInt } from '../../utils/format';
 import * as bang from '../shared/bangBaoCao';
@@ -131,14 +132,15 @@ export const khopO = <T,>(o: ChonO, dong: (x: T) => string, cotF: (x: T) => stri
   !!o && (o.k === undefined || (dong(x) || TRONG_M2) === o.k) && (o.m === undefined || (cotF(x) || TRONG_M2) === o.m);
 export const tenO = (o: ChonO) => (o ? [o.k ?? 'Tất cả dòng', o.m ?? 'tất cả cột'].join(' × ') : '');
 
-/** Ô lọc (page field) như pivot Excel */
-export const Loc = ({ nhan, gia, ds, onDoi }: { nhan: string; gia: string; ds: string[]; onDoi: (v: string) => void }) => (
-  <div className="flex items-center text-[0.9375rem] font-medium text-slate-900">
-    <span className="border border-slate-300 bg-emerald-300 px-3 py-1.5 font-bold">{nhan}</span>
-    <select value={gia} onChange={e => onDoi(e.target.value)} className="border border-l-0 border-slate-300 bg-white px-2 py-1.5">
-      <option value={TAT_CA}>{TAT_CA}</option>
-      {ds.map(v => <option key={v} value={v}>{v}</option>)}
-    </select>
+/**
+ * Ô lọc (page field) như pivot Excel — chọn nhiều như "Select Multiple Items" (người dùng 28/11/2026).
+ * gia rỗng = (All); onDoi trả danh sách mới. Lọc dòng: khopLoc(gia, giá trị || TRONG_M2) (core/locChon.ts).
+ */
+export const Loc = ({ nhan, gia, ds, onDoi }: { nhan: string; gia: readonly string[]; ds: string[]; onDoi: (v: string[]) => void }) => (
+  <div className="flex items-stretch text-[0.9375rem] font-medium text-slate-900">
+    <span className="flex items-center border border-slate-300 bg-emerald-300 px-3 py-1.5 font-bold">{nhan}</span>
+    <LocNhieu kieu="gon" label={nhan} emptyLabel={TAT_CA} options={ds} selectedValues={gia} onChange={onDoi}
+      widthClass="max-w-[260px]" className="[&>button]:h-full [&>button]:rounded-none [&>button]:border-l-0" />
   </div>
 );
 

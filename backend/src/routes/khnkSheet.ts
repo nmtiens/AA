@@ -123,7 +123,7 @@ app.get('/api/khnk-sheet/kho-dong-chuan', async (req: Request, res: Response) =>
   try {
     const dk = cfg.bang === 'ton_kho' ? ' AND date_parsed = (SELECT max(date_parsed) FROM ton_kho)' : '';
     const q = await timedQuery(`SELECT to_char(date_parsed, 'YYYY-MM-DD') AS ngay, (hex)::bigint::text AS hex, ${cfg.hm} AS hang_muc,
-                                       ten_cong_trinh AS cong_trinh, (${cfg.sl})::float8 AS so_luong, dvt, (${cfg.gt})::float8 AS gia_tri
+                                       ten_cong_trinh AS cong_trinh, (${cfg.sl})::float8 AS so_luong, dvt, (${cfg.gt})::float8 AS gia_tri, NULLIF(TRIM(ghi_chu), '') AS ghi_chu
                                   FROM ${cfg.bang} WHERE UPPER(TRIM(ma_cong_trinh)) = $1${dk}
                                  ORDER BY date_parsed DESC NULLS LAST, hex LIMIT 20001`, [ma]);
     const cat = q.rows.length > 20000;
@@ -148,17 +148,23 @@ app.get('/api/khnk-sheet/kho-chenh', async (req: Request, res: Response) => {
     const hx = (c: string) => `COALESCE((${c})::bigint::text, '(không HEX)')`;   // hex số thực => chuỗi số nguyên như bảng sản xuất
     const q = await timedQuery(`
       WITH n AS (SELECT ${hx('hex')} AS hex, SUM(${numericCol('nhap_kho', 'thanh_tien_nhap_kho')}) AS v, MAX(ten_hang_muc) AS hm FROM nhap_kho WHERE ${W} GROUP BY 1),
-           x AS (SELECT ${hx('hex')} AS hex, SUM(${numericCol('xuat_kho', 'thanh_tien_xuat_kho')}) AS v, MAX(ten_hang_muc) AS hm FROM xuat_kho WHERE ${W} GROUP BY 1),
+           -- SL + phiếu xuất: HEX có dòng xuất (SL > 0) mà thành tiền 0 là ĐÃ XUẤT, chỉ thiếu giá ở bảng xuất kho
+           -- (người dùng 26/11/2026 "coi lại" CT26-108: 4 HEX xuất 09/11 phiếu AATN/26/11181, thành tiền 0 => bị coi là chưa xuất)
+           x AS (SELECT ${hx('hex')} AS hex, SUM(${numericCol('xuat_kho', 'thanh_tien_xuat_kho')}) AS v, MAX(ten_hang_muc) AS hm,
+                        COUNT(*) FILTER (WHERE COALESCE(so_luong_xuat_kho_num, 0) > 0) AS sl_dong, string_agg(DISTINCT so_phieu, ', ') AS phieu
+                   FROM xuat_kho WHERE ${W} GROUP BY 1),
            m AS (SELECT max(date_parsed) AS d FROM ton_kho),
            t AS (SELECT ${hx('hex')} AS hex, SUM(gia_tri_num) AS v, MAX(ten_san_pham) AS hm FROM ton_kho, m WHERE ${W} AND date_parsed = m.d GROUP BY 1),
            k AS (SELECT hex FROM n UNION SELECT hex FROM x UNION SELECT hex FROM t)
       SELECT k.hex, COALESCE(p.hm, n.hm, x.hm, t.hm) AS hang_muc, p.ipo,
              COALESCE(n.v, 0)::float8 AS nhap, COALESCE(x.v, 0)::float8 AS xuat, COALESCE(t.v, 0)::float8 AS ton,
-             (COALESCE(n.v, 0) - COALESCE(x.v, 0) - COALESCE(t.v, 0))::float8 AS chenh, (SELECT d FROM m)::text AS ngay_ton
+             (COALESCE(n.v, 0) - COALESCE(x.v, 0) - COALESCE(t.v, 0))::float8 AS chenh, (SELECT d FROM m)::text AS ngay_ton,
+             (COALESCE(x.sl_dong, 0) > 0 AND abs(COALESCE(x.v, 0)) < 0.0005) AS xuat_khong_gia, x.phieu
         FROM k LEFT JOIN n ON n.hex = k.hex LEFT JOIN x ON x.hex = k.hex LEFT JOIN t ON t.hex = k.hex
         LEFT JOIN LATERAL (SELECT ten_hang_muc AS hm, tinh_trang_ipo AS ipo FROM production_status_app WHERE hex::text = k.hex LIMIT 1) p ON true
        ORDER BY abs(COALESCE(n.v, 0) - COALESCE(x.v, 0) - COALESCE(t.v, 0)) DESC`, [ma]);
-    res.json({ rows: q.rows.map(r => ({ hex: r.hex, hangMuc: r.hang_muc, ipo: r.ipo, nhap: r.nhap, xuat: r.xuat, ton: r.ton, chenh: r.chenh })), ngayTon: q.rows[0]?.ngay_ton ?? null });
+    res.json({ rows: q.rows.map(r => ({ hex: r.hex, hangMuc: r.hang_muc, ipo: r.ipo, nhap: r.nhap, xuat: r.xuat, ton: r.ton, chenh: r.chenh,
+      xuatKhongGia: r.xuat_khong_gia === true, phieu: r.xuat_khong_gia ? r.phieu ?? null : null })), ngayTon: q.rows[0]?.ngay_ton ?? null });
   } catch (e) {
     console.error('[khnk-sheet/kho-chenh]', e);
     res.status(500).json({ error: 'Không tính được chênh nhập / xuất / tồn' });

@@ -8,6 +8,7 @@ import { createCache, cachedByVersions } from '../server/cache.js';
 import { app } from '../server/app.js';
 import { workshopGroupSql, workshopCondition, workshopGroupsVersion } from '../server/workshopGroups.js';
 import { parseNameList, expandProjectNames, normNameSql } from '../server/projectAlias.js';
+import { docDanhSachHoa } from '../server/locNhieu.js';
 
 // Cache theo phiên bản bảng (server/cache.ts): kế hoạch năm chỉ đổi khi khsx_nam / nhap_kho / sản xuất đổi
 const revenueCache = createCache<unknown>(20);
@@ -76,7 +77,7 @@ app.get(['/api/revenue', '/api/revenue/:year'], async (req: Request, res: Respon
 
 // Kế hoạch năm (bảng khsx_nam, đơn vị TỶ ĐỒNG) theo tháng và theo xưởng, trong khoảng tháng
 // [from, to] (dạng YYYY-MM). Dùng để vẽ cột "Kế hoạch" cạnh biểu đồ nhập kho khi người dùng
-// bấm ô "Kế hoạch năm". ?xuong= (tuỳ chọn) lọc 1 xưởng như bộ lọc của biểu đồ.
+// bấm ô "Kế hoạch năm". ?xuong= (tuỳ chọn) lọc xưởng như bộ lọc của biểu đồ — nhiều xưởng 'A,B' (chọn nhiều 28/11/2026).
 const YM_RE = /^(\d{4})-(\d{2})$/;
 app.get('/api/khsx-nam/plan', async (req: Request, res: Response) => {
   try {
@@ -87,11 +88,12 @@ app.get('/api/khsx-nam/plan', async (req: Request, res: Response) => {
     if (!mf || !mt) return res.status(400).json({ error: 'from/to phải dạng YYYY-MM' });
     const fromKey = Number(mf[1]) * 100 + Number(mf[2]);
     const toKey = Number(mt[1]) * 100 + Number(mt[2]);
-    const payload = await cachedByVersions(revenueCache, `plan|${fromKey}|${toKey}|${req.query.xuong || ''}`, ['yearlyPlan'], async () => {
+    // Danh sách xưởng đã sắp xếp => cùng tập chọn dùng chung 1 khoá cache
+    const dsXuong = docDanhSachHoa(req.query.xuong, 100).sort();
+    const payload = await cachedByVersions(revenueCache, `plan|${fromKey}|${toKey}|${dsXuong.join(',')}`, ['yearlyPlan'], async () => {
     const params: any[] = [fromKey, toKey];
     let where = `(nam::int * 100 + thang::int) BETWEEN $1 AND $2`;
-    const xuong = String(req.query.xuong || '').trim();
-    if (xuong) where += ` AND ${workshopCondition('xuong_chinh', xuong, params)}`;
+    if (dsXuong.length) where += ` AND ${workshopCondition('xuong_chinh', dsXuong, params)}`;
 
     const value = numericCol('khsx_nam', 'thanh_tien_ke_hoach');
     const [byMonth, byXuong] = await Promise.all([

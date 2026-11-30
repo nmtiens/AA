@@ -677,6 +677,22 @@ export const fetchStockByProject = async (
   }
 };
 
+/** Tồn kho theo công trình × nhóm SP × khu vực × khách hàng (null = không tra được) — /api/stock/by-project-nhom */
+export interface StockByProjectNhomRow extends StockByProjectRow { nhom: string | null; kv: string | null; kh: string | null }
+/** null = lỗi (khác danh sách rỗng) */
+export const fetchStockByProjectNhom = async (dateISO: string, opts?: OverviewFilterOpts): Promise<StockByProjectNhomRow[] | null> => {
+  try {
+    const params = new URLSearchParams({ date: dateISO });
+    appendFilterParams(params, opts);
+    const r = await fetch(`${API_BASE_URL}/stock/by-project-nhom?${params.toString()}`);
+    if (!r.ok) throw new Error('fetch failed');
+    return await r.json();
+  } catch (e) {
+    console.error('fetchStockByProjectNhom error:', e);
+    return null;
+  }
+};
+
 /** Báo cáo Tồn kho thành phẩm v5 (/api/stock/health), triệu đồng; backend: server/tonKhoV5.ts.
  *  Tuổi tính từ ngày nhập; "cũ" = tuổi > 6 tháng (từ 198 ngày); chỉ xuất TÍNH vào % xuất, xuất cuối, xuất 60 ngày. */
 export interface StockHealth {

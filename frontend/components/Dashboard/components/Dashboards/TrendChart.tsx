@@ -10,6 +10,7 @@ import { useMocBang } from '../../../../hooks/useMocBang';
 import { fmtPt } from '../../../../utils/format';
 import { formatTy, trieuToTy } from '../../../../utils/money';
 import { fetchYearPlan } from '../../../../services/dataService';
+import { KhongCoSo } from './KhongCoSo';
 
 // Cột "Kế hoạch năm" (bảng khsx_nam) — chỉ hiện khi mở từ ô "Kế hoạch năm"
 const PLAN_COLOR = '#f59e0b';
@@ -212,6 +213,9 @@ export default function TrendChart({ source, embedded = false, stt, displayMode,
   } = useTrendFilter();
 
   const [raw, setRaw] = useState<ApiPoint[]>([]);
+  // Gọi lỗi (mạng / máy chủ) khác với không có số: báo lỗi + nút thử lại, không ghi "Không có ... nào"
+  const [loiTai, setLoiTai] = useState(false);
+  const [lanThu, setLanThu] = useState(0);
   const [loading, setLoading] = useState(true);
   // Dữ liệu mới: gọi lại ngầm, số đang hiện giữ tới khi số mới về
   const moc = useMocBang([source, 'production']);
@@ -282,6 +286,7 @@ export default function TrendChart({ source, embedded = false, stt, displayMode,
     if (!ngam) {
       daTai.current = '';
       setLoading(true);
+      setLoiTai(false);
       setPinned(null);
     }
     fetch(khoa)
@@ -292,18 +297,19 @@ export default function TrendChart({ source, embedded = false, stt, displayMode,
       .then(d => {
         if (cancelled) return;
         daTai.current = khoa;
+        setLoiTai(false);
         setRaw(Array.isArray(d) ? d : []);
       })
       .catch(err => {
         console.error(`Lỗi fetch /api/trend (${source}):`, err);
-        if (!cancelled && !ngam) setRaw([]);
+        if (!cancelled && !ngam) { setRaw([]); setLoiTai(true); }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
     // ✅ [DATES FIX] thêm selectedDatesCsv vào deps — nếu không, đổi tập ngày rời rạc
     // (mà dateFrom/dateTo min/max không đổi) sẽ KHÔNG kích hoạt fetch lại.
   }, [source, granularity, dateFrom, dateTo, xuong, congTrinh, dvt, phanLoai, hasValidRange,
-      hasCtWhitelist, ctWhitelistCsv, selectedDatesCsv, moc]);
+      hasCtWhitelist, ctWhitelistCsv, selectedDatesCsv, moc, lanThu]);
 
   // Kế hoạch năm theo tháng (đơn vị Tỷ) — chỉ tải khi được yêu cầu
   const showPlan = planOverlay && isMoney && granularity === 'month' && source === 'inventory';
@@ -365,6 +371,10 @@ export default function TrendChart({ source, embedded = false, stt, displayMode,
     }
     return Number(chartData.reduce((s, p) => s + (p.total ?? 0), 0).toFixed(2));
   }, [raw, chartData, displayMode]);
+
+  // Cả khoảng đều 0 (vd chọn "Hôm qua" mà nguồn chưa ghi gì ngày đó — đơn hàng 25/11/2026): báo bằng chữ thay vì vẽ
+  // một đường 0.00 trông như lỗi (người dùng 26/11/2026). Tồn kho là ảnh chụp, có KH chồng lên thì vẫn vẽ.
+  const rongKhoang = !isStock && !showPlan && chartData.length > 0 && chartData.every(p => !p.total);
 
   const lanChiTiet = useRef(0);
   const openDetailForPinned = async (ngam = false) => {
@@ -444,6 +454,8 @@ export default function TrendChart({ source, embedded = false, stt, displayMode,
           </div>
         ) : loading ? (
           <div className="h-full flex items-center justify-center text-slate-400 text-sm">Đang tải...</div>
+        ) : rongKhoang ? (
+          <KhongCoSo nhan={theme.label} dateFrom={dateFrom} dateTo={dateTo} loi={loiTai} onThuLai={() => setLanThu(n => n + 1)} />
         ) : chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart
@@ -515,10 +527,10 @@ export default function TrendChart({ source, embedded = false, stt, displayMode,
             </ComposedChart>
           </ResponsiveContainer>
         ) : (
-          <div className="h-full flex items-center justify-center text-slate-400 text-sm">Không có dữ liệu</div>
+          <KhongCoSo nhan={theme.label} dateFrom={dateFrom} dateTo={dateTo} loi={loiTai} onThuLai={() => setLanThu(n => n + 1)} />
         )}
 
-        {chartData.length > 0 && !loading && (
+        {chartData.length > 0 && !loading && !rongKhoang && (
           <div
             title={isStock
               ? `Tồn kho là số chụp tại từng ngày nên không cộng các ngày — hiện số của ngày mới nhất có dữ liệu.${stockMissing ? ` ${stockMissing} ngày không có dữ liệu tồn kho (để trống).` : ''}`

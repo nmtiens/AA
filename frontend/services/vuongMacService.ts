@@ -2,6 +2,7 @@ import { getToken } from './userService';
 import { goiNho, docNho } from './nhoApi';
 import { theoDoiMocBang } from './mocDuLieu';
 import { urlVuongMacTheoCongTrinh } from './urlTongQuan';
+import { noiPhay, noiTen } from '../components/shared/danhSachLoc';
 
 // ============================================================================
 // API vướng mắc sản xuất (6M: 5M + Money) — dùng chung cho app điện thoại (/m/) và web.
@@ -382,27 +383,47 @@ export interface VuongMacQuery {
   status?: 'open' | 'resolved' | 'all';
   /** Mới: các trạng thái cụ thể (ưu tiên hơn status) */
   st?: VmStatus[] | '';
-  category?: FiveMCategory | '';
+  /** Chọn nhiều: mảng (gửi 'a,b'); chuỗi 1 giá trị như cũ vẫn được */
+  category?: FiveMCategory | '' | FiveMCategory[];
   q?: string;
   page?: number;
   pageSize?: number;
   /** 1 = tôi tạo hoặc tôi xử lý; assignee = tôi xử lý; reporter = tôi tạo; confirm = tôi tạo, chờ tôi xác nhận */
   mine?: '1' | 'assignee' | 'reporter' | 'confirm' | '';
   /** Theo hạn BOT (chỉ vướng mắc chưa xong): quá hạn / còn ≤ 24 giờ */
-  due?: 'overdue' | 'soon' | '';
+  due?: 'overdue' | 'soon' | '' | Array<'overdue' | 'soon'>;
   /** bot = hạn BOT gần nhất lên đầu; oldest = cũ nhất trước; priority = ưu tiên trước; mặc định mới tạo lên đầu */
   sort?: 'bot' | 'oldest' | 'priority' | '';
   /** Ngày tạo từ / đến (YYYY-MM-DD, giờ Việt Nam) */
   from?: string;
   to?: string;
-  xuong?: string;
-  congTrinh?: string;
-  handler?: string;
-  stage?: string;
-  priority?: VmPriority | '';
-  /** Lọc M6 theo loại vấn đề tiền ('none' = M6 chưa phân loại) — máy chủ lọc (chỉ khi category = money) */
-  loaiTien?: LoaiTien | 'none' | '';
+  xuong?: string | string[];
+  /** Tên (có thể chứa dấu phẩy): mảng => gửi 'A|B|' (noiTen); chuỗi => gửi nguyên như cũ (1 tên) */
+  congTrinh?: string | string[];
+  handler?: string | string[];
+  stage?: string | string[];
+  priority?: VmPriority | '' | VmPriority[];
+  /** Lọc M6 theo loại vấn đề tiền ('none' = M6 chưa phân loại) — máy chủ lọc (chỉ khi danh sách loại có money) */
+  loaiTien?: LoaiTien | 'none' | '' | Array<LoaiTien | 'none'>;
 }
+
+/** Khoá gửi theo kiểu tên ("|"), còn lại nối dấu phẩy — khớp backend/src/server/vuongMacLoc.ts */
+const KHOA_TEN = new Set(['congTrinh', 'handler']);
+
+/** Dựng query string của /api/vuong-mac/all (tách riêng để test) */
+export const vuongMacQs = (p: VuongMacQuery): URLSearchParams => {
+  const qs = new URLSearchParams();
+  Object.entries(p).forEach(([k, v]) => {
+    if (v === undefined || v === '' || v === null) return;
+    if (Array.isArray(v)) {
+      const s = KHOA_TEN.has(k) ? noiTen(v as string[]) : noiPhay(v as string[]);
+      if (s) qs.set(k, s);
+      return;
+    }
+    qs.set(k, String(v));
+  });
+  return qs;
+};
 
 export interface VuongMacPage { data: VuongMacItem[]; total: number; page: number; pageSize: number; workflow: boolean }
 
@@ -418,13 +439,7 @@ export const fetchVuongMacAll = async (p: VuongMacQuery): Promise<{ data: VuongM
 // Bản ném lỗi cho trang mobile: phân biệt "lỗi mạng/quyền" với "không có dữ liệu".
 export const fetchVuongMacAllStrict = async (p: VuongMacQuery): Promise<VuongMacPage> => {
   if (!getToken()) throw new Error(UNAUTHORIZED); // chưa có token thì khỏi gọi API
-  const qs = new URLSearchParams();
-  Object.entries(p).forEach(([k, v]) => {
-    if (v === undefined || v === '' || v === null) return;
-    if (Array.isArray(v)) { if (v.length) qs.set(k, v.join(',')); return; }
-    qs.set(k, String(v));
-  });
-  return callJson<VuongMacPage>(`/api/vuong-mac/all?${qs}`);
+  return callJson<VuongMacPage>(`/api/vuong-mac/all?${vuongMacQs(p)}`);
 };
 
 // ---------------------------------------------------------------------------
@@ -521,9 +536,12 @@ export interface VuongMacDashboard {
     ageHours: number; escalated: boolean;
   }[];
 }
-export const fetchVuongMacDashboard = async (p: { from?: string; to?: string; xuong?: string }): Promise<VuongMacDashboard> => {
+export const fetchVuongMacDashboard = async (p: { from?: string; to?: string; xuong?: string | string[] }): Promise<VuongMacDashboard> => {
   const qs = new URLSearchParams();
-  Object.entries(p).forEach(([k, v]) => v && qs.set(k, v));
+  Object.entries(p).forEach(([k, v]) => {
+    const s = Array.isArray(v) ? noiPhay(v) : v;
+    if (s) qs.set(k, s);
+  });
   return callJson<VuongMacDashboard>(`/api/vuong-mac/dashboard?${qs}`);
 };
 

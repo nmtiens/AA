@@ -204,6 +204,10 @@ describe('urlGuiTruocTrang', () => {
     expect(urlGuiTruocTrang('/', '#/cong-trinh/tong-quan', coCt, true)).toEqual( // máy đã lưu bảng: khỏi tải bản dựng sẵn
       ['/api/auth/me', '/api/check-versions', '/api/cong-trinh/hang-muc?cu=1']);
   });
+  it('Nhập BOT: ai cũng được, gửi cả danh sách HEX lẫn phân công', () => {
+    expect(urlGuiTruocTrang('/', '#/nhap-bot', { role: 'USER', permissions: [] })).toEqual(
+      ['/api/auth/me', '/api/check-versions', '/api/bot-cong-doan/hex', '/api/bot-cong-doan']);
+  });
   it('không có quyền trang đó: chỉ đăng nhập + phiên bản; app điện thoại / đăng nhập: không gửi', () => {
     expect(urlGuiTruocTrang('/', '#/users', coCt)).toEqual(['/api/auth/me', '/api/check-versions']);
     expect(urlGuiTruocTrang('/m/', '', coCt)).toEqual([]);

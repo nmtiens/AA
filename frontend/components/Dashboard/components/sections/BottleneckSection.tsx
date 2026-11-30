@@ -19,6 +19,8 @@ interface BottleneckSectionProps {
   bottleneckViewMode: 'BOP' | 'TÌNH TRẠNG';
   setBottleneckViewMode: (mode: 'BOP' | 'TÌNH TRẠNG') => void;
   handleExportBottlenecks: () => void;
+  /** Bấm 1 số => danh sách hạng mục. name null = dòng TỔNG; dwell null = cột Tổng */
+  onCellClick?: (o: { name: string | null; dwell: string | null }) => void;
 }
 
 // Nền cột "Từ 4 tuần trở lên": số càng lớn đỏ càng đậm
@@ -31,6 +33,7 @@ export const BottleneckSection: React.FC<BottleneckSectionProps> = ({
   bottleneckViewMode,
   setBottleneckViewMode,
   handleExportBottlenecks,
+  onCellClick,
 }) => {
   // P001 / "15. CHƯA TRIỂN KHAI" = chờ triển khai bản vẽ: thường chiếm gần hết số tồn ≥ 4 tuần và che mất
   // nghẽn thật trong xưởng => tách ra ô riêng, top chỉ gồm công đoạn / tình trạng sản xuất
@@ -47,6 +50,16 @@ export const BottleneckSection: React.FC<BottleneckSectionProps> = ({
   const tongCot = (k: string) => bottleneckData.reduce((a, row) => a + soCua(row, k), 0);
   // Mốc đậm nhất bỏ P001 (chờ bản vẽ), không thì dòng đó làm nhạt hết các dòng nghẽn trong xưởng
   const dinhNghen = Math.max(0, ...bottleneckData.filter(r => !laChoBanVe(r.name)).map(r => soCua(r, DWELL_STUCK)));
+  // Ô có số => bấm mở danh sách hạng mục (người dùng 28/11/2026)
+  const oSo = (v: number, o: { name: string | null; dwell: string | null }) => {
+    if (!onCellClick || !v) return trong0(v, nhanSo);
+    return (
+      <button type="button" onClick={() => onCellClick(o)} title="Bấm để xem danh sách hạng mục"
+        className="rounded tabular-nums underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+        {nhanSo(v)}
+      </button>
+    );
+  };
   const nenNghen = (v: number) => (v && dinhNghen ? NEN_NGHEN[Math.min(5, Math.ceil((v / dinhNghen) * 5))] : '');
 
   return (
@@ -121,17 +134,17 @@ export const BottleneckSection: React.FC<BottleneckSectionProps> = ({
                   <td className={`${tdB} sticky left-0 z-[1] whitespace-nowrap bg-white font-bold`}>{row.name}</td>
                   {DWELL_KEYS.map(k => {
                     const v = soCua(row, k);
-                    return <td key={k} className={`${tdB} ${soO} ${k === DWELL_STUCK ? nenNghen(v) : ''}`}>{trong0(v, nhanSo)}</td>;
+                    return <td key={k} className={`${tdB} ${soO} ${k === DWELL_STUCK ? nenNghen(v) : ''}`}>{oSo(v, { name: row.name, dwell: k })}</td>;
                   })}
-                  <td className={`${tdB} ${soO} font-bold`}>{trong0(tongDong(row), nhanSo)}</td>
+                  <td className={`${tdB} ${soO} font-bold`}>{oSo(tongDong(row), { name: row.name, dwell: null })}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot className={tfoot}>
               <tr>
                 <td className={`${tdB} left-0 !z-[3] text-center`}>TỔNG</td>
-                {DWELL_KEYS.map(k => <td key={k} className={`${tdB} ${soO}`}>{trong0(tongCot(k), nhanSo)}</td>)}
-                <td className={`${tdB} ${soO}`}>{trong0(bottleneckData.reduce((a, r) => a + tongDong(r), 0), nhanSo)}</td>
+                {DWELL_KEYS.map(k => <td key={k} className={`${tdB} ${soO}`}>{oSo(tongCot(k), { name: null, dwell: k })}</td>)}
+                <td className={`${tdB} ${soO}`}>{oSo(bottleneckData.reduce((a, r) => a + tongDong(r), 0), { name: null, dwell: null })}</td>
               </tr>
             </tfoot>
           </table>
@@ -149,7 +162,12 @@ export const BottleneckSection: React.FC<BottleneckSectionProps> = ({
               {prodBottlenecks.map((item, index) => (
                 <div
                   key={index}
-                  className="bg-white p-3 rounded-lg border border-red-200 shadow-sm flex items-center justify-between group hover:shadow-md transition-shadow"
+                  role={onCellClick ? 'button' : undefined}
+                  tabIndex={onCellClick ? 0 : undefined}
+                  onClick={onCellClick ? () => onCellClick({ name: item.name, dwell: DWELL_STUCK }) : undefined}
+                  onKeyDown={onCellClick ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCellClick({ name: item.name, dwell: DWELL_STUCK }); } } : undefined}
+                  title={onCellClick ? 'Bấm để xem danh sách hạng mục' : undefined}
+                  className={`bg-white p-3 rounded-lg border border-red-200 shadow-sm flex items-center justify-between group hover:shadow-md transition-shadow ${onCellClick ? 'cursor-pointer' : ''}`}
                 >
                   <div className="flex items-center gap-3">
                     <span className="flex items-center justify-center w-6 h-6 rounded-full bg-red-100 text-red-700 font-bold text-sm">
@@ -177,8 +195,12 @@ export const BottleneckSection: React.FC<BottleneckSectionProps> = ({
             </div>
             {designWait && (
               <div
-                className="mt-2 flex justify-between items-center rounded-lg bg-white px-3 py-2 text-sm border border-slate-200"
-                title="Hạng mục chưa triển khai bản vẽ tồn ≥ 4 tuần — chờ thiết kế, không phải nghẽn trong xưởng (tách khỏi top nghẽn sản xuất)"
+                role={onCellClick ? 'button' : undefined}
+                tabIndex={onCellClick ? 0 : undefined}
+                onClick={onCellClick ? () => onCellClick({ name: designWait.name, dwell: DWELL_STUCK }) : undefined}
+                onKeyDown={onCellClick ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCellClick({ name: designWait.name, dwell: DWELL_STUCK }); } } : undefined}
+                className={`mt-2 flex justify-between items-center rounded-lg bg-white px-3 py-2 text-sm border border-slate-200 ${onCellClick ? 'cursor-pointer hover:border-slate-400' : ''}`}
+                title="Hạng mục chưa triển khai bản vẽ tồn ≥ 4 tuần — chờ thiết kế, không phải nghẽn trong xưởng (tách khỏi top nghẽn sản xuất). Bấm để xem danh sách."
               >
                 <span className="text-slate-700">{designWait.name} · chờ bản vẽ</span>
                 <span className="text-base font-bold text-slate-800 tabular-nums">{nhanSo(soTop(designWait))}</span>

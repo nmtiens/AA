@@ -20,6 +20,7 @@ import { DashboardFiltersState } from './useDashboardFilters';
 import { docNho } from '../../../services/nhoApi';
 import { useMocBang } from '../../../hooks/useMocBang';
 import { urlOverviewSummary } from '../../../services/urlTongQuan';
+import { docDsMa, docDsTen } from '../components/Dashboards/locCuaSo';
 
 type OverviewMetric = 'COUNT' | 'SUM';
 type GroupAnalysisKey = 'order' | 'tkbv' | 'pthsp' | 'inventory' | 'export';
@@ -411,11 +412,13 @@ export function useOverviewSummary({
   // override.congTrinh/xuong có giá trị -> THAY THẾ filters Dashboard bằng đúng 1 giá
   // trị đó, vì trong modal người dùng đang chọn xem riêng 1 công trình/xưởng cụ thể.
   const resolveEffectiveForGroupAnalysis = (override?: GroupAnalysisOverride) => {
+    // Cửa sổ chọn nhiều (28/11/2026): xưởng 'A,B', công trình 1 tên hoặc 'A|B|' => tách thành danh sách
+    // (trước bọc nguyên chuỗi thành 1 phần tử => 'A,B' bị coi là 1 xưởng không có thật)
     const effectiveCongTrinh = override?.congTrinh
-      ? [override.congTrinh]
+      ? docDsTen(override.congTrinh)
       : getEffectiveCongTrinh();
     const effectiveXuong = override?.xuong
-      ? [override.xuong]
+      ? docDsMa(override.xuong)
       : filters.xuong;
     return { effectiveCongTrinh, effectiveXuong };
   };

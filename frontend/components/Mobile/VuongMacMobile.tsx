@@ -23,6 +23,7 @@ import {
   type ListFilters, type DateMode, type StatusTab, type MineMode,
 } from './listFilters';
 import { LogoAA } from '../LogoAA';
+import { batTatDs } from '../VuongMac/locDanhSach';
 
 
 // ============================================================================
@@ -58,42 +59,45 @@ function FilterSheet({ f, set, onClose, onReset, xuongs }: {
       }
     >
       <div className="space-y-5">
+        <p className="text-sm text-slate-500">Trạng thái, hạn, ưu tiên, loại, khu vực: bấm nhiều nút để chọn nhiều; "Tất cả" để bỏ lọc mục đó.</p>
         <Section title="Liên quan tới tôi">
           {(Object.keys(MINE_LABELS) as MineMode[]).map(m => (
-            <button key={m || 'all'} onClick={() => set({ mine: m, ...(m === 'confirm' ? { tab: 'waiting' as StatusTab, st: '' as const } : {}) })} className={chipCls(f.mine === m)}>
+            <button key={m || 'all'} onClick={() => set({ mine: m, ...(m === 'confirm' ? { tab: 'waiting' as StatusTab, st: [] } : {}) })} className={chipCls(f.mine === m)}>
               {m ? '👤 ' : ''}{MINE_LABELS[m]}
             </button>
           ))}
         </Section>
         {stOptions.length > 0 && (
           <Section title="Trạng thái">
-            <button onClick={() => set({ st: '' })} className={chipCls(f.st === '')}>Tất cả</button>
+            <button onClick={() => set({ st: [] })} className={chipCls(!f.st.length)} aria-pressed={!f.st.length}>Tất cả</button>
             {stOptions.map(s => (
-              <button key={s} onClick={() => set({ st: s })} className={chipCls(f.st === s)}>{STATUS_META[s].icon} {STATUS_META[s].label}</button>
+              <button key={s} onClick={() => set({ st: batTatDs(f.st, s) })} className={chipCls(f.st.includes(s))} aria-pressed={f.st.includes(s)}>{STATUS_META[s].icon} {STATUS_META[s].label}</button>
             ))}
           </Section>
         )}
         <Section title="Hạn BOT (vướng mắc chưa xong)">
-          <button onClick={() => set({ due: '' })} className={chipCls(f.due === '')}>Tất cả</button>
-          <button onClick={() => set({ due: 'overdue', tab: 'active' })} className={chipCls(f.due === 'overdue')}>⏰ Quá hạn</button>
-          <button onClick={() => set({ due: 'soon', tab: 'active' })} className={chipCls(f.due === 'soon')}>⌛ Còn ≤ 24 giờ</button>
+          <button onClick={() => set({ due: [] })} className={chipCls(!f.due.length)} aria-pressed={!f.due.length}>Tất cả</button>
+          <button onClick={() => set({ due: batTatDs(f.due, 'overdue'), tab: 'active' })} className={chipCls(f.due.includes('overdue'))} aria-pressed={f.due.includes('overdue')}>⏰ Quá hạn</button>
+          <button onClick={() => set({ due: batTatDs(f.due, 'soon'), tab: 'active' })} className={chipCls(f.due.includes('soon'))} aria-pressed={f.due.includes('soon')}>⌛ Còn ≤ 24 giờ</button>
         </Section>
         <Section title="Mức ưu tiên">
-          <button onClick={() => set({ priority: '' })} className={chipCls(f.priority === '')}>Tất cả</button>
+          <button onClick={() => set({ priority: [] })} className={chipCls(!f.priority.length)} aria-pressed={!f.priority.length}>Tất cả</button>
           {VM_PRIORITIES.filter(p => p !== 'normal').map(p => (
-            <button key={p} onClick={() => set({ priority: p })} className={chipCls(f.priority === p)}>{PRIORITY_META[p].icon} {PRIORITY_META[p].label}</button>
+            <button key={p} onClick={() => set({ priority: batTatDs(f.priority, p) })} className={chipCls(f.priority.includes(p))} aria-pressed={f.priority.includes(p)}>{PRIORITY_META[p].icon} {PRIORITY_META[p].label}</button>
           ))}
         </Section>
         <Section title="Loại">
-          <button onClick={() => set({ cat: '' })} className={chipCls(f.cat === '')}>Mọi loại</button>
+          <button onClick={() => set({ cat: [] })} className={chipCls(!f.cat.length)} aria-pressed={!f.cat.length}>Mọi loại</button>
           {(Object.keys(CAT_CODE) as FiveMCategory[]).map(c => (
-            <button key={c} onClick={() => set({ cat: c })} className={chipCls(f.cat === c)}>{catIcon(c)} {catLabel(c)}</button>
+            <button key={c} onClick={() => set({ cat: batTatDs(f.cat, c) })} className={chipCls(f.cat.includes(c))} aria-pressed={f.cat.includes(c)}>{catIcon(c)} {catLabel(c)}</button>
           ))}
         </Section>
-        {xuongs.length > 0 && (
+        {(xuongs.length > 0 || f.xuong.length > 0) && (
           <Section title="Khu vực sản xuất">
-            <button onClick={() => set({ xuong: '' })} className={chipCls(f.xuong === '')}>Tất cả</button>
-            {xuongs.map(x => <button key={x} onClick={() => set({ xuong: x })} className={chipCls(f.xuong === x)}>{x}</button>)}
+            <button onClick={() => set({ xuong: [] })} className={chipCls(!f.xuong.length)} aria-pressed={!f.xuong.length}>Tất cả</button>
+            {[...xuongs, ...f.xuong.filter(x => !xuongs.includes(x))].map(x => (
+              <button key={x} onClick={() => set({ xuong: batTatDs(f.xuong, x) })} className={chipCls(f.xuong.includes(x))} aria-pressed={f.xuong.includes(x)}>{x}</button>
+            ))}
           </Section>
         )}
         <Section title="Ngày báo">
@@ -256,7 +260,7 @@ function VuongMacList({ active, filters, setFilters, target, onUnauthorized, onC
         {/* Nhóm trạng thái (nhãn ngắn để vừa 1 dòng trên điện thoại) */}
         <div className="grid grid-cols-4 gap-1 rounded-full bg-slate-100 p-1">
           {([['active', 'Chưa xong'], ['waiting', 'Chờ XN'], ['closed', 'Đã đóng'], ['all', 'Tất cả']] as [StatusTab, string][]).map(([s, label]) => (
-            <button key={s} onClick={() => setFilters({ tab: s, st: '', ...(s !== 'active' ? { due: '' as const } : {}) })}
+            <button key={s} onClick={() => setFilters({ tab: s, st: [], ...(s !== 'active' ? { due: [] } : {}) })}
               className={`whitespace-nowrap rounded-full py-2 text-sm ${filters.tab === s ? 'bg-white font-medium text-slate-900 shadow-sm' : 'text-slate-500'}`}>
               {label}
             </button>

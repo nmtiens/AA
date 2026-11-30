@@ -1,7 +1,6 @@
 import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { collectCancelledHexes } from './Dashboard/utils/cancelledHexes';
 import { findColumnKey } from './Dashboard/utils/columnKeyResolver';
-import { materialRowClass } from './Dashboard/utils/materialRowClass';
 import { DataRow, ColumnDefinition } from '../types';
 import { XCircle as CloseIcon, AlertTriangle, SlidersHorizontal, X } from 'lucide-react';
 import { fetchVuongMacByProject, vuongMacDaNho, type VmByProjectRow } from '../services/vuongMacService';
@@ -15,7 +14,8 @@ import { useMocBang } from '../hooks/useMocBang';
 import { DashboardFilter } from './Dashboard/components/shared/DashboardFilter';
 import { ProductionDonutPanel, type OrderMixSelection } from './Dashboard/components/shared/ProductionDonutPanel';
 import { categoryOptions } from './Dashboard/utils/filterMatch';
-import { DEFAULT_FILTERS, khoaSanXuat } from './Dashboard/core/tongQuanSanXuat';
+import { DEFAULT_FILTERS, khoaSanXuat, hamGiaTri, mixTuTonKho, bangTraCongTrinh, statusOf } from './Dashboard/core/tongQuanSanXuat';
+import { dwellBucket } from '../utils/productionMetrics';
 import { useColumnKeys } from './Dashboard/hooks/useColumnKeys';
 import { useDashboardOptions } from './Dashboard/hooks/useDashboardOptions';
 import { useDashboardFilters } from './Dashboard/hooks/useDashboardFilters';
@@ -25,10 +25,6 @@ import { useKhsxSummary } from './Dashboard/hooks/useKhsxSummary';
 import { useStockData } from './Dashboard/hooks/useStockData';
 import { usePivotTables, projectNameOf } from './Dashboard/hooks/usePivotTables';
 import { useExportFlows } from './Dashboard/hooks/useExportFlows';
-import { PivotMaterialStatusSection } from './Dashboard/components/sections/PivotMaterialStatusSection';
-import { MaterialListSection } from './Dashboard/components/sections/MaterialListSection';
-import { ProjectSummarySection } from './Dashboard/components/sections/ProjectSummarySection';
-import { PivotProjectSection } from './Dashboard/components/sections/PivotProjectSection';
 import { FactoryRevenueSection, type CustomFunnelItem } from './Dashboard/components/sections/FactoryRevenueSection';
 import { HexDetailModal, type HexDetailColumnKeys } from './Dashboard/components/modals/HexDetailModal';
 import { DanhSachHexProvider } from './Dashboard/components/Dashboards/DanhSachHex';
@@ -48,7 +44,7 @@ import { OverviewExportScopeModal } from './Dashboard/components/modals/Overview
 import { GenericExportScopeModal } from './Dashboard/components/modals/GenericExportScopeModal';
 import { GenericExportColumnModal } from './Dashboard/components/modals/GenericExportColumnModal';
 import { ProductionExportModal } from './Dashboard/components/modals/ProductionExportModal';
-import { chuThichNguonBop } from './Dashboard/components/shared/FunnelCard';
+import { laChonHet } from './Dashboard/components/Dashboards/locCuaSo';
 interface DashboardProps {
   productionData: DataRow[];
   productionColumns: ColumnDefinition[];
@@ -103,7 +99,7 @@ const Dashboard: React.FC<DashboardProps> = ({
   attendanceData,
   attendanceColumns,
   isSidebarCollapsed,
-  soPhuMra = 0,
+  soPhuMra: _soPhuMra = 0,
 }) => {
   // ... (Same state and refs) ...
   const factoryRevenueRef = useRef<HTMLDivElement>(null);
@@ -159,11 +155,9 @@ const {
   filteredProductionData,
   funnelProductionData,
   crossFilterBaseData,
+  pheuChoTheData,
   filteredMaterialData,
   displayedMaterialData,
-  selectedMaterialGroups,
-  setSelectedMaterialGroups,
-  toggleMaterialGroup,
 } = useDashboardFilters({
   productionData,
   materialData,
@@ -365,6 +359,8 @@ const {
   stockByProjectData,
   stockScopeCongTrinh,
   loadStockByProject, 
+  stockByProjectNhom,
+  loadStockByProjectNhom,
   closestStockDate,
   mtdStockData,
   filteredStockDataForExport,
@@ -383,22 +379,18 @@ filters: effectiveFilters,
 
 const {
   workshopMetric, setWorkshopMetric,
-  projectMetric, setProjectMetric,
-  projectSummaryMetric, setProjectSummaryMetric,
-  matStatusMetric, setMatStatusMetric,
-  excludeFabrics, setExcludeFabrics,
+  projectMetric,
+  projectSummaryMetric,
+  excludeFabrics,
   expandedBops, setExpandedBops,
   bottleneckViewMode, setBottleneckViewMode,
 
   cardMetrics,
-  bangCongTrinh,
   pivotWorkshopData,
   pivotFunnelData,
   customFunnelData,
   funnelBreakdownByBop,
   funnelHexRowsByColumn,
-  pivotProjectData,
-  pivotMaterialStatusData,
   bottleneckData,
   topBottlenecks,
 } = usePivotTables({
@@ -523,7 +515,7 @@ const {
   }, [orderExportOpen, cancelledHexInfo, orderColumns, orderData, filteredOrderData, mtdOrderData]);
 
   // Các khu phía dưới gom vào 1 khung tab (chỉ vẽ tab đang mở). Nút neo trên đầu trang: chọn tab rồi cuộn tới khung.
-  type TabDuoi = 'sx' | 'nghen' | 'kh' | 'ct' | 'vt';
+  type TabDuoi = 'sx' | 'nghen' | 'kh';
   const [tabDuoi, setTabDuoi] = useState<TabDuoi>('sx');
   const scrollToRef = (ref: React.RefObject<HTMLDivElement | null>) => {
     if (ref.current) ref.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -533,7 +525,8 @@ const {
     requestAnimationFrame(() => scrollToRef(productionStatusRef));
   };
   const TAB_DUOI: Array<[TabDuoi, string]> = [
-    ['sx', 'Tình trạng sản xuất'], ['nghen', 'Điểm nghẽn'], ['kh', 'Kế hoạch, Nhập kho & Phân tích'], ['ct', 'Công trình'], ['vt', 'Vật tư'],
+    // Bỏ tab Công trình / Vật tư (người dùng 28/11/2026): đã có trang Tổng quan công trình và nhóm Vật tư riêng
+    ['sx', 'Tình trạng sản xuất'], ['nghen', 'Điểm nghẽn'], ['kh', 'Kế hoạch, Nhập kho & Phân tích'],
   ];
 
   // Bộ lọc tổng: nhãn đang lọc (bấm ✕ bỏ) + nút "Bộ lọc" mở bảng chọn
@@ -573,9 +566,6 @@ const handleContinueToOrderColumnStep = () => {
     setIsOrderExportModalOpen(true);
   };
 
-  // Màu dòng vật tư theo trạng thái dòng PR (cùng quy tắc với tab BOM)
-  const getMaterialRowClassName = (row: DataRow): string => materialRowClass(row);
-
   const targetRevenue2026 = revenue2026?.targetRevenue2026 ?? 0;
   const quarterlyTargets = revenue2026?.quarterlyTargets ?? { q1: 0, q2: 0, q3: 0, q4: 0 };
   const factoryRevenueStats = {
@@ -598,6 +588,48 @@ const handleContinueToOrderColumnStep = () => {
   // ---------------------------------------------------------------------------
   const { user } = useAuth();
   const [activeFunnelItem, setActiveFunnelItem] = useState<CustomFunnelItem | null>(null);
+  // Bước phễu bấm 1 lần => thẻ Nhóm đơn hàng tính ĐÚNG như thanh đó (cùng hạng mục, cùng cách tính, mọi năm):
+  // P001–P021/GCVT: phần CÒN LẠI chưa nhập kho của hạng mục ở bước đó (funnelValue, như phễu);
+  // P022 "Tồn kho thực tế": bảng tồn kho theo mã SAP từng công trình (cùng nguồn thanh P022).
+  // Chỉ giữ id; tên / ngày lấy từ thanh hiện tại. Thanh biến mất (đổi IPO, đổi Hạng mục/Giá trị) => tự bỏ chọn
+  const [buocPheuId, setBuocPheuId] = useState<string | null>(null);
+  const [soNamSoSanh, setSoNamSoSanh] = useState(0);
+  const buocPheu = useMemo(
+    () => (buocPheuId ? customFunnelData.find(i => i.id === buocPheuId) ?? null : null), [buocPheuId, customFunnelData]);
+  useEffect(() => {
+    if (buocPheuId && customFunnelData.length && !customFunnelData.some(i => i.id === buocPheuId)) setBuocPheuId(null);
+  }, [buocPheuId, customFunnelData]);
+  const khoaPheu = useMemo(() => khoaSanXuat(productionColumns), [productionColumns]);
+  // Tra khu vực / khách hàng của công trình còn tồn: bảng sản xuất CHƯA lọc (kể cả HỦY / hoàn thành)
+  const traCongTrinhTon = useMemo(
+    () => (buocPheuId === 'P022' ? bangTraCongTrinh(productionData, productionColumns) : new Map<string, { kv: string; kh: string }>()),
+    [buocPheuId, productionData, productionColumns]);
+  const locBuocPheu = useMemo(() => {
+    if (!buocPheu) return null;
+    const onBo = () => setBuocPheuId(null);
+    if (buocPheu.id === 'P022') {
+      const { ds, dangTai, loi } = stockByProjectNhom;
+      return {
+        nhan: `${buocPheu.name} — bảng tồn kho theo mã SAP, như thanh: không theo Tình trạng IPO / khách hàng / khu vực / nhóm SP`,
+        onBo,
+        banGhi: mixTuTonKho(ds, traCongTrinhTon),
+        boQuaChon: true,
+        thongBao: dangTai ? 'Đang tải tồn kho…' : loi ? 'Không tải được tồn kho theo nhóm, bấm lại thanh để thử lại' : undefined,
+      };
+    }
+    const { funnelValue } = hamGiaTri(khoaPheu);
+    const ma = new Set(buocPheu.id === 'P022_SHORT' ? ['P022', 'P025'] : [buocPheu.id]);
+    return {
+      nhan: buocPheu.name,
+      onBo,
+      dataBuoc: pheuChoTheData,
+      khop: (row: DataRow) => ma.has(extractStage(row[khoaPheu.bopKey]) ?? '') && funnelValue(row, workshopMetric) > 0,
+      giaTri: (row: DataRow) => funnelValue(row, 'SUM_GT_DON_HANG'),
+    };
+  }, [buocPheu, khoaPheu, workshopMetric, stockByProjectNhom, traCongTrinhTon, pheuChoTheData]);
+  useEffect(() => {
+    if (buocPheuId === 'P022') loadStockByProjectNhom();
+  }, [buocPheuId, loadStockByProjectNhom]);
 
   useEffect(() => {
     if (activeFunnelItem?.id === 'P022') loadStockByProject();
@@ -634,6 +666,42 @@ const handleContinueToOrderColumnStep = () => {
     setFunnelHex({ open: true, ...target });
   };
 
+  // Bảng "Tình trạng × Xưởng": bấm 1 số => hạng mục của ô đó (cùng nguồn + cách tính của bảng: tinhPivotWorkshop)
+  const [xuongHex, setXuongHex] = useState<{ open: boolean; bop: string | null; status: string | null; xuong: string | null }>(
+    { open: false, bop: null, status: null, xuong: null });
+  const xuongHexRows = useMemo(() => {
+    if (!xuongHex.open) return [];
+    const k = khoaSanXuat(productionColumns);
+    const { calculateMetricValue } = hamGiaTri(k);
+    const s = (row: DataRow, key: string) => String(row[key] || '').trim();
+    return filteredProductionData.filter(row => {
+      const st = s(row, k.tinhTrangKey), w = s(row, k.xuongKey);
+      if (!st || !w) return false;
+      if (xuongHex.bop !== null && s(row, k.bopKey) !== xuongHex.bop) return false;
+      if (xuongHex.status !== null && st !== xuongHex.status) return false;
+      if (xuongHex.xuong !== null && w !== xuongHex.xuong) return false;
+      return calculateMetricValue(row, workshopMetric) > 0;
+    });
+  }, [xuongHex, filteredProductionData, productionColumns, workshopMetric]);
+  const xuongHexTitle = [xuongHex.bop ?? 'Tất cả BOP', xuongHex.status, xuongHex.xuong ? `Xưởng ${xuongHex.xuong}` : null]
+    .filter(Boolean).join(' · ');
+
+  // Bảng "Điểm nghẽn": bấm 1 số => hạng mục của ô (cùng nguồn + điều kiện tinhBottleneck: chưa nhập đủ, nhóm số ngày)
+  const [nghenHex, setNghenHex] = useState<{ open: boolean; name: string | null; dwell: string | null }>(
+    { open: false, name: null, dwell: null });
+  const nghenHexRows = useMemo(() => {
+    if (!nghenHex.open) return [];
+    const k = khoaSanXuat(productionColumns);
+    const { funnelValue } = hamGiaTri(k);
+    return filteredProductionData.filter(row => {
+      const st = statusOf(row, k, bottleneckViewMode);
+      if (!st || !funnelValue(row, 'COUNT_HEX')) return false;
+      if (nghenHex.name !== null && st !== nghenHex.name) return false;
+      return nghenHex.dwell === null || dwellBucket(row[k.daysAtCurrentStageKey]) === nghenHex.dwell;
+    });
+  }, [nghenHex, filteredProductionData, productionColumns, bottleneckViewMode]);
+  const nghenHexTitle = `Điểm nghẽn · ${[nghenHex.name ?? 'Tất cả', nghenHex.dwell ?? 'mọi thời gian'].join(' · ')}`;
+
   const funnelHexRows = useMemo(() => {
     if (!funnelHex.open || !funnelHex.column) return [];
     // Danh sách cho phễu: cùng nguồn + nút Giá trị / Hạng mục của phễu (khớp số trong ô)
@@ -663,11 +731,6 @@ const handleContinueToOrderColumnStep = () => {
     hexKey, congTrinhKey, hangMucKey, xuongKey, bopKey, tinhTrangKey,
     phanLoaiNhomSanPhamKey, triGiaDonHangTongKey, thanhTienTinhPhieuKey, thanhTienNhapKhoKey,
   ]);
-  // Bảng "Tình trạng đơn hàng theo Công trình": bấm số => danh sách hạng mục (HEX) — cùng bảng sản xuất đã lọc của trang
-  const nguonBangCongTrinh = useMemo(
-    () => ({ rows: filteredProductionData, khoa: khoaSanXuat(productionColumns) }),
-    [filteredProductionData, productionColumns]
-  );
 
   // Không có bảng nào và máy chủ cũng không tính được => mới báo không có dữ liệu (đang chờ số máy chủ thì vẫn vẽ trang)
   if (productionData.length === 0 && materialData.length === 0 && khsxData.length === 0 && sanLoi) {
@@ -740,7 +803,9 @@ const handleContinueToOrderColumnStep = () => {
         {moBoLoc && (
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
             {BO_LOC.filter(f => f.co).map(f => (
-              <DashboardFilter key={f.k} label={f.label} options={f.options} selectedValues={filters[f.k]} onChange={vals => datLoc(f.k, vals)} />
+              // Công trình: "Chọn tất cả" (~2.000 tên) => [] = Tất cả — gửi nguyên danh sách thì URL > 100 KB, máy chủ trả 431
+              <DashboardFilter key={f.k} label={f.label} options={f.options} selectedValues={filters[f.k]}
+                onChange={vals => datLoc(f.k, f.k === 'congTrinh' && laChonHet(vals, f.options) ? [] : vals)} />
             ))}
           </div>
         )}
@@ -788,15 +853,24 @@ const handleContinueToOrderColumnStep = () => {
   pivotFunnelData={activeFunnelPivotData}
   workshopMetric={workshopMetric}
   onFunnelItemClick={setActiveFunnelItem}
+  // Bấm 1 lần: lọc thẻ Nhóm đơn hàng theo bước (bấm lại bỏ); bấm đúp: mở chi tiết (người dùng 28/11/2026)
+  onFunnelItemSelect={item => setBuocPheuId(c => (c === item.id ? null : item.id))}
+  funnelSelectedId={buocPheuId}
+  // Bảng sản xuất chưa tải (màn đầu dùng số máy chủ) => chưa lọc thẻ theo bước được, chỉ bấm đúp xem chi tiết
+  funnelKhongChon={() => productionData.length === 0}
   onFunnelModalClose={() => setActiveFunnelItem(null)}
   onPivotValueClick={handleFunnelPivotValueClick}
   namLabel={revenue2026?.year ? String(revenue2026.year) : selectedRevenueYear}
   chiPheu
+  // So sánh ≥ 2 năm ở thẻ Nhóm đơn hàng => phễu co lại, thẻ rộng ra (người dùng 30/11/2026)
+  sideRong={soNamSoSanh >= 2}
   sideContent={
     <ProductionDonutPanel
       data={crossFilterBaseData}
       columns={productionColumns}
       coCauSan={san?.coCau ?? null}
+      locBuoc={locBuocPheu}
+      onSoNamSoSanh={setSoNamSoSanh}
       selection={orderMixSelection}
       onSelectionChange={setOrderMixSelection}
       // Nút Hạng mục / Giá trị dùng chung với phễu bên cạnh
@@ -876,13 +950,16 @@ const handleContinueToOrderColumnStep = () => {
         <ProductionStatusSection
   sectionRef={null}
   pivotWorkshopRef={pivotWorkshopRef}
-  cardMetrics={cardMetrics}
   pivotWorkshopData={pivotWorkshopData}
   workshopMetric={workshopMetric}
   setWorkshopMetric={setWorkshopMetric}
   expandedBops={expandedBops}
   setExpandedBops={setExpandedBops}
   handleExportProductionStatus={handleExportProductionStatus}
+  onCellClick={o => {
+    if (!coBangSanXuat) { showToast('Đang tải chi tiết hạng mục, bấm lại sau ít giây', 'info'); return; }
+    setXuongHex({ open: true, ...o });
+  }}
 />
             </>)}
             {tabDuoi === 'nghen' && (<>
@@ -893,8 +970,11 @@ const handleContinueToOrderColumnStep = () => {
           bottleneckViewMode={bottleneckViewMode}
           setBottleneckViewMode={setBottleneckViewMode}
           handleExportBottlenecks={handleExportBottlenecks}
+          onCellClick={o => {
+            if (!coBangSanXuat) { showToast('Đang tải chi tiết hạng mục, bấm lại sau ít giây', 'info'); return; }
+            setNghenHex({ open: true, ...o });
+          }}
         />
-        {soPhuMra > 0 && <p className="-mt-2 px-1 text-xs text-slate-500">{chuThichNguonBop(soPhuMra)}</p>}
             </>)}
             {tabDuoi === 'kh' && (<>
          <KhsxPlanActualSection
@@ -923,42 +1003,6 @@ const handleContinueToOrderColumnStep = () => {
 yearlyPlan2026WorkshopChartData={yearlyPlan2026WorkshopChartData}
   selectedRevenueYearLabel={revenue2026?.year ? String(revenue2026.year) : selectedRevenueYear}
 />
-            </>)}
-            {tabDuoi === 'ct' && (<>
-          <DanhSachHexProvider rows={productionData} columnKeys={funnelHexColumnKeys} currentUser={user?.username ?? ''}>
-          <ProjectSummarySection
-     sectionRef={null}
-     bangCongTrinh={bangCongTrinh}
-     projectSummaryMetric={projectSummaryMetric}
-     setProjectSummaryMetric={setProjectSummaryMetric}
-     nguon={nguonBangCongTrinh}
-   />
-          </DanhSachHexProvider>
-           <PivotProjectSection
-     sectionRef={null}
-     pivotProjectData={pivotProjectData}
-     projectMetric={projectMetric}
-     setProjectMetric={setProjectMetric}
-     excludeFabrics={excludeFabrics}
-     setExcludeFabrics={setExcludeFabrics}
-   />
-            </>)}
-            {tabDuoi === 'vt' && (<>
-   <PivotMaterialStatusSection
-  sectionRef={null}
-  pivotMaterialStatusData={pivotMaterialStatusData}
-  matStatusMetric={matStatusMetric}
-  setMatStatusMetric={setMatStatusMetric}
-  selectedMaterialGroups={selectedMaterialGroups}
-  setSelectedMaterialGroups={setSelectedMaterialGroups}
-  toggleMaterialGroup={toggleMaterialGroup}
-/>
-           <MaterialListSection
-     sectionRef={null}
-     displayedMaterialData={displayedMaterialData}
-     khoaLoc={JSON.stringify([appliedFilters, selectedMaterialGroups])}
-     getMaterialRowClassName={getMaterialRowClassName}
-   />
             </>)}
           </div>
         </div>
@@ -1047,6 +1091,28 @@ yearlyPlan2026WorkshopChartData={yearlyPlan2026WorkshopChartData}
           : ''}
         projectName={funnelHex.projectName}
         rows={funnelHexRows}
+        columnKeys={funnelHexColumnKeys}
+        currentUser={user?.username ?? ''}
+      />
+
+      {/* Danh sách hạng mục khi bấm 1 số trong bảng Điểm nghẽn */}
+      <HexDetailModal
+        isOpen={nghenHex.open}
+        onClose={() => setNghenHex(prev => ({ ...prev, open: false }))}
+        title={nghenHexTitle}
+        projectName={null}
+        rows={nghenHexRows}
+        columnKeys={funnelHexColumnKeys}
+        currentUser={user?.username ?? ''}
+      />
+
+      {/* Danh sách hạng mục khi bấm 1 số trong bảng Tình trạng × Xưởng */}
+      <HexDetailModal
+        isOpen={xuongHex.open}
+        onClose={() => setXuongHex(prev => ({ ...prev, open: false }))}
+        title={xuongHexTitle}
+        projectName={null}
+        rows={xuongHexRows}
         columnKeys={funnelHexColumnKeys}
         currentUser={user?.username ?? ''}
       />

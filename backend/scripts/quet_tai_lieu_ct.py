@@ -19,7 +19,7 @@ SQL_BANG = None  # tìm lúc chạy: file_sql()
 
 
 # .env: biến môi trường DATABASE_URL > backend/.env (chạy trong repo) > .env chung của tool trên Drive (máy trạm PC01)
-ENV_DRIVE = r"G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\Code upload dữ liệu web\.env"
+ENV_DRIVE = r"G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\04_NAP_APP\nap-du-lieu-web\.env"
 
 
 def doc_env():

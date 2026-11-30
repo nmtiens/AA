@@ -7,6 +7,7 @@ import { PrHexDetailModal } from './PrHexDetailModal';
 import { isMaterialMissing, materialLineState } from '../../../../utils/productionMetrics';
 import { fmtInt, fmtQty } from '../../../../utils/format';
 import * as bang from '../../../shared/bangBaoCao';
+import { LocNhieu } from '../../../shared/LocNhieu';
 import { ngayChuoi, tongCungDvt } from '../../core/chiTietHex';
 
 // Vật tư liên quan đến các hạng mục (hex). Bảng vat_tu không có hex trực tiếp:
@@ -135,7 +136,8 @@ export const HexMaterialModal = ({
   const isUnassigned = mode === 'unassigned';
   const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('');
+  // Chọn nhiều trạng thái (người dùng 28/11/2026): rỗng = tất cả
+  const [statusFilter, setStatusFilter] = useState<string[]>([]);
   const [onlyMissing, setOnlyMissing] = useState(false);
   const [sort, setSort] = useState<{ key: ColDef['key']; dir: SortDir } | null>(null);
   // 'line': mỗi dòng 1 dòng vật tư; 'pr': gom theo số PR (1 PR mua cho bao nhiêu hex)
@@ -149,7 +151,7 @@ export const HexMaterialModal = ({
 
   useEffect(() => {
     if (!isOpen) {
-      setSearch(''); setStatusFilter(''); setOnlyMissing(false); setSort(null); setGroupBy('line'); setPrDetail(null);
+      setSearch(''); setStatusFilter([]); setOnlyMissing(false); setSort(null); setGroupBy('line'); setPrDetail(null);
       return;
     }
     if (hexes.length === 0) { setRows([]); return; }
@@ -209,7 +211,7 @@ export const HexMaterialModal = ({
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return (rows || []).filter(r => {
-      if (statusFilter && (r.trang_thai || '(Trống)') !== statusFilter) return false;
+      if (statusFilter.length && !statusFilter.includes(r.trang_thai || '(Trống)')) return false;
       if (onlyMissing && !isMaterialMissing(r)) return false;
       if (!q) return true;
       return [
@@ -385,16 +387,15 @@ export const HexMaterialModal = ({
               className="w-full rounded-lg border border-slate-200 py-1.5 pl-8 pr-3 text-xs focus:border-emerald-400 focus:outline-none focus:ring-1 focus:ring-emerald-300"
             />
           </div>
-          <select
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs focus:border-emerald-400 focus:outline-none"
-          >
-            <option value="">Trạng thái: Tất cả</option>
-            {statuses.map(([s, n]) => (
-              <option key={s} value={s}>{s} ({n})</option>
-            ))}
-          </select>
+          <LocNhieu
+            kieu="gon"
+            label="Trạng thái"
+            emptyLabel="Trạng thái: Tất cả"
+            options={statuses.map(([s, n]) => ({ value: s, label: `${s} (${n})` }))}
+            selectedValues={statusFilter}
+            onChange={setStatusFilter}
+            widthClass="max-w-[220px]"
+          />
           <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
             <input type="checkbox" checked={onlyMissing} onChange={e => setOnlyMissing(e.target.checked)} />
             Chỉ dòng còn thiếu

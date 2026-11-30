@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, useState, useEffect, useRef, ReactN
 import { parseVNDate, toISODateLocal } from '../../utils/dateHelpers';
 import { useMocBang } from '../../../../hooks/useMocBang';
 import { theoDoiMocBang, type NhomDuLieu } from '../../../../services/mocDuLieu';
+import { docDsMa, docDsTen, ghiDsMa, ghiDsTen } from './locCuaSo';
 
 export type Granularity = 'day' | 'week' | 'month';
 /** Lọc theo kỳ: chọn 1 tuần (thứ Hai–Chủ nhật) / 1 tháng / 1 năm; kỳ đang chạy tính tới ngày mốc (ngày dữ liệu mới nhất) */
@@ -63,6 +64,8 @@ interface TrendFilterState {
   activePresetDays: number | null;
   activeKy: KyChon | null;
 
+  // Chọn nhiều (28/11/2026): giữ đúng chuỗi gửi API, đã sắp xếp (xem locCuaSo.ts) —
+  // xuong / dvt / phanLoai 'A,B'; congTrinh 1 tên như cũ, nhiều tên 'A|B|'. Danh sách: docDsMa / docDsTen
   xuong: string;
   setXuong: (v: string) => void;
   congTrinh: string;
@@ -149,10 +152,16 @@ export function TrendFilterProvider({
     setGranularity(granularityRequest.value);
     setActivePresetDays(granularityRequest.presetDays ?? null);
   }, [granularityRequest]);
-  const [xuong, setXuong] = useState(defaultXuong);
-  const [congTrinh, setCongTrinh] = useState(defaultCongTrinh);
-  const [dvt, setDvt] = useState('');
-  const [phanLoai, setPhanLoai] = useState('');
+  // Mọi giá trị đi qua chuẩn hoá (bỏ trùng + sắp xếp): cùng tập chọn => cùng chuỗi => cùng khoá cache;
+  // giá trị cũ 1 xưởng / 1 công trình vẫn đọc được nguyên
+  const [xuong, setXuong0] = useState(() => ghiDsMa(docDsMa(defaultXuong)));
+  const [congTrinh, setCongTrinh0] = useState(() => ghiDsTen(docDsTen(defaultCongTrinh)));
+  const [dvt, setDvt0] = useState('');
+  const [phanLoai, setPhanLoai0] = useState('');
+  const setXuong = (v: string) => setXuong0(ghiDsMa(docDsMa(v)));
+  const setCongTrinh = (v: string) => setCongTrinh0(ghiDsTen(docDsTen(v)));
+  const setDvt = (v: string) => setDvt0(ghiDsMa(docDsMa(v)));
+  const setPhanLoai = (v: string) => setPhanLoai0(ghiDsMa(docDsMa(v)));
 
   const isFirstRun = useRef(true);
   useEffect(() => {
@@ -221,7 +230,12 @@ export function TrendFilterProvider({
       .map(d => parseVNDate(d))
       .filter((d): d is Date => d !== null);
     if (parsed.length === 0) return '';
-    return Array.from(new Set(parsed.map(toISODate))).sort().join(',');
+    const ds = Array.from(new Set(parsed.map(toISODate))).sort();
+    // Đủ mọi ngày liền nhau từ ngày đầu tới ngày cuối (vd. chọn Năm 2026 = 330 ngày) => chỉ cần dateFrom/dateTo, không
+    // gửi danh sách (địa chỉ gọi dài 4–5 KB, nhân 4 biểu đồ; 28/11/2026)
+    const dau = new Date(`${ds[0]}T00:00:00Z`).getTime(), cuoi = new Date(`${ds[ds.length - 1]}T00:00:00Z`).getTime();
+    if (Math.round((cuoi - dau) / 86400000) + 1 === ds.length) return '';
+    return ds.join(',');
   }, [isControlled, overviewDateFilters]);
 
   const latestAvailableDate = useMemo(() => {

@@ -155,7 +155,7 @@ const nhoKetQua = (k: string, buf: Buffer) => {
 
 /** Lấy từ bộ nhớ / bản lưu (luuDb) hoặc dựng mới; luuDb = lưu all_data_snapshot dùng chung mọi phiên bản hàm */
 // Bản tính sẵn gắn phiên bản công thức: đổi công thức thì bản lưu của code cũ không bị đọc nhầm
-const PHIEN_BAN_TINH = 'r4';
+const PHIEN_BAN_TINH = 'r6'; // r6: coCau.nams + theoNam (thẻ Nhóm đơn hàng tính theo năm nhận đơn)
 function layHoacDung(khoa: string, ver: string, luuDb: boolean, dung: () => Promise<{ buf: Buffer; timing: string }>) {
   khoa = `${PHIEN_BAN_TINH}:${khoa}`;
   const k = `${khoa}|${ver}`;

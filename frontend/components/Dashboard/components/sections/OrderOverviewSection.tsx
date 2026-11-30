@@ -1,10 +1,11 @@
 import { macDinhCuaSo } from '../../core/dauTrang';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Eye, Download, X, XCircle as CloseIcon,
   TrendingUp,
   Table2,
+  Scale,
   Activity,
 } from 'lucide-react';
 import { DashboardFilter } from '../shared/DashboardFilter';
@@ -23,6 +24,8 @@ import DetailDataModal from '../Dashboards/DetailDataModal';
 import { getYesterdayDateOption, parseVNDate, toISODateLocal } from '../../utils/dateHelpers';
 import { formatTrieuAsTy } from '../../../../utils/money';
 import { useMocBang } from '../../../../hooks/useMocBang';
+// Tab So với SAP của cửa sổ Nhập kho: tải riêng khi bấm, không làm nặng trang Tổng quan
+const DoiChieuNhapKho = lazy(() => import('../../../NhapKhoSap/DoiChieuNhapKho'));
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
@@ -202,7 +205,8 @@ export const OrderOverviewSection: React.FC<OrderOverviewSectionProps> = ({
   const [ipoTab, setIpoTab] = useState<DetailTab>('detail');
   const [tkbvTab, setTkbvTab] = useState<DetailTab>('detail');
   const [pthspTab, setPthspTab] = useState<DetailTab>('detail');
-  const [inventoryTab, setInventoryTab] = useState<DetailTab>('detail');
+  // Nhập kho có thêm tab 'sap' = trang Đối chiếu nhập kho SAP nằm ngay trong cửa sổ (người dùng 26/11/2026)
+  const [inventoryTab, setInventoryTab] = useState<DetailTab | 'sap'>('detail');
   const [exportTab, setExportTab] = useState<DetailTab>('detail');
   // Cửa sổ Tồn kho: Tổng quan sức khoẻ (mặc định) / Theo công trình / Biểu đồ theo bộ lọc
   const [stockTab, setStockTab] = useState<'tongquan' | DetailTab>('tongquan');
@@ -868,18 +872,28 @@ const periodLabel = overviewDateFilters.length > 1
         <TrendingUp size={14} />
         <span>Biểu đồ xu hướng</span>
       </button>
+      <button
+        onClick={() => setInventoryTab('sap')}
+        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-sm font-bold transition-all ${
+          inventoryTab === 'sap' ? 'bg-teal-600 text-white shadow-sm' : 'text-teal-600 hover:bg-teal-50'
+        }`}
+        title="App so với SAP (MB51 101/102) theo tháng, lệnh, khu vực, công trình"
+      >
+        <Scale size={14} />
+        <span>Kho và SAP</span>
+      </button>
     </div>
   </div>
   <div className="flex items-center gap-3">
-    <DisplayModeToggle current={inventoryMetric} onChange={setInventoryMetric} />
-    <button
+    {inventoryTab !== 'sap' && <DisplayModeToggle current={inventoryMetric} onChange={setInventoryMetric} />}
+    {inventoryTab !== 'sap' && <button
       onClick={() => handleOpenGenericExport('inventory')}
       className="flex items-center gap-1.5 px-3.5 py-1.5 bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg text-sm font-bold border border-teal-200 transition-all shadow-sm active:scale-95 cursor-pointer"
       title="Xuất dữ liệu nhập kho ra file CSV"
     >
       <Download size={15} />
       <span>Xuất CSV</span>
-    </button>
+    </button>}
        <button
       onClick={closeInventoryModal}
       className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-full transition-colors"
@@ -890,7 +904,9 @@ const periodLabel = overviewDateFilters.length > 1
 </div>
 
             <div className="flex-1 overflow-y-auto bg-slate-50/50 custom-scrollbar">
-              {inventoryTab === 'chart' ? (
+              {inventoryTab === 'sap' ? (
+                <Suspense fallback={<p className="p-6 text-sm text-slate-500">Đang tải đối chiếu SAP…</p>}><DoiChieuNhapKho /></Suspense>
+              ) : inventoryTab === 'chart' ? (
                 <>
                   <SharedDateFilterBar showProductFilters /> 
               <div className="p-6">

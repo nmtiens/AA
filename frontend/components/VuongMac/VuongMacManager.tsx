@@ -16,6 +16,8 @@ import { fmtInt } from '../../utils/format';
 import { DetailSheet, FormSheet, StatusPill, PriorityPill } from './sheets';
 import { LOAI_TIEN_META, fmtDong, tenNganTien, tenDayDuTien } from './tienM6';
 import { BOP_STAGE_ORDER } from '../../utils/productionMetrics';
+import { LocNhieu } from '../shared/LocNhieu';
+import { mocChon, giongMot, nhanCongTrinh } from './locDanhSach';
 
 // ============================================================================
 // MÀN QUẢN LÝ VƯỚNG MẮC (desktop, /vuong-mac — quyền "vuong_mac"):
@@ -36,15 +38,16 @@ const LIST_TABS: { key: ListTab; label: string; st: VmStatus[] }[] = [
   { key: 'all', label: 'Tất cả', st: [] },
 ];
 
+// Bộ lọc chọn nhiều: mảng rỗng = không lọc. Gửi máy chủ: mã nối phẩy, tên (người xử lý / công trình) nối "|"
 interface ListFilter {
-  tab: ListTab; q: string; cat: FiveMCategory | ''; handler: string; xuong: string; stage: string; due: '' | 'overdue' | 'soon';
+  tab: ListTab; q: string; cat: FiveMCategory[]; handler: string[]; xuong: string[]; stage: string[]; due: Array<'overdue' | 'soon'>;
   sort: '' | 'bot' | 'oldest' | 'priority'; from: string; to: string; mine: '' | 'assignee' | 'reporter';
   /** Lọc theo tên công trình (tham số congTrinh — chỉ so tên công trình, không lẫn nội dung như ô tìm) */
-  congTrinh: string;
-  /** M6: lọc theo loại vấn đề tiền ('none' = M6 chưa phân loại); chỉ dùng khi cat = money */
-  loaiTien: LoaiTien | 'none' | '';
+  congTrinh: string[];
+  /** M6: lọc theo loại vấn đề tiền ('none' = M6 chưa phân loại); chỉ dùng khi danh sách loại có money */
+  loaiTien: Array<LoaiTien | 'none'>;
 }
-const DEFAULT_LIST: ListFilter = { tab: 'active', q: '', cat: '', handler: '', xuong: '', stage: '', due: '', sort: 'bot', from: '', to: '', mine: '', congTrinh: '', loaiTien: '' };
+const DEFAULT_LIST: ListFilter = { tab: 'active', q: '', cat: [], handler: [], xuong: [], stage: [], due: [], sort: 'bot', from: '', to: '', mine: '', congTrinh: [], loaiTien: [] };
 // Giá trị người xử lý đặc biệt: vướng mắc chưa giao ai (handler rỗng) — backend hiểu `__none__`
 const HANDLER_NONE = '__none__';
 const NONE_LABEL = 'Chưa giao';
@@ -68,7 +71,7 @@ export default function VuongMacManager() {
   // ---- kỳ + xưởng cho số liệu ----
   const [from, setFrom] = useState(daysAgoISO(29));
   const [to, setTo] = useState(todayISO());
-  const [xuong, setXuong] = useState('');
+  const [xuong, setXuong] = useState<string[]>([]);
   const [xuongs, setXuongs] = useState<string[]>([]);
   const [handlers, setHandlers] = useState<string[]>([]);
   const [dash, setDash] = useState<VuongMacDashboard | null>(null);
@@ -105,7 +108,7 @@ export default function VuongMacManager() {
   // khớp số dòng danh sách; chỉ giữ khu vực SX đang chọn ở số liệu (KPI / bảng nhóm tính theo xưởng đó —
   // trừ khi p tự đặt xuong) và cách sắp xếp
   const pick = (p: Partial<ListFilter>, label?: string) => {
-    setF({ ...DEFAULT_LIST, sort: f.sort, ...(xuong ? { xuong } : {}), ...p });
+    setF({ ...DEFAULT_LIST, sort: f.sort, ...(xuong.length ? { xuong } : {}), ...p });
     setLastPick(null);
     setQInput('');
     setTimeout(() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
@@ -114,8 +117,8 @@ export default function VuongMacManager() {
   // Bấm dòng bảng nhóm: luôn lọc theo dòng; chỉ bỏ lọc khi bấm lại đúng dòng vừa bấm qua bảng (trước so với
   // f — giá trị chọn ở dropdown trùng dòng thì bấm dòng lại thành bỏ lọc)
   const pickRow = (dim: PickDim, v: string, label: string, unLabel: string) => {
-    const again = lastPick?.dim === dim && lastPick.value === v && f[dim] === v;
-    pick({ [dim]: again ? '' : v, tab: 'active' }, again ? unLabel : label);
+    const again = lastPick?.dim === dim && lastPick.value === v && giongMot(f[dim], v);
+    pick({ [dim]: again ? [] : [v], tab: 'active' }, again ? unLabel : label);
     setLastPick(again ? null : { dim, value: v });
   };
   const [rows, setRows] = useState<VuongMacItem[]>([]);
@@ -138,7 +141,7 @@ export default function VuongMacManager() {
     return {
       status: f.tab === 'all' ? 'all' : undefined, st: tab.st.length ? tab.st : '', q: f.q, category: f.cat, handler: f.handler,
       xuong: f.xuong, stage: f.stage, due: f.due, sort: f.sort, from: f.from, to: f.to, mine: f.mine, congTrinh: f.congTrinh,
-      loaiTien: f.cat === 'money' ? f.loaiTien : '',
+      loaiTien: f.cat.includes('money') ? f.loaiTien : [],
       page: p, pageSize: size,
     };
   }, [f]);
@@ -234,6 +237,23 @@ export default function VuongMacManager() {
     return [...base, ...extra];
   }, [dash]);
   const me = user ? { username: user.username, fullName: user.fullName } : undefined;
+  // Lựa chọn của các ô lọc chọn nhiều (giữ cả giá trị đang chọn mà danh sách nguồn chưa có / đã mất)
+  const catOpts = useMemo(() => (Object.keys(CAT_CODE) as FiveMCategory[]).map(c => ({ value: c, label: `${CAT_CODE[c]} · ${CAT_NAME[c]}` })), []);
+  const tienOpts = useMemo(() => [
+    ...LOAI_TIEN.map(l => ({ value: l, label: `${LOAI_TIEN_META[l].icon} ${LOAI_TIEN_META[l].label}` })),
+    { value: 'none', label: 'Chưa phân loại' },
+  ], []);
+  const xuongOpts = useMemo(() => mocChon(xuongs, [...xuong, ...f.xuong]), [xuongs, xuong, f.xuong]);
+  const stageOpts = useMemo(() => mocChon([...stages, UNKNOWN_LABEL], f.stage), [stages, f.stage]);
+  const handlerOpts = useMemo(() => [{ value: HANDLER_NONE, label: NONE_LABEL },
+    ...mocChon(handlers, f.handler.filter(h => h !== HANDLER_NONE)).map(h => ({ value: h, label: h }))], [handlers, f.handler]);
+  const ctOpts = useMemo(() => {
+    // Bỏ dòng gộp "Khác" (máy chủ cộng các công trình ngoài top 15 — gopKhac) — không phải tên công trình,
+    // chọn nó sẽ thành congTrinh=Khác => ILIKE '%Khác%' (sai)
+    const ten = (dash?.byProject ?? []).map(x => x.name).filter(n => n !== UNKNOWN_LABEL && n !== 'Khác');
+    return [{ value: CT_NONE, label: UNKNOWN_LABEL }, ...mocChon(ten, f.congTrinh.filter(c => c !== CT_NONE)).map(c => ({ value: c, label: c }))];
+  }, [dash, f.congTrinh]);
+  const dueOpts = [{ value: 'overdue', label: 'Quá hạn xử lý' }, { value: 'soon', label: 'Sắp đến hạn' }];
 
   return (
     // <main> của bố cục máy tính là overflow-hidden => trang tự có vùng cuộn riêng (giống trang Tra cứu)
@@ -258,10 +278,8 @@ export default function VuongMacManager() {
                 className={`rounded-full border px-3 py-1.5 font-medium ${on ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>{l}</button>
             );
           })}
-          <select value={xuong} onChange={e => setXuong(e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1.5">
-            <option value="">Mọi khu vực SX</option>
-            {xuongs.map(x => <option key={x} value={x}>{x}</option>)}
-          </select>
+          <LocNhieu kieu="gon" label="Khu vực SX (số liệu)" emptyLabel="Mọi khu vực SX" options={xuongOpts} selectedValues={xuong}
+            onChange={setXuong} widthClass="w-44" canhPhai />
           <button onClick={refreshAll} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
             <RefreshCw size={14} className={dashLoading || listLoading ? 'animate-spin' : ''} /> Làm mới
           </button>
@@ -275,12 +293,12 @@ export default function VuongMacManager() {
       {/* 1. KPI: 4 thẻ chính (bấm => lọc danh sách) + dòng chỉ số phụ */}
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Kpi icon={<Clock size={16} />} label="Chưa xong" pham="Hiện tại" value={t?.open} tone="text-slate-900"
-          sub={t ? `${t.open - t.doing} mới · ${t.doing} đang xử lý` : ''} onClick={() => pick({ tab: 'active', due: '' }, 'chưa xong')} />
+          sub={t ? `${t.open - t.doing} mới · ${t.doing} đang xử lý` : ''} onClick={() => pick({ tab: 'active', due: [] }, 'chưa xong')} />
         <Kpi icon={<AlertTriangle size={16} />} label="Quá hạn xử lý" pham="Hiện tại" value={t?.overdue} tone={t?.overdue ? 'text-red-600' : 'text-slate-900'}
           sub={t?.soon ? `${t.soon} sắp đến hạn` : ''}
-          subTone={t?.soon ? 'text-amber-700' : undefined} onClick={() => pick({ tab: 'active', due: 'overdue' }, 'quá hạn xử lý')} />
+          subTone={t?.soon ? 'text-amber-700' : undefined} onClick={() => pick({ tab: 'active', due: ['overdue'] }, 'quá hạn xử lý')} />
         <Kpi icon={<CheckCircle2 size={16} />} label="Chờ xác nhận" pham="Hiện tại" value={t?.waiting} tone="text-slate-900"
-          onClick={() => pick({ tab: 'waiting', due: '' }, 'chờ xác nhận')} />
+          onClick={() => pick({ tab: 'waiting', due: [] }, 'chờ xác nhận')} />
         <Kpi icon={<Plus size={16} />} label="Báo mới" pham="Trong kỳ" value={t?.created} tone="text-slate-900"
           sub={t ? `xử lý xong ${t.done} · đóng ${t.closed}` : ''} />
       </div>
@@ -338,7 +356,7 @@ export default function VuongMacManager() {
             </div>
           }>
           {nhomTab === 'cat' && <GroupTable rows={dash?.byCategory ?? []} label={n => `${CAT_CODE[n] ?? ''} ${CAT_NAME[n] ?? n}`}
-            onPick={n => pick({ cat: n as FiveMCategory, tab: 'active' }, `${CAT_CODE[n] ?? ''} ${CAT_NAME[n] ?? n}`)} active={f.cat} />}
+            onPick={n => pick({ cat: [n as FiveMCategory], tab: 'active' }, `${CAT_CODE[n] ?? ''} ${CAT_NAME[n] ?? n}`)} active={f.cat} />}
           {nhomTab === 'xuong' && <GroupTable rows={dash?.byXuong ?? []} onPick={n => pickRow('xuong', n, `khu vực ${n}`, 'bỏ lọc khu vực')} active={f.xuong} />}
           {nhomTab === 'stage' && <>
             <GroupTable rows={dash?.byStage ?? []} onPick={n => pickRow('stage', n, `công đoạn ${n}`, 'bỏ lọc công đoạn')} active={f.stage} />
@@ -347,11 +365,11 @@ export default function VuongMacManager() {
               // "Chưa giao" = handler rỗng => lọc bằng giá trị đặc biệt (trước bỏ lọc nên hiện tất cả)
               const v = n === NONE_LABEL ? HANDLER_NONE : n;
               pickRow('handler', v, `người xử lý ${n}`, 'bỏ lọc người xử lý');
-            }} active={f.handler === HANDLER_NONE ? NONE_LABEL : f.handler} showAvg />}
+            }} active={f.handler.map(h => (h === HANDLER_NONE ? NONE_LABEL : h))} showAvg />}
           {nhomTab === 'project' && <GroupTable rows={dash?.byProject ?? []} onPick={n => {
               const v = n === UNKNOWN_LABEL ? CT_NONE : n;
               pickRow('congTrinh', v, `công trình ${n}`, 'bỏ lọc công trình');
-            }} active={f.congTrinh === CT_NONE ? UNKNOWN_LABEL : f.congTrinh} />}
+            }} active={f.congTrinh.map(c => (c === CT_NONE ? UNKNOWN_LABEL : c))} />}
         </Panel>
         <Panel title="Cần xử lý ngay" sub="chưa xong, quá hạn lâu nhất / tuổi lớn nhất · bấm 1 dòng để mở chi tiết">
           <ul className="max-h-80 divide-y divide-slate-100 overflow-auto">
@@ -397,7 +415,7 @@ export default function VuongMacManager() {
         <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
           <div className="flex rounded-lg bg-slate-100 p-0.5">
             {LIST_TABS.map(tb => (
-              <button key={tb.key} onClick={() => set({ tab: tb.key, due: tb.key === 'active' ? f.due : '' })}
+              <button key={tb.key} onClick={() => set({ tab: tb.key, due: tb.key === 'active' ? f.due : [] })}
                 className={`rounded-md px-3 py-1.5 ${f.tab === tb.key ? 'bg-white font-medium text-slate-900 shadow-sm' : 'text-slate-500'}`}>{tb.label}</button>
             ))}
           </div>
@@ -405,41 +423,31 @@ export default function VuongMacManager() {
             <SearchIcon size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={qInput} onChange={e => setQInput(e.target.value)} placeholder="Tìm nội dung, HEX, công trình, người…" className="w-64 rounded-lg border border-slate-300 py-1.5 pl-8 pr-2" />
           </div>
-          <select value={f.cat} onChange={e => set({ cat: e.target.value as FiveMCategory | '', loaiTien: '' })} className="rounded-lg border border-slate-300 px-2 py-1.5">
-            <option value="">Mọi loại</option>
-            {(Object.keys(CAT_CODE) as FiveMCategory[]).map(c => <option key={c} value={c}>{CAT_CODE[c]} · {CAT_NAME[c]}</option>)}
-          </select>
-          {f.cat === 'money' && (
-            <select value={f.loaiTien} onChange={e => set({ loaiTien: e.target.value as ListFilter['loaiTien'] })} className="rounded-lg border border-slate-300 px-2 py-1.5" title="Loại vấn đề tiền (M6)">
-              <option value="">Mọi vấn đề tiền</option>
-              {LOAI_TIEN.map(l => <option key={l} value={l}>{LOAI_TIEN_META[l].icon} {LOAI_TIEN_META[l].label}</option>)}
-              <option value="none">Chưa phân loại</option>
-            </select>
+          <LocNhieu kieu="gon" label="Loại 6M" emptyLabel="Mọi loại" options={catOpts} selectedValues={f.cat} widthClass="w-40"
+            onChange={v => set({ cat: v as FiveMCategory[], loaiTien: v.includes('money') ? f.loaiTien : [] })} />
+          {f.cat.includes('money') && (
+            <LocNhieu kieu="gon" label="Loại vấn đề tiền (M6)" emptyLabel="Mọi vấn đề tiền" options={tienOpts} selectedValues={f.loaiTien}
+              onChange={v => set({ loaiTien: v as ListFilter['loaiTien'] })} widthClass="w-44" />
           )}
-          <select value={f.xuong} onChange={e => set({ xuong: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5">
-            <option value="">Mọi khu vực SX</option>
-            {xuongs.map(x => <option key={x} value={x}>{x}</option>)}
-          </select>
-          <select value={f.stage} onChange={e => set({ stage: e.target.value })} className="rounded-lg border border-slate-300 px-2 py-1.5">
-            <option value="">Mọi công đoạn</option>
-            {stages.map(x => <option key={x} value={x}>{x}</option>)}
-            <option value={UNKNOWN_LABEL}>{UNKNOWN_LABEL}</option>
-          </select>
-          <input list="vm-handlers" value={f.handler === HANDLER_NONE ? NONE_LABEL : f.handler}
-            onChange={e => set({ handler: e.target.value === NONE_LABEL ? HANDLER_NONE : e.target.value })} placeholder="Người xử lý" className="w-44 rounded-lg border border-slate-300 px-2 py-1.5" />
-          <datalist id="vm-handlers"><option value={NONE_LABEL} />{handlers.map(h => <option key={h} value={h} />)}</datalist>
-          {f.congTrinh && (
-            <button onClick={() => set({ congTrinh: '' })} title="Bỏ lọc công trình" className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-2.5 py-1 text-xs text-white hover:bg-slate-700">
-              Công trình: {f.congTrinh === CT_NONE ? UNKNOWN_LABEL : f.congTrinh} ×
+          <LocNhieu kieu="gon" label="Khu vực SX" emptyLabel="Mọi khu vực SX" options={xuongOpts} selectedValues={f.xuong}
+            onChange={v => set({ xuong: v })} widthClass="w-40" />
+          <LocNhieu kieu="gon" label="Công đoạn" emptyLabel="Mọi công đoạn" options={stageOpts} selectedValues={f.stage}
+            onChange={v => set({ stage: v })} widthClass="w-40" />
+          <LocNhieu kieu="gon" label="Người xử lý" emptyLabel="Mọi người xử lý" options={handlerOpts} selectedValues={f.handler}
+            onChange={v => set({ handler: v })} widthClass="w-44" />
+          <LocNhieu kieu="gon" label="Công trình" emptyLabel="Mọi công trình" options={ctOpts} selectedValues={f.congTrinh}
+            onChange={v => set({ congTrinh: v })} widthClass="w-48" placeholder="Tìm công trình…" />
+          {f.congTrinh.length > 0 && (
+            <button onClick={() => set({ congTrinh: [] })} title="Bỏ lọc công trình" className="inline-flex max-w-[260px] items-center gap-1 truncate rounded-full bg-slate-900 px-2.5 py-1 text-xs text-white hover:bg-slate-700">
+              Công trình: {nhanCongTrinh(f.congTrinh, CT_NONE, UNKNOWN_LABEL)} ×
             </button>
           )}
           <select value={f.mine} onChange={e => set({ mine: e.target.value as ListFilter['mine'] })} className="rounded-lg border border-slate-300 px-2 py-1.5">
             <option value="">Mọi người</option><option value="assignee">Tôi xử lý</option><option value="reporter">Tôi báo</option>
           </select>
           {f.tab === 'active' && (
-            <select value={f.due} onChange={e => set({ due: e.target.value as ListFilter['due'] })} className="rounded-lg border border-slate-300 px-2 py-1.5">
-              <option value="">Mọi hạn</option><option value="overdue">Quá hạn xử lý</option><option value="soon">Sắp đến hạn</option>
-            </select>
+            <LocNhieu kieu="gon" label="Hạn" emptyLabel="Mọi hạn" options={dueOpts} selectedValues={f.due}
+              onChange={v => set({ due: v as ListFilter['due'] })} widthClass="w-36" />
           )}
           <select value={f.sort} onChange={e => set({ sort: e.target.value as ListFilter['sort'] })} className="rounded-lg border border-slate-300 px-2 py-1.5">
             <option value="bot">Hạn BOT gần nhất</option><option value="">Mới báo trước</option><option value="oldest">Cũ nhất trước</option><option value="priority">Ưu tiên trước</option>
@@ -567,7 +575,8 @@ function Bars({ rows }: { rows: [string, number, string][] }) {
 }
 
 function GroupTable({ rows, label, onPick, active, showAvg }: {
-  rows: VmGroupStat[]; label?: (name: string) => string; onPick?: (name: string) => void; active?: string; showAvg?: boolean;
+  /** active: các dòng đang lọc (bộ lọc chọn nhiều => tô đậm mọi dòng đã chọn) */
+  rows: VmGroupStat[]; label?: (name: string) => string; onPick?: (name: string) => void; active?: readonly string[]; showAvg?: boolean;
 }) {
   const { hien, khac, tong } = useMemo(() => gomBangNhom(rows, 15), [rows]);
   const cot = showAvg ? 6 : 5;
@@ -589,7 +598,7 @@ function GroupTable({ rows, label, onPick, active, showAvg }: {
         <tbody>
           {hien.map(r => (
             <tr key={r.name} onClick={onPick ? () => onPick(r.name) : undefined}
-              className={`${onPick ? 'cursor-pointer hover:bg-slate-50' : ''} ${active && active === r.name ? 'bg-slate-100 font-bold' : ''}`}>
+              className={`${onPick ? 'cursor-pointer hover:bg-slate-50' : ''} ${active?.includes(r.name) ? 'bg-slate-100 font-bold' : ''}`}>
               <td className={tdChu} title={r.name}>{label ? label(r.name) : r.name}</td>
               <td className={bang.tdSo}>{so(r.open)}</td>
               <td className={`${bang.tdSo} ${r.overdue ? 'font-bold text-red-600' : ''}`}>{so(r.overdue)}</td>

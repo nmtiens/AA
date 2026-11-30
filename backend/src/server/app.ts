@@ -138,7 +138,7 @@ const NO_WORKSHOP_GROUPS = /^\/api\/(cron|warmup|xuong\/tram|all-data|check-vers
 // API số liệu chắc chắn hỏi phiên bản bảng (getVersions) ngay đầu route. Danh sách CHO PHÉP (không phải danh sách
 // loại trừ): đăng nhập / người dùng / thông báo / Xưởng / vướng mắc... không bao giờ bị kích câu table_versions thừa
 // (mục Xưởng không được đánh thức DB chính).
-const DUNG_PHIEN_BAN = /^\/api\/(all-data|check-versions|material|production|overview|trend(-by-[a-z]+)?|filters|detail|revenue|khsx(-nam|-nhapkho)?|stock|ton-kho-vt|vat-tu|tong-quan|cong-trinh|bot-tong-hop)(\/|$)/i;
+const DUNG_PHIEN_BAN = /^\/api\/(all-data|check-versions|material|production|overview|trend(-by-[a-z]+)?|filters|detail|revenue|khsx(-nam|-nhapkho)?|stock|ton-kho-vt|nhap-kho-sap\/doi-chieu|vat-tu|tong-quan|cong-trinh|bot-tong-hop)(\/|$)/i;
 /** Đường dẫn (đã viết thường) cần kích sớm những gì. Hàm thuần. */
 export const napSomCho = (path: string): { gopXuong: boolean; phienBan: boolean } => ({
   gopXuong: path.startsWith('/api/') && !NO_WORKSHOP_GROUPS.test(path),

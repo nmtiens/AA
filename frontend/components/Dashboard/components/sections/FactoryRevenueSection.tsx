@@ -53,6 +53,8 @@ interface FactoryRevenueSectionProps {
   workshopMetric: MetricType;
   /** Nội dung bên phải phễu (3 biểu đồ tròn cơ cấu đơn hàng) */
   sideContent?: React.ReactNode;
+  /** Nội dung bên phải cần rộng hơn (vd. so sánh nhiều năm) => phễu co lại, nhường chỗ */
+  sideRong?: boolean;
   /** Bấm vào ô "Thực hiện lũy kế" -> mở chi tiết Nhập kho theo năm */
   onActualClick?: () => void;
   /** Bấm ô "Kế hoạch năm": mở biểu đồ nhập kho kèm cột kế hoạch năm (khsx_nam) */
@@ -62,6 +64,12 @@ interface FactoryRevenueSectionProps {
    * của bước đó; đóng cửa sổ thì cha trả về tổng theo BOP. Không truyền => thanh không bấm được.
    */
   onFunnelItemClick?: (item: CustomFunnelItem) => void;
+  /** Bấm 1 lần vào thanh phễu (bấm đúp mới mở chi tiết); không truyền => bấm 1 lần mở chi tiết như cũ */
+  onFunnelItemSelect?: (item: CustomFunnelItem) => void;
+  /** Bước phễu đang chọn (lọc thẻ Nhóm đơn hàng) */
+  funnelSelectedId?: string | null;
+  /** Bước không chọn được bằng bấm 1 lần */
+  funnelKhongChon?: (item: CustomFunnelItem) => boolean;
   onFunnelModalClose?: () => void;
   /** Bấm 1 con số trong bảng chi tiết (name = công trình / mã BOP, null = dòng Tổng cộng) */
   onPivotValueClick?: (name: string | null, item: CustomFunnelItem | null) => void;
@@ -110,9 +118,13 @@ export const FactoryRevenueSection = ({
   pivotFunnelData,
   workshopMetric,
   sideContent,
+  sideRong = false,
   onActualClick,
   onPlanClick,
   onFunnelItemClick,
+  onFunnelItemSelect,
+  funnelSelectedId,
+  funnelKhongChon,
   onFunnelModalClose,
   onPivotValueClick,
   theDau,
@@ -395,7 +407,7 @@ export const FactoryRevenueSection = ({
         <div className={`${theDau || chiPheu ? '' : 'mt-6 '}grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch`}>
           {/* Phễu (thẻ dùng chung với Luồng đỏ / Căn mẫu): cao bằng cột bên phải, hàng tự giãn đều */}
           <FunnelCard
-            className={sideContent ? 'xl:col-span-8' : 'xl:col-span-12'}
+            className={sideContent ? (sideRong ? 'xl:col-span-6' : 'xl:col-span-8') : 'xl:col-span-12'}
             subtitle="Phân bổ theo công đoạn (BOP)"
             unit={workshopMetric === 'COUNT_HEX' ? 'Hạng mục' : 'Tỷ đồng'}
             items={customFunnelData}
@@ -403,11 +415,14 @@ export const FactoryRevenueSection = ({
             barLabel={item => (workshopMetric === 'COUNT_HEX' ? item.value.toLocaleString('en-US') : formatTrieuAsTy(item.value))}
             barTitle={item => `${item.name}: ${formatNumber(item.value, workshopMetric)}${workshopMetric === 'COUNT_HEX' ? '' : ' Tỷ'}`}
             onBarClick={onFunnelItemClick ? handleBarClick : undefined}
+            onBarSelect={onFunnelItemSelect}
+            selectedId={funnelSelectedId}
+            khongChon={funnelKhongChon}
             onDetail={openOverallDetail}
           />
 
           {/* Nội dung bên phải (3 biểu đồ tròn) — cùng chiều cao với phễu */}
-          {sideContent && <div className="xl:col-span-4 min-w-0 flex flex-col">{sideContent}</div>}
+          {sideContent && <div className={`${sideRong ? 'xl:col-span-6' : 'xl:col-span-4'} min-w-0 flex flex-col`}>{sideContent}</div>}
         </div>
       </div>
 

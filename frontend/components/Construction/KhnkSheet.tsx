@@ -7,6 +7,7 @@ import { fmtInt } from '../../utils/format';
 import * as bang from '../shared/bangBaoCao';
 import { mauLuong, sapXepTheoThuTu, sttHienThi } from './core/thuTuNhom';
 import { useThuTuLuongDo } from './useThuTuLuongDo';
+import { tomTatLoc } from './core/locChon';
 import { DashboardFilter } from '../Dashboard/components/shared/DashboardFilter';
 import { ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LabelList } from 'recharts';
 import { soSanhKhuVuc } from '../Dashboard/utils/khuVuc';
@@ -113,7 +114,7 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
         const doi = (i: number) => m.findIndex(t => t.nhan === cu[i]?.nhan && t.an === cu[i]?.an);
         setSap(s => (s && doi(s.i) >= 0 ? { ...s, i: doi(s.i) } : null));
         setMoNhom(x => new Set([...x].map(doi).filter(i => i >= 0)));
-        setChonThang(x => (x != null && doi(x) >= 0 ? doi(x) : null));
+        setChonThang(x => x.map(doi).filter(i => i >= 0));
       }
       duRef.current = d;
       setDu(d);
@@ -248,13 +249,14 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
     return ds;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goc, tim, td, khuVuc, locKv, locKh, ttCt]);
-  // Bấm 1 cột tháng của biểu đồ => bảng chỉ còn công trình có kế hoạch tháng đó
-  const [chonThang, setChonThang] = useState<number | null>(null);
+  // Bấm cột tháng của biểu đồ => bảng chỉ còn công trình có kế hoạch ở 1 trong các tháng đã bấm
+  // (chọn nhiều, người dùng 28/11/2026: bấm thêm tháng khác là thêm, bấm lại là bỏ; [] = không lọc)
+  const [chonThang, setChonThang] = useState<number[]>([]);
   // Cột tháng: mặc định chỉ hiện tháng hiện tại, bấm + ở cột đó để hiện các tháng còn lại (người dùng 19/11/2026)
   const [moThang, setMoThang] = useState(false);
   const dong = useMemo(() => {
     let ds = loc;
-    if (chonThang != null) ds = ds.filter(d => typeof d.o[chonThang] === 'number' && (d.o[chonThang] as number) > 0);
+    if (chonThang.length) ds = ds.filter(d => chonThang.some(i => typeof d.o[i] === 'number' && (d.o[i] as number) > 0));
     if (sap) {
       const so = (a: unknown, b: unknown) => {
         if (a == null && b == null) return 0;
@@ -376,7 +378,7 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
   const dangLoc = !!(tim || khuVuc || locKv.length || locKh.length);
   // Cột Mã CT gộp vào ô công trình (mã nhỏ ở trên, tên ở dưới — mẫu A)
   const anThang = !moThang && iThangNay != null;
-  const cotHien = hien.filter(i => i !== iMa && !(anThang && laCotThang.has(i) && i !== iThangNay && i !== chonThang));
+  const cotHien = hien.filter(i => i !== iMa && !(anThang && laCotThang.has(i) && i !== iThangNay && !chonThang.includes(i)));
 
   return (
     <div className="space-y-3">
@@ -398,7 +400,7 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
       {/* Biểu đồ nhập kho theo tháng, chồng theo luồng — thay dòng TỔNG */}
       {(cotBd.length > 0 || canChuY.length > 0) && (
         <div className="grid gap-3 xl:h-[15rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
-          {cotBd.length > 0 && <BieuDoThang cot={cotBd} iThangNay={iThangNay} chon={chonThang} onChon={i => setChonThang(c => (c === i ? null : i))} />}
+          {cotBd.length > 0 && <BieuDoThang cot={cotBd} iThangNay={iThangNay} chon={chonThang} onChon={i => setChonThang(c => (c.includes(i) ? c.filter(x => x !== i) : [...c, i].sort((a, b) => a - b)))} />}
           <CanChuY ds={canChuY} onChon={ma => setTim(t => (t === ma ? '' : ma))} dangTim={tim} />
         </div>
       )}
@@ -413,10 +415,10 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
             <AlertTriangle className="h-4 w-4 text-amber-600" aria-hidden />File đọc lỗi lần gần nhất — đang hiện số lần đọc tốt trước
           </span>
         )}
-        {chonThang != null && (
-          <button type="button" onClick={() => setChonThang(null)}
+        {chonThang.length > 0 && (
+          <button type="button" onClick={() => setChonThang([])}
             className="inline-flex items-center gap-1 rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-800 hover:bg-blue-200">
-            Có kế hoạch {thang.find(x => x.i === chonThang)?.ngan}: {fmtInt(dong.length)} công trình <X className="h-3.5 w-3.5" aria-hidden />
+            Có kế hoạch {tomTatLoc(chonThang.map(String), v => thang.find(x => x.i === Number(v))?.ngan ?? v)}: {fmtInt(dong.length)} công trình <X className="h-3.5 w-3.5" aria-hidden />
           </button>
         )}
         <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -429,8 +431,8 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
             {tim && <button type="button" onClick={() => setTim('')} aria-label="Xoá tìm"><X className="h-4 w-4 text-slate-400" /></button>}
           </label>
           {/* Bỏ mọi lọc của bảng 1 lần (người dùng 19/11/2026): khu vực, khách hàng, ô tìm, cột tháng đang chọn */}
-          {(locKv.length > 0 || locKh.length > 0 || tim || chonThang != null) && (
-            <button type="button" onClick={() => { setLocKv([]); setLocKh([]); setTim(''); setChonThang(null); }}
+          {(locKv.length > 0 || locKh.length > 0 || tim || chonThang.length > 0) && (
+            <button type="button" onClick={() => { setLocKv([]); setLocKh([]); setTim(''); setChonThang([]); }}
               className="inline-flex h-9 items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 text-sm font-semibold text-red-700 hover:bg-red-100">
               <X className="h-4 w-4" aria-hidden />Xóa lọc
             </button>
@@ -468,7 +470,7 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
                 return (
                   <React.Fragment key={t.cot}>
                   <th rowSpan={coHang2 && !moGop ? 2 : 1} colSpan={moP022 ? COT_CON.length : moGtDh ? conDh.length : 1}
-                    className={`${bang.thC} whitespace-nowrap align-middle ${laTen ? 'sticky left-16 z-20 bg-emerald-300 text-left' : ''} ${t.an ? 'bg-emerald-300' : ''} ${i === chonThang ? 'bg-blue-200' : ''}`}
+                    className={`${bang.thC} whitespace-nowrap align-middle ${laTen ? 'sticky left-16 z-20 bg-emerald-300 text-left' : ''} ${t.an ? 'bg-emerald-300' : ''} ${chonThang.includes(i) ? 'bg-blue-200' : ''}`}
                     title={`${t.nhan}${t.tren ? ` (${t.tren})` : ''} · cột ${t.cot}${t.an ? ' (đang ẩn trong file)' : ''}`}>
                     {/* Nhãn ngay ngắn: tên + nút cùng 1 dòng; mã (P022) dòng dưới */}
                     <span className={`inline-flex flex-col leading-tight align-middle ${laTen ? 'items-start' : 'items-center'}`}>
@@ -584,7 +586,7 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
                     cls += ' font-bold';
                   } else if (laCotThang.has(i)) {
                     o = <OThang v={v} max={maxO} />;
-                    cls = `${bang.tdB} p-1 text-center tabular-nums ${i === chonThang ? 'bg-blue-50' : ''}`;
+                    cls = `${bang.tdB} p-1 text-center tabular-nums ${chonThang.includes(i) ? 'bg-blue-50' : ''}`;
                   } else if (i === iGhiChu) {
                     o = v != null && String(v).trim() ? <span className="inline-block rounded-md border border-slate-300 bg-slate-50 px-2 py-0.5 text-xs font-semibold uppercase text-slate-700">{String(v)}</span> : '';
                     cls = `${bang.tdB} min-w-[12rem] max-w-[22rem]`;
@@ -642,7 +644,8 @@ const Nhan2Dong = ({ ten }: { ten: string }) => (
 );
 
 /** Cửa sổ cột CHÊNH: nhập − xuất − tồn của 1 công trình tách theo HEX, cùng 3 bảng kho với cột (tổng = số trên bảng) */
-type DongChenh = { hex: string; hangMuc: string | null; ipo: string | null; nhap: number; xuat: number; ton: number; chenh: number };
+type DongChenh = { hex: string; hangMuc: string | null; ipo: string | null; nhap: number; xuat: number; ton: number; chenh: number;
+  /** Có dòng xuất (SL > 0) nhưng bảng xuất kho ghi thành tiền 0 => đã xuất, chỉ thiếu giá */ xuatKhongGia?: boolean; phieu?: string | null };
 const tr1 = (v: number) => (Math.abs(v) < 0.05 ? '' : v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
 const CuaSoChenh = ({ ma, ten, onClose }: { ma: string; ten: string; onClose: () => void }) => {
   const [du, setDu] = useState<{ rows: DongChenh[]; ngayTon: string | null } | null>(null);
@@ -666,7 +669,8 @@ const CuaSoChenh = ({ ma, ten, onClose }: { ma: string; ten: string; onClose: ()
   const tat = du?.rows ?? [];
   const ds = chiLech ? tat.filter(x => Math.abs(x.chenh) >= 0.05) : tat;   // ≥ 0.05 triệu
   const tong = (k: 'nhap' | 'xuat' | 'ton' | 'chenh') => tat.reduce((s0, x) => s0 + x[k], 0);
-  const duong = tat.filter(x => x.chenh >= 0.05), am = tat.filter(x => x.chenh <= -0.05);
+  const thieuGia = tat.filter(x => x.chenh >= 0.05 && x.xuatKhongGia);
+  const duong = tat.filter(x => x.chenh >= 0.05 && !x.xuatKhongGia), am = tat.filter(x => x.chenh <= -0.05);
   return (
     <div className={bang.cuaSoNen} onClick={onClose}>
       <div className={bang.cuaSoKhung} onClick={e => e.stopPropagation()}>
@@ -688,7 +692,8 @@ const CuaSoChenh = ({ ma, ten, onClose }: { ma: string; ten: string; onClose: ()
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
-            <span><b className="text-amber-700">{duong.length}</b> HEX đã nhập mà không thấy trong xuất / tồn ({fmtSo(duong.reduce((s0, x) => s0 + x.chenh, 0))} tỷ)</span>
+            {thieuGia.length > 0 && <span><b className="text-amber-700">{thieuGia.length}</b> HEX đã xuất nhưng bảng xuất kho ghi thành tiền 0 ({fmtSo(thieuGia.reduce((s0, x) => s0 + x.chenh, 0))} tỷ)</span>}
+            {duong.length > 0 && <span>{thieuGia.length > 0 ? '· ' : ''}<b className="text-amber-700">{duong.length}</b> HEX đã nhập mà không thấy trong xuất / tồn ({fmtSo(duong.reduce((s0, x) => s0 + x.chenh, 0))} tỷ)</span>}
             {am.length > 0 && <span>· <b className="text-red-600">{am.length}</b> HEX xuất + tồn vượt nhập ({fmtSo(am.reduce((s0, x) => s0 + x.chenh, 0))} tỷ)</span>}
             <label className="ml-auto inline-flex items-center gap-1.5"><input type="checkbox" checked={chiLech} onChange={e => setChiLech(e.target.checked)} className="h-3.5 w-3.5" />Chỉ HEX có chênh</label>
           </div>
@@ -704,7 +709,9 @@ const CuaSoChenh = ({ ma, ten, onClose }: { ma: string; ten: string; onClose: ()
                   <td className={`${bang.tdB} min-w-[16rem]`}>{x.hangMuc ?? ''}</td>
                   <td className={`${bang.tdB} whitespace-nowrap text-sm`}>{x.ipo ?? <span className="text-slate-400">không có trong bảng sản xuất</span>}</td>
                   <td className={bang.tdSo}>{tr1(x.nhap)}</td>
-                  <td className={bang.tdSo}>{tr1(x.xuat)}</td>
+                  <td className={bang.tdSo}>{x.xuatKhongGia
+                    ? <span className="text-sm font-semibold text-amber-700" title={x.phieu ? `Phiếu xuất ${x.phieu}` : undefined}>đã xuất, thành tiền 0</span>
+                    : tr1(x.xuat)}</td>
                   <td className={bang.tdSo}>{tr1(x.ton)}</td>
                   <td className={`${bang.tdSo} font-semibold ${x.chenh < 0 ? 'text-red-600' : 'text-amber-700'}`}>{tr1(x.chenh)}</td>
                 </tr>))}
@@ -825,17 +832,17 @@ const MAU_BD = {
   thuong: { cot: '#34d399', duong: '#047857', ten: 'Luồng thường' },
 } as const;
 const KHOA_BD = ['do', 'vang', 'thuong'] as const;
-const BieuDoThang = ({ cot, iThangNay, chon, onChon }: { cot: CotBd[]; iThangNay: number | null; chon: number | null; onChon: (i: number) => void }) => {
+const BieuDoThang = ({ cot, iThangNay, chon, onChon }: { cot: CotBd[]; iThangNay: number | null; chon: readonly number[]; onChon: (i: number) => void }) => {
   const tongKh = cot.reduce((s, c) => s + c.tong, 0);
   // Rối khi chồng cột + đường (người dùng 20/11/2026) => chọn 1 trong 2 kiểu xem: cột chồng (mặc định) / đường diễn biến
   const [kieu, setKieu] = useState<'cot' | 'duong'>('cot');
-  const du = cot.map(c => ({ ...c, nay: c.i === iThangNay, dangChon: c.i === chon }));
-  const mo = (c: CotBd) => (chon != null && c.i !== chon ? 0.35 : 1);
+  const du = cot.map(c => ({ ...c, nay: c.i === iThangNay, dangChon: chon.includes(c.i) }));
+  const mo = (c: CotBd) => (chon.length && !chon.includes(c.i) ? 0.35 : 1);
   return (
     <div className="flex h-full flex-col rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <p className="font-bold text-slate-900">Kế hoạch nhập kho theo tháng</p>
-        <p className="text-xs text-slate-500">tỷ · tổng <span className="font-bold text-blue-700">{fmtSo(tongKh)}</span> · bấm cột để lọc bảng</p>
+        <p className="text-xs text-slate-500">tỷ · tổng <span className="font-bold text-blue-700">{fmtSo(tongKh)}</span> · bấm cột để lọc bảng, bấm thêm tháng để gộp</p>
         <span className="ml-auto inline-flex flex-wrap items-center gap-3 text-xs text-slate-600">
           {KHOA_BD.map(k => (
             <span key={k} className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm" style={{ background: kieu === 'duong' ? MAU_BD[k].duong : MAU_BD[k].cot }} />{MAU_BD[k].ten}</span>

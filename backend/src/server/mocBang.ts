@@ -17,7 +17,7 @@ export const NHOM_MOC: Record<string, string[]> = {
   tieuHao: ['xuat_tieu_hao_vt', 'xuat_tieu_hao_vt_gop'],
   nhanVt: ['vat_tu_nhan_ls'],
   banVt: ['ban_vt_ton', 'ban_vt_master', 'ban_vt_anh', 'ban_vt_thong_tin'],
-  nhapKhoSap: ['nhap_kho_sap'],
+  nhapKhoSap: ['nhap_kho_mb51'],
   hoSo: ['bien_ban_hop', 'cong_trinh_tai_lieu', 'ct_vl', 'ct_vl_anh_dong', 'ct_vl_file'],
   vuongMac: ['vuong_mac', 'vuong_mac_log'],
 };
