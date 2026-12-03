@@ -5,6 +5,7 @@ import { BTN, BTN_CHINH, KHUNG } from './xuongDesktopUi';
 import { khung, table, thead, thC, tdB, tdSo } from '../shared/bangBaoCao';
 import ChonTuyen, { tenCongDoan } from './ChonTuyen';
 import { fmtQty } from '../../utils/format';
+import { NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // QT2 — XƯỞNG PHỤ KHAI CĐ CHI TIẾT: thành phần (Gỗ / Sofa / Kim loại / Kính / Đá) mà xưởng chính giao cho xưởng này lúc
@@ -64,7 +65,7 @@ export default function KhaiChiTietXuong({ xuong, bao }: { xuong: string; bao: B
               <th className={`${thC} w-8`}><input type="checkbox" aria-label="Chọn tất cả" checked={tatCa}
                 onChange={() => setChon(tatCa ? new Set() : new Set(ds.map(khoa)))} /></th>
               <th className={thC}>Hex</th><th className={thC}>Hạng mục · công trình</th><th className={thC}>Thành phần</th>
-              <th className={thC}>Số bộ</th><th className={thC}>Xưởng chính · lúc triển khai</th><th className={thC}>Tuyến CĐ chi tiết</th>
+              <th className={thC}>Số bộ</th><th className={thC}>{NHAN_KHU_VUC_SX} · lúc triển khai</th><th className={thC}>Tuyến CĐ chi tiết</th>
             </tr></thead>
             <tbody>
               {ds.map(c => {

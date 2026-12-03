@@ -8,6 +8,7 @@ import { KHUNG, TH_BC as TH, TD_BC as TD, BANG } from './xuongDesktopUi';
 import * as bang from '../shared/bangBaoCao';
 import { so, oSo } from './chiSoXuong';
 import The from './TheSo';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 
 /** Chữ chú thích biểu đồ màu chữ thường (mặc định theo màu cột — vàng / xanh nhạt khó đọc) */
 const chuChuThich = (v: string) => <span style={{ color: '#334155' }}>{v}</span>;
@@ -92,7 +93,7 @@ export default function PhanTichXuong({ xuong, tu, den }: { xuong: string; tu: s
         {nhom.length > 0 && <Khung ten="Ngày nằm trong xưởng theo nhóm sản phẩm" phu="Từ thao tác đầu tới lần xong / giao cuối · thường mất và nên hẹn (3/4 hạng mục xong kịp)">
           <div style={{ height: Math.max(180, nhom.length * 30 + 40) }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={nhom.map(n => ({ ten: n.ten, tv: n.ngayTv, p75: n.ngayP75 }))} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 0 }}>
+              <BarChart data={nhom.map(n => ({ ten: nhanNhomSP(n.ten), tv: n.ngayTv, p75: n.ngayP75 }))} layout="vertical" margin={{ top: 4, right: 12, left: 8, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 11 }} unit=" ng" />
                 <YAxis type="category" dataKey="ten" width={110} tick={{ fontSize: 11 }} />
@@ -126,7 +127,7 @@ export default function PhanTichXuong({ xuong, tu, den }: { xuong: string; tu: s
           <ul className="divide-y divide-slate-100 text-sm">
             {lauNhat.slice(0, 10).map(h => (
               <li key={h.hex} className="flex items-center justify-between gap-3 py-1.5">
-                <span className="min-w-0 truncate"><b className="tabular-nums">{h.hex}</b> {h.ten ?? ''} <span className="text-xs text-slate-500">· {h.nhom}</span></span>
+                <span className="min-w-0 truncate"><b className="tabular-nums">{h.hex}</b> {h.ten ?? ''} <span className="text-xs text-slate-500">· {nhanNhomSP(h.nhom)}</span></span>
                 <span className="shrink-0 tabular-nums text-slate-700">{so(h.ngay)} ngày</span>
               </li>
             ))}
@@ -176,7 +177,7 @@ export default function PhanTichXuong({ xuong, tu, den }: { xuong: string; tu: s
             <tbody>
               {(d.nhom ?? []).map(n => (
                 <tr key={n.ten} className="border-t border-slate-100">
-                  <td className={TD}>{n.ten}</td>
+                  <td className={TD}>{nhanNhomSP(n.ten)}</td>
                   <td className={`${TD} text-center tabular-nums`}>{oSo(n.soHm, 0)}</td>
                   <td className={`${TD} text-center tabular-nums`}>{oSo(n.soXong, 0)}</td>
                   <td className={`${TD} text-center font-semibold tabular-nums`}>{n.soXong ? oSo(n.ngayTv) : ''}</td>

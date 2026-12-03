@@ -7,6 +7,7 @@ import { getToken } from './userService';
 import { goiNho } from './nhoApi';
 import { nenBang, giaiBangCot, laBangCot } from './bangCot';
 import { urlOverviewSummary, urlStockDates, urlRevenue, urlTuyChonThoiGian, themLoc } from './urlTongQuan';
+import { NHAN_KHU_VUC_SX_HOA, nhanNhomSP, laCotNhomSP, doiNhanXuongChinh } from '../utils/nhanHienThi';
 
 // Bảng ánh xạ tên cột kỹ thuật (snake_case từ DB) sang tên hiển thị tiếng Việt.
 // Bổ sung thêm khi phát hiện cột nào chưa có label đẹp.
@@ -17,7 +18,7 @@ const COLUMN_LABEL_MAP: Record<string, string> = {
   ngay_nhan: 'NGÀY NHẬN',
   ngay_hoan_thanh: 'NGÀY HOÀN THÀNH',
   tri_gia_don_hang_tong: 'TRỊ GIÁ ĐƠN HÀNG TỔNG',
-  xuong_chinh: 'XƯỞNG CHÍNH',
+  xuong_chinh: NHAN_KHU_VUC_SX_HOA, // người dùng chốt 03/12/2026: XƯỞNG CHÍNH -> KHU VỰC SẢN XUẤT
   ten_cong_trinh: 'TÊN CÔNG TRÌNH',
   ma_cong_trinh: 'MÃ CÔNG TRÌNH',
   ma_nha_may: 'MÃ NHÀ MÁY',
@@ -78,7 +79,7 @@ const COLUMN_LABEL_MAP: Record<string, string> = {
   so_ipo: 'SỐ IPO',
   so_luong_don_hang_tong: 'SỐ LƯỢNG ĐƠN HÀNG TỔNG',
   don_gia_co_oh: 'ĐƠN GIÁ CÓ OH',
-  phan_loai_nhom_san_pham: 'NHÓM SẢN PHẨM',
+  phan_loai_nhom_san_pham: 'NHÓM SẢN PHẨM', // ô hiện dạng "G01. BÀN" (DataGrid + file xuất)
   // Bảng vật tư (vat_tu — trang Dữ liệu vật tư): trước đây 16/24 cột rơi xuống nhánh dự phòng ra tiêu đề không dấu
   nguoi_tao: 'NGƯỜI TẠO',
   nguoi_yeu_cau: 'NGƯỜI YÊU CẦU',
@@ -105,7 +106,7 @@ export const resolveColumnLabel = (header: string): string => {
   const normalized = header.trim();
   if (COLUMN_LABEL_MAP[normalized]) return COLUMN_LABEL_MAP[normalized];
   // Nếu header đã có sẵn khoảng trắng/hoa (không phải snake_case kỹ thuật), giữ nguyên
-  if (/[A-ZÀ-Ỹ ]/.test(normalized) && !normalized.includes('_')) return normalized;
+  if (/[A-ZÀ-Ỹ ]/.test(normalized) && !normalized.includes('_')) return doiNhanXuongChinh(normalized);
   // Fallback: chuyển snake_case -> "TỪ VIẾT HOA CÁCH NHAU"
   return normalized.toUpperCase().replace(/_/g, ' ');
 };
@@ -407,8 +408,25 @@ const detectColumnType = (header: string, data: DataRow[]): 'string' | 'number' 
   return 'string';
 };
 
+/** Cột nhóm sản phẩm trong file xuất (khoá kỹ thuật hoặc nhãn "Nhóm sản phẩm"/"NHÓM SP") */
+const laCotNhomXuat = (k: string): boolean => laCotNhomSP(k) || /^(phân loại )?nhóm (sản phẩm|sp)$/i.test(k.trim());
+/** File CSV / Excel do web xuất: tiêu đề "XƯỞNG CHÍNH" -> "KHU VỰC SẢN XUẤT", ô nhóm sản phẩm "01. BÀN" -> "G01. BÀN".
+ *  Chỉ đổi bản sao để xuất (dữ liệu trên màn hình / bộ lọc giữ nguyên); gọi lại nhiều lần vẫn ra cùng kết quả. */
+const chuanHoaFileXuat = <T extends Record<string, unknown>>(data: T[]): T[] => {
+  if (!data.length) return data;
+  const khoa = new Set<string>();
+  data.forEach(r => Object.keys(r).forEach(k => khoa.add(k)));
+  const doi = [...khoa].map(k => ({ k, moi: k === 'xuong_chinh' ? NHAN_KHU_VUC_SX_HOA : doiNhanXuongChinh(k), nhom: laCotNhomXuat(k) }));
+  if (!doi.some(d => d.moi !== d.k || d.nhom)) return data;
+  return data.map(r => {
+    const o: Record<string, unknown> = {};
+    for (const d of doi) if (d.k in r) o[d.moi] = d.nhom && typeof r[d.k] === 'string' ? nhanNhomSP(r[d.k]) : r[d.k];
+    return o as T;
+  });
+};
+
 export const exportToCSV = (data: DataRow[], filename: string) => {
-  const csv = Papa.unparse(data, { delimiter: ',' });
+  const csv = Papa.unparse(chuanHoaFileXuat(data), { delimiter: ',' });
   const content = '\uFEFF' + csv;   // bỏ 'sep=,\r\n', chỉ giữ BOM
   const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
@@ -558,7 +576,7 @@ export const exportToExcel = async (data: any[], filename: string) => {
     });
   }
   const XLSX = (window as any).XLSX;
-  const worksheet = XLSX.utils.json_to_sheet(data);
+  const worksheet = XLSX.utils.json_to_sheet(chuanHoaFileXuat(data));
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
   XLSX.writeFile(workbook, `${filename}.xlsx`);
@@ -868,7 +886,9 @@ export interface KhsxNhapKhoSummary {
   completionRate: number;
   /** Xem theo tháng mà kỳ chưa có KH tháng: tổng KH tuần cùng kỳ (để chú thích, không cộng vào KH) */
   weeklyKhFallback?: number;
-  byXuong: { xuong: string; kh: number; th: number; thPlan: number }[];
+  /** KH tháng đầu tháng (bản chụp lần nạp đầu, cố định); null = tháng đang xem chưa có bản chụp / xem theo tuần */
+  totalKhDau?: number | null;
+  byXuong: { xuong: string; kh: number; th: number; thPlan: number; khDau?: number }[];
   byCongTrinh: { name: string; code: string; kh: number; th: number; thPlan: number }[];
 }
 

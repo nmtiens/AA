@@ -22,6 +22,7 @@ import { mauLuong, soSanhThuTu, sttHienThi } from './core/thuTuNhom';
 import { fetchVuongMacByProject, vuongMacDaNho, type VmByProjectRow } from '../../services/vuongMacService';
 import { NhanSoCu } from '../shared/NhanSoCu';
 import { LocNhieu } from '../shared/LocNhieu';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 import { batTatLoc, tomTatLoc } from './core/locChon';
 import { HexDetailModal, type HexDetailColumnKeys } from '../Dashboard/components/modals/HexDetailModal';
 import { hexColumnKeysOf } from '../Dashboard/components/Dashboards/DanhSachHex';
@@ -711,7 +712,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
     tda: new Set(allRecords.map(r => r.tda)).size > 1,
   }), [allRecords]);
 
-  const display = (k: FKey, v: string) => (k === 'month' ? monthLabel(v) : v);
+  const display = (k: FKey, v: string) => (k === 'month' ? monthLabel(v) : k === 'pl' ? nhanNhomSP(v) : v);
   // Mô tả bộ lọc đang áp dụng (cho cửa sổ chi tiết / file Excel); `skip` = bộ lọc được bỏ qua
   const filterSummary = (skip?: FKey) => [
     ...(group ? [`Nhóm: ${CONFIGURABLE_VIEWS.find(v => v.id === group)?.label ?? group}`] : []),
@@ -1365,7 +1366,7 @@ const ConstructionOverview: React.FC<Props> = ({ data, columns, currentUser = ''
                 { title: 'Theo khu vực', data: kvData, selected: f.kv ?? [], onSelect: n => toggle('kv', n) },
                 // "Khác" là nhóm gộp các khách hàng nhỏ, không lọc được
                 { title: 'Theo khách hàng', data: khData, selected: f.kh ?? [], onSelect: n => n !== OTHERS && toggle('kh', n) },
-                { title: 'Theo nhóm sản phẩm', data: plData, selected: f.pl ?? [], onSelect: n => toggle('pl', n) },
+                { title: 'Theo nhóm sản phẩm', data: plData, selected: f.pl ?? [], onSelect: n => toggle('pl', n), nhan: nhanNhomSP },
               ]}
             />
           </div>

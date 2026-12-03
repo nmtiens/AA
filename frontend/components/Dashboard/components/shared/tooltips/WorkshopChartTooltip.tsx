@@ -11,7 +11,9 @@ export const WorkshopChartTooltip = ({ active, payload }: any) => {
     const data = payload[0].payload;
     const plan = data.khValue || 0;
     const actual = data.thValue || 0;
-    const percent = plan > 0 ? (actual / plan) * 100 : 0;
+    // % = TỔNG nhập kho / KH (như báo cáo kết quả sản xuất tháng, 02/12/2026)
+    const tong = actual + (data.thOutValue || 0);
+    const percent = plan > 0 ? (tong / plan) * 100 : 0;
 
     return (
       <div className="bg-white p-3 border border-slate-200 rounded-lg shadow-lg">
@@ -30,7 +32,7 @@ export const WorkshopChartTooltip = ({ active, payload }: any) => {
             <span className="text-sm font-semibold text-blue-400">{formatValue(data.thOutValue || 0)} Tỷ</span>
           </div>
           <div className="flex items-center justify-between gap-4 border-t border-slate-100 pt-1 mt-1">
-            <span className="text-xs text-slate-500 font-medium" title="NK theo KH ÷ Kế hoạch">% Đạt (theo KH):</span>
+            <span className="text-xs text-slate-500 font-medium" title="Tổng nhập kho ÷ Kế hoạch">% Đạt:</span>
             <span className={`text-sm font-bold ${percent >= 80 ? 'text-emerald-600' : percent >= 50 ? 'text-amber-600' : 'text-red-500'}`}>
               {percent.toLocaleString('en-US', { maximumFractionDigits: 1 })}%
             </span>

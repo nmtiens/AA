@@ -78,7 +78,7 @@ export const ProductionStatusSection: React.FC<ProductionStatusSectionProps> = (
       <div ref={pivotWorkshopRef}>
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
           <h4 className="text-sm font-bold text-slate-700 flex items-center gap-2 uppercase tracking-wide">
-            <TableIcon className="w-4 h-4 text-wood-500" /> Tình trạng × Xưởng
+            <TableIcon className="w-4 h-4 text-wood-500" /> Tình trạng × Khu vực sản xuất
             {workshopMetric !== 'COUNT_HEX' && <span className="normal-case font-semibold text-slate-600">(tỷ)</span>}
           </h4>
           <MetricSwitcher current={workshopMetric} onChange={setWorkshopMetric} />

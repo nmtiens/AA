@@ -4,6 +4,7 @@ import {
   type BangDM, type CotDM, type Ham, type Loc, type Moc, type Op, type TruyVan,
   OP_THEO_KIEU, TEN_HAM, TEN_MOC, TEN_OP, layGiaTri, cotMoRong,
 } from './truyVanApi';
+import { laCotNhomSP, nhanNhomSP } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // TỰ TRA: chọn bảng · phép tính · nhóm theo · lọc · kỳ (không cần gõ câu). Mở từ nút "Tự tra" hoặc nút "Sửa điều kiện"
@@ -46,7 +47,7 @@ const OGiaTri: React.FC<{ bang: string; cot: CotDM; v: string; doi: (v: string) 
     <>
       <input list={id} value={v} onFocus={() => tai(v)} onChange={e => { doi(e.target.value); tai(e.target.value); }}
         placeholder="Giá trị…" className={`${O} flex-1`} />
-      <datalist id={id}>{ds.map(x => <option key={x.v} value={x.v}>{`${x.n.toLocaleString('en-US')} dòng`}</option>)}</datalist>
+      <datalist id={id}>{ds.map(x => <option key={x.v} value={x.v}>{`${laCotNhomSP(cot.id) ? `${nhanNhomSP(x.v)} · ` : ''}${x.n.toLocaleString('en-US')} dòng`}</option>)}</datalist>
     </>
   );
 };

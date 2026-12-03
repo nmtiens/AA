@@ -132,6 +132,7 @@ interface UseKhsxSummaryResult {
   totalKhsxAmount: number;
   /** Có giá trị khi xem theo tháng mà kỳ chưa có KH tháng nhưng đã có KH tuần */
   weeklyKhFallback?: number;
+  totalKhDau: number | null;
   totalInventoryAmount: number;
   /** Nhập kho của hạng mục có trong KH cùng kỳ */
   totalInventoryPlanAmount: number;
@@ -235,6 +236,7 @@ export function useKhsxSummary({
 
   const totalKhsxAmount = khsxSummary?.totalKh ?? 0;
   const weeklyKhFallback = khsxSummary?.weeklyKhFallback;
+  const totalKhDau = khsxSummary?.totalKhDau ?? null;
   const totalInventoryAmount = khsxSummary?.totalTh ?? 0;
   const totalInventoryPlanAmount = khsxSummary?.totalThPlan ?? 0;
   const completionRate = khsxSummary?.completionRate ?? 0;
@@ -454,6 +456,7 @@ export function useKhsxSummary({
     khsxSummary,
     totalKhsxAmount,
     weeklyKhFallback,
+    totalKhDau,
     totalInventoryAmount,
     totalInventoryPlanAmount,
     completionRate,

@@ -3,6 +3,7 @@ import { Download, X } from 'lucide-react';
 import { DataRow, ColumnDefinition } from '../../../../types';
 import { exportToCSV } from '../../../../services/dataService';
 import { ExportScope } from './OrderExportScopeModal';
+import { laCotNhomSP, nhanNhomSP } from '../../../../utils/nhanHienThi';
 
 interface OrderExportColumnModalProps {
   isOpen: boolean;
@@ -58,7 +59,8 @@ export const OrderExportColumnModal = ({
       selectedOrderExportColumns.forEach(colKey => {
         const colDef = effectiveOrderColumns.find(c => c.key === colKey);
         const headerLabel = colDef ? colDef.label : colKey;
-        newRow[headerLabel] = row[colKey] !== undefined && row[colKey] !== null ? row[colKey] : '';
+        const v = row[colKey] !== undefined && row[colKey] !== null ? row[colKey] : '';
+        newRow[headerLabel] = laCotNhomSP(colKey) ? nhanNhomSP(v) : v; // nhóm SP: "G01. BÀN"
       });
       return newRow;
     });

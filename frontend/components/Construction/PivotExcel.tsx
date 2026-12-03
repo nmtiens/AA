@@ -20,10 +20,12 @@ export type ChonO = { k?: string; m?: string } | null;
 const cungO = (a: ChonO, b: ChonO) => !!a && !!b && a.k === b.k && a.m === b.m;
 
 /** Pivot giống Excel: tiêu đề cột dòng + các cột giá trị + TỔNG; dòng TỔNG cuối. Bấm số => xem chi tiết */
-export function Pivot({ cotDong, p, chon, onChon, nhanCot = m => m }: {
+export function Pivot({ cotDong, p, chon, onChon, nhanCot = m => m, nhanDong = k => k }: {
   cotDong: string; p: ReturnType<typeof pivotM2>; chon: ChonO; onChon: (o: ChonO) => void;
   /** Chữ hiện trên tiêu đề cột (vd khoá ngày YYYY-MM-DD => dd/mm/yyyy) */
   nhanCot?: (m: string) => string;
+  /** Chữ hiện của tên dòng (vd nhóm sản phẩm "01. BÀN" => "G01. BÀN"); khoá dòng giữ nguyên để lọc chi tiết */
+  nhanDong?: (k: string) => string;
 }) {
   if (p.tong === 0) return <p className="text-sm text-slate-500">Không có dữ liệu.</p>;
   const so = (n: number | undefined, o: NonNullable<ChonO>, cls = '') => (
@@ -47,7 +49,7 @@ export function Pivot({ cotDong, p, chon, onChon, nhanCot = m => m }: {
             const r = p.rows.get(k)!;
             return (
               <tr key={k}>
-                <td className={`${tdB} sticky left-0 z-[1] whitespace-nowrap bg-white font-bold`}>{k}</td>
+                <td className={`${tdB} sticky left-0 z-[1] whitespace-nowrap bg-white font-bold`}>{nhanDong(k)}</td>
                 {p.cols.map(m => <React.Fragment key={m}>{so(r.cells[m], { k, m })}</React.Fragment>)}
                 {so(r.total, { k }, 'font-bold')}
               </tr>
@@ -130,7 +132,7 @@ export function ChiTiet<T>({ tieuDe, ds, cot, onDong, onHex }: {
 }
 export const khopO = <T,>(o: ChonO, dong: (x: T) => string, cotF: (x: T) => string) => (x: T) =>
   !!o && (o.k === undefined || (dong(x) || TRONG_M2) === o.k) && (o.m === undefined || (cotF(x) || TRONG_M2) === o.m);
-export const tenO = (o: ChonO) => (o ? [o.k ?? 'Tất cả dòng', o.m ?? 'tất cả cột'].join(' × ') : '');
+export const tenO = (o: ChonO, nhanDong: (k: string) => string = k => k) => (o ? [o.k === undefined ? 'Tất cả dòng' : nhanDong(o.k), o.m ?? 'tất cả cột'].join(' × ') : '');
 
 /**
  * Ô lọc (page field) như pivot Excel — chọn nhiều như "Select Multiple Items" (người dùng 28/11/2026).

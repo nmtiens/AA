@@ -8,6 +8,7 @@ import { TY_UNIT_LABEL } from '../../../../utils/money';
 import { fmtQty, fmtTy } from '../../../../utils/format';
 import * as bang from '../../../shared/bangBaoCao';
 import { exportDetailRowsToCsv } from '../../utils/csvExport';
+import { NHAN_KHU_VUC_SX } from '../../../../utils/nhanHienThi';
 import { DataRow } from '../../../../types';
 import { formatDateDisplay } from '../../utils/dateHelpers';
 import { ModalColumnSetupButton } from '../../../Construction/utils/ModalColumnSetupButton';
@@ -508,7 +509,7 @@ export const ExportDetailModal = ({
   const exportColumns = [
     'STT', 'Mã Hex', 'Hạng Mục',
     ...(showProjectColumn ? ['Công Trình'] : []),
-    'Khu Vực SX', 'Ngày Xuất', 'Số Lượng Xuất Kho', 'Thành Tiền Xuất Kho (Triệu đồng)',
+    NHAN_KHU_VUC_SX, 'Ngày Xuất', 'Số Lượng Xuất Kho', 'Thành Tiền Xuất Kho (Triệu đồng)',
     'Tổng Hợp Ghi Chú Xuất Kho',
   ];
 
@@ -523,7 +524,7 @@ export const ExportDetailModal = ({
       'Mã Hex': String(row[hexKey] || ''),
       'Hạng Mục': String(row[hangMucKey] || ''),
       ...(showProjectColumn ? { 'Công Trình': String(row[congTrinhKey] || '') } : {}),
-      'Khu Vực SX': String(row[xuongKey] || ''),
+      [NHAN_KHU_VUC_SX]: String(row[xuongKey] || ''),
       'Ngày Xuất': formatDateDisplay(row[dateKey]),
       'Số Lượng Xuất Kho': parseNumber(row[soLuongKey]),
       'Thành Tiền Xuất Kho (Triệu đồng)': parseNumber(row[thanhTienKey]),

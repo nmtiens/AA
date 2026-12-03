@@ -21,6 +21,7 @@ import { LocNhieu } from '../shared/LocNhieu';
 import { batTatLoc, khopLoc } from './core/locChon';
 import { fileRac, khongXemTruoc, linkTai, pdfCungBo } from './core/fileDrive';
 import { chuHan, hanVatTu, soNgayToiVn, tinhViec, type MucHoSo } from './core/hoSoViec';
+import { nhanNhomSP, NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // HỒ SƠ CÔNG TRÌNH (người dùng 20/11/2026) — 1 công trình theo cây mục:
@@ -205,7 +206,7 @@ const CuaSoDsHex = () => {
   }, [x]);
   if (!x) return null;
   const t = tim.trim().toUpperCase();
-  const ds = (t ? x.dong.filter(h => `${h.hex} ${h.ten ?? ''} ${h.pl} ${h.bop}`.toUpperCase().includes(t)) : x.dong)
+  const ds = (t ? x.dong.filter(h => `${h.hex} ${h.ten ?? ''} ${h.pl} ${nhanNhomSP(h.pl)} ${h.bop}`.toUpperCase().includes(t)) : x.dong)
     .slice().sort((a, b) => {
       const p = a[sx.k], q = b[sx.k];
       const kq = typeof p === 'number' || typeof q === 'number' ? (Number(p) || 0) - (Number(q) || 0)
@@ -225,7 +226,7 @@ const CuaSoDsHex = () => {
         <div className={`${bang.khung} min-h-0 flex-1`}>
           <table className={`${bang.table} ${bang.cuaSoBang}`}>
             <thead className={bang.thead}><tr>
-              {([['STT', null], ['HEX', 'hex'], ['Hạng mục', 'ten'], [x.ipoPs ? 'IPO file PC' : 'Tình trạng IPO', 'ipo'], ...(x.ipoPs ? [['IPO bảng sản xuất', 'ipo_ps']] : []), ['Phân loại', 'pl'], ['Khu vực SX', 'xuong'], ['BOP', 'bop'], ['BOP-M2', 'bom'],
+              {([['STT', null], ['HEX', 'hex'], ['Hạng mục', 'ten'], [x.ipoPs ? 'IPO file PC' : 'Tình trạng IPO', 'ipo'], ...(x.ipoPs ? [['IPO bảng sản xuất', 'ipo_ps']] : []), ['Phân loại', 'pl'], [NHAN_KHU_VUC_SX, 'xuong'], ['BOP', 'bop'], ['BOP-M2', 'bom'],
                 ['Ngày cần giao', 'ngay_giao'], ['Tình trạng phiếu', 'phieu'], ['Trị giá (triệu)', 'tri_gia'], ['Tính phiếu (triệu)', 'tinh_phieu'], ['Đã nhập (triệu)', 'da_nhap']] as [string, CotDsHex | null][])
                 .map(([h, k]) => (
                   <th key={h} className={`${bang.thC} whitespace-nowrap`} aria-sort={k && sx.k === k ? (sx.giam ? 'descending' : 'ascending') : undefined}>
@@ -237,7 +238,7 @@ const CuaSoDsHex = () => {
               <tr key={h.hex} className={/HỦY|HUỶ/.test(h.ipo.toUpperCase()) ? 'text-slate-400' : 'hover:bg-slate-50'}>
                 <td className={bang.tdSo}>{i + 1}</td><td className={bang.tdSo}>{h.hex}</td>
                 <td className={`${bang.tdB} min-w-[16rem]`}>{h.ten ?? ''}</td>
-                <td className={`${bang.tdB} whitespace-nowrap text-sm`}>{h.ipo}</td>{x.ipoPs && <td className={`${bang.tdB} whitespace-nowrap text-sm text-red-700`}>{h.ipo_ps}</td>}<td className={`${bang.tdB} whitespace-nowrap text-sm`}>{h.pl}</td>
+                <td className={`${bang.tdB} whitespace-nowrap text-sm`}>{h.ipo}</td>{x.ipoPs && <td className={`${bang.tdB} whitespace-nowrap text-sm text-red-700`}>{h.ipo_ps}</td>}<td className={`${bang.tdB} whitespace-nowrap text-sm`}>{nhanNhomSP(h.pl)}</td>
                 <td className={bang.tdSo}>{h.xuong ?? ''}</td><td className={bang.tdSo}>{h.bop}</td><td className={bang.tdSo}>{h.bom}</td>
                 <td className={bang.tdSo}>{h.ngay_giao ? ngay(h.ngay_giao) : ''}</td><td className={`${bang.tdB} whitespace-nowrap text-sm`}>{h.phieu}</td>
                 <td className={bang.tdSo}>{trieu1(h.tri_gia)}</td><td className={bang.tdSo}>{trieu1(h.tinh_phieu)}</td><td className={bang.tdSo}>{trieu1(h.da_nhap)}</td>
@@ -1663,7 +1664,7 @@ const CuaSoKhsx = () => {
         <div className={`${bang.khung} min-h-0 flex-1`}>
           <table className={`${bang.table} ${bang.cuaSoBang}`}>
             <thead className={bang.thead}><tr>
-              {['STT', 'Loại KH', 'Tuần', 'Ngày', 'HEX', 'Hạng mục', 'Khu vực SX', 'SL KH', 'Giá trị KH (triệu)'].map(h => <th key={h} className={`${bang.thC} whitespace-nowrap`}>{h}</th>)}
+              {['STT', 'Loại KH', 'Tuần', 'Ngày', 'HEX', 'Hạng mục', NHAN_KHU_VUC_SX, 'SL KH', 'Giá trị KH (triệu)'].map(h => <th key={h} className={`${bang.thC} whitespace-nowrap`}>{h}</th>)}
             </tr></thead>
             <tbody>{x.dong.map((d, i) => (
               <tr key={i} className="hover:bg-slate-50">
@@ -1896,7 +1897,8 @@ const soChu = (a: string, b: string) => {
 };
 const ngayCot = (v: string) => (v === '(trống)' ? 'Chưa có ngày' : ngay(v));
 
-type CotPivot = { ten: string; khoa: (h: HangMuc) => string; so: (a: string, b: string) => number };
+/** nhan: chữ hiện của 1 giá trị khoá (vd nhóm SP "01. BÀN" => "G01. BÀN"); khoá gốc giữ để lọc / xếp */
+type CotPivot = { ten: string; khoa: (h: HangMuc) => string; so: (a: string, b: string) => number; nhan?: (v: string) => string };
 /** Bảng pivot ô màu: 1–2 cấp dòng, 1 cấp cột, dòng + cột Tổng. Số = đếm HEX hoặc giá trị còn lại (tỷ); màu đậm = số lớn */
 const Pivot = ({ dong, hang, cot, nhanCot, dauCot, cotDo, nhanHang, oCanh, ten = 'Danh sách hạng mục', gia }: {
   dong: HangMuc[]; hang: CotPivot[]; cot: CotPivot; nhanCot: (v: string) => string; ten?: string; gia: boolean;
@@ -1910,8 +1912,8 @@ const Pivot = ({ dong, hang, cot, nhanCot, dauCot, cotDo, nhanHang, oCanh, ten =
   const loc = (k1: string | null, k2: string | null, c: string | null) => dong.filter(h => (k1 == null || hang[0].khoa(h) === k1) && (k2 == null || !hang[1] || hang[1].khoa(h) === k2) && (c == null || cot.khoa(h) === c));
   const so = (ds: HangMuc[]) => (gia ? ds.reduce((x, h) => x + conLaiHm(h), 0) / 1000 : ds.length);
   const chu = (v: number, n: number) => (!n ? '–' : gia ? (v < 0.005 ? '0' : v.toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : String(n));
-  const nh = (k: string | null) => (k != null && nhanHang ? nhanHang(k) : k);
-  const bam = (k1: string | null, k2: string | null, c: string | null) => moDsHex([ten, nh(k1), nh(k2), c != null ? `${cot.ten}: ${nhanCot(c)}` : null].filter(Boolean).join(' · '), loc(k1, k2, c));
+  const nh = (k: string | null, bac = 0) => (k == null ? k : nhanHang ? nhanHang(k) : hang[bac]?.nhan ? hang[bac].nhan!(k) : k);
+  const bam = (k1: string | null, k2: string | null, c: string | null) => moDsHex([ten, nh(k1), nh(k2, 1), c != null ? `${cot.ten}: ${nhanCot(c)}` : null].filter(Boolean).join(' · '), loc(k1, k2, c));
   const k1s = [...new Set(dong.map(hang[0].khoa))].sort(hang[0].so);
   const hangs = k1s.map(k1 => ({ k1, k2s: hang[1] ? [...new Set(loc(k1, null, null).map(hang[1].khoa))].sort(hang[1].so) : [null] as (string | null)[] }));
   const oMax = Math.max(0.0001, ...hangs.flatMap(g => g.k2s.flatMap(k2 => dsCot.map(c => so(loc(g.k1, k2, c))))));
@@ -1942,10 +1944,10 @@ const Pivot = ({ dong, hang, cot, nhanCot, dauCot, cotDo, nhanHang, oCanh, ten =
         <tbody>
           {hangs.map(g => (
             <React.Fragment key={g.k1}>
-              {nhom1 && <tr><td colSpan={dsCot.length + 2} className="pb-1 pt-3 text-sm font-bold text-slate-500">{g.k1}</td></tr>}
+              {nhom1 && <tr><td colSpan={dsCot.length + 2} className="pb-1 pt-3 text-sm font-bold text-slate-500">{nh(g.k1)}</td></tr>}
               {g.k2s.map(k2 => (
                 <tr key={k2 ?? g.k1}>
-                  <td className="whitespace-nowrap py-1 pr-3 text-[0.9375rem] font-semibold text-slate-900">{nh(k2 ?? g.k1)}</td>
+                  <td className="whitespace-nowrap py-1 pr-3 text-[0.9375rem] font-semibold text-slate-900">{k2 != null ? nh(k2, 1) : nh(g.k1)}</td>
                   {dsCot.map(c => <O key={c} k1={g.k1} k2={k2} c={c} />)}
                   <O k1={g.k1} k2={k2} c={null} tong />
                 </tr>
@@ -1970,7 +1972,7 @@ const LocPivot = ({ nhan, gt, ds, doi }: { nhan: string; gt: readonly string[]; 
   </span>
 );
 const C_IPO: CotPivot = { ten: 'TÌNH TRẠNG IPO', khoa: h => h.ipo, so: soChu };
-const C_PL: CotPivot = { ten: 'PHÂN LOẠI NHÓM SP', khoa: h => h.pl, so: soChu };
+const C_PL: CotPivot = { ten: 'PHÂN LOẠI NHÓM SP', khoa: h => h.pl, so: soChu, nhan: nhanNhomSP };
 const C_BOP: CotPivot = { ten: 'BOP', khoa: h => h.bop, so: soBop };
 // trống / '(blank)' gộp 1 cột, hiện 'Chưa khai'
 const C_BOM: CotPivot = { ten: 'TÌNH TRẠNG BOP-M2', khoa: h => (bomTrong(h) ? '(blank)' : h.bom), so: soChu };

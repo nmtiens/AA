@@ -1,5 +1,6 @@
 import { docKy, moVietTat, type CauHoi, type Ky } from './hieuCauHoi';
 import { cotMoRong, type BangDM, type CotDM, type Ham, type Loc, type Moc, type Op, type TruyVan, type TuDien } from './truyVanApi';
+import { laCotNhomSP, nhanNhomSP } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // HIỂU CÂU → TRUY VẤN CÓ CẤU TRÚC (không AI). Dò tên bảng / cột theo DANH MỤC máy chủ trả (tên + cách gọi khác),
@@ -1417,7 +1418,7 @@ export function moTaTruyVan(tv: TruyVan, dm: BangDM[]): string {
   const giaTri = (l: Loc) => {
     const ds = Array.isArray(l.gt) ? l.gt : l.gt === undefined ? [] : [l.gt];
     const c = cotDu.find(x => x.id === l.cot);
-    return ds.map(v => (c?.kieu === 'ngay' ? vn(String(v)) : c?.tien && typeof v === 'number' ? `${Math.round(v / 10) / 100} tỷ` : `${v}`)).join(l.op === 'trong_khoang' ? ' – ' : ', ');
+    return ds.map(v => (c?.kieu === 'ngay' ? vn(String(v)) : c?.tien && typeof v === 'number' ? `${Math.round(v / 10) / 100} tỷ` : laCotNhomSP(l.cot) ? nhanNhomSP(v) : `${v}`)).join(l.op === 'trong_khoang' ? ' – ' : ', ');
   };
   const tenLoc = (l: Loc) => {
     // Cột có giá trị cố định ("Quá hạn", "Đã xử lý"): chỉ cần hiện giá trị
@@ -1465,7 +1466,7 @@ export function noiNguCanh(h: HieuTV, ngu: Loc[], dm: BangDM[], cau: string, ban
     // Xưởng / PM / PC là bộ lọc của câu trước, không phải "đối tượng": chỉ giữ khi vẫn hỏi cùng bảng
     if (bangTruoc && bangTruoc !== h.tv.bang && /^(xuong|xuong_chinh|ten_pm|ten_pc)$/.test(id)) return;
     them.push({ ...l, cot: c.id });
-    moTa.push(`${c.ten} ${l.op === 'chua' ? 'chứa' : '='} ${Array.isArray(l.gt) ? l.gt.join(', ') : l.gt}`);
+    moTa.push(`${c.ten} ${l.op === 'chua' ? 'chứa' : '='} ${(Array.isArray(l.gt) ? l.gt : [l.gt]).map(v => (laCotNhomSP(c.id) ? nhanNhomSP(v) : v)).join(', ')}`);
   });
   if (!them.length) return null;
   h.tv.loc.push(...them);

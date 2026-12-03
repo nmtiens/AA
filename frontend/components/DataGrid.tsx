@@ -9,6 +9,7 @@ import { tachHuy } from '../utils/tachHuyTong';
 import { findColumnKey } from './Dashboard/utils/columnKeyResolver';
 import * as bang from './shared/bangBaoCao';
 import { hienNgay, laCotSoLuongTien, SO_CHU } from '../utils/hienO';
+import { nhanNhomSP, laCotNhomSP, doiNhanXuongChinh } from '../utils/nhanHienThi';
 
 interface DataGridProps {
   data: DataRow[];
@@ -53,8 +54,13 @@ const soSanh = (a: unknown, b: unknown): number => {
 };
 
 // Tên cột dữ liệu gốc viết HOA hết ("TRỊ GIÁ ĐƠN HÀNG TỔNG") => viết thường, hoa chữ đầu cho dễ đọc
-const tenCot = (label: string) =>
-  label !== label.toLocaleUpperCase('vi') ? label : label.toLocaleLowerCase('vi').replace(/^\p{L}/u, c => c.toLocaleUpperCase('vi')).replace(/\bhex\b/gi, 'HEX');
+// Nhãn "XƯỞNG CHÍNH" -> "KHU VỰC SẢN XUẤT" (03/12/2026) kể cả khi trang tự đặt nhãn cột
+const tenCot = (label: string) => doiNhanXuongChinh(
+  label !== label.toLocaleUpperCase('vi') ? label : label.toLocaleLowerCase('vi').replace(/^\p{L}/u, c => c.toLocaleUpperCase('vi')).replace(/\bhex\b/gi, 'HEX'));
+/** Cột phân loại nhóm sản phẩm: ô hiện "G01. BÀN" thay "01. BÀN" (chỉ hiển thị — lọc / sắp xếp vẫn theo giá trị gốc) */
+const laCotNhom = (c: { key: string; label?: string }) => laCotNhomSP(c.key) || laCotNhomSP(c.label ?? '');
+/** Chỉ đổi ô chữ (ô trống / số giữ nguyên để hiện "—"/định dạng số như cũ) */
+const oNhom = (v: unknown) => (typeof v === 'string' ? nhanNhomSP(v) : v);
 
 const formatAggregationValue = (value: number, type: AggregationType): string => {
   if (type === 'COUNT' || type === 'DISTINCT_COUNT') return fmtInt(value);
@@ -70,12 +76,15 @@ const ExcelColumnFilter = ({
   label,
   options,
   selectedValues,
-  onChange
+  onChange,
+  nhan = (v: string) => v,
 }: {
   label: string;
   options: string[];
   selectedValues: string[];
   onChange: (values: string[]) => void;
+  /** Chữ hiện của 1 lựa chọn (giá trị lọc giữ gốc) */
+  nhan?: (v: string) => string;
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -93,7 +102,7 @@ const ExcelColumnFilter = ({
   }, []);
 
   const filteredOptions = options.filter(opt =>
-    opt.toLowerCase().includes(searchTerm.toLowerCase())
+    opt.toLowerCase().includes(searchTerm.toLowerCase()) || nhan(opt).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const toggleValue = (val: string) => {
@@ -169,7 +178,7 @@ const ExcelColumnFilter = ({
                     onChange={() => toggleValue(opt)}
                     className="rounded border-slate-300 accent-slate-900"
                   />
-                  <span className="truncate">{opt}</span>
+                  <span className="truncate">{nhan(opt)}</span>
                 </label>
               ))
             )}
@@ -472,7 +481,7 @@ const DataGrid: React.FC<DataGridProps> = ({
     const exportData = processedData.map(row => {
       const newRow: Record<string, any> = {};
       visibleColumns.forEach(col => {
-        newRow[col.label] = row[col.key];
+        newRow[doiNhanXuongChinh(col.label)] = laCotNhom(col) ? oNhom(row[col.key]) : row[col.key];
       });
       return newRow;
     });
@@ -511,7 +520,7 @@ const DataGrid: React.FC<DataGridProps> = ({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
             <input
               type="text"
-              placeholder={primarySearchColumn.label}
+              placeholder={doiNhanXuongChinh(primarySearchColumn.label)}
               className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-slate-500"
               value={primaryFilterValue}
               onChange={e => setPrimaryFilterValue(e.target.value)}
@@ -524,7 +533,7 @@ const DataGrid: React.FC<DataGridProps> = ({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
               <input
                 type="text"
-                placeholder={colConfig.label}
+                placeholder={doiNhanXuongChinh(colConfig.label)}
                 className="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-slate-500"
                 value={additionalSearchValues[colConfig.header] || ''}
                 onChange={e => setAdditionalSearchValues(prev => ({ ...prev, [colConfig.header]: e.target.value }))}
@@ -565,12 +574,14 @@ const DataGrid: React.FC<DataGridProps> = ({
             // Only render if column exists in data
             const colKey = getColumnKey(header);
             if (!colKey) return null;
+            const cot = columns.find(c => c.key === colKey);
 
             return (
               <ExcelColumnFilter
                 key={key}
-                label={tenCot(columns.find(c => c.key === colKey)?.label ?? header)}
+                label={tenCot(cot?.label ?? header)}
                 options={getUniqueOptions(colKey)}
+                nhan={laCotNhom(cot ?? { key: colKey, label: header }) ? nhanNhomSP : undefined}
                 selectedValues={advancedFilters[header] || []}
                 onChange={(vals) => setAdvancedFilters(prev => ({ ...prev, [header]: vals }))}
               />
@@ -640,7 +651,7 @@ const DataGrid: React.FC<DataGridProps> = ({
                   className={`${bang.thB} whitespace-nowrap cursor-pointer hover:bg-emerald-200 transition-colors group`}
                   onClick={() => handleSort(col.key)}
                 >
-                  <div className="flex items-center gap-1" title={col.label}>
+                  <div className="flex items-center gap-1" title={tenCot(col.label)}>
                     {tenCot(col.label)}
                     <ArrowUpDown size={12} className={`transition-colors ${sortConfig?.key === col.key ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-700'}`} />
                     {enableAggregation && (
@@ -673,7 +684,7 @@ const DataGrid: React.FC<DataGridProps> = ({
                     {(currentPage - 1) * ROWS_PER_PAGE + index + 1}
                   </td>
                   {visibleColumns.map(col => {
-                    const o = hienO(row[col.key], cotSoLuongTien.has(col.key));
+                    const o = hienO(laCotNhom(col) ? oNhom(row[col.key]) : row[col.key], cotSoLuongTien.has(col.key));
                     return (
                       <td key={col.key} className={o.so ? bang.tdSo : `${bang.tdB} whitespace-nowrap`}>
                         {o.text}

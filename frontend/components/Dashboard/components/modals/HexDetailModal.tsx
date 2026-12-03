@@ -25,6 +25,7 @@ import { ModalShell } from '../../../shared/ModalShell';
 import * as bang from '../../../shared/bangBaoCao';
 import { chenCotSoHex, soHex, tongHex, type KhoaSoHex, type SoHex } from '../../core/chiTietHex';
 import { extractStage } from '../../core/stages';
+import { nhanNhomSP, NHAN_KHU_VUC_SX } from '../../../../utils/nhanHienThi';
 
 // ---------------------------------------------------------------------------
 // Vị trí công đoạn từ MRA (POST /api/xuong/hex-tom-tat) — dùng chung cho Chi tiết theo Hex,
@@ -955,7 +956,7 @@ export const HexDetailModal = ({
     'Mã Hex',
     ...(showProjectColumn ? ['Công Trình'] : []),
     'Hạng Mục',
-    'Khu Vực SX',
+    NHAN_KHU_VUC_SX,
     'BOP',
     ...(coMra ? ['Nguồn BOP', 'BOP PC (kiểm tay)'] : []),
     'Tình Trạng',
@@ -1002,14 +1003,14 @@ export const HexDetailModal = ({
       'Mã Hex': String(row[hexKey] || ''),
       ...(showProjectColumn ? { 'Công Trình': String(row[congTrinhKey] || '') } : {}),
       'Hạng Mục': String(row[hangMucKey] || ''),
-      'Khu Vực SX': String(row[xuongKey] || ''),
+      [NHAN_KHU_VUC_SX]: String(row[xuongKey] || ''),
       'BOP': String(row[bopKey] || ''),
       ...(coMra ? {
         'Nguồn BOP': laNguonMra(row) ? 'MRA' : 'PC',
         'BOP PC (kiểm tay)': String((laNguonMra(row) ? row.bop_pc : row[bopKey]) || ''),
       } : {}),
       'Tình Trạng': String(row[tinhTrangKey] || ''),
-      'Phân Loại Nhóm Sản Phẩm': String(row[phanLoaiNhomSanPhamKey] || ''),
+      'Phân Loại Nhóm Sản Phẩm': nhanNhomSP(row[phanLoaiNhomSanPhamKey] || ''),
       'Trị Giá Đơn Hàng Tổng (Triệu đồng)': parseNumber(row[triGiaDonHangTongKey]),
       'Thành Tiền Tính Phiếu (Triệu đồng)': parseNumber(row[thanhTienTinhPhieuKey]),
       'Thành Tiền Nhập Kho (Triệu đồng)': parseNumber(row[thanhTienNhapKhoKey]),
@@ -1173,7 +1174,7 @@ export const HexDetailModal = ({
         return oChu(key, row[tinhTrangKey]);
 
       case 'phanLoai':
-        return oChu(key, row[phanLoaiNhomSanPhamKey]);
+        return oChu(key, nhanNhomSP(row[phanLoaiNhomSanPhamKey]));
 
       case 'giaTriKy':
         return <td key={key} className={`${bang.tdSo} font-bold group-hover:bg-slate-50`}>{money(kyCua(row))}</td>;

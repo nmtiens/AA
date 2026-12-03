@@ -7,6 +7,7 @@ import { useMocBang } from '../../hooks/useMocBang';
 import { parsePlanDate, deadlineOf, RAW_DEADLINE_KEYS, planAfterDue, dwellBucket, doneValue, remainValue, laHuy, daNhapDu, isQtyComplete, tyLeHoanThanh, DWELL_STUCK, DWELL_NONE, stageIndex } from '../../utils/productionMetrics';
 import { parseNumber } from '../Dashboard/utils/numberParsers';
 import { workshopGroupOf } from '../../utils/workshopGroups';
+import { NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 import { parseNvlNeeds, parseNvlStatus, nvlLinePending, NVL_GROUP_LABEL } from '../../utils/nvlParse';
 import { extractStage } from '../Dashboard/components/modals/OnLineStageDetailModal';
 import type { VuongMacItem } from '../../services/vuongMacService';
@@ -217,7 +218,7 @@ export const HexTimelineModal: React.FC<Props> = ({ hex, onClose, bom, issues, o
             </h3>
             {row && (
               <p className="mt-0.5 text-[0.6875rem] text-slate-500">
-                {names?.project ?? row.ten_cong_trinh} · Xưởng {xuongText(row.xuong_chinh)} · PM {names?.pm || row.ten_pm || '—'} · PC {names?.pc || row.ten_pc || '—'}
+                {names?.project ?? row.ten_cong_trinh} · {NHAN_KHU_VUC_SX}: {xuongText(row.xuong_chinh)} · PM {names?.pm || row.ten_pm || '—'} · PC {names?.pc || row.ten_pc || '—'}
                 {row.ma_hang_muc_boq ? ` · BOQ ${row.ma_hang_muc_boq}` : ''}
               </p>
             )}

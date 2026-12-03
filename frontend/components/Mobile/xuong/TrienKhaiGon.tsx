@@ -5,6 +5,7 @@ import { xuongSetupApi, type DanhSachTrienKhai } from '../../../services/xuongSe
 import { BoDem } from './XuongSheets';
 import { choSoLe, lamTronSl, hienSl } from '../../../services/xuongModel';
 import { NUT_CHINH, NUT_PHU, CHU_PHU, MAU } from './xuongUi';
+import { nhanNhomSP } from '../../../utils/nhanHienThi';
 
 // ============================================================================
 // TRIỂN KHAI GỌN TRÊN ĐIỆN THOẠI (quyết định 7A): quét / gõ mã → xác nhận tuyến gợi ý + số lượng.
@@ -122,7 +123,7 @@ export default function TrienKhaiGon({ hexBanDau, xuongBanDau, onQuet, onXong, o
         </button>
         {goiY && !hex && (
           goiY.length === 0
-            ? <p className={`rounded-2xl ${MAU.ngung.nen} p-3 text-base ${MAU.ngung.chu}`}>Không thấy hạng mục khớp “{q.trim()}” có xưởng chính {xuong}.</p>
+            ? <p className={`rounded-2xl ${MAU.ngung.nen} p-3 text-base ${MAU.ngung.chu}`}>Không thấy hạng mục khớp “{q.trim()}” có khu vực sản xuất {xuong}.</p>
             : (
               <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-label="Hạng mục khớp">
                 {goiY.map(g => (
@@ -140,7 +141,7 @@ export default function TrienKhaiGon({ hexBanDau, xuongBanDau, onQuet, onXong, o
             )
         )}
         {loi && <p className={`rounded-2xl ${MAU.loi.nen} p-3 text-base ${MAU.loi.chu}`} role="alert">{loi}</p>}
-        {d && !h && <p className={`rounded-2xl ${MAU.ngung.nen} p-3 text-base ${MAU.ngung.chu}`}>Không thấy hạng mục {hex} có xưởng chính {xuong}.</p>}
+        {d && !h && <p className={`rounded-2xl ${MAU.ngung.nen} p-3 text-base ${MAU.ngung.chu}`}>Không thấy hạng mục {hex} có khu vực sản xuất {xuong}.</p>}
         {h && (
           <div className="space-y-3">
             <div>
@@ -163,7 +164,7 @@ export default function TrienKhaiGon({ hexBanDau, xuongBanDau, onQuet, onXong, o
                   )}
                 </div>
                 <div className="space-y-1">
-                  <p className="text-base font-medium text-slate-800">Tuyến {h.goiYNguon === 'mac_dinh' ? 'mặc định' : 'theo lần trước'} · nhóm {h.nhom ?? '—'}</p>
+                  <p className="text-base font-medium text-slate-800">Tuyến {h.goiYNguon === 'mac_dinh' ? 'mặc định' : 'theo lần trước'} · nhóm {h.nhom ? nhanNhomSP(h.nhom) : '—'}</p>
                   {thanhPhan.map(t => (
                     <p key={t.ten} className="text-base text-slate-800">
                       <b>{t.ten}</b>{t.xuong !== xuong ? ` (xưởng ${t.xuong})` : ''}: {t.tuyen.length ? t.tuyen.map(tenCd).join(' → ') : `xưởng ${t.xuong} tự khai CĐ chi tiết`}

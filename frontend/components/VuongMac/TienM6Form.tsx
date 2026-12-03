@@ -6,6 +6,7 @@ import { ModalShell } from '../shared/ModalShell';
 import * as bang from '../shared/bangBaoCao';
 import { fmtInt } from '../../utils/format';
 import { useMocBang } from '../../hooks/useMocBang';
+import { nhanNhomSP, NHAN_KHU_VUC_SX_HOA } from '../../utils/nhanHienThi';
 import { LOAI_TIEN, UNAUTHORIZED, traGia, fetchVuongMacPhotoUrl, type ChiTietTien, type LoaiTien, type TraGiaHex } from '../../services/vuongMacService';
 import { LabeledField, inputCls } from '../Mobile/mobileUi';
 import {
@@ -259,8 +260,8 @@ function BangChiTietHex({ hexes, mainHex, kq, loading, err, giaMin, coVatTu, onR
     }, 'so'],
     ['TRỊ GIÁ ĐƠN HÀNG', (_, g) => (g ? fmtDong(g.triGia) : ''), 'so'],
     ['CÔNG TRÌNH', (_, g) => [g?.maCongTrinh, g?.tenCongTrinh].filter(Boolean).join(' · ')],
-    ['NHÓM SẢN PHẨM', (_, g) => g?.nhomSp ?? ''],
-    ['XƯỞNG', (_, g) => g?.xuong ?? '', 'giua'],
+    ['NHÓM SẢN PHẨM', (_, g) => (g?.nhomSp ? nhanNhomSP(g.nhomSp) : '')],
+    [NHAN_KHU_VUC_SX_HOA, (_, g) => g?.xuong ?? '', 'giua'],
     ['BOP', (_, g) => g?.bop ?? '', 'giua'],
     ['TÌNH TRẠNG IPO', (_, g) => g?.ipo ?? ''],
     ['PM / PC', (_, g) => [g?.pm, g?.pc].filter(Boolean).join(' / ')],

@@ -6,6 +6,7 @@ import { khung, table, thead, thC, tdB, tdSo, trong0 } from '../shared/bangBaoCa
 import { fmtQty } from '../../utils/format';
 import { tenCongDoan } from './ChonTuyen';
 import KhaiThanhPhan, { loiThanhPhan } from './KhaiThanhPhan';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // TRIỂN KHAI HẠNG MỤC (QT1 + QT2 gộp một màn — cải tiến 8, quyết định 7A: máy tính trước).
@@ -105,7 +106,7 @@ export default function TrienKhaiXuong({ xuong, bao }: { xuong: string; bao: Bao
                       onChange={() => setChon(s => { const n = new Set(s); if (n.has(h.hex)) n.delete(h.hex); else n.add(h.hex); return n; })} /></td>
                     <td className={`${tdB} whitespace-nowrap tabular-nums`}>{h.hex}</td>
                     <td className={tdB}>{h.ten}<br /><span className="text-sm font-normal text-slate-500">{h.tenCongTrinh}</span></td>
-                    <td className={tdB}>{h.nhom ?? '—'}</td>
+                    <td className={tdB}>{h.nhom ? nhanNhomSP(h.nhom) : '—'}</td>
                     <td className={tdSo}>{fmtQty(h.soLuongDonHang)} {h.dvt ?? ''}</td>
                     <td className={tdSo}>{trong0(h.daTrienKhai, fmtQty)}</td>
                     <td className={tdB}><input type="number" min={0} className={`${INPUT} min-w-[4.5rem] text-center tabular-nums`} value={sl[h.hex] ?? 0}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Download, X } from 'lucide-react';
 import { DataRow, ColumnDefinition } from '../../../../types';
 import { exportToExcel } from '../../../../services/dataService';
+import { laCotNhomSP, nhanNhomSP } from '../../../../utils/nhanHienThi';
 
 interface ProductionExportModalProps {
   isOpen: boolean;
@@ -28,7 +29,7 @@ export const ProductionExportModal = ({
       selectedExportColumns.forEach(colKey => {
         const colDef = productionColumns.find(c => c.key === colKey);
         if (colDef) {
-          newRow[colDef.label] = row[colKey];
+          newRow[colDef.label] = laCotNhomSP(colKey) ? nhanNhomSP(row[colKey]) : row[colKey]; // nhóm SP: "G01. BÀN"
         }
       });
       return newRow;

@@ -8,6 +8,8 @@
 // Dữ liệu vào: các ô đã cộng ở máy chủ (GET /api/bot-tong-hop).
 // ============================================================================
 
+import { nhanNhomSP } from '../../../utils/nhanHienThi';
+
 /** ct: MÃ CÔNG TRÌNH dạng CTxx-xxx (lọc mã của pivot trong file chỉ chọn các mã này, bỏ OEM / hàng lẻ / xuất khẩu) */
 /** ngay: 'YYYY-MM-DD' (máy chủ cũ không có => chỉ bung tới tháng); thang: 'YYYY-MM'; cả 2 rỗng = CHƯA BOT */
 /** nsp / xuong: nhóm sản phẩm / xưởng (đã gộp) của HEX theo dữ liệu sản xuất ('' = không có; máy chủ cũ không gửi) */
@@ -137,7 +139,8 @@ export const TEN_CHIEU_BOT: Record<ChieuBot, string> = { ct: 'Công trình', nsp
 export const BAC_BOT: Record<ChieuBot, ChieuBot[]> = { ct: ['ct', 'nsp', 'xuong'], nsp: ['nsp', 'ct', 'xuong'], xuong: ['xuong', 'ct', 'nsp'] };
 export const KHONG_CO: Record<ChieuBot, string> = { ct: '(trống)', nsp: '(Chưa có nhóm)', xuong: '(Chưa có xưởng)' };
 export const giaTriChieu = (x: OBot, c: ChieuBot) => (c === 'ct' ? x.ten : c === 'nsp' ? x.nsp ?? '' : x.xuong ?? '');
-export const nhanChieu = (v: string, c: ChieuBot) => v || KHONG_CO[c];
+/** Chữ hiện (nhóm sản phẩm "01. BÀN" -> "G01. BÀN"); giá trị gốc v vẫn dùng để lọc / gửi API */
+export const nhanChieu = (v: string, c: ChieuBot) => (!v ? KHONG_CO[c] : c === 'nsp' ? nhanNhomSP(v) : v);
 
 /** 1 dòng của cây: duong = giá trị từng bậc từ gốc tới dòng này ('' = trống) */
 export interface NutBot extends DongBot { duong: string[]; con: NutBot[] }

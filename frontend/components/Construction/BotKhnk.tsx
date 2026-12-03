@@ -6,6 +6,7 @@ import { Chip, type HexInfo } from './ProjectHealthTabs';
 import { BangCayBot, TEN_CHIEU_BOT, type ChieuBot, type ChonBot } from './BangCayBot';
 import { fmtInt, fmtPt, fmtTy } from '../../utils/format';
 import * as bang from '../shared/bangBaoCao';
+import { nhanNhomSP, NHAN_KHU_VUC_SX_HOA } from '../../utils/nhanHienThi';
 import { IPO_MAC_DINH, laHuy, tyLeHoanThanh } from '../../utils/productionMetrics';
 import { thuHaiCua, thuNamCua } from '../../utils/dateUtils';
 import { ResponsiveContainer, ComposedChart, BarChart, Bar, Line, XAxis, YAxis, Tooltip, Legend, CartesianGrid, LabelList, Cell } from 'recharts';
@@ -25,8 +26,8 @@ const khoaNgay = (d: Date | null | undefined) =>
   d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
 const nhanNgay = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(k) ? `${k.slice(8)}/${k.slice(5, 7)}/${k.slice(0, 4)}` : k);
 const COT_HEX: [string, (h: HexInfo) => string][] = [
-  ['HEX', h => h.hex], ['TÊN HẠNG MỤC', h => h.hangMuc], ['PHÂN LOẠI NHÓM SẢN PHẨM', h => h.nhomSp ?? ''],
-  ['XƯỞNG CHÍNH', h => h.area], ['BOP', h => h.stage ?? ''], ['NGÀY KHNK THÁNG', h => nhanNgay(khoaNgay(h.khnkThang))],
+  ['HEX', h => h.hex], ['TÊN HẠNG MỤC', h => h.hangMuc], ['PHÂN LOẠI NHÓM SẢN PHẨM', h => nhanNhomSP(h.nhomSp)],
+  [NHAN_KHU_VUC_SX_HOA, h => h.area], ['BOP', h => h.stage ?? ''], ['NGÀY KHNK THÁNG', h => nhanNgay(khoaNgay(h.khnkThang))],
   ['NGÀY KHNK TUẦN', h => nhanNgay(khoaNgay(h.khnkTuan))], ['TÌNH TRẠNG IPO', h => h.ipo ?? ''],
 ];
 
@@ -253,14 +254,14 @@ const DieuPhoiKeHoach = ({ loc, cot, onHexClick }: {
           <ComposedChart data={s.theoNsp} margin={{ top: 22, right: 8, left: 0, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke="#e2e8f0" />
             <XAxis dataKey="nsp" tick={{ ...truc, fontSize: 11 }} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} interval={0}
-              angle={-30} textAnchor="end" height={56} tickFormatter={(v: string) => v.replace(/^\d+\.\s*/, '')} />
+              angle={-30} textAnchor="end" height={56} tickFormatter={nhanNhomSP} />
             <YAxis yAxisId="so" tick={truc} tickLine={false} axisLine={false} width={44} tickFormatter={v => fmtInt(v)} />
             <YAxis yAxisId="pct" orientation="right" domain={[0, 100]} tick={truc} tickLine={false} axisLine={false} width={36} tickFormatter={v => `${v}%`} />
-            <Tooltip isAnimationActive={false} cursor={{ fill: '#f1f5f9' }} formatter={(v, ten) => (ten === '% hoàn thành' ? [fmtPt(Number(v)), String(ten)] : goiYSo(v, ten))} />
+            <Tooltip isAnimationActive={false} cursor={{ fill: '#f1f5f9' }} labelFormatter={nhanNhomSP} formatter={(v, ten) => (ten === '% hoàn thành' ? [fmtPt(Number(v)), String(ten)] : goiYSo(v, ten))} />
             <Legend wrapperStyle={{ fontSize: 12 }} />
             {([['dat', 'Hoàn thành', MAU.dat, 'datL', 'hoàn thành'], ['tre', 'Trễ', MAU.tre, 'treL', 'trễ'], ['chua', 'Chưa đến hạn', MAU.chua, 'chuaL', 'chưa đến hạn']] as const).map(([k, ten, mau, ds, nhan]) => (
               <Bar key={k} yAxisId="so" dataKey={k} name={ten} stackId="a" fill={mau} maxBarSize={56} isAnimationActive={false} cursor="pointer"
-                onClick={(_, i) => mo(`${tenThang} · ${s.theoNsp[i].nsp} · ${nhan}`, s.theoNsp[i][ds])} />
+                onClick={(_, i) => mo(`${tenThang} · ${nhanNhomSP(s.theoNsp[i].nsp)} · ${nhan}`, s.theoNsp[i][ds])} />
             ))}
             <Line yAxisId="pct" type="linear" dataKey="pct" name="% hoàn thành" stroke={MAU.duong} strokeWidth={2} dot={{ r: 3, fill: MAU.duong }} isAnimationActive={false}>
               <LabelList dataKey="pct" position="top" formatter={(v: unknown) => fmtPt(Number(v))} style={{ fontSize: 11, fontWeight: 600, fill: MAU.duong }} />
@@ -304,8 +305,8 @@ const DieuPhoiKeHoach = ({ loc, cot, onHexClick }: {
           <KhungBd tieuDe="Cơ cấu lệch KH tuần so với KH tháng theo nhóm sản phẩm" phu="Tỷ lệ % số HEX của KH tháng · bấm đoạn màu để xem danh sách" cao={Math.max(180, s.lech.keys.length * 30 + 50)}>
             <BarChart data={duLieuLech} layout="vertical" stackOffset="expand" margin={{ top: 0, right: 12, left: 0, bottom: 0 }}>
               <XAxis type="number" tick={truc} tickFormatter={v => `${Math.round(v * 100)}%`} tickLine={false} axisLine={{ stroke: '#cbd5e1' }} />
-              <YAxis type="category" dataKey="nsp" tick={truc} tickLine={false} axisLine={false} width={136} />
-              <Tooltip isAnimationActive={false} cursor={{ fill: '#f1f5f9' }} formatter={goiYSo} />
+              <YAxis type="category" dataKey="nsp" tick={truc} tickLine={false} axisLine={false} width={136} tickFormatter={nhanNhomSP} />
+              <Tooltip isAnimationActive={false} cursor={{ fill: '#f1f5f9' }} labelFormatter={nhanNhomSP} formatter={goiYSo} />
               <Legend wrapperStyle={{ fontSize: 12 }} />
               {LECH.map((l, i) => (
                 <Bar key={l} dataKey={`l${i}`} name={l.slice(3)} stackId="a" fill={MAU_LECH_BD[i]} isAnimationActive={false} cursor="pointer"
@@ -313,9 +314,9 @@ const DieuPhoiKeHoach = ({ loc, cot, onHexClick }: {
               ))}
             </BarChart>
           </KhungBd>
-          <Pivot cotDong="PHÂN LOẠI NHÓM SẢN PHẨM" p={s.lech} chon={oLech} onChon={o => { setOLech(o); setXem(null); }} />
+          <Pivot cotDong="PHÂN LOẠI NHÓM SẢN PHẨM" nhanDong={nhanNhomSP} p={s.lech} chon={oLech} onChon={o => { setOLech(o); setXem(null); }} />
           {oLech && (
-            <ChiTiet tieuDe={`Chi tiết HEX: ${tenO(oLech)}`} cot={cot} onDong={() => setOLech(null)} onHex={onHexClick}
+            <ChiTiet tieuDe={`Chi tiết HEX: ${tenO(oLech, nhanNhomSP)}`} cot={cot} onDong={() => setOLech(null)} onHex={onHexClick}
               ds={s.khThang.filter(khopO(oLech, (h: HexInfo) => h.nhomSp ?? '', lechOf))} />
           )}
         </div>

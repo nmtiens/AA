@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { DataRow, ColumnDefinition } from '../../../types';
 import { ExportFlowType, BottleneckItem } from '../types';
 import { rowsToCsvString, mapRowsToLabeledCsvRows } from '../utils/csvExport';
+import { laCotNhomSP, nhanNhomSP } from '../../../utils/nhanHienThi';
 import { toISODateLocal, parseVNDate, computeMonthRows } from '../utils/dateHelpers';
 import {
   exportToCSV,
@@ -613,7 +614,8 @@ const fetchStockCsvContent = async (dates?: string[]): Promise<ArrayBuffer | str
       genericExportSelectedColumns.forEach(colKey => {
         const colDef = config.columns.find(c => c.key === colKey);
         const headerLabel = colDef ? colDef.label : colKey;
-        newRow[headerLabel] = row[colKey] !== undefined && row[colKey] !== null ? row[colKey] : '';
+        const v = row[colKey] !== undefined && row[colKey] !== null ? row[colKey] : '';
+        newRow[headerLabel] = laCotNhomSP(colKey) ? nhanNhomSP(v) : v; // nhóm SP: "G01. BÀN"
       });
       return newRow;
     });

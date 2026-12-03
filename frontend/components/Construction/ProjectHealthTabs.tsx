@@ -19,6 +19,7 @@ import { STEPS, qcStateOf, QC_STATE_META, QC_STATUS_VI, gcnPending, type HexExtr
 import { tongHangMuc } from './core/tongChiTiet';
 import { mauLuong, soSanhThuTu } from './core/thuTuNhom';
 import { useThuTuLuongDo } from './useThuTuLuongDo';
+import { nhanNhomSP, NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 import {
   BOP_GROUP, KHO_COT, khoCua, laKho as laKhoBop, tinhCayBop, mucCongDoan, fmtGiaTriBop, stageOfBop, tenCotCongDoan,
   type BopMetric, type Kho, type KhoCot,
@@ -170,6 +171,8 @@ type BopSel = { stages?: string[]; ct?: string; nsp?: string; xuong?: string; kh
 // Bảng BOP: dòng gốc theo 1 chiều, mở ra các chiều còn lại
 type ChieuBop = 'ct' | 'nsp' | 'xuong';
 const TEN_CHIEU: Record<ChieuBop, string> = { ct: 'Công trình', nsp: 'Sản phẩm', xuong: 'Xưởng' };
+/** Chữ hiện của 1 giá trị theo chiều (nhóm sản phẩm "01. BÀN" -> "G01. BÀN"); giá trị gốc giữ để lọc */
+const nhanChieuBop = (c: ChieuBop, v: string) => (c === 'nsp' ? nhanNhomSP(v) : v);
 const BAC_BOP: Record<ChieuBop, ChieuBop[]> = { ct: ['ct', 'nsp', 'xuong'], nsp: ['nsp', 'ct', 'xuong'], xuong: ['xuong', 'ct', 'nsp'] };
 const NO_CT = '(Chưa có công trình)';
 // Lọc từ biểu đồ thời gian ở công đoạn (cộng thêm vào lọc của bảng)
@@ -451,7 +454,7 @@ export const BopTab = ({ items, khoItems = items, onHexClick, extra, tatCa = fal
       : extraSel.kind === 'qc' ? `QC: ${QC_STATE_META[extraSel.st].label}`
         : extraSel.st === 'pending' ? 'GCN còn chờ NCC' : `GCN: ${extraSel.st}`;
   const selText = [
-    ...(sel ? [sel.ct, sel.nsp, sel.xuong, sel.stages && dayP(sel.stages), sel.donHang && 'Tổng đơn hàng', sel.kho && ({ nk: 'Đã nhập kho', xk: 'Đã xuất kho', ton: 'Tồn kho', chenh: 'Chênh kho', xv: 'Xuất vượt nhập' })[sel.kho]] : []),
+    ...(sel ? [sel.ct, sel.nsp && nhanNhomSP(sel.nsp), sel.xuong, sel.stages && dayP(sel.stages), sel.donHang && 'Tổng đơn hàng', sel.kho && ({ nk: 'Đã nhập kho', xk: 'Đã xuất kho', ton: 'Tồn kho', chenh: 'Chênh kho', xv: 'Xuất vượt nhập' })[sel.kho]] : []),
     ...(dwellSel ? [...(sel?.stages ? [] : [dwellSel.stage]), DWELL.find(d => d.key === dwellSel.dwell)?.label] : []),
     extraText,
   ].filter(Boolean).join(' · ');
@@ -487,12 +490,12 @@ export const BopTab = ({ items, khoItems = items, onHexClick, extra, tatCa = fal
     return (
       <React.Fragment key={khoa}>
         <tr className={`${nen} text-slate-900`}>
-          <td className={`${tdB} sticky left-0 z-[1] truncate text-[0.9375rem] ${nen} ${sau ? 'font-medium' : 'font-bold'}`} style={{ maxWidth: rongTen, paddingLeft: `${0.5 + sau * 1.25}rem` }} title={`${TEN_CHIEU[b[sau]]}: ${n.ten}${mau ? ` · ${mau.nhan} STT ${tt!.stt}` : ''}`}>
+          <td className={`${tdB} sticky left-0 z-[1] truncate text-[0.9375rem] ${nen} ${sau ? 'font-medium' : 'font-bold'}`} style={{ maxWidth: rongTen, paddingLeft: `${0.5 + sau * 1.25}rem` }} title={`${TEN_CHIEU[b[sau]]}: ${nhanChieuBop(b[sau], n.ten)}${mau ? ` · ${mau.nhan} STT ${tt!.stt}` : ''}`}>
             {n.con.length > 0
               ? <button type="button" onClick={() => doiDong(khoa)} className="text-left hover:underline">
-                  <span className="inline-block w-4 text-slate-400">{mo ? '▾' : '▸'}</span>{sttTag}{n.ten}
+                  <span className="inline-block w-4 text-slate-400">{mo ? '▾' : '▸'}</span>{sttTag}{nhanChieuBop(b[sau], n.ten)}
                 </button>
-              : <span className="pl-4">{sttTag}{n.ten}</span>}
+              : <span className="pl-4">{sttTag}{nhanChieuBop(b[sau], n.ten)}</span>}
           </td>
           {cell(n.donHang, { ...base, donHang: true }, 'font-bold')}
           {tatCa && (() => {
@@ -640,7 +643,7 @@ export const BopTab = ({ items, khoItems = items, onHexClick, extra, tatCa = fal
           <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="text-xs font-semibold text-slate-700">
               Thời gian ở công đoạn hiện tại
-              {sel && <span className="ml-1 font-normal text-amber-700">· theo lọc: {[sel.ct, sel.nsp, sel.xuong, sel.stages && dayP(sel.stages)].filter(Boolean).join(' · ')}</span>}
+              {sel && <span className="ml-1 font-normal text-amber-700">· theo lọc: {[sel.ct, sel.nsp && nhanNhomSP(sel.nsp), sel.xuong, sel.stages && dayP(sel.stages)].filter(Boolean).join(' · ')}</span>}
             </p>
             {DWELL.map(d => (
               <span key={d.key} className="inline-flex items-center gap-1.5 text-xs text-slate-700">
@@ -871,7 +874,7 @@ export const BopTab = ({ items, khoItems = items, onHexClick, extra, tatCa = fal
           extraHead={<>
             <th className={`${bang.thC} whitespace-nowrap`} title="BOT hạng mục = NGÀY CẦN GIAO PC ĐỀ XUẤT của HEX trong file công trình (như tab BOT)">BOT hạng mục</th>
             <th className={bang.thC} title="Hạn đang dùng: KH nhập kho tuần → tháng (chi tiết ở tab BOT)">Hạn</th>
-            <th className={bang.thC}>Khu vực SX</th>
+            <th className={bang.thC}>{NHAN_KHU_VUC_SX}</th>
             <th className={bang.thC}>Tình trạng</th>
             <th className={bang.thC}>Ở công đoạn</th>
             {!tatCa && <>
@@ -1255,7 +1258,7 @@ const HexTable = ({ rows, extraHead, extraCells, planDates = true, onHexClick, h
           {coCt && <th className={bang.thC}>Công trình</th>}
           <th className={bang.thC}>Hạng mục</th>
           <th className={bang.thC}>Công đoạn</th>
-          <th className={bang.thC}>Xưởng</th>
+          <th className={bang.thC}>{NHAN_KHU_VUC_SX}</th>
           {planDates && <>
             <th className={bang.thC}>KH tuần</th>
             <th className={bang.thC}>KH tháng</th>

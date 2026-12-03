@@ -45,6 +45,7 @@ import { GenericExportScopeModal } from './Dashboard/components/modals/GenericEx
 import { GenericExportColumnModal } from './Dashboard/components/modals/GenericExportColumnModal';
 import { ProductionExportModal } from './Dashboard/components/modals/ProductionExportModal';
 import { laChonHet } from './Dashboard/components/Dashboards/locCuaSo';
+import { nhanNhomSP } from '../utils/nhanHienThi';
 interface DashboardProps {
   productionData: DataRow[];
   productionColumns: ColumnDefinition[];
@@ -331,6 +332,7 @@ const {
 const {
   totalKhsxAmount,
   weeklyKhFallback,
+  totalKhDau,
   totalInventoryAmount,
   totalInventoryPlanAmount,
   completionRate,
@@ -785,7 +787,7 @@ const handleContinueToOrderColumnStep = () => {
             return (
             <span key={f.k} title={macDinh ? 'Lọc mặc định của trang' : undefined}
               className={`inline-flex max-w-full items-center gap-1 rounded-full border py-1 pl-3 pr-1 text-sm ${macDinh ? 'border-slate-300 bg-white text-slate-700' : 'border-red-200 bg-red-50 text-red-700'}`}>
-              <span className="truncate">{f.label}: {filters[f.k].length > 2 ? `${filters[f.k].length} mục` : filters[f.k].join(', ')}</span>
+              <span className="truncate">{f.label}: {filters[f.k].length > 2 ? `${filters[f.k].length} mục` : (f.k === 'phanLoai' ? filters[f.k].map(nhanNhomSP) : filters[f.k]).join(', ')}</span>
               <button type="button" onClick={() => datLoc(f.k, [])} className={`rounded-full p-0.5 ${macDinh ? 'hover:bg-slate-100' : 'hover:bg-red-100'}`} aria-label={`Bỏ lọc ${f.label}`}>
                 <X size={14} />
               </button>
@@ -804,7 +806,9 @@ const handleContinueToOrderColumnStep = () => {
           <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-3">
             {BO_LOC.filter(f => f.co).map(f => (
               // Công trình: "Chọn tất cả" (~2.000 tên) => [] = Tất cả — gửi nguyên danh sách thì URL > 100 KB, máy chủ trả 431
-              <DashboardFilter key={f.k} label={f.label} options={f.options} selectedValues={filters[f.k]}
+              // Nhóm SP: giá trị lọc giữ gốc "01. BÀN", chỉ chữ hiện là "G01. BÀN"
+              <DashboardFilter key={f.k} label={f.label} selectedValues={filters[f.k]}
+                options={f.k === 'phanLoai' ? f.options.map(v => ({ value: v, label: nhanNhomSP(v) })) : f.options}
                 onChange={vals => datLoc(f.k, f.k === 'congTrinh' && laChonHet(vals, f.options) ? [] : vals)} />
             ))}
           </div>
@@ -993,6 +997,7 @@ const handleContinueToOrderColumnStep = () => {
   unifiedNgayOptions={unifiedNgayOptions}
   totalKhsxAmount={totalKhsxAmount}
   weeklyKhFallback={weeklyKhFallback}
+  totalKhDau={totalKhDau}
   completionRate={completionRate}
   totalInventoryAmount={totalInventoryAmount}
   totalInventoryPlanAmount={totalInventoryPlanAmount}

@@ -20,6 +20,7 @@ import { tyLeKh } from '../../core/chiTietHex';
 import { planWeekOf, type ViewMode } from '../../hooks/useUnifiedTimeFilters';
 import { khung, soO, table, tdB, tfoot, thB, thead, trong0 } from '../../../shared/bangBaoCao';
 import { fmtPt } from '../../../../utils/format';
+import { NHAN_KHU_VUC_SX } from '../../../../utils/nhanHienThi';
 
 // Cột tỷ lệ: 0% hiện đỏ, chưa có KH thì "—"
 const mauNkKh = (pt: number | null) => (pt === null ? '' : mauTyLe(pt).o);
@@ -48,12 +49,13 @@ const THE_SO = 'text-3xl font-semibold tabular-nums tracking-tight';
 const TH_PLAN_COLOR = '#3b82f6';
 const TH_OUT_COLOR = '#bfdbfe';
 
-// Nhãn trên đỉnh cột TH (theo KH + ngoài KH chồng nhau): chỉ % NK theo KH / KH — số tiền xem ở tooltip
+// Nhãn trên đỉnh cột TH (theo KH + ngoài KH chồng nhau): % TỔNG nhập kho / KH (như báo cáo kết quả sản xuất tháng
+// của PPD, 02/12/2026) — số tiền xem ở tooltip
 // (trước ghi cả số KH, tổng NK và % trên từng cột => chồng chéo khi cột sát nhau)
 const ThStackLabel = ({ x, y, width, item }: { x?: number; y?: number; width?: number; item?: { khValue: number; thValue: number; thOutValue: number } }) => {
   if (!item || x === undefined || y === undefined || width === undefined) return null;
   if (!(item.khValue > 0)) return null;
-  const percent = (item.thValue / item.khValue) * 100;
+  const percent = ((item.thValue + (item.thOutValue || 0)) / item.khValue) * 100;
   const color = mauTyLe(percent).hex;
   return (
     <text x={x + width / 2} y={y - 5} fill={color} fontSize={12} fontWeight={700} textAnchor="middle">
@@ -133,6 +135,8 @@ interface KhsxPlanActualSectionProps {
   totalKhsxAmount: number;
   /** Xem theo tháng mà kỳ chưa có KH tháng: tổng KH tuần cùng kỳ (chỉ để chú thích) */
   weeklyKhFallback?: number;
+  /** KH tháng đầu tháng (cố định); null = chưa có bản chụp */
+  totalKhDau?: number | null;
   completionRate: number;
   totalInventoryAmount: number;
   /** Nhập kho của hạng mục có trong KH cùng kỳ */
@@ -171,6 +175,7 @@ export const KhsxPlanActualSection: React.FC<KhsxPlanActualSectionProps> = ({
   unifiedNgayOptions,
   totalKhsxAmount,
   weeklyKhFallback,
+  totalKhDau = null,
   completionRate,
   totalInventoryAmount,
   totalInventoryPlanAmount,
@@ -354,8 +359,22 @@ export const KhsxPlanActualSection: React.FC<KhsxPlanActualSectionProps> = ({
             {/* ================= CHẾ ĐỘ THÁNG/TUẦN: giữ nguyên toàn bộ nội dung cũ ================= */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className={THE_KH}>
-                <p className={THE_TEN}>{viewMode === 'WEEK' ? 'KH tuần' : 'KH tháng đã chốt'} (tỷ)</p>
+                <p className={THE_TEN} title={viewMode === 'WEEK' ? undefined : 'KH tháng mới nhất (đã gồm phát sinh giữa tháng); XĐB, ABC không lập KH: KH = nhập kho'}>
+                  {viewMode === 'WEEK' ? 'KH tuần' : 'KH tháng hiện tại'} (tỷ)
+                </p>
                 <h4 className={`${THE_SO} text-slate-900`}>{formatTy(totalKhsxAmount)}</h4>
+                {/* KH đầu tháng cố định (bản chụp lần nạp đầu) + phần phát sinh giữa tháng — người dùng 02/12/2026 */}
+                {viewMode !== 'WEEK' && totalKhDau !== null && totalKhsxAmount > 0 && (() => {
+                  const ps = totalKhsxAmount - totalKhDau;
+                  return (
+                    <p className="mt-1.5 text-sm text-slate-600" title="KH đầu tháng: bản KH tháng lần nạp đầu, cố định. Phát sinh = KH hiện tại − KH đầu tháng">
+                      Đầu tháng: <b className="tabular-nums text-slate-800">{formatTy(totalKhDau)}</b>
+                      {Math.abs(ps) >= 0.005 && (
+                        <> · phát sinh <b className={`tabular-nums ${ps > 0 ? 'text-amber-700' : 'text-sky-700'}`}>{ps > 0 ? '+' : '−'}{formatTy(Math.abs(ps))}</b></>
+                      )}
+                    </p>
+                  );
+                })()}
                 {totalKhsxAmount <= 0 && (
                   <p className="mt-1.5 text-sm font-medium text-amber-700">
                     {viewMode === 'WEEK' ? 'Chưa có KH tuần' : 'Chưa có KH tháng'}
@@ -364,7 +383,7 @@ export const KhsxPlanActualSection: React.FC<KhsxPlanActualSectionProps> = ({
                 )}
               </div>
               <div className={THE_KH}>
-                <p className={THE_TEN} title="Nhập kho của hạng mục có trong kế hoạch ÷ tổng kế hoạch">NK theo KH / KH</p>
+                <p className={THE_TEN} title="Tổng nhập kho ÷ tổng kế hoạch (như báo cáo kết quả sản xuất tháng). XĐB, ABC không lập KH: KH = nhập kho">Nhập kho / KH</p>
                 <h4 className={`${THE_SO} ${totalKhsxAmount > 0 ? mauTyLe(completionRate).chu : 'text-slate-500'}`}>
                   {totalKhsxAmount > 0 ? fmtPt(completionRate) : 'Chưa có KH'}
                 </h4>
@@ -477,7 +496,7 @@ export const KhsxPlanActualSection: React.FC<KhsxPlanActualSectionProps> = ({
                       <table className={table}>
                         <thead className={thead}>
                           <tr>
-                            <th className={`${thB} sticky left-0 z-[3] w-32 bg-emerald-300 text-center`}>Xưởng</th>
+                            <th className={`${thB} sticky left-0 z-[3] w-32 bg-emerald-300 text-center`}>{NHAN_KHU_VUC_SX}</th>
                             <th className={`${thB} text-center`}>KH (tỷ)</th>
                             <th className={`${thB} text-center`}>NK tuần (tỷ)</th>
                             <th className={`${thB} text-center`}>NK / KH</th>
@@ -568,7 +587,7 @@ export const KhsxPlanActualSection: React.FC<KhsxPlanActualSectionProps> = ({
                     <table className={table}>
                       <thead className={thead}>
                         <tr>
-                          <th className={`${thB} sticky left-0 z-[3] w-[200px] bg-emerald-300 text-center`}>Xưởng</th>
+                          <th className={`${thB} sticky left-0 z-[3] w-[200px] bg-emerald-300 text-center`}>{NHAN_KHU_VUC_SX}</th>
                           <th className={`${thB} text-center`} title="Định biên">Định biên</th>
                           <th className={`${thB} text-center`} title="Trung bình số lượng công nhân">TB công nhân</th>
                           <th className={`${thB} text-center`} title="Tổng giờ công hành chính">Giờ HC</th>
@@ -674,7 +693,7 @@ export const KhsxPlanActualSection: React.FC<KhsxPlanActualSectionProps> = ({
                 <table className={`${table} min-w-[1100px]`}>
                   <thead className={thead}>
                     <tr>
-                      <th className={`${thB} sticky left-0 z-[3] w-32 bg-emerald-300 text-center`}>Xưởng</th>
+                      <th className={`${thB} sticky left-0 z-[3] w-32 bg-emerald-300 text-center`}>{NHAN_KHU_VUC_SX}</th>
                       {['KH (tỷ)', 'NK tuần (tỷ)', 'NK / KH', 'Đúng kế hoạch', 'Thực hiện đúng KH 1 phần', 'Rớt kế hoạch', 'Thực hiện rớt KH 1 phần', 'Nhập kho trước KH', 'Vượt kế hoạch', 'Nhập kho ngoài KH'].map(t => (
                         <th key={t} className={`${thB} text-center`}>{t}</th>
                       ))}

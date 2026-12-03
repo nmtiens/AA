@@ -5,6 +5,7 @@ import { TY_UNIT_LABEL } from '../../../../utils/money';
 import { fmtQty, fmtTy } from '../../../../utils/format';
 import * as bang from '../../../shared/bangBaoCao';
 import { exportDetailRowsToCsv } from '../../utils/csvExport';
+import { NHAN_KHU_VUC_SX } from '../../../../utils/nhanHienThi';
 import { DataRow } from '../../../../types';
 import { formatDateDisplay } from '../../utils/dateHelpers';
 import { ModalColumnSetupButton } from '../../../Construction/utils/ModalColumnSetupButton';
@@ -288,7 +289,7 @@ export const InventoryDetailModal = ({
   const exportColumns = [
     'STT', 'Mã Hex', 'Hạng Mục',
     ...(showProjectColumn ? ['Công Trình'] : []),
-    'Khu Vực SX', 'Ngày Nhập', 'Số Lượng Nhập Kho', 'Thành Tiền Nhập Kho (Triệu đồng)', 'Ghi Chú Nhập Kho',
+    NHAN_KHU_VUC_SX, 'Ngày Nhập', 'Số Lượng Nhập Kho', 'Thành Tiền Nhập Kho (Triệu đồng)', 'Ghi Chú Nhập Kho',
   ];
 
   const exportFileName = `chi_tiet_nhap_kho_${(projectName ?? 'tat_ca_cong_trinh')
@@ -300,7 +301,7 @@ export const InventoryDetailModal = ({
       'Mã Hex': String(row[hexKey] || ''),
       'Hạng Mục': String(row[hangMucKey] || ''),
       ...(showProjectColumn ? { 'Công Trình': String(row[congTrinhKey] || '') } : {}),
-      'Khu Vực SX': String(row[xuongKey] || ''),
+      [NHAN_KHU_VUC_SX]: String(row[xuongKey] || ''),
       'Ngày Nhập': formatDateDisplay(row[dateKey]),
       'Số Lượng Nhập Kho': parseNumber(row[soLuongKey]),
       'Thành Tiền Nhập Kho (Triệu đồng)': parseNumber(row[thanhTienKey]),

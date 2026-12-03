@@ -5,6 +5,7 @@ import { fmtInt, fmtTy } from '../../utils/format';
 import { khung as khungB, soBam, soO, table, tdB, tfoot, thB, thead } from '../shared/bangBaoCao';
 import { mauLuong, soSanhThuTu, type ThuTuTra } from './core/thuTuNhom';
 import { useThuTuLuongDo } from './useThuTuLuongDo';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // Bảng kế hoạch nhập kho của tab BOT, cùng kiểu bảng tab BOP: dòng theo công trình / sản phẩm / xưởng, mở dòng ra
@@ -19,6 +20,8 @@ const giaTriChieu: Record<ChieuBot, (h: HexInfo) => string> = {
   ct: h => h.congTrinh || KHONG.ct, nsp: h => h.nhomSp || KHONG.nsp, xuong: h => h.area || KHONG.xuong,
 };
 const NOI = '\u0000';
+/** Chữ hiện của một giá trị theo chiều (nhóm sản phẩm "01. BÀN" -> "G01. BÀN"); giá trị gốc giữ để so / lọc */
+const nhanChieu = (c: ChieuBot, v: string) => (c === 'nsp' ? nhanNhomSP(v) : v);
 const nhanNgay = (k: string) => `${k.slice(8)}/${k.slice(5, 7)}`;
 
 // Công trình: trong danh sách Luồng đỏ lên đầu theo STT, còn lại theo tổng giảm dần
@@ -87,7 +90,7 @@ export const BangCayBot = ({ ds, cotOf, cheDo, tatCa, ten, chon, onChon, theoGia
     const khoa = khoaO(duong, b, ngay);
     if (chon?.khoa === khoa) return onChon(null);
     const hop = ds.filter(h => duong.every((v, i) => giaTriChieu[b[i]](h) === v) && (!ngay || ngay.includes(cotOf(h))));
-    onChon({ khoa, ten: [ten, ...duong, nhan].filter(Boolean).join(' · '), ds: hop });
+    onChon({ khoa, ten: [ten, ...duong.map((v, i) => nhanChieu(b[i], v)), nhan].filter(Boolean).join(' · '), ds: hop });
   };
   const o = (v: number, duong: string[], b: ChieuBot[], ngay: string[] | null, nhan: string, cls = '') => (
     <td onClick={v ? () => bam(duong, b, ngay, nhan) : undefined}
@@ -111,10 +114,10 @@ export const BangCayBot = ({ ds, cotOf, cheDo, tatCa, ten, chon, onChon, theoGia
     return (
       <React.Fragment key={khoa}>
         <tr className={`${nen} text-slate-900`}>
-          <td className={`${tdB} sticky left-0 z-[1] truncate text-[0.9375rem] ${nen} ${sau ? 'font-medium' : 'font-bold'}`} style={{ maxWidth: rongTen, paddingLeft: `${0.5 + sau * 1.25}rem` }} title={`${TEN_CHIEU_BOT[b[sau]]}: ${n.ten}${mau ? ` · ${mau.nhan} STT ${tt!.stt}` : ''}`}>
+          <td className={`${tdB} sticky left-0 z-[1] truncate text-[0.9375rem] ${nen} ${sau ? 'font-medium' : 'font-bold'}`} style={{ maxWidth: rongTen, paddingLeft: `${0.5 + sau * 1.25}rem` }} title={`${TEN_CHIEU_BOT[b[sau]]}: ${nhanChieu(b[sau], n.ten)}${mau ? ` · ${mau.nhan} STT ${tt!.stt}` : ''}`}>
             {n.con.length > 0
-              ? <button type="button" onClick={() => doi(khoa)} className="text-left hover:underline"><span className="inline-block w-4 text-slate-400">{mo ? '▾' : '▸'}</span>{sttTag}{n.ten}</button>
-              : <span className="pl-4">{sttTag}{n.ten}</span>}
+              ? <button type="button" onClick={() => doi(khoa)} className="text-left hover:underline"><span className="inline-block w-4 text-slate-400">{mo ? '▾' : '▸'}</span>{sttTag}{nhanChieu(b[sau], n.ten)}</button>
+              : <span className="pl-4">{sttTag}{nhanChieu(b[sau], n.ten)}</span>}
           </td>
           {cot.map(c => <React.Fragment key={c.key}>{o(congCot(n.cells, c.ngay), n.duong, b, c.ngay, c.nhan)}</React.Fragment>)}
           {o(n.total, n.duong, b, null, '', 'font-bold')}

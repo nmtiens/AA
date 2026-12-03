@@ -246,13 +246,13 @@ export default function TrendByCategoryChart({
     const pickValue = (p: ApiCategoryPoint) => (displayMode === 'COUNT' ? p.totalCount : isMoney ? trieuToTy(p.total) : p.total);
     return raw
       .map(p => ({ name: p[cfg.nameField] || p[cfg.codeField], code: p[cfg.codeField], total: pickValue(p) }))
-      // Group sản phẩm: nhãn "G.08.Tường", sắp theo số group (người dùng 19/11/2026); ĐVT giữ sắp theo giá trị
+      // Group sản phẩm: nhãn "G08. TƯỜNG" (03/12/2026), sắp theo số group; ĐVT giữ sắp theo giá trị
       .sort((a, b) => (kind === 'phanloai' ? soSanhGroup(a.name, b.name) : b.total - a.total))
       .map(p => (kind === 'phanloai' ? { ...p, name: tenGroup(p.name) } : p));
   }, [raw, displayMode, canFetch, cfg, kind]);
 
   // Nhãn nghiêng 35°: chiều cao trục + lề trái theo nhãn dài nhất / nhãn đầu (font 12px ≈ 6.6px/ký tự) — không cắt chữ
-  // dài như "G.05.Khung gương" (người dùng 19/11/2026)
+  // dài như "G05. KHUNG GƯƠNG"
   const nhanNghieng = chartData.length > 6;
   const caoTruc = Math.min(140, Math.round(Math.max(0, ...chartData.map(p => String(p.name).length)) * 6.6 * 0.58) + 22);
   const leTrai = Math.min(90, Math.max(0, Math.round(String(chartData[0]?.name ?? '').length * 6.6 * 0.82) - 40));

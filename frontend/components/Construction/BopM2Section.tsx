@@ -3,6 +3,7 @@ import { FileSpreadsheet, X } from 'lucide-react';
 import { TRONG_M2, NHOM_VAT_TU, giaTriLoc, docFileBopM2, khopCongTrinh, type DuLieuM2, type HexM2, type VatLieuM2 } from './core/bopM2';
 import { ChiTiet, Loc } from './PivotExcel';
 import { khopLoc, locMacDinh } from './core/locChon';
+import { nhanNhomSP, NHAN_KHU_VUC_SX_HOA } from '../../utils/nhanHienThi';
 import { PivotCay, NutChieu, type ChieuCay, type ChonCay } from './PivotCay';
 import { API_BASE_URL } from '../../services/dataService';
 import { theoDoiMocBang } from '../../services/mocDuLieu';
@@ -62,8 +63,8 @@ const COT_VL: [string, (v: VatLieuM2) => string][] = [
   ['NGÀY THỰC TẾ VỀ', v => v.ngayVe], ['BOP-M2', v => v.m],
 ];
 const COT_HEX: [string, (h: HexM2) => string][] = [
-  ['HEX', h => h.hex], ['MÃ NHÀ MÁY', h => h.maNm], ['TÊN HẠNG MỤC', h => h.hangMuc], ['PHÂN LOẠI NHÓM SẢN PHẨM', h => h.nhomSp],
-  ['XƯỞNG CHÍNH', h => h.xuong], ['BOP', h => h.bop],
+  ['HEX', h => h.hex], ['MÃ NHÀ MÁY', h => h.maNm], ['TÊN HẠNG MỤC', h => h.hangMuc], ['PHÂN LOẠI NHÓM SẢN PHẨM', h => nhanNhomSP(h.nhomSp)],
+  [NHAN_KHU_VUC_SX_HOA, h => h.xuong], ['BOP', h => h.bop],
   ...NHOM_VAT_TU.map(n => [`BOP-M2 ${n}`, (h: HexM2) => h.m2[n] ?? ''] as [string, (h: HexM2) => string]),
   ['TÌNH TRẠNG BOP-M2 FINAL', h => h.final], ['TÌNH TRẠNG IPO FINAL', h => h.ipo],
 ];
@@ -156,7 +157,7 @@ const HaiBangBom = ({ duLieu, onHexClick, tenCt }: {
   ], [tenCt]); // eslint-disable-line react-hooks/exhaustive-deps
   const chieuHex = useMemo<ChieuCay<HexM2>[]>(() => [
     ...(coCt ? [chieuCt<HexM2>()] : []),
-    { k: 'nsp', ten: 'Sản phẩm', of: h => h.nhomSp, khong: TRONG_M2 },
+    { k: 'nsp', ten: 'Sản phẩm', of: h => h.nhomSp, khong: TRONG_M2, nhan: nhanNhomSP },
     { k: 'xuong', ten: 'Xưởng', of: h => h.xuong, khong: TRONG_M2 },
   ], [tenCt]); // eslint-disable-line react-hooks/exhaustive-deps
   const [gocVl, setGocVl] = useState(chieuVl[0].k);

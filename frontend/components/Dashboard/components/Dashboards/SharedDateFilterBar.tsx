@@ -101,7 +101,7 @@ export default function SharedDateFilterBar({
     : dateFrom === dateTo ? formatDateVN(dateFrom) : `${formatDateVN(dateFrom)} – ${formatDateVN(dateTo)}`;
 
   const hasExtraFilters = xuong || congTrinh || dvt || phanLoai;
-  // Group sản phẩm hiển thị "G.08.Tường", sắp theo số group (mã gốc giữ nguyên để lọc)
+  // Group sản phẩm hiển thị "G08. TƯỜNG", sắp theo số group (mã gốc giữ nguyên để lọc)
   const dsGroup = [...phanLoaiList].sort((a, b) => soSanhGroup(a.name, b.name)).map(o => ({ ...o, name: tenGroup(o.name) }));
   // Chọn hết = "Tất cả"; quá TOI_DA_CHON mục thì không áp và báo (URL quá dài => máy chủ từ chối / cắt bớt => số sai)
   const [canhBao, setCanhBao] = useState('');

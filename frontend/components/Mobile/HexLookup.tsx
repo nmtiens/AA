@@ -17,6 +17,7 @@ import { FormSheet, StatusPill } from '../VuongMac/sheets';
 import { TY_UNIT_LABEL, formatTrieuAsTy } from '../../utils/money';
 import XuongHexChiTiet from '../Xuong/XuongHexChiTiet';
 import { khung, table, thead, thC, tdB, tdSo } from '../shared/bangBaoCao';
+import { nhanNhomSP, NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 
 // Các ô ghi chú giống bảng "Chi tiết theo Hex" trên desktop
 const NOTE_LABELS: [string, string][] = [
@@ -391,7 +392,7 @@ export default function HexLookup({ presetQ = '' }: { presetQ?: string } = {}) {
           <Field label="Công trình" value={h.congTrinh} className="col-span-full" />
           <Field label="Hạng mục" value={h.hangMuc} className="col-span-full" />
           <Field label="Mã nhà máy" value={h.maNhaMay} />
-          <Field label="Khu vực SX" value={h.xuong} />
+          <Field label={NHAN_KHU_VUC_SX} value={h.xuong} />
           <Field label="BOP" value={m ? (
             <>{String(m.bop || '')}<NhanMra row={m} className="ml-1" /><DongNguonBop row={m} /></>
           ) : h.bop ? (
@@ -401,7 +402,7 @@ export default function HexLookup({ presetQ = '' }: { presetQ?: string } = {}) {
             ? <Field label="Ở xưởng" value={<span className="text-slate-400">chưa tải được</span>} />
             : mra[h.hex] && <Field label="Ở xưởng" value={<span className="text-emerald-700">{mra[h.hex]}</span>} />}
           <Field label="Tình trạng" value={h.tinhTrang} />
-          <Field label="Phân loại nhóm SP" value={h.phanLoai} />
+          <Field label="Phân loại nhóm SP" value={h.phanLoai ? nhanNhomSP(h.phanLoai) : h.phanLoai} />
           <Field label="Trị giá đơn hàng tổng" value={money(h.triGia)} />
           <Field label="Thành tiền tính phiếu" value={money(h.thanhTienPhieu)} />
           <Field label="Thành tiền nhập kho" value={<span className="font-medium text-indigo-700">{money(h.thanhTienKho)}</span>} />
@@ -638,7 +639,7 @@ export default function HexLookup({ presetQ = '' }: { presetQ?: string } = {}) {
             <table className={`${table} min-w-[900px]`}>
               <thead className={thead}>
                 <tr>
-                  {['STT', 'Hex', 'Mã nhà máy', 'Công trình', 'Hạng mục', 'Xưởng', 'Tình trạng', 'Vướng mắc'].map(t => (
+                  {['STT', 'Hex', 'Mã nhà máy', 'Công trình', 'Hạng mục', NHAN_KHU_VUC_SX, 'Tình trạng', 'Vướng mắc'].map(t => (
                     <th key={t} className={`${thC} whitespace-nowrap`}>{t}</th>
                   ))}
                 </tr>

@@ -12,6 +12,7 @@ import { khThTheoLoc, khThThang, mauTyLe, mocQuy, trangThaiSo } from '../../core
 import { docNho, goiNho } from '../../../../services/nhoApi';
 import { urlKhNgay, urlNkNgay, urlOverviewSummary, urlPlanActual } from '../../../../services/urlTongQuan';
 import { useMocBang } from '../../../../hooks/useMocBang';
+import { NHAN_KHU_VUC_SX } from '../../../../utils/nhanHienThi';
 
 // ============================================================================
 // Đầu trang Tổng quan theo ảnh mẫu 2 (docs/designs/figma-thiet-ke-lai/2): chọn kỳ Hôm nay / 7 ngày / Tháng này;
@@ -1036,7 +1037,7 @@ ${chon ? 'Bấm lần nữa để bỏ chọn tuần' : 'Bấm để xem nhập 
             )}
           </div>
           <span className="flex flex-wrap items-center gap-2">
-            <DashboardFilter label="Xưởng" options={dsXuong} selectedValues={locXuong} onChange={setLocXuong}
+            <DashboardFilter label={NHAN_KHU_VUC_SX} options={dsXuong} selectedValues={locXuong} onChange={setLocXuong}
               emptyLabel="Tất cả" onClearAll={() => setLocXuong([])} />
             <DashboardFilter label="Công trình" options={dsCt} selectedValues={locCt} onChange={setLocCt}
               emptyLabel="Tất cả" onClearAll={() => setLocCt([])} />

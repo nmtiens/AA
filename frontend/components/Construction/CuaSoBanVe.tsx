@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { API_BASE_URL } from '../../services/dataService';
 import * as bang from '../shared/bangBaoCao';
+import { NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 import { dungChiMuc, ghepBanVe, chuTrang, TEN_MUC, type BanVeGhep, type FileBanVe, type MucLuc, type MucGhep } from './core/ghepBanVe';
 import { BangNhe, NutLoc, Trong, XemThem, chuSac } from './hoSoKhung';
 import { batTatLoc, docLocCu, khopLoc } from './core/locChon';
@@ -74,7 +75,7 @@ export function CuaSoBanVe({ ma, ten, tt: ttDau, files, onMo, onClose }: { ma: s
               { ten: 'Tình trạng', o: d => <span className={`whitespace-nowrap font-semibold ${chuSac(/ĐÃ/i.test(d.tt) ? 'xanh' : 'do')}`}>{d.tt}</span> },
               { ten: 'Ngày triển khai', phai: true, o: d => ngay(d.ngay) },
               { ten: 'Người triển khai', o: d => d.nguoi },
-              { ten: 'Xưởng', o: d => d.xuong },
+              { ten: NHAN_KHU_VUC_SX, o: d => d.xuong },
               { ten: 'Công đoạn', o: d => d.bop },
               { ten: 'Trị giá (triệu)', phai: true, o: d => tr(d.tri_gia) },
             ]} chiTiet={d => (mo === d.hex ? (

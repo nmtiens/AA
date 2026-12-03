@@ -5,6 +5,7 @@ import { useMocBang } from '../../../../hooks/useMocBang';
 import * as bang from '../../../shared/bangBaoCao';
 import { fmtInt, fmtTy } from '../../../../utils/format';
 import { bienKy, chonKy, nhanKy, pivotXuongKy, type DongXuongKy } from './xuongKy';
+import { NHAN_KHU_VUC_SX } from '../../../../utils/nhanHienThi';
 
 type Nguon = 'order' | 'tkbv' | 'pthsp' | 'inventory' | 'export';
 
@@ -102,7 +103,7 @@ export default function BangXuongKy({ source, displayMode, accentColor, title }:
         <table className={bang.table}>
           <thead className={bang.thead}>
             <tr>
-              <th className={`${bang.thB} text-left`}>Xưởng ({laTien ? 'tỷ' : 'hạng mục'})</th>
+              <th className={`${bang.thB} text-left`}>{NHAN_KHU_VUC_SX} ({laTien ? 'tỷ' : 'hạng mục'})</th>
               {b.kys.map(k => <th key={k} className={`${bang.thC} whitespace-nowrap`}>{nhanKy(k, ky)}</th>)}
               <th className={bang.thC}>Tổng</th>
             </tr>

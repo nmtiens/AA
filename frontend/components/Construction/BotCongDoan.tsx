@@ -5,6 +5,7 @@ import { useBotHangMuc } from '../../services/botHangMuc';
 import { API_BASE_URL } from '../../services/dataService';
 import { useMocBang } from '../../hooks/useMocBang';
 import { fmtInt, fmtTy, fmtDate } from '../../utils/format';
+import { nhanNhomSP, NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 import { stageRank } from '../../utils/productionMetrics';
 import * as bang from '../shared/bangBaoCao';
 import { Chip, NutMoTatCa, type HexInfo } from './ProjectHealthTabs';
@@ -49,6 +50,8 @@ type ChieuBcd = 'ct' | 'nsp' | 'xuong';
 const TEN_CHIEU_BCD: Record<ChieuBcd, string> = { ct: 'Công trình', nsp: 'Sản phẩm', xuong: 'Xưởng' };
 const TANG2: Record<ChieuBcd, ChieuBcd> = { ct: 'nsp', nsp: 'ct', xuong: 'ct' };
 const KHONG_CO_BCD: Record<ChieuBcd, string> = { ct: '(Chưa có công trình)', nsp: NO_NSP, xuong: '(Chưa có xưởng)' };
+/** Chữ hiện của 1 giá trị theo chiều (nhóm sản phẩm "01. BÀN" -> "G01. BÀN"); giá trị gốc giữ làm khoá */
+const hienBcd = (c: ChieuBcd, v: string) => (c === 'nsp' ? nhanNhomSP(v) : v);
 const giaTriBcd = (h: HexInfo, c: ChieuBcd) => (c === 'ct' ? h.congTrinh : c === 'nsp' ? h.nhomSp : h.area) || KHONG_CO_BCD[c];
 // Ô số vừa bấm: tgt = tổng giá trị đơn hàng, tong = tổng còn lại, gt = giá trị của (các) công đoạn cds
 interface XemSo { ten: string; loai: 'tgt' | 'tong' | 'gt'; cds: readonly string[] | null; hs: HexInfo[] }
@@ -491,26 +494,26 @@ export const BotCongDoan = ({ items, onHexClick, chiCuaToi = false }: { items: H
               return (
                 <React.Fragment key={c.ct}>
                   <tr className={`${nen} font-bold`}>
-                    <td className={`${bang.tdB} sticky left-0 z-[1] ${nen}`} title={c.ct}>
+                    <td className={`${bang.tdB} sticky left-0 z-[1] ${nen}`} title={hienBcd(chieu, c.ct)}>
                       {/* Tên công trình hiện đủ (không cắt "…" làm mất số HEX) — cùng kiểu bảng BÁO CÁO BOT */}
                       <button type="button" onClick={() => doi(c.ct)} className="w-max min-w-[16rem] whitespace-nowrap text-left hover:underline">
                         <span className="inline-block w-4 text-slate-500">{mo ? '▾' : '▸'}</span>
                         {mau && <span className={`mr-1.5 inline-block min-w-[1.5rem] rounded px-1 text-center text-sm ${mau.stt}`}>{thuTuNhom(c.ct)!.stt}</span>}
-                        {c.ct} <span className="font-normal text-slate-500">({fmtInt(c.tong)})</span>
+                        {hienBcd(chieu, c.ct)} <span className="font-normal text-slate-500">({fmtInt(c.tong)})</span>
                       </button>
                     </td>
-                    {oDong(c.ct, `ct${NOI}${c.ct}`, tatCaHex)}
+                    {oDong(hienBcd(chieu, c.ct), `ct${NOI}${c.ct}`, tatCaHex)}
                   </tr>
                   {mo && c.nhom.map(n => {
                     const kN = `${c.ct}${NOI}${n.nsp}`;
                     const tt2 = c2 === 'ct' ? thuTuNhom(n.nsp) : null, mau2 = mauLuong(tt2);
                     return (
                       <tr key={kN} className="bg-slate-50 font-semibold">
-                        <td className={`${bang.tdB} sticky left-0 z-[1] whitespace-nowrap bg-slate-50 pl-11`} title={n.nsp}>
+                        <td className={`${bang.tdB} sticky left-0 z-[1] whitespace-nowrap bg-slate-50 pl-11`} title={hienBcd(c2, n.nsp)}>
                           {mau2 && <span className={`mr-1.5 inline-block min-w-[1.5rem] rounded px-1 text-center text-sm ${mau2.stt}`}>{tt2!.stt}</span>}
-                          {n.nsp} <span className="font-normal text-slate-500">({fmtInt(n.hs.length)})</span>
+                          {hienBcd(c2, n.nsp)} <span className="font-normal text-slate-500">({fmtInt(n.hs.length)})</span>
                         </td>
-                        {oDong(`${c.ct} · ${n.nsp}`, `n${NOI}${kN}`, n.hs)}
+                        {oDong(`${hienBcd(chieu, c.ct)} · ${hienBcd(c2, n.nsp)}`, `n${NOI}${kN}`, n.hs)}
                       </tr>
                     );
                   })}
@@ -657,7 +660,7 @@ const CuaSoHex = ({ xem, ngay, soLan, quyen, today, thongBao, onHexClick, onLich
               <th className={bang.thC}>Công trình</th>
               <th className={bang.thC}>Nhóm SP</th>
               <th className={bang.thC}>Hạng mục</th>
-              <th className={bang.thC}>Xưởng</th>
+              <th className={bang.thC}>{NHAN_KHU_VUC_SX}</th>
               <th className={bang.thC}>Công đoạn</th>
               <th className={`${bang.thC} whitespace-nowrap`}>Giá trị (tỷ)</th>
               <th className={`${bang.thC} whitespace-nowrap`} title="BOT hạng mục = NGÀY CẦN GIAO PC ĐỀ XUẤT của HEX trong file công trình (như tab BOT)">BOT hạng mục</th>
@@ -677,7 +680,7 @@ const CuaSoHex = ({ xem, ngay, soLan, quyen, today, thongBao, onHexClick, onLich
                       : <span className="font-semibold">{h.hex}</span>}
                   </td>
                   <td className={`${bang.tdB} max-w-[22rem] truncate`} title={h.congTrinh ?? ''}>{h.congTrinh}</td>
-                  <td className={`${bang.tdB} max-w-[12rem] truncate`} title={h.nhomSp ?? ''}>{h.nhomSp}</td>
+                  <td className={`${bang.tdB} max-w-[12rem] truncate`} title={nhanNhomSP(h.nhomSp)}>{nhanNhomSP(h.nhomSp)}</td>
                   <td className={`${bang.tdB} max-w-[30rem] truncate`} title={h.hangMuc}>{h.hangMuc}</td>
                   <td className={`${bang.tdB} whitespace-nowrap text-center`}>{h.area}</td>
                   <td className={`${bang.tdB} whitespace-nowrap text-center`}>{h.stage ?? ''}</td>
@@ -809,7 +812,7 @@ export const FormNhapBot = ({ items, quyen, ngay, soLan, thuTu, onClose, onLuu, 
                 const so = hsCt.filter(h => (h.nhomSp || NO_NSP) === n).length;
                 return (
                   <label key={n} className={`flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-sm ${nhomChon.has(n) ? 'border-slate-900 bg-slate-50 font-semibold' : 'border-slate-300'}`}>
-                    <input type="checkbox" checked={nhomChon.has(n)} onChange={() => setNhomChon(s0 => lat(s0, n))} />{n} ({fmtInt(so)})
+                    <input type="checkbox" checked={nhomChon.has(n)} onChange={() => setNhomChon(s0 => lat(s0, n))} />{nhanNhomSP(n)} ({fmtInt(so)})
                   </label>
                 );
               })}

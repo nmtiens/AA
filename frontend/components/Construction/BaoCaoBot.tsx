@@ -6,6 +6,7 @@ import { theoDoiMocBang, type NhomDuLieu } from '../../services/mocDuLieu';
 import { useMocBang } from '../../hooks/useMocBang';
 import { fmtInt, fmtTy } from '../../utils/format';
 import * as bang from '../shared/bangBaoCao';
+import { nhanNhomSP, NHAN_KHU_VUC_SX_HOA } from '../../utils/nhanHienThi';
 import {
   dungBaoCaoBot, cayBaoCaoBot, luuHomNay, loiTheoTen, IPO_MAC_DINH, ipoTheoTrang, CHUA_BOT, BAC_BOT, TEN_CHIEU_BOT, KHONG_CO, nhanChieu,
   type OBot, type CotBot, type FileLoiBot, type ChieuBot, type DongBot, type NutBot,
@@ -491,7 +492,7 @@ const ChiTietO = ({ chon, ipo, chiCt, onClose, onHexClick }: { chon: ChonO; ipo:
                   <thead className={bang.thead}>
                     <tr>
                       <th className={bang.thC}>HEX</th>{!coChieu('ct') && <th className={bang.thC}>CÔNG TRÌNH</th>}<th className={bang.thC}>MÃ CT</th>
-                      {!coChieu('nsp') && <th className={bang.thC}>NHÓM SẢN PHẨM</th>}{!coChieu('xuong') && <th className={bang.thC}>XƯỞNG</th>}
+                      {!coChieu('nsp') && <th className={bang.thC}>NHÓM SẢN PHẨM</th>}{!coChieu('xuong') && <th className={bang.thC}>{NHAN_KHU_VUC_SX_HOA}</th>}
                       <th className={bang.thC}>TÌNH TRẠNG IPO</th>
                       <th className={bang.thC}>NGÀY CẦN GIAO PC ĐỀ XUẤT</th><th className={bang.thC}>TT ĐH CÒN LẠI (tỷ)</th>
                     </tr>
@@ -502,7 +503,7 @@ const ChiTietO = ({ chon, ipo, chiCt, onClose, onHexClick }: { chon: ChonO; ipo:
                         <td className={bang.tdB}>{x.hex && onHexClick ? <button type="button" onClick={() => onHexClick(x.hex)} className="font-semibold text-blue-700 hover:underline">{x.hex}</button> : x.hex}</td>
                         {!coChieu('ct') && <td className={bang.tdB}>{x.ten}</td>}
                         <td className={`${bang.tdB} whitespace-nowrap`}>{x.maCt}</td>
-                        {!coChieu('nsp') && <td className={bang.tdB}>{x.nsp}</td>}
+                        {!coChieu('nsp') && <td className={bang.tdB}>{nhanNhomSP(x.nsp)}</td>}
                         {!coChieu('xuong') && <td className={`${bang.tdB} whitespace-nowrap`}>{x.xuong}</td>}
                         <td className={bang.tdB}>{x.ipo}</td>
                         <td className={bang.tdSo}>{x.ngay || NHAN_CHUA}</td>

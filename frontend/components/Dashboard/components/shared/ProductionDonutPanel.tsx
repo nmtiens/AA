@@ -13,6 +13,7 @@ import {
   type DKey, type MixMetric, type MixRec, type MixItem, type MixSummary, type OrderMixSelection,
 } from '../../core/tongQuanSanXuat';
 import { batTat } from '../../../shared/danhSachLoc';
+import { nhanNhomSP } from '../../../../utils/nhanHienThi';
 
 // Phần gom số của biểu đồ nằm ở core/tongQuanSanXuat.ts (dùng chung với máy chủ tính sẵn màn đầu); xuất lại
 // các tên cũ cho nơi khác đang dùng (Tổng quan công trình…)
@@ -137,14 +138,17 @@ function layoutSliceLabels(
   return out;
 }
 
+/** Chữ hiện mặc định = đúng tên lát */
+const tenGoc = (name: string) => name;
+
 // Tooltip: đủ 3 chỉ số của lát đang trỏ
-const MixTooltip: React.FC<{ active?: boolean; payload?: any[]; sum: number; metric: Metric }> = ({ active, payload, sum, metric }) => {
+const MixTooltip: React.FC<{ active?: boolean; payload?: any[]; sum: number; metric: Metric; nhan?: (name: string) => string }> = ({ active, payload, sum, metric, nhan = tenGoc }) => {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload as MixItem;
   return (
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg min-w-[180px]">
       <p className="font-semibold text-slate-900 mb-1">
-        {d.name} <span className="font-normal text-slate-500">· {((d.value / (sum || 1)) * 100).toFixed(1)}% {metric === 'count' ? 'hạng mục' : 'giá trị'}</span>
+        {nhan(d.name)} <span className="font-normal text-slate-500">· {((d.value / (sum || 1)) * 100).toFixed(1)}% {metric === 'count' ? 'hạng mục' : 'giá trị'}</span>
       </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 tabular-nums">
         <dt className="text-slate-500">Công trình</dt><dd className="text-right text-slate-800">{fmtInt(d.cts.size)}</dd>
@@ -176,6 +180,8 @@ interface DonutProps {
   anChuThich?: boolean;
   /** Ẩn số tổng ở giữa vòng (tổng đã ghi to ở đầu ô) — vẫn hiện khi đang chọn lát */
   anGiua?: boolean;
+  /** Chữ hiện của 1 lát (vd nhóm SP "01. BÀN" -> "G01. BÀN"); name gốc vẫn dùng để bấm lọc / tô màu */
+  nhan?: (name: string) => string;
 }
 
 // Chỗ chừa quanh vòng tròn cho nhãn % ngoài khi kích thước do nơi dùng tự tính (so sánh nhiều năm)
@@ -184,6 +190,7 @@ const LE_NGANG = 72, LE_DOC = 30;
 // Khai báo ở module scope (không đặt trong component cha) để không bị mount lại mỗi lần render
 const Donut: React.FC<DonutProps> = ({
   title, data, selected, onSelect, colorOf, metric, large = false, hideTitle = false, kichThuoc, caoChuThich, anChuThich = false, anGiua = false,
+  nhan = tenGoc,
 }) => {
   const sum = data.reduce((s, d) => s + d.value, 0);
   // Khung vẽ rộng hơn vòng tròn để có chỗ cho nhãn ngoài. kichThuoc = đường kính vòng ngoài => khung theo tỷ lệ bản to
@@ -271,7 +278,7 @@ const Donut: React.FC<DonutProps> = ({
                     />
                   ))}
                 </Pie>
-                <Tooltip content={<MixTooltip sum={sum} metric={metric} />} wrapperStyle={{ zIndex: 20 }} />
+                <Tooltip content={<MixTooltip sum={sum} metric={metric} nhan={nhan} />} wrapperStyle={{ zIndex: 20 }} />
               </PieChart>
 
             {/* Giữa vòng: tổng, hoặc phần đang chọn + tỷ lệ. Đơn vị "Tỷ" xuống dòng dưới và cỡ chữ giảm theo
@@ -305,13 +312,13 @@ const Donut: React.FC<DonutProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelect(d.name)}
-                  title={`${d.name}: ${fmtInt(d.cts.size)} công trình · ${fmtInt(d.items)} hạng mục · ${fmtTy(d.totalTy)} Tỷ`}
+                  title={`${nhan(d.name)}: ${fmtInt(d.cts.size)} công trình · ${fmtInt(d.items)} hạng mục · ${fmtTy(d.totalTy)} Tỷ`}
                   className={`w-full flex items-center gap-2 rounded-md px-1.5 py-1 text-left ${to ? 'text-base' : 'text-xs'} hover:bg-slate-50 ${selected.includes(d.name) ? 'bg-slate-100 font-semibold' : ''} ${isPicked(d.name) ? '' : 'opacity-50'} ${d.name === OTHERS ? 'cursor-default' : ''}`}
                 >
                   <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: colorOf(d.name, i) }} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2">
-                      <span className="truncate flex-1 text-slate-700">{d.name}</span>
+                      <span className="truncate flex-1 text-slate-700">{nhan(d.name)}</span>
                       <span className="tabular-nums font-semibold text-slate-900">{metric === 'count' ? fmtInt(d.value) : fmtTy(d.value)}</span>
                       <span className={`${to ? 'w-12' : 'w-9'} text-right tabular-nums text-slate-600`}>
                         {sum > 0 ? ((d.value / sum) * 100 < 1 && d.value > 0 ? '<1%' : `${Math.round((d.value / sum) * 100)}%`) : '—'}
@@ -457,7 +464,7 @@ export const ProductionDonutPanel: React.FC<Props> = ({
   const handleExport = () => {
     const toExport = (rs: Rec[]): MixExportRec[] =>
       rs.map(r => ({ ctKey: r.ct, kv: r.kv, kh: r.kh, pl: r.pl, total: r.total, row: r.row }));
-    const picked = [...selection.kv, ...selection.kh, ...selection.pl];
+    const picked = [...selection.kv, ...selection.kh, ...selection.pl.map(nhanNhomSP)];
     return exportOrderMixExcel({
       fileName: `co_cau_don_hang_${new Date().toISOString().slice(0, 10)}`,
       scopeLabel: [dsNam.length ? `Năm nhận đơn ${dsNam.join(', ')}` : '', picked.length ? picked.join(' · ') : 'Tất cả (theo bộ lọc tổng của trang)'].filter(Boolean).join(' · '),
@@ -482,7 +489,7 @@ export const ProductionDonutPanel: React.FC<Props> = ({
       charts={[
         { title: 'Theo khu vực', data: kvData, selected: selection.kv, onSelect: n => toggle('kv', n) },
         { title: 'Theo khách hàng', data: khData, selected: selection.kh, onSelect: n => toggle('kh', n) },
-        { title: 'Theo nhóm sản phẩm', data: plData, selected: selection.pl, onSelect: n => toggle('pl', n) },
+        { title: 'Theo nhóm sản phẩm', data: plData, selected: selection.pl, onSelect: n => toggle('pl', n), nhan: nhanNhomSP },
       ]}
     />
   );
@@ -498,6 +505,8 @@ export interface OrderMixChart {
   selected?: string[];
   onSelect: (name: string) => void;
   colorOf?: (name: string, index: number) => string;
+  /** Chữ hiện của 1 lát (tooltip / chú thích / "Đang chọn"); name gốc vẫn là giá trị lọc */
+  nhan?: (name: string) => string;
 }
 
 interface OrderMixCardProps {
@@ -586,7 +595,7 @@ const SoSanhNamLuoi: React.FC<{
             <button type="button" onClick={() => chart.onSelect(t)}
               className={`inline-flex items-center gap-1.5 rounded px-1 py-0.5 hover:bg-slate-100 ${chon.includes(t) ? 'bg-slate-100 font-semibold' : ''} ${chon.length && !chon.includes(t) ? 'opacity-50' : ''}`}>
               <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: mau(t) }} />
-              <span className="text-slate-700">{t}</span>
+              <span className="text-slate-700">{(chart.nhan ?? tenGoc)(t)}</span>
             </button>
           </li>
         ))}
@@ -605,7 +614,7 @@ const SoSanhNamLuoi: React.FC<{
                 </span>
               </p>
               <Donut title={y.nam} data={y.charts[iTab] ?? []} selected={chon} onSelect={chart.onSelect}
-                     colorOf={mau} metric={metric} hideTitle kichThuoc={Math.round(bo.d)} anChuThich anGiua />
+                     colorOf={mau} metric={metric} hideTitle kichThuoc={Math.round(bo.d)} anChuThich anGiua nhan={chart.nhan} />
             </div>
           ))}
         </div>
@@ -617,7 +626,7 @@ const SoSanhNamLuoi: React.FC<{
 export const OrderMixCard: React.FC<OrderMixCardProps> = ({
   metric, onMetricChange, onClear, charts, summary, onExport, className = 'flex-1', large = true, scopeNote, boLocNam, boLocBuoc, soSanhNam,
 }) => {
-  const picked = charts.flatMap(c => c.selected ?? []);
+  const picked = charts.flatMap(c => (c.selected ?? []).map(c.nhan ?? tenGoc));
   // 1 biểu đồ mỗi lúc (tab Khu vực / Khách hàng / Nhóm SP) thay vì 3 biểu đồ xếp chồng — khung thấp, cao bằng phễu
   const [tab, setTab] = useState(0);
   const chart = charts[Math.min(tab, charts.length - 1)];
@@ -794,7 +803,7 @@ export const OrderMixCard: React.FC<OrderMixCardProps> = ({
           <SoSanhNamLuoi soSanhNam={soSanhNam} chart={chart} iTab={charts.indexOf(chart)} metric={metric} />
         )}
         {chart && !soSanhNam && !boLocBuoc?.thongBao && (
-          <Donut key={chart.title} title={chart.title} data={chart.data} selected={chart.selected ?? []} onSelect={chart.onSelect}
+          <Donut key={chart.title} title={chart.title} data={chart.data} selected={chart.selected ?? []} onSelect={chart.onSelect} nhan={chart.nhan}
                  colorOf={chart.colorOf ?? pickMixColor} metric={metric} large={large} hideTitle />
         )}
       </div>

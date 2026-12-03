@@ -1,6 +1,7 @@
 import { ColumnDefinition, DataRow, TARGET_COLUMN_NAMES } from '../../../types';
 import { findColumnKey } from './columnKeyResolver';
 import { parseNumber } from './numberParsers';
+import { nhanNhomSP, NHAN_KHU_VUC_SX } from '../../../utils/nhanHienThi';
 
 // ============================================================================
 // Xuất Excel cho thẻ "Cơ cấu đơn hàng" (Tổng quan, Luồng đỏ, Căn mẫu, Báo cáo tiến độ công trình).
@@ -45,7 +46,8 @@ const groupSheet = (rows: MixExportRec[], dim: 'kv' | 'kh' | 'pl', label: string
   const list = [...m.entries()].sort((a, b) => b[1].items - a[1].items || b[1].total - a[1].total);
   const data = list.map(([name, e], i) => ({
     STT: i + 1,
-    [label]: name,
+    // Nhóm SP hiện "G01. BÀN" (giá trị gốc "01. BÀN" chỉ dùng để gom)
+    [label]: dim === 'pl' ? nhanNhomSP(name) : name,
     'Số công trình': e.cts.size,
     'Số hạng mục': e.items,
     'Tỷ lệ số mục (%)': round((e.items / sumItems) * 100, 1),
@@ -124,8 +126,8 @@ export async function exportOrderMixExcel(input: MixExportInput): Promise<void> 
     'Tên hạng mục': txt(r.row[k.hm]),
     'Khu vực dự án': r.kv,
     'Khách hàng': r.kh,
-    'Nhóm sản phẩm': r.pl,
-    'Xưởng': txt(r.row[k.xuong]),
+    'Nhóm sản phẩm': nhanNhomSP(r.pl),
+    [NHAN_KHU_VUC_SX]: txt(r.row[k.xuong]),
     'Tình trạng': txt(r.row[k.tt]),
     'Tình trạng IPO': txt(r.row[k.ipo]),
     PM: txt(r.row[k.pm]),
@@ -137,7 +139,7 @@ export async function exportOrderMixExcel(input: MixExportInput): Promise<void> 
   const wsItems = XLSX.utils.json_to_sheet(items);
   wsItems['!cols'] = [
     { wch: 6 }, { wch: 12 }, { wch: 16 }, { wch: 40 }, { wch: 40 }, { wch: 16 }, { wch: 22 }, { wch: 20 },
-    { wch: 8 }, { wch: 22 }, { wch: 20 }, { wch: 22 }, { wch: 22 }, { wch: 14 }, { wch: 18 }, { wch: 18 },
+    { wch: 18 }, { wch: 22 }, { wch: 20 }, { wch: 22 }, { wch: 22 }, { wch: 14 }, { wch: 18 }, { wch: 18 },
   ];
   wsItems['!autofilter'] = { ref: `A1:P${items.length + 1}` };
   XLSX.utils.book_append_sheet(wb, wsItems, 'Danh sách hạng mục');

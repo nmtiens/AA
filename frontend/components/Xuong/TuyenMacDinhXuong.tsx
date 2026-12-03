@@ -4,6 +4,7 @@ import { xuongSetupApi, type DsTuyenMacDinh, type ThanhPhanTrienKhai } from '../
 import { BTN, BTN_CHINH, KHUNG } from './xuongDesktopUi';
 import { tenCongDoan } from './ChonTuyen';
 import KhaiThanhPhan, { loiThanhPhan } from './KhaiThanhPhan';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // TUYẾN MẶC ĐỊNH THEO NHÓM SẢN PHẨM của xưởng: triển khai (nhất là trên điện thoại, nơi không chọn được tuyến) dùng tuyến
@@ -42,14 +43,14 @@ export default function TuyenMacDinhXuong({ xuong, bao }: { xuong: string; bao: 
     setGui(true);
     const r = await xuongSetupApi.luuTuyenMacDinh(xuong, sua.nhom, sua.ds);
     setGui(false);
-    bao(r.ok, r.ok ? `Đã lưu tuyến mặc định nhóm ${sua.nhom}` : r.message);
+    bao(r.ok, r.ok ? `Đã lưu tuyến mặc định nhóm ${nhanNhomSP(sua.nhom)}` : r.message);
     if (r.ok) { setSua(null); tai(); }
   };
   const bo = async (nhom: string) => {
     setGui(true);
     const r = await xuongSetupApi.boTuyenMacDinh(xuong, nhom);
     setGui(false);
-    bao(r.ok, r.ok ? `Đã bỏ tuyến mặc định nhóm ${nhom}` : r.message);
+    bao(r.ok, r.ok ? `Đã bỏ tuyến mặc định nhóm ${nhanNhomSP(nhom)}` : r.message);
     if (r.ok) { setSua(null); tai(); }
   };
 
@@ -70,7 +71,7 @@ export default function TuyenMacDinhXuong({ xuong, bao }: { xuong: string; bao: 
             <li key={n.nhom} className="space-y-3 px-4 py-3">
               <div className="flex flex-wrap items-start gap-3">
                 <div className="w-44 shrink-0">
-                  <p className="text-sm font-semibold text-slate-900">{n.nhom}</p>
+                  <p className="text-sm font-semibold text-slate-900">{nhanNhomSP(n.nhom)}</p>
                   <p className="text-xs text-slate-500">{n.soHangMuc.toLocaleString('en-US')} hạng mục</p>
                 </div>
                 <div className="min-w-0 flex-1 text-xs text-slate-700">

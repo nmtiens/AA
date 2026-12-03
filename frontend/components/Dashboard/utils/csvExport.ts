@@ -1,5 +1,6 @@
 import { DataRow, ColumnDefinition} from '../../../types';
 import { parseNumber } from './numberParsers';
+import { laCotNhomSP, laCotXuongChinh, nhanNhomSP, NHAN_KHU_VUC_SX_HOA } from '../../../utils/nhanHienThi';
 
 export const rowsToCsvString = (rows: Record<string, any>[]): string => {
   if (!rows || rows.length === 0) return '';
@@ -27,7 +28,9 @@ export const mapRowsToLabeledCsvRows = (data: DataRow[], columns: ColumnDefiniti
   return data.map(row => {
     const newRow: Record<string, any> = {};
     columns.forEach(col => {
-      newRow[col.label || col.key] = row[col.key] !== undefined && row[col.key] !== null ? row[col.key] : '';
+      const v = row[col.key] !== undefined && row[col.key] !== null ? row[col.key] : '';
+      // Nhóm SP trong file: "01. BÀN" -> "G01. BÀN" (nhãn cột lấy từ col.label — bảng tên cột chung)
+      newRow[col.label || col.key] = laCotNhomSP(col.key) ? nhanNhomSP(v) : v;
     });
     return newRow;
   });
@@ -67,7 +70,9 @@ export const exportDetailRowsToCsv = (
   const labeledRows = rows.map(row => {
     const out: Record<string, any> = {};
     columns.forEach(col => {
-      out[col.toUpperCase().replace(/_/g, ' ')] = row[col] ?? '';
+      // Nhãn chuẩn 03/12/2026: cột xuong_chinh -> "KHU VỰC SẢN XUẤT"; nhóm SP "01. BÀN" -> "G01. BÀN" (chỉ chữ trong file)
+      const tieuDe = laCotXuongChinh(col) ? NHAN_KHU_VUC_SX_HOA : col.toUpperCase().replace(/_/g, ' ');
+      out[tieuDe] = laCotNhomSP(col) ? nhanNhomSP(row[col] ?? '') : (row[col] ?? '');
     });
     return out;
   });

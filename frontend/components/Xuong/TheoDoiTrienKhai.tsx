@@ -7,6 +7,7 @@ import { INPUT, BTN, KHUNG } from './xuongDesktopUi';
 import { tyLe } from './chiSoXuong';
 import { hienSl, gioVN } from '../../services/xuongModel';
 import XuongHexChiTiet from './XuongHexChiTiet';
+import { NHAN_KHU_VUC_SX } from '../../utils/nhanHienThi';
 
 // ============================================================================
 // THEO DÕI TRIỂN KHAI — hạng mục xưởng đã triển khai (hoặc được giao thành phần): từng thành phần đi tuyến công đoạn
@@ -222,7 +223,7 @@ export default function TheoDoiTrienKhai({ xuong }: { xuong: string }) {
                     {h.chuaTrienKhai
                       ? ` · đơn hàng ${h.soLuongDonHang === null ? '—' : hienSl(h.soLuongDonHang)} ${dv}`
                       : ` · triển khai ${hienSl(h.slTrienKhai)} ${dv} · ${h.trienKhaiCuoi ? new Date(h.trienKhaiCuoi).toLocaleDateString('vi-VN') : ''}`}
-                    {h.xuongChinh && h.xuongChinh !== xuong ? ` · xưởng chính ${h.xuongChinh}` : ''}
+                    {h.xuongChinh && h.xuongChinh !== xuong ? ` · ${NHAN_KHU_VUC_SX.toLowerCase()} ${h.xuongChinh}` : ''}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
                     {kh ? <span className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-800">{kh}</span>

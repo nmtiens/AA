@@ -87386,13 +87386,26 @@ app.get("/api/khsx-nhapkho/summary", async (req, res) => {
   try {
     const { nam, thang: thang2, mode = "month", tuan, ngay: ngay3, congTrinh, xuong } = req.query;
     if (!nam) return res.status(400).json({ error: "Missing nam" });
-    const khsxCacheKey = JSON.stringify({ nam, thang: thang2, mode, tuan, ngay: ngay3, congTrinh, xuong });
+    const khsxCacheKey = JSON.stringify({ v: 6, nam, thang: thang2, mode, tuan, ngay: ngay3, congTrinh, xuong });
     const khsxPayload = await cachedByVersions(khsxNhapKhoCache, khsxCacheKey, KHSX_NHAPKHO_VERSION_KEYS, async () => {
       const isWeek = mode === "week";
       const phanLoaiPattern = isWeek ? "%TU\u1EA6N%" : "%TH\xC1NG%";
       const normalize = (s) => s.trim().toUpperCase();
       const numList = (v) => String(v ?? "").split(",").map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x > 0);
-      const thangList = numList(thang2), tuanList = numList(tuan), ngayList = numList(ngay3);
+      const thangList = numList(thang2), ngayList = numList(ngay3);
+      let tuanList = numList(tuan);
+      if (isWeek && thangList.length && !tuanList.length) {
+        const kq = await timedQuery(
+          `SELECT DISTINCT tuan::int AS tuan FROM khsx
+          WHERE UPPER(TRIM(phan_loai_kh)) LIKE '%TU\u1EA6N%' AND nam = $1::bigint AND tuan BETWEEN 1 AND 53
+            AND COALESCE((regexp_match(ghi_chu_lap_khsx, 'TH\xC1NG *([0-9]{1,2})/([0-9]{4})'))[1]::int, thang::int) = ANY($2::int[])
+            -- c\xF9ng N\u0102M c\u1EE7a file KH (tu\u1EA7n 1 \u0111\u1EA7u n\u0103m 2026 thu\u1ED9c file 12/2025)
+            AND COALESCE((regexp_match(ghi_chu_lap_khsx, 'TH\xC1NG *[0-9]{1,2}/([0-9]{4})'))[1]::int, nam::int) = $1::int`,
+          [nam, thangList]
+        );
+        const ds2 = kq.rows.map((r) => Number(r.tuan)).filter(Number.isFinite);
+        if (ds2.length) tuanList = ds2;
+      }
       const useThang = thangList.length > 0 && !(isWeek && tuanList.length > 0);
       const congTrinhList = expandProjectNames(parseNameList(congTrinh));
       const xuongList = xuong ? xuong.split(",").map(normalize).filter(Boolean) : [];
@@ -87475,33 +87488,93 @@ app.get("/api/khsx-nhapkho/summary", async (req, res) => {
       WITH ${planHexCte}
       SELECT
         ${workshopGroupSql("xuong_chinh")} AS xuong,
+        UPPER(TRIM(COALESCE(xuong_chinh::text, ''))) AS xuong_goc,
         TRIM(ten_cong_trinh) AS cong_trinh,
         TRIM(ma_cong_trinh) AS ma_cong_trinh,
         (${inPlanExpr}) AS in_plan,
+        (nam * 100 + thang)::int AS ky,
         COALESCE(SUM(${numericCol("nhap_kho", "thanh_tien_nhap_kho")}), 0) / ${TRIEU_TO_TY} AS gia_tri
       FROM nhap_kho
       ${thWhere}
-      GROUP BY 1, 2, 3, 4
+      GROUP BY 1, 2, 3, 4, 5, 6
     `;
-      const [khResult, thResult] = await Promise.all([
+      let dauQuery = null;
+      const dauParams = [nam];
+      if (!isWeek) {
+        let dauWhere = `WHERE nam = $1::int AND ${notCancelledHexCond("hex")}`;
+        if (useThang) {
+          dauParams.push(thangList);
+          dauWhere += ` AND thang = ANY($${dauParams.length}::int[])`;
+        }
+        if (congTrinhList.length) {
+          dauParams.push(congTrinhList);
+          dauWhere += ` AND ${normNameSql("ten_cong_trinh")} = ANY($${dauParams.length}::text[])`;
+        }
+        if (xuongList.length) dauWhere += ` AND ${workshopCondition("xuong_chinh", xuongList, dauParams)}`;
+        dauQuery = `
+        SELECT ${workshopGroupSql("xuong_chinh")} AS xuong, TRIM(ten_cong_trinh) AS cong_trinh, TRIM(ma_cong_trinh) AS ma_cong_trinh,
+               thang::int AS thang,
+               COALESCE(SUM(thanh_tien_ke_hoach_num), 0) / ${TRIEU_TO_TY} AS gia_tri
+        FROM khsx_dau_thang ${dauWhere}
+        GROUP BY 1, 2, 3, 4`;
+      }
+      const [khResult, thResult, dauResult] = await Promise.all([
         timedQuery(khQuery, khParams, { workMemMb: 32 }),
-        timedQuery(thQuery, thParams, { workMemMb: 32 })
+        timedQuery(thQuery, thParams, { workMemMb: 32 }),
+        dauQuery ? timedQuery(dauQuery, dauParams).catch((e) => {
+          console.error("L\u1ED7i KH \u0111\u1EA7u th\xE1ng:", e?.message);
+          return { rows: [] };
+        }) : Promise.resolve({ rows: [] })
       ]);
+      const thangCoDau = new Set(dauResult.rows.map((r) => Number(r.thang)));
+      const coDauThang = dauQuery !== null && useThang && thangList.every((t) => thangCoDau.has(Number(t)));
+      if (!coDauThang) dauResult.rows = [];
+      const XUONG_KH_BANG_TH = { "X.\u0110B": "X\u0110B", "X\u0110B": "X\u0110B", "X \u0110B": "X\u0110B", "ABC": "ABC" };
+      const congVaoTongKh = (xuong2, ky) => xuong2 === "ABC" && ky >= 202612;
+      thResult.rows.forEach((r) => {
+        const rieng = XUONG_KH_BANG_TH[String(r.xuong_goc ?? "")];
+        if (rieng) {
+          r.xuong = rieng;
+          r.kh_bang_th = true;
+          r.cong_tong = congVaoTongKh(rieng, Number(r.ky));
+        }
+      });
       const xuongMap = /* @__PURE__ */ new Map();
+      let khBangTh = 0;
       khResult.rows.forEach((r) => {
         const k = r.xuong || "Ch\u01B0a x\xE1c \u0111\u1ECBnh";
-        const e = xuongMap.get(k) || { kh: 0, th: 0, thPlan: 0 };
+        const e = xuongMap.get(k) || { kh: 0, th: 0, thPlan: 0, khDau: 0 };
         e.kh += Number(r.gia_tri);
+        xuongMap.set(k, e);
+      });
+      dauResult.rows.forEach((r) => {
+        const k = r.xuong || "Ch\u01B0a x\xE1c \u0111\u1ECBnh";
+        const e = xuongMap.get(k) || { kh: 0, th: 0, thPlan: 0, khDau: 0 };
+        e.khDau += Number(r.gia_tri);
         xuongMap.set(k, e);
       });
       thResult.rows.forEach((r) => {
         const k = r.xuong || "Ch\u01B0a x\xE1c \u0111\u1ECBnh";
-        const e = xuongMap.get(k) || { kh: 0, th: 0, thPlan: 0 };
+        const e = xuongMap.get(k) || { kh: 0, th: 0, thPlan: 0, khDau: 0 };
         e.th += Number(r.gia_tri);
-        if (r.in_plan) e.thPlan += Number(r.gia_tri);
+        if (r.in_plan || r.kh_bang_th) e.thPlan += Number(r.gia_tri);
+        if (r.kh_bang_th) {
+          e.kh += Number(r.gia_tri);
+          e.khDau += Number(r.gia_tri);
+          if (!r.cong_tong) khBangTh += Number(r.gia_tri);
+        }
         xuongMap.set(k, e);
       });
-      const byXuong = Array.from(xuongMap.entries()).map(([xuong2, v]) => ({ xuong: xuong2, kh: Number(v.kh.toFixed(2)), th: Number(v.th.toFixed(2)), thPlan: Number(v.thPlan.toFixed(2)) })).sort((a, b) => a.xuong.localeCompare(b.xuong));
+      const byXuong = Array.from(xuongMap.entries()).map(([xuong2, v]) => ({
+        xuong: xuong2,
+        kh: Number(v.kh.toFixed(2)),
+        th: Number(v.th.toFixed(2)),
+        thPlan: Number(v.thPlan.toFixed(2)),
+        ...coDauThang ? { khDau: Number(v.khDau.toFixed(2)) } : {}
+      })).filter((x) => x.kh !== 0 || x.th !== 0).sort((a, b) => {
+        const cuoi = (x) => x === "X\u0110B" ? 1 : x === "ABC" ? 2 : x === "KH\xC1C" ? 3 : 0;
+        return cuoi(a.xuong) - cuoi(b.xuong) || a.xuong.localeCompare(b.xuong);
+      });
       const ctMap = /* @__PURE__ */ new Map();
       const ctEntry = (r) => {
         const k = r.cong_trinh ? canonicalProjectName(r.cong_trinh) : "Ch\u01B0a x\xE1c \u0111\u1ECBnh";
@@ -87516,13 +87589,15 @@ app.get("/api/khsx-nhapkho/summary", async (req, res) => {
       thResult.rows.forEach((r) => {
         const e = ctEntry(r);
         e.th += Number(r.gia_tri);
-        if (r.in_plan) e.thPlan += Number(r.gia_tri);
+        if (r.in_plan || r.kh_bang_th) e.thPlan += Number(r.gia_tri);
+        if (r.kh_bang_th) e.kh += Number(r.gia_tri);
       });
       const byCongTrinh = Array.from(ctMap.entries()).map(([name, v]) => ({ name, code: v.codes.size === 1 ? [...v.codes][0] : name, kh: Number(v.kh.toFixed(2)), th: Number(v.th.toFixed(2)), thPlan: Number(v.thPlan.toFixed(2)) })).sort((a, b) => Math.max(b.kh, b.th) - Math.max(a.kh, a.th)).slice(0, 10);
-      const totalKh = [...xuongMap.values()].reduce((a, b) => a + b.kh, 0);
+      const totalKh = [...xuongMap.values()].reduce((a, b) => a + b.kh, 0) - khBangTh;
       const totalTh = [...xuongMap.values()].reduce((a, b) => a + b.th, 0);
-      const totalThPlan = [...xuongMap.values()].reduce((a, b) => a + b.thPlan, 0);
-      const completionRate = totalKh > 0 ? totalThPlan / totalKh * 100 : 0;
+      const totalThPlan = [...xuongMap.values()].reduce((a, b) => a + b.thPlan, 0) - khBangTh;
+      const completionRate = totalKh > 0 ? totalTh / totalKh * 100 : 0;
+      const totalKhDau = coDauThang ? [...xuongMap.values()].reduce((a, b) => a + b.khDau, 0) - khBangTh : null;
       let weeklyKhFallback;
       if (!isWeek && totalKh === 0) {
         const wkParams = [...khParams];
@@ -87539,6 +87614,8 @@ app.get("/api/khsx-nhapkho/summary", async (req, res) => {
         totalTh: Number(totalTh.toFixed(2)),
         totalThPlan: Number(totalThPlan.toFixed(2)),
         completionRate: Number(completionRate.toFixed(1)),
+        // KH đầu tháng (bản chụp cố định) — null khi tháng đang xem chưa có bản chụp (trước T12/2026) hoặc xem theo tuần
+        totalKhDau: totalKhDau === null ? null : Number(totalKhDau.toFixed(2)),
         ...weeklyKhFallback !== void 0 ? { weeklyKhFallback } : {},
         byXuong,
         byCongTrinh

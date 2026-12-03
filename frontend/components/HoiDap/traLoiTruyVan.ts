@@ -1,5 +1,6 @@
 import { formatTrieuAsTy } from '../../utils/money';
 import { fmtPt } from '../../utils/format';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 import type { TraLoi } from './traLoi';
 import { moTaTruyVan } from './hieuTruyVan';
 import { chayTruyVan, type BangDM, type CotKQ, type KetQua, type TruyVan } from './truyVanApi';
@@ -31,6 +32,8 @@ export function hienO(v: string | number | null, c: CotKQ): string {
   m = s.match(/^(\d{4})-(\d{2})$/);
   if (m) return `${m[2]}/${m[1]}`;
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return vn(s);
+  // Cột nhóm sản phẩm: "01. BÀN" -> "G01. BÀN" (chỉ hiển thị, 03/12/2026)
+  if (/nhóm sản phẩm/i.test(c.ten)) return nhanNhomSP(s);
   return s;
 }
 

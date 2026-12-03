@@ -7,6 +7,7 @@ import { fmtInt, fmtQty, fmtTy } from '../../../../utils/format';
 import { ModalShell } from '../../../shared/ModalShell';
 import * as bang from '../../../shared/bangBaoCao';
 import { resolveColumnLabel } from '../../../../services/dataService';
+import { laCotNhomSP, nhanNhomSP } from '../../../../utils/nhanHienThi';
 
 const ROWS_PER_PAGE = 200;
 
@@ -75,6 +76,8 @@ const MA_COLUMN_RE = /^(hex|ma_|id|id_|so_pr|so_po|so_phieu|so_ipo|lenh_|pr_line
 const isSoCol = (col: string) => isSumColumn(col) || isMoneyColumn(col);
 const formatCellValue = (v: any, col?: string) => {
   if (v === null || v === undefined) return '';
+  // Nhóm sản phẩm hiện "G01. BÀN" (giá trị gốc "01. BÀN" giữ nguyên để gom nhóm / xuất)
+  if (col && laCotNhomSP(col)) return nhanNhomSP(v);
   // Cột số: 0 để trống như mọi bảng báo cáo
   if (col && isSoCol(col) && v !== '' && Number(v) === 0) return '';
   if (col && isMoneyColumn(col) && v !== '' && Number.isFinite(Number(v))) return fmtTy(Number(v));
