@@ -7,6 +7,7 @@ import { fmtInt, fmtQty } from '../../utils/format';
 
 export const NHAN_TRANG_THAI: Record<TrangThaiPr, string> = {
   chuaMua: 'Chưa mua',
+  choNhuCau: 'Chưa mua – chờ nhu cầu SX',
   dungHen: 'Đang về đúng hẹn',
   tre: 'Trễ hẹn',
   motPhan: 'Về một phần',
@@ -15,13 +16,15 @@ export const NHAN_TRANG_THAI: Record<TrangThaiPr, string> = {
   du: 'Đã về đủ',
   dongThieu: 'Đóng thiếu',
   dongKhongPo: 'Đóng không PO',
-  tamDung: 'Tạm dừng / CCLD',
+  ccld: 'CCLD (NCC cung cấp lắp đặt)',
+  tamDung: 'Tạm dừng',
   huy: 'Hủy',
 };
 
 /** Nhãn ô trạng thái (chữ + nền) — trễ / đóng thiếu đỏ, chờ cam, về xanh */
 export const MAU_TRANG_THAI: Record<TrangThaiPr, string> = {
   chuaMua: 'bg-amber-100 text-amber-800',
+  choNhuCau: 'bg-orange-50 text-orange-800',
   dungHen: 'bg-sky-100 text-sky-800',
   tre: 'bg-red-100 text-red-700',
   motPhan: 'bg-indigo-100 text-indigo-800',
@@ -30,6 +33,7 @@ export const MAU_TRANG_THAI: Record<TrangThaiPr, string> = {
   du: 'bg-emerald-100 text-emerald-800',
   dongThieu: 'bg-rose-100 text-rose-800',
   dongKhongPo: 'bg-slate-200 text-slate-700',
+  ccld: 'bg-teal-50 text-teal-800',
   tamDung: 'bg-stone-200 text-stone-700',
   huy: 'bg-slate-100 text-slate-500',
 };

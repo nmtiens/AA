@@ -1,645 +1,645 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { dangMayTinhBang } from '../../services/mayTinhBang';
-import { AlertTriangle, ChevronLeft, ChevronRight, Database, Download, Loader2, RefreshCw, Search, X } from 'lucide-react';
-import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import * as bang from '../shared/bangBaoCao';
-import { DashboardFilter } from '../Dashboard/components/shared/DashboardFilter';
-import { useMocBang } from '../../hooks/useMocBang';
-import { useToast } from '../../context/ToastContext';
-import { fmtInt } from '../../utils/format';
+import React, { useMemo, useState, type ReactNode } from 'react';
+import type { ChuaCoTH, DanhSachCtTH, DanhSachMaTH, PhanTichTH, TongQuanTH } from '../../services/vtTieuHaoApi';
+import { duDung, lucNgan, mucTuoi, ngayNgan, pt, so, thangNgan } from '../../utils/vatTuFormat';
 import {
-  layChiTietTieuHao, layTongHopTieuHao, LoiVatTu,
-  type BoLocTieuHao, type ChiTietTieuHao, type ChuaCoTieuHao, type DongTieuHao, type MvtTieuHao, type TheoTieuHao, type TongHopTieuHao,
-} from '../../services/vatTuApi';
-import { fmtNgay, fmtTrieu, nhanThangNgan, tachCongTrinh, tenFileAnToan } from './xuLyDatMua';
+  BangVatTu, CHAM_O, NutChu, Chip, ChuGiai, CotDonGian, DangTai, GiaiNetDut, goiVatTu, KhungBieuDo, KhungVatTu, LoiTai,
+  MAU, meo, NhanBac, NutTab, SucKhoe, tachLoc, ThanhO, TheSo, Tia, urlVatTu, useLocVatTu, useTaiVatTu, VIZ, xuatExcel, type BoLocVatTu, type CotVt, type Tai,
+} from './chung';
+import { NutExcel, OTim } from './v3/ChungTu';
+import { CuaSoTieuHao, OHaoHut, OSo, type CuaSoTH } from './v3/CuaSoTieuHao';
+import { NutXuatTieuHao } from './v3/CuaSoXuat';
+import { CotDuBao, ThanhNgang, ThanhPhanKy, type DongNgang } from './v3/HinhTH';
+import { TheoSanPham, type MoiNhomSp } from './v3/TheoSanPham';
+import { NoiDungKy } from './v3/NoiDungKy';
+import { docKyLoc } from './chung/kyLoc';
+import { KhoiThGc } from './giaCong/KhoiKhoGc';
+import { coGc } from './giaCong/xuLy';
 import {
-  bangExcelChungTu, chuOChungTu, cotChungTuHien, duLieuBieuDo, fmtPt, fmtSoO, fmtThangDuDung, ghiChu262, giaoThang, locCuaDong,
-  mucThangDuDung, mvtCuaO, nhanKhoangTb3, phanTramDoi, soCuaO, thangCuoi, type CheDoO,
-} from './xuLyTieuHao';
+  b6KhoChung, capVeXuat, chuaGhepHai, chuMa, chuSL, cotExcelBang, dauCoGhep, dongKhoa, dongMa, dongNhom, duong, gopCgm, gopDongNho, gopNhom,
+  doanSauToi, khoangThang, khuc, locDong, nhanKhoang, ptHH, soCot, soDo, tachMa, tenNhomTH, tieuDeChinh, tong, veQuaIt, xepDong, type DongKhac, type Mvt, type SoDo,
+} from './v3/xuLy';
+import {
+  CHENH_DANG_KE, DAI_DU_BAO, MOC_HH_CON_LAI, PT_HH_NGHI, SO_LAN_THU, SO_THANG_CO_XUAT, SO_THANG_Z14, TY_PHAN_DU_AN, cua12, dayDu, diemDau, duBao,
+  dongGop, maHaoHut, maXuHuong, matBang, mucTang, nhomDau, nhomHaoHut, nhomXuHuong, ptDau, ptHhMa, saiSoThuLai, tabMacDinh, tenGon, tenLoai,
+  lspTheoNhom, tieuDeHaoHutNhom, tieuDeLoai, tieuDeMaXh, tieuDeXuHuong, xepLoai, type LoaiXH, type MaXH,
+} from './v3/phanTich';
 
 // ============================================================================
-// XUẤT TIÊU HAO VẬT TƯ (/vat-tu/tieu-hao) — đợt 4 module Vật tư (thiết kế 21/11/2026, "Khía cạnh 3")
-// Nguồn: bảng xuat_tieu_hao_vt (file tháng MB51 14_XUAT_TIEU_HAO_SAP do người dùng tự xuất), gộp ở máy chủ
-// (/api/vat-tu/tieu-hao/*). Tiêu hao = xuất 261 trừ hoàn trả 262; hao hụt Z14 hiện riêng; % hao hụt = Z14 / (tiêu hao
-// + Z14). Trục nhóm SAP 3 số; mặc định ẩn 806 Gia công / 401 CCDC và BTP / TP (mã 200* / 300* xuất lại vào lệnh — trùng
-// vật tư đã xuất cho lệnh BTP). Ô số chỉ cộng tiêu hao (hoặc chỉ hao hụt khi lọc Loại xuất = Z14), bấm ô ra đúng các dòng đó. Tiền triệu đồng; không có quyền xem giá => bảng
-// đếm số dòng chứng từ thay giá trị.
-// Bấm cột biểu đồ => lọc theo tháng; bấm tên nhóm => bảng mã của nhóm; bấm tên công trình => bảng HEX; bấm số => danh
-// sách chứng từ (xuất Excel).
+// VIEW 3 — Tiêu hao (/vat-tu/tieu-hao). Thiết kế lại 30/11/2026 quanh 4 câu hỏi người dùng (đã chốt):
+//   1 thẻ số (12 tháng đủ, tháng này, % hao hụt, mức tăng chung) · 2 xu hướng so MỨC TĂNG CHUNG: cột tổng 1 màu + mặt bằng 2 nửa,
+//   thanh phân kỳ theo nhóm, bảng mã đủ dữ liệu · 3 hao hụt: nhóm (2 nửa năm) + mã (cờ hạch toán > 50% để riêng) ·
+//   4 "Vật tư dùng cho sản phẩm nào" (01/12/2026 gộp 2 khối cũ, v3/TheoSanPham): tab "Mọi nhóm" / "Nhóm đang lọc" = loại SP theo tiền
+//   12 tháng (bấm loại => nhóm dẫn đầu + mã, từ v3/phan-tich) · 6 tab Đá / Ván / Gỗ / Kim loại / Phụ kiện / Vải - Da - Mouss = số xuất
+//   thật 2025+ theo loại SP + BUILT / FITOUT / LOOSE (/api/vat-tu/v3/theo-sp); lọc đúng 1 nhóm SAP của 6 nhóm thì tự mở tab đó · 5 dự báo TB 3 tháng đủ, dải ±25%, sai số thử lại · bảng Nhóm / Công trình / Mã ·
+//   sức khoẻ dữ liệu (chưa ghép công trình, chưa phân loại SP, mã kho chung sắp hết chuyển về đây).
+// Nút "Xuất Excel" ở góc phải thanh lọc (01/12/2026, KhungVatTu nutPhai): hộp chọn nhóm / thời gian / nội dung — v3/CuaSoXuat, /api/vat-tu/v3/xuat/*.
+// Khối 2b–5 cần /api/vat-tu/v3/phan-tich (12 tháng đủ, loại SP đọc bảng gốc). Khoá lọc: nhom (nhiều), ma (nhiều), tab (nhom|ct|ma).
+// Không có quyền giá: số đo là SỐ DÒNG chứng từ — máy chủ không trả tiền.
+// Bộ lọc kỳ (01/12/2026, ô "Thời gian" của KhungVatTu, khoá kt): chọn kỳ => v3/NoiDungKy (mọi số trong kỳ, so kỳ liền trước cùng độ dài,
+// dự báo vẫn đủ lịch sử); không chọn => NoiDung dưới đây giữ nguyên cách tính / API cũ.
 // ============================================================================
+const CAU = 'Vật tư nào tăng / giảm nhanh hơn nhà máy, hao hụt ở đâu, loại sản phẩm nào dùng nhiều, 3 tháng tới cần bao nhiêu?';
+const COT = VIZ.mot;
+const TAB = [['nhom', 'Nhóm'], ['ct', 'Công trình'], ['ma', 'Mã']] as const;
+type Tab = typeof TAB[number][0];
+const CO_HET = 6000;
+/** Sức khoẻ dữ liệu: chỉ hiện mục chứng từ giá trị 0 / ngày tương lai khi vượt ngưỡng này (dòng; ngày tương lai có giá: triệu) */
+const NGUONG_SK = 100;
+/** Số mã hiện ở danh sách hao hụt */
+const SO_MA_HH = 10;
+const DO = '#B42318';
+/** Cuộn tới khối loại SP (tab Mọi nhóm / Nhóm đang lọc) — TheoSanPham gọi khi tab đã hiện */
+const cuonTheoSp = () => document.getElementById('khoi-theo-sp')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-type TaiTrangThai = { loai: 'dang_tai' } | { loai: 'xong' } | { loai: 'chua_co' } | { loai: 'loi'; thongBao: string; chuaQuyen: boolean };
-type TabTh = 'nhom' | 'ct' | 'xuong' | 'ma';
-const TAB: [TabTh, string][] = [['nhom', 'Theo nhóm'], ['ct', 'Theo công trình'], ['xuong', 'Theo xưởng'], ['ma', 'Theo mã']];
-const TEN_COT: Record<TheoTieuHao, string> = { nhom: 'Nhóm SAP', ct: 'Công trình', hex: 'HEX', xuong: 'Xưởng', ma: 'Mã vật tư', thang: 'Tháng' };
+interface PhanThan { d: TongQuanTH; sd: SoDo; l: BoLocVatTu; nhom: string[]; maL: string[] }
+/** /v3/phan-tich tải ở TieuHao ngay khi tổng quan về (hook ở TieuHao để NoiDung dựng lại không gọi lại) */
+type TaiPt = Tai<PhanTichTH | ChuaCoTH>;
 
-/** Yêu cầu mở danh sách chứng từ */
-type XemChungTu = { tieuDe: string; loc: BoLocTieuHao; ma?: string; dvt?: string };
-/** Yêu cầu mở bảng con (mã của 1 nhóm / HEX của 1 công trình) */
-type XemCon = { tieuDe: string; theo: TheoTieuHao; loc: BoLocTieuHao };
+const NoiDung: React.FC<PhanThan & { taiPt: TaiPt; giaCong?: ReactNode }> = ({ d, sd, l, nhom, maL, taiPt, giaCong }) => {
+  const { loc, di, coView } = l;
+  const [cs, datCs] = useState<CuaSoTH[]>([]);
+  /** Bộ lọc đang xem đủ mã (đổi bộ lọc thì về danh sách ngắn) */
+  const [hetLoc, datHetLoc] = useState<string | null>(null);
+  /** Nhóm đang chọn ở thanh phân kỳ (lọc bảng mã xu hướng) / ở hao hụt nhóm (lọc mã hao hụt); loại SP đang xem */
+  const [nhomXh, datNhomXh] = useState<string | null>(null);
+  /** null = tab mặc định (loại có nhiều phần đổi nhất) — đổi nhóm thì về null */
+  const [tabXh, datTabXh] = useState<LoaiXH | null>(null);
+  const [nhomHh, datNhomHh] = useState<string | null>(null);
+  const [loaiChon, datLoaiChon] = useState<string | null>(null);
+  /** Số lần chip "Chưa xác định loại sản phẩm" yêu cầu mở tab Mọi nhóm của khối TheoSanPham */
+  const [moTatSp, datMoTatSp] = useState(0);
+  const mo =(c: CuaSoTH) => datCs(a => [...a, c]);
+  const dong = () => datCs(a => a.slice(0, -1));
+  const dat: BoLocVatTu['dat'] = o => { datCs([]); l.dat(o); };
+  const khoaLoc = `${nhom.join()}|${maL.join()}`;
+  const het = hetLoc === khoaLoc;
 
-const thongBaoLoi = (e: unknown) => (e instanceof LoiVatTu ? e.message : 'Không tải được số liệu, hãy thử lại');
-const laChuaQuyen = (e: unknown) => e instanceof LoiVatTu && e.chuaCoQuyen;
-const laChuaCo = (x: TongHopTieuHao | ChiTietTieuHao | ChuaCoTieuHao): x is ChuaCoTieuHao => x.chuaCo === true;
-const fmtLuc = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '');
+  const coMa = maL.length > 0;
+  const tab: Tab = TAB.some(([t]) => t === loc.tab) ? (loc.tab as Tab) : coMa ? 'ma' : 'nhom';
+  const qNhom = nhom.join(',') || undefined;
+  const taiMa = useTaiVatTu<DanhSachMaTH | ChuaCoTH>(
+    coMa || tab === 'ma' ? urlVatTu('v3/ma', { nhom: qNhom, ma: maL.join(',') || undefined, co: het ? CO_HET : undefined }) : null);
+  const taiCt = useTaiVatTu<DanhSachCtTH | ChuaCoTH>(tab === 'ct' ? urlVatTu('v3/ct', { nhom: qNhom }) : null);
+  const duMa = !taiMa.dangTai && taiMa.du && !taiMa.du.chuaCo ? taiMa.du : null;
+  const duCt = !taiCt.dangTai && taiCt.du && !taiCt.du.chuaCo ? taiCt.du : null;
+  const duPt = taiPt.du && !taiPt.du.chuaCo ? taiPt.du : null;
+  // Loại sản phẩm theo bộ lọc Nhóm SAP (01/12/2026)
+  const lspL = useMemo(() => (duPt ? lspTheoNhom(duPt.lsp, nhom) : []), [duPt, nhom]);
 
-const TieuHao: React.FC = () => {
-  const [loc, setLoc] = useState<BoLocTieuHao>({});
-  const [tab, setTab] = useState<TabTh>('nhom');
-  const [oCt, setOCt] = useState('');
-  const [oTim, setOTim] = useState('');
-  const [thangChon, setThangChon] = useState<string | null>(null);
-  const [du, setDu] = useState<TongHopTieuHao | null>(null);
-  const [duBieuDo, setDuBieuDo] = useState<TongHopTieuHao | null>(null);
-  const [tt, setTt] = useState<TaiTrangThai>({ loai: 'dang_tai' });
-  const [lanTai, setLanTai] = useState(0);
-  const [xemCt, setXemCt] = useState<XemChungTu | null>(null);
-  const [xemCon, setXemCon] = useState<XemCon | null>(null);
-  // Mọi nhóm từng thấy (đang lọc nhóm thì máy chủ chỉ trả nhóm đã chọn — danh sách chọn vẫn phải đủ)
-  const [tenNhom, setTenNhom] = useState<Record<string, string>>({});
-
-  // Bảng + thẻ số = bộ lọc trang + tháng chọn trên biểu đồ; biểu đồ không theo tháng chọn
-  const locBang = useMemo<BoLocTieuHao>(() => {
-    const k = thangChon ? giaoThang(loc, thangChon) : null;
-    return k ? { ...loc, ...k } : loc;
-  }, [loc, thangChon]);
-
-  // Có dữ liệu mới => gọi lại ngầm: số của đúng bộ lọc này đã hiện thì giữ nguyên tới khi số mới về, lỗi thì giữ số cũ
-  const moc = useMocBang(['tieuHao', 'tonKhoVt']);
-  const mocBieuDo = useMocBang(['tieuHao']);
-  const daTaiBieuDo = useRef<BoLocTieuHao | null>(null);
-  const daTai = useRef<[BoLocTieuHao, TabTh, number] | null>(null);
-
-  // Biểu đồ (luôn theo nhóm)
-  useEffect(() => {
-    const ac = new AbortController();
-    const im = daTaiBieuDo.current === loc;
-    if (!im) daTaiBieuDo.current = null;
-    layTongHopTieuHao(loc, 'nhom', ac.signal)
-      .then(d => {
-        if (ac.signal.aborted) return;
-        if (laChuaCo(d)) { setDuBieuDo(null); return; }
-        daTaiBieuDo.current = loc;
-        setDuBieuDo(d);
-        setTenNhom(cu => {
-          const moi = { ...cu };
-          for (const n of d.dong) moi[n.khoa] = n.ten;
-          return moi;
-        });
-      })
-      .catch(() => { if (!ac.signal.aborted && !im) setDuBieuDo(null); });
-    return () => ac.abort();
-  }, [loc, lanTai, mocBieuDo]);
-
-  // Bảng + thẻ số theo tab
-  useEffect(() => {
-    const ac = new AbortController();
-    const im = daTai.current?.[0] === locBang && daTai.current[1] === tab && daTai.current[2] === lanTai;
-    if (!im) { daTai.current = null; setTt({ loai: 'dang_tai' }); }
-    layTongHopTieuHao(locBang, tab, ac.signal)
-      .then(d => {
-        if (ac.signal.aborted) return;
-        if (laChuaCo(d)) { daTai.current = null; setDu(null); setTt({ loai: 'chua_co' }); return; }
-        daTai.current = [locBang, tab, lanTai];
-        setDu(d);
-        setTt({ loai: 'xong' });
-      })
-      .catch(e => { if (!ac.signal.aborted && !im) setTt({ loai: 'loi', thongBao: thongBaoLoi(e), chuaQuyen: laChuaQuyen(e) }); });
-    return () => ac.abort();
-  }, [locBang, tab, lanTai, moc]);
-
-  const coGia = du?.coGia === true;
-  const datLoc = <K extends keyof BoLocTieuHao>(k: K, v: BoLocTieuHao[K]) => setLoc(l => ({ ...l, [k]: v }));
-  const apCt = () => datLoc('ct', tachCongTrinh(oCt));
-  const apTim = () => datLoc('q', oTim.trim() || undefined);
-  const xoaLoc = () => { setLoc({}); setOCt(''); setOTim(''); setThangChon(null); };
-  const soLoc = [loc.tu, loc.den, loc.nhom?.length, loc.ct?.length, loc.mvt, loc.q, thangChon, loc.an806 === false, loc.an401 === false, loc.anBtp === false]
-    .filter(Boolean).length;
-  const dsNhom = useMemo(() => Object.entries(tenNhom).sort((a, b) => a[0].localeCompare(b[0])), [tenNhom]);
-  const dangTai = tt.loai === 'dang_tai';
-  const the = du?.the;
-  const doiThang = the ? phanTramDoi(the.thMoi, the.thTruoc) : null;
-  const chu262 = du ? ghiChu262(du.thang262Tu, du.thang) : '';
-
-  const moChungTu = useCallback((x: XemChungTu) => setXemCt(x), []);
-
-  return (
-    <div className="h-full overflow-y-auto custom-scrollbar bg-[#f5f6f8]">
-      {/* Đầu trang */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2.5">
-            <span className="h-3 w-3 rounded-sm bg-orange-500" aria-hidden />
-            <h1 className="page-title">Xuất tiêu hao vật tư</h1>
-          </div>
-          <p className="mt-0.5 truncate text-xs text-slate-500">
-            Xuất SAP 261 − hoàn trả 262 theo nhóm vật tư SAP · Z14 hao hụt riêng · triệu đồng
-            {du?.duLieuToi && <> · <b className="text-slate-700">dữ liệu tới ngày {fmtNgay(du.duLieuToi)}</b></>}
-            {du?.capNhat && <> · nạp lúc {fmtLuc(du.capNhat)}</>}
-            {dangTai && <> · đang tải…</>}
-          </p>
-        </div>
-        <button type="button" onClick={() => setLanTai(n => n + 1)} disabled={dangTai} aria-label="Tải lại" title="Tải lại"
-          className="rounded-lg border border-slate-200 bg-white p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-800 disabled:opacity-50">
-          <RefreshCw size={15} className={dangTai ? 'animate-spin' : ''} />
-        </button>
-      </div>
-
-      {tt.loai === 'loi' && tt.chuaQuyen ? (
-        <div className="m-6 rounded-xl border border-amber-200 bg-amber-50 p-6 text-amber-800">{tt.thongBao}</div>
-      ) : tt.loai === 'chua_co' ? (
-        <div className="m-6 flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
-          <Database size={36} className="text-slate-300" />
-          <p className="text-lg font-bold text-slate-800">Chưa có dữ liệu xuất tiêu hao</p>
-          <p className="max-w-xl text-sm text-slate-600">
-            Bảng <code className="rounded bg-slate-100 px-1">xuat_tieu_hao_vt</code> chưa được tạo hoặc chưa nạp file tháng nào
-            (thư mục 14_XUAT_TIEU_HAO_SAP). Sau khi chạy SQL tạo bảng và nạp lượt đầu, trang sẽ tự hiện số liệu.
-          </p>
-          <button type="button" onClick={() => setLanTai(n => n + 1)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
-            <RefreshCw size={14} /> Kiểm tra lại
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-4 p-4 sm:p-6">
-          {/* Bộ lọc */}
-          <div className="flex flex-wrap items-end gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-            <label className="flex flex-col text-xs font-semibold text-slate-600">Tháng từ
-              <input type="month" value={loc.tu ?? ''} max={loc.den || undefined} onChange={e => datLoc('tu', e.target.value || undefined)}
-                className="mt-0.5 rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-normal text-slate-800" />
-            </label>
-            <label className="flex flex-col text-xs font-semibold text-slate-600">đến
-              <input type="month" value={loc.den ?? ''} min={loc.tu || undefined} onChange={e => datLoc('den', e.target.value || undefined)}
-                className="mt-0.5 rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-normal text-slate-800" />
-            </label>
-            <div className="flex flex-col text-xs font-semibold text-slate-600">Nhóm SAP
-              <div className="mt-0.5">
-                <DashboardFilter label="Nhóm" options={dsNhom.map(([, t]) => t)}
-                  selectedValues={(loc.nhom ?? []).map(m => tenNhom[m] ?? m)}
-                  onChange={v => datLoc('nhom', dsNhom.filter(([, t]) => v.includes(t)).map(([m]) => m))}
-                  onClearAll={() => datLoc('nhom', [])} />
-              </div>
-            </div>
-            <label className="flex flex-col text-xs font-semibold text-slate-600">Công trình (mã CT, "-" = chưa ghép)
-              <input value={oCt} onChange={e => setOCt(e.target.value)} onBlur={apCt} onKeyDown={e => { if (e.key === 'Enter') apCt(); }}
-                placeholder="CT26-055" className="mt-0.5 w-44 rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-normal text-slate-800" />
-            </label>
-            <label className="flex flex-col text-xs font-semibold text-slate-600">Loại xuất
-              <select value={loc.mvt ?? ''} onChange={e => datLoc('mvt', (e.target.value || undefined) as MvtTieuHao | undefined)}
-                className="mt-0.5 rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-normal text-slate-800">
-                <option value="">Tất cả</option>
-                <option value="tieuHao">Tiêu hao (261 − 262)</option>
-                <option value="z14">Hao hụt Z14</option>
-              </select>
-            </label>
-            <label className="flex min-w-[14rem] flex-1 flex-col text-xs font-semibold text-slate-600">Tìm mã VT / số chứng từ / lệnh SX / tên / HEX
-              <span className="relative mt-0.5">
-                <Search size={14} className="absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input value={oTim} onChange={e => setOTim(e.target.value)} onBlur={apTim} onKeyDown={e => { if (e.key === 'Enter') apTim(); }}
-                  placeholder="100000000440 keo" className="w-full rounded-lg border border-slate-200 py-1.5 pl-7 pr-2 text-sm font-normal text-slate-800" />
-              </span>
-            </label>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-1 text-sm text-slate-700">
-              {([['an806', 'Hiện 806 Gia công'], ['an401', 'Hiện 401 CCDC'], ['anBtp', 'Hiện BTP / TP xuất lại']] as const).map(([k, l]) => (
-                <label key={k} className="inline-flex items-center gap-1.5">
-                  <input type="checkbox" className="h-3.5 w-3.5" checked={loc[k] === false}
-                    onChange={e => datLoc(k, e.target.checked ? false : undefined)} />{l}
-                </label>
-              ))}
-            </div>
-            {soLoc > 0 && (
-              <button type="button" onClick={xoaLoc} className="mb-0.5 inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-600 hover:bg-slate-50">
-                <X size={14} /> Bỏ lọc ({soLoc})
-              </button>
-            )}
-          </div>
-
-          {tt.loai === 'loi' && <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{tt.thongBao}</div>}
-          {chu262 && (
-            <p className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-              <AlertTriangle size={15} className="shrink-0" />{chu262}
-            </p>
-          )}
-
-          {/* Thẻ số */}
-          {the && du && (
-            <div className="grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
-              <TheSo cham="bg-orange-500" nhan={`Tiêu hao ${the.thangMoi ? nhanThangNgan(the.thangMoi) : 'tháng này'}`}
-                so={coGia ? fmtTrieu(the.thMoi) || '0' : '—'} donVi={coGia ? 'triệu' : ''}
-                phu={du.duLieuToi ? `tới ngày ${fmtNgay(du.duLieuToi)}` : 'tháng có dữ liệu mới nhất'}
-                onClick={the.thangMoi ? () => moChungTu({ tieuDe: `Tiêu hao ${nhanThangNgan(the.thangMoi!)}`, loc: { ...loc, tu: the.thangMoi!, den: the.thangMoi!, mvt: 'tieuHao' } }) : undefined} />
-              <TheSo cham="bg-amber-400" nhan="Tháng trước" so={coGia ? fmtTrieu(the.thTruoc) || '0' : '—'} donVi={coGia ? 'triệu' : ''}
-                phu={doiThang === null ? 'so tháng này' : <>tháng này <b className={doiThang > 0 ? 'text-red-600' : 'text-emerald-700'}>{doiThang > 0 ? '+' : ''}{fmtPt(doiThang)}</b></>} />
-              <TheSo cham="bg-sky-500" nhan="TB 3 tháng" so={coGia ? fmtTrieu(the.thTb3) || '0' : '—'} donVi={coGia ? 'triệu / tháng' : ''}
-                phu={du.thangTb3.length ? `3 tháng đủ ${nhanKhoangTb3(du.thangTb3)}` : 'chưa đủ dữ liệu'} />
-              <TheSo cham="bg-rose-500" nhan="Hao hụt Z14" so={coGia ? fmtTrieu(the.hh) || '0' : '—'} donVi={coGia ? 'triệu' : ''} mau="text-rose-700"
-                phu={<>{fmtPt(the.ptHaoHut)} của (tiêu hao + hao hụt) trong khoảng lọc</>}
-                onClick={() => moChungTu({ tieuDe: 'Hao hụt Z14', loc: { ...locBang, mvt: 'z14' } })} />
-              <TheSo cham="bg-indigo-500" nhan="Số mã xuất" so={fmtInt(the.soMa)} donVi="mã"
-                phu={<>{fmtInt(the.soDong)} dòng chứng từ trong khoảng lọc</>} onClick={() => setTab('ma')} />
-              <TheSo cham="bg-slate-500" nhan="Chưa ghép CT / HEX" so={fmtPt(the.ptChuaGhep)} donVi="" mau={the.ptChuaGhep !== null && the.ptChuaGhep > 10 ? 'text-amber-700' : 'text-slate-900'}
-                phu={<>{fmtInt(the.soDongChuaGhep)} dòng không ra được lệnh SX → HEX / CT</>}
-                onClick={() => moChungTu({ tieuDe: 'Dòng chưa ghép được công trình / HEX', loc: { ...locBang, chuaGhep: true } })} />
-            </div>
-          )}
-
-          {/* Biểu đồ chồng theo nhóm */}
-          <BieuDo du={duBieuDo} coGia={coGia} haoHut={loc.mvt === 'z14'} chon={thangChon} onChon={t => setThangChon(c => (c === t ? null : t))} />
-
-          {/* Bảng theo tab */}
-          <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-            <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <div className="inline-flex overflow-hidden rounded-lg border border-slate-300" role="tablist">
-                {TAB.map(([k, l]) => (
-                  <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-                    className={`px-3 py-1.5 text-sm font-semibold ${tab === k ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:bg-slate-50'}`}>{l}</button>
-                ))}
-              </div>
-              <p className="text-xs text-slate-500">
-                {thangChon ? <>tháng {nhanThangNgan(thangChon)} · </> : null}
-                {tab === 'nhom' ? 'bấm tên nhóm xem từng mã' : tab === 'ct' ? 'bấm mã CT xem từng HEX' : tab === 'ma' ? 'SL theo đúng ĐVT của mã' : ''}
-                {' · '}bấm số xem chứng từ{coGia ? '' : ' · không có quyền xem giá: số là số dòng chứng từ'}
-              </p>
-              {thangChon && (
-                <button type="button" onClick={() => setThangChon(null)} className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 hover:bg-blue-100">
-                  Bỏ lọc tháng {nhanThangNgan(thangChon)} <X size={12} />
-                </button>
-              )}
-              {dangTai && <Loader2 size={14} className="animate-spin text-slate-400" />}
-            </div>
-            {du && (
-              <BangGop du={du} theo={tab} loc={locBang} coGia={coGia} maxH="max-h-[70vh]"
-                onXemChungTu={moChungTu}
-                onXemCon={tab === 'nhom' ? d => setXemCon({ tieuDe: d.ten, theo: 'ma', loc: { ...locBang, nhom: [d.khoa] } })
-                  : tab === 'ct' ? d => setXemCon({ tieuDe: d.khoa === '-' ? 'Chưa ghép được công trình' : d.khoa, theo: 'hex', loc: { ...locBang, ct: [d.khoa] } })
-                    : undefined} />
-            )}
-            <p className="mt-2 text-xs text-slate-500">
-              Tiêu hao = xuất cho sản xuất (261) trừ hoàn trả (262), hao hụt (Z14) tính riêng; % hao hụt = Z14 / (tiêu hao + Z14).
-              Mặc định ẩn BTP / TP (mã 2… / 3… xuất lại vào lệnh — vật tư làm ra chúng đã tính ở lệnh BTP).
-              TB 3 tháng = trung bình 3 tháng đủ gần nhất theo ngày dữ liệu mới nhất (không theo khoảng tháng đang lọc).
-              Số tháng đủ dùng = tồn hiện tại (lần chốt tồn kho vật tư mới nhất) / SL tiêu hao TB 3 tháng, chỉ khi cùng ĐVT; dưới 1 tháng tô đỏ.
-              Công trình / HEX ghép từ lệnh sản xuất của dòng chứng từ.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {xemCon && (
-        <CuaSoCon yc={xemCon} coGia={coGia} tren={!xemCt} onClose={() => setXemCon(null)} onXemChungTu={moChungTu} />
-      )}
-      {xemCt && <CuaSoChungTu yc={xemCt} onClose={() => setXemCt(null)} />}
-    </div>
+  const n = d.thang.length - 1, t13 = d.thang.slice(-13), i0 = n - 12, ngay = Number(d.toi.slice(8)), toi = ngayNgan(d.toi);
+  const { t12 } = cua12(d.thang);
+  const kh = nhanKhoang(d.thang);
+  const g = useMemo(() => gopNhom(d, nhom), [d, nhom]);
+  const tatCa = useMemo(() => gopNhom(d, []), [d]);
+  const pv = nhom.length ? `nhóm ${nhom.map(m => tenNhomTH(d, m) || m).join(', ')}` : 'mọi nhóm';
+  const kc = coMa ? ' Không lọc theo mã.' : '';
+  const dongDo = <GiaiNetDut chu={`${kh.nay} mới tới ${toi}`} />;
+  const khongGia = sd.coGia ? '' : ' Không có quyền giá: số dòng chứng từ = số lần xuất, không phải lượng dùng; số dòng gồm cả dòng hoàn xuất 262.';
+  const k1 = `${thangNgan(t12[0])}–${thangNgan(t12[5])}`, k2 = `${thangNgan(t12[6])}–${thangNgan(t12[11])}`;
+  const loiPt = (tieuDe: string, rong: 'c12' | 'c6' | 'c8' | 'c4' = 'c6') => (
+    <KhungBieuDo rong={rong} tieuDe={tieuDe}>
+      {taiPt.loi ? <LoiTai chu={taiPt.loi} onThuLai={taiPt.taiLai} /> : taiPt.du?.chuaCo ? 'Chưa có dữ liệu.' : <DangTai />}
+    </KhungBieuDo>
   );
-};
+  /** Chứng từ 12 tháng đủ của 1 mã (mvt: tiêu hao / hao hụt) */
+  const ctMa = (ma: string, ten: string, mvt: Mvt) => mo({
+    loai: 'chungTu', yc: { tieuDe: `${ma} ${ten} · ${mvt === 'z14' ? 'hao hụt' : 'tiêu hao'} ${kh.k12}`, loc: { tu: t12[0], den: t12[11], ma, mvt } },
+  });
 
-export default TieuHao;
+  // ----- số dùng chung -----
+  const v12 = g.th.slice(i0, n), T12 = tong(v12), hh12 = khuc(g.hh, i0, n);
+  const c12 = tatCa.th.slice(i0, n), chung = mucTang(c12), mbC = matBang(c12);
+  const ck = khuc(g.n22, 0, 3) / 3, sc = ck > 0 ? (g.n22[3] / ck - 1) * 100 : null;
+  const cgm = useMemo(() => gopCgm(d, nhom), [d, nhom]);
+  const gh = useMemo(() => chuaGhepHai({ th: g.th, hh: g.hh, cg: g.cg, cgm }), [g, cgm]);
+  const j0 = dauCoGhep(gh.v, gh.xuat);
+  const cuTong = tong(gh.v.slice(j0).map(c => c[1]));
+  const b6c = useMemo(() => b6KhoChung(d.b6, nhom, maL), [d.b6, nhom, maL]);
+  const b6KhongPo = b6c.filter(x => !x[12]);
+  const mot = maL.length === 1 && duMa?.dong.length === 1 ? duMa.dong[0] : null;
 
-// ============================================================================
-// Thành phần
-// ============================================================================
-const TheSo = ({ cham, nhan, so, donVi, phu, mau = 'text-slate-900', onClick }: {
-  cham: string; nhan: string; so: string; donVi: string; phu: React.ReactNode; mau?: string; onClick?: () => void;
-}) => {
-  const noiDung = (
+  // ----- 1. thẻ số -----
+  const the = mot ? (
     <>
-      <p className="flex items-center gap-2 text-sm font-semibold text-slate-700"><span className={`h-2.5 w-2.5 rounded-full ${cham}`} aria-hidden />{nhan}</p>
-      <p className={`mt-1 text-2xl font-bold tabular-nums ${mau}`}>{so} <span className="text-sm font-medium text-slate-500">{donVi}</span></p>
-      <p className="mt-1 text-sm text-slate-600">{phu}</p>
+      <TheSo nhan="Dùng trung bình mỗi tháng" so={sd.f(khuc(mot[4], 9, 12) / 3)} phu={`${so(mot[7], 1)} ${mot[3]}/tháng, ${kh.k3}`} mau={VIZ.mot} />
+      <TheSo nhan={`Đã dùng ${kh.nay}`} so={sd.f(mot[4][12])} phu={`tới ${toi}, tháng chưa hết`} mau="xam" />
+      <TheSo nhan="Hao hụt 12 tháng" so={ptHH(khuc(mot[4], 0, 12), mot[5])} phu={sd.f(mot[5])} chuThich={`Hao hụt ÷ (tiêu hao + hao hụt), ${kh.k12}`} mau={VIZ.mot} />
+      <TheSo nhan="Đủ dùng" so={duDung(mot[11])} mau={mot[10] ?? 'xam'}
+        phu={`${mot[8] === null ? 'Không có tồn' : `Tồn ${chuSL(mot[8])} ${mot[9] ?? ''}${mot[13] === 1 ? ' (kho chung)' : ' (gán công trình)'}`}${d.ton ? ` · chốt ${ngayNgan(d.ton)}` : ''}`}
+        bam={mot[8] !== null && coView(4) ? () => di(4, { ma: mot[0] }, false) : null} />
+    </>
+  ) : (
+    <>
+      <TheSo nhan="Tiêu hao 12 tháng" so={sd.f(T12)} mau={VIZ.mot} phu={`${kh.k12}${duPt && !nhom.length ? ` · ${so(duPt.soMa)} mã` : ''}`}
+        chuThich={`12 tháng đủ gần nhất, không tính ${kh.nay} đang chạy.${kc}${khongGia}`} />
+      <TheSo nhan={`${kh.nay} tới ${toi}`} so={sd.f(g.n22[3])} mau={VIZ.mot} bam={() => mo({ loai: 'thang', i: n })}
+        phu={sc === null ? 'Không có số cùng kỳ' : `${sc >= 0 ? 'Cao' : 'Thấp'} hơn ${pt(Math.abs(sc), 1)} so ${ngay} ngày đầu ${kh.k3} (TB ${sd.f(ck)})`}
+        chuThich={`So cùng ${ngay} ngày đầu mỗi tháng để công bằng với tháng chưa hết.${kc}`} />
+      <TheSo nhan="Hao hụt 12 tháng" so={ptHH(T12, hh12)} mau={VIZ.mot} bam={() => mo({ loai: 'haoHutThang' })}
+        phu={`${sd.f(hh12)} · ${kh.k12}`} chuThich={`% hao hụt = hao hụt (Z14) ÷ (tiêu hao + hao hụt).${khongGia}${kc}`} />
+      <TheSo nhan="Mức tăng chung của nhà máy" so={ptDau(chung)} mau={VIZ.mot}
+        phu={`nửa sau ~${sd.f(mbC.b)}/tháng so ~${sd.f(mbC.a)}`}
+        chuThich={`Nửa sau ${k2} so nửa đầu ${k1}, mọi nhóm đang hiện. Cả nhà máy tăng theo sản lượng nên xu hướng từng nhóm / mã được so với mức này.`} />
     </>
   );
-  const cls = 'rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm';
-  return onClick ? (
-    <button type="button" onClick={onClick} title="Bấm xem chứng từ" className={`${cls} transition hover:border-slate-300 hover:bg-slate-50`}>{noiDung}</button>
-  ) : <div className={cls}>{noiDung}</div>;
-};
 
-/** Đóng cửa sổ bằng Esc (chỉ cửa sổ trên cùng) */
-const useEsc = (bat: boolean, onClose: () => void) => {
-  useEffect(() => {
-    if (!bat) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [bat, onClose]);
-};
-
-// ---------------------------------------------------------------------------
-// Biểu đồ cột chồng theo nhóm SAP
-// ---------------------------------------------------------------------------
-const BieuDo = ({ du, coGia, haoHut, chon, onChon }: {
-  du: TongHopTieuHao | null; coGia: boolean; haoHut: boolean; chon: string | null; onChon: (t: string) => void;
-}) => {
-  const cheDo: CheDoO = coGia ? 'giaTri' : 'soDong';
-  const { nhom, cot } = useMemo(() => (du ? duLieuBieuDo(du.dong, du.thang, cheDo, undefined, haoHut) : { nhom: [], cot: [] }), [du, cheDo, haoHut]);
-  return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <p className="font-bold text-slate-900">{haoHut ? 'Hao hụt Z14 theo tháng' : 'Tiêu hao theo tháng'}</p>
-        <p className="text-xs text-slate-500">{coGia ? 'triệu đồng' : 'số dòng chứng từ'} · chồng theo nhóm SAP (8 nhóm lớn nhất + Khác) · bấm cột để lọc bảng theo tháng</p>
-        <span className="ml-auto inline-flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600">
-          {nhom.map(n => <span key={n.khoa} className="inline-flex items-center gap-1"><span className="h-3 w-3 rounded-sm" style={{ background: n.mau }} />{n.ten}</span>)}
-        </span>
-      </div>
-      <div className="mt-1 h-64">
-        {!du ? <p className="py-20 text-center text-sm text-slate-400">Đang tải…</p> : !cot.length ? <p className="py-20 text-center text-sm text-slate-400">Không có số liệu.</p> : (
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={cot} margin={{ top: 12, right: 8, left: 8, bottom: 4 }} barCategoryGap="22%"
-              onClick={(e: { activeTooltipIndex?: number } | null) => { const x = e?.activeTooltipIndex; if (x != null && cot[x]) onChon(cot[x].thang); }}>
-              <XAxis dataKey="nhan" axisLine={{ stroke: '#e2e8f0' }} tickLine={false} interval={dangMayTinhBang() ? 'equidistantPreserveStart' : 0} tick={{ fontSize: 12, fill: '#475569' }} />
-              <YAxis hide domain={[0, (m: number) => (m > 0 ? m * 1.08 : 1)]} />
-              <Tooltip cursor={{ fill: '#f1f5f9' }} content={({ active, payload }) => {
-                const c = active ? (payload?.[0]?.payload as (typeof cot)[number] | undefined) : undefined;
-                if (!c) return null;
-                return (
-                  <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs shadow-lg">
-                    <p className="font-bold text-slate-900">Tháng {c.thang.slice(5)}/{c.thang.slice(0, 4)} · tổng {fmtSoO(c.tong, cheDo) || 0}{coGia ? ' triệu' : ' dòng'}</p>
-                    {[...nhom].reverse().map(n => (
-                      <p key={n.khoa} className="tabular-nums text-slate-700">
-                        <span className="mr-1 inline-block h-2 w-2 rounded-sm" style={{ background: n.mau }} />{n.ten}: <b>{fmtSoO(Number(c[n.khoa] ?? 0), cheDo) || 0}</b>
-                      </p>
-                    ))}
-                    <p className="mt-1 text-slate-400">Bấm để lọc bảng theo tháng này</p>
-                  </div>
-                );
-              }} />
-              {nhom.map((n, i) => (
-                <Bar key={n.khoa} dataKey={n.khoa} stackId="a" fill={n.mau} maxBarSize={34} isAnimationActive={false} className="cursor-pointer"
-                  radius={i === nhom.length - 1 ? [4, 4, 0, 0] : undefined}>
-                  {cot.map(c => <Cell key={c.thang} fillOpacity={chon && c.thang !== chon ? 0.35 : 1} />)}
-                </Bar>
-              ))}
-            </BarChart>
-          </ResponsiveContainer>
-        )}
-      </div>
-    </div>
+  // ----- 2. xu hướng -----
+  const s13 = coMa ? duMa?.th ?? [] : g.th.slice(i0);
+  const fCot = soCot(sd.coGia, s13);
+  const mb = matBang(v12), pNhom = mucTang(v12);
+  // Không lọc mã: khối dự báo (tongDuBao) thay biểu đồ này — 02/12/2026 bỏ nhánh không bao giờ hiện
+  const chinh = coMa && (
+    !duMa ? (
+      <KhungBieuDo rong="c12" tieuDe="Tiêu hao theo tháng">{taiMa.loi ? <LoiTai chu={taiMa.loi} onThuLai={taiMa.taiLai} /> : <DangTai />}</KhungBieuDo>
+    ) : (() => {
+      const td = duMa.tong ? tieuDeChinh(s13, t13, sd.f) : { chu: 'Không có dữ liệu tiêu hao của mã đang lọc', gay: null };
+      const tb = khuc(s13, 9, 12) / 3;
+      return (
+        <KhungBieuDo rong="c12" tieuDe={td.chu} nguon={`Mã ${chuMa(maL)}`}
+          chuThich={`${mot && duMa.tong ? 'Bấm cột xem chứng từ tiêu hao của mã trong tháng.' : ''}${khongGia}${duMa.tong < maL.length ? ` Có ${so(duMa.tong)}/${so(maL.length)} mã có xuất trong 13 tháng.` : ''}`.trim() || undefined}
+          chuGiai={<ChuGiai muc={[]} them={dongDo} />}>
+          {duMa.tong ? <CotDonGian nhan={t13.map(thangNgan)} v={s13.map(duong)} mau={VIZ.mot} f={fCot} net={[12]} moc={tb > 0 ? { v: tb, ten: `TB ${kh.k3}` } : null} moTa={td.chu}
+            bam={mot ? i => {
+              // 02/12/2026: bấm cột = chứng từ tiêu hao của mã trong đúng tháng đó (trước mở cửa sổ mã vẽ lại cùng biểu đồ)
+              if (s13[i]) mo({ loai: 'chungTu', yc: { tieuDe: `${mot[0]} · ${mot[1]} · tiêu hao ${thangNgan(d.thang[i0 + i])}`, loc: { ...khoangThang(d, i0 + i), ma: mot[0], mvt: 'tieuHao' } } });
+            } : undefined} /> : 'Không có dữ liệu.'}
+        </KhungBieuDo>
+      );
+    })()
   );
-};
 
-// ---------------------------------------------------------------------------
-// Bảng gộp (dòng = khoá theo `theo`, cột = 6 tháng cuối + Tổng + TB 3 tháng + hao hụt …)
-// ---------------------------------------------------------------------------
-const BangGop = ({ du, theo, loc, coGia, maxH, onXemChungTu, onXemCon }: {
-  du: TongHopTieuHao; theo: TheoTieuHao; loc: BoLocTieuHao; coGia: boolean; maxH: string;
-  onXemChungTu: (x: XemChungTu) => void; onXemCon?: (d: DongTieuHao) => void;
-}) => {
-  const laMa = theo === 'ma';
-  // Bảng mã: ô tháng là SL (cùng ĐVT); bảng khác: giá trị (hoặc số dòng khi không có quyền giá)
-  const cheDo: CheDoO = laMa ? 'soLuong' : coGia ? 'giaTri' : 'soDong';
-  // Lọc Loại xuất = Z14: ô tháng / Tổng là hao hụt; còn lại là tiêu hao (261 − 262). Bấm ô => đúng loại đó.
-  const haoHut = loc.mvt === 'z14';
-  const mvtO = mvtCuaO(haoHut);
-  const cheDoHh: CheDoO = laMa ? 'soLuong' : coGia ? 'giaTri' : 'soDong';
-  const thang = thangCuoi(du.thang);
-  const xem = (d: DongTieuHao | null, tieuDePhu: string, them: Partial<BoLocTieuHao> = {}) => {
-    const base = d ? locCuaDong(loc, theo, d.khoa) : { loc };
-    const tenDong = d ? (laMa ? `${d.ma ?? '(không mã)'} · ${d.ten}` : d.ten) : 'Tất cả';
-    onXemChungTu({ tieuDe: `${tenDong} · ${tieuDePhu}`, loc: { ...base.loc, ...them }, ma: 'ma' in base ? base.ma : undefined, dvt: 'dvt' in base ? base.dvt : undefined });
-  };
-  /** Ô số bấm được (0 / trống thì không bấm) */
-  const oBam = (key: string, v: number | null | undefined, cd: CheDoO, onClick: () => void, cls = '') => {
-    const chu = fmtSoO(v, cd);
+  const xhNhom = useMemo(() => nhomXuHuong(d, chung, nhom), [d, chung, nhom]);
+  const [xemCaNhomXh, datXemCaNhomXh] = useState(false);
+  const phanKy = !coMa && (
+    <KhungBieuDo rong="c6" tieuDe={tieuDeXuHuong(xhNhom, chung)} nguon={`Nửa sau ${k2} so nửa đầu ${k1} · mức chung ${ptDau(chung)}`}
+      chuThich={`Thanh = % tăng nửa sau so nửa đầu của nhóm TRỪ mức tăng chung của nhà máy (${ptDau(chung)}), đơn vị điểm %. Sang phải: tăng nhanh hơn nhà máy; sang trái: chậm hơn hoặc giảm. So bằng ${sd.coGia ? 'tiền (nhóm có nhiều đơn vị tính, tiền lẫn cả biến động giá)' : 'số dòng chứng từ'}. Chỉ nhóm từ 0,15% tiêu hao 12 tháng trở lên. Số bên phải: tiêu hao 12 tháng. Bấm nhóm lọc bảng mã bên dưới.`}
+      chuGiai={<ChuGiai muc={[[VIZ.mot, 'Nhanh hơn mức chung'], [VIZ.loai[1], 'Chậm hơn / giảm']]} />}>
+      {xhNhom.length ? (
+        <>
+        <ThanhPhanKy nhanTrai="chậm hơn" nhanPhai="nhanh hơn" chon={nhomXh} bam={k => { datNhomXh(c => (c === k ? null : k)); datTabXh(null); }}
+          dong={(xemCaNhomXh || xhNhom.length <= 10 ? xhNhom : [...xhNhom.slice(0, 5), ...xhNhom.slice(-5)]).map(x => ({
+            k: x.m, ten: x.ten, phu: `${ptDau(x.p)} · ${diemDau(x.chenh)}`, v: x.chenh ?? 0, phai: sd.f(x.t12),
+            meo: `${x.m} ${x.ten}\nNửa đầu ${sd.f(x.h1)} → nửa sau ${sd.f(x.h2)} (${ptDau(x.p)})\nSo mức chung: ${diemDau(x.chenh)}`,
+          }))} />
+        {xhNhom.length > 10 && (
+          <div className="mt-1.5 text-xs text-slate-500">
+            {xemCaNhomXh ? '' : `5 nhóm nhanh nhất và 5 nhóm chậm nhất · ẩn ${so(xhNhom.length - 10)} nhóm ở giữa · `}
+            <NutChu onClick={() => datXemCaNhomXh(v => !v)}>{xemCaNhomXh ? 'Thu gọn' : `Xem cả ${so(xhNhom.length)} nhóm`}</NutChu>
+          </div>
+        )}
+        </>
+      ) : 'Không có nhóm đủ lớn để so.'}
+    </KhungBieuDo>
+  );
+
+  const xhMa = useMemo(() => (duPt ? maXuHuong(duPt, chung, nhomXh ? [nhomXh] : nhom) : null), [duPt, chung, nhomXh, nhom]);
+  // Tab đã chọn mà không còn hiện (đổi bộ lọc trang) => về tab mặc định
+  const coTab = (t: LoaiXH) => !!xhMa && (t === 'nhanh' || t === 'cham' || xhMa[t].length > 0 || (t === 'moi' && xhMa.noi));
+  const tabHien: LoaiXH = !xhMa ? 'nhanh' : tabXh && coTab(tabXh) ? tabXh : tabMacDinh(xhMa);
+  const dsXh = xhMa ? xhMa[tabHien] : [];
+  const bangXh = coMa ? null : !duPt || !xhMa ? loiPt('Mã tăng / giảm khác mức chung', 'c12') : (() => {
+    // Nhóm đang xét: nhóm bấm ở thanh phân kỳ, hoặc bộ lọc trang đúng 1 nhóm (maXuHuong nới luật khi lọc 1 nhóm)
+    const nhomXet = nhomXh ?? (nhom.length === 1 ? nhom[0] : null);
+    const thN = nhomXet ? d.n[nhomXet]?.th ?? [] : [];
+    const hai = nhomXet && xhMa.noi ? { ten: tenGon(d, nhomXet), h1: khuc(thN, i0, i0 + 6), h2: khuc(thN, i0 + 6, n) } : undefined;
+    const dsTinh = xhMa.noi ? xhMa.xet : xhMa.du;
+    const T = tong(dsTinh.map(m => m.t12)), mauSo = nhomXet ? khuc(thN, i0, n) : T12;
+    const tenNh = nhomXh ? tenGon(d, nhomXh) : '';
+    const fd = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${sd.f(Math.abs(v))}`;
+    const khac = hai ? dongGop(xhMa, hai.h1, hai.h2).khac : 0;
+    const nguong = sd.coGia ? `${so(xhMa.nguongXet)} triệu` : `${so(xhMa.nguongXet)} dòng`;
+    const tabs: Array<[LoaiXH, string]> = [['nhanh', `Nhanh hơn (${so(xhMa.nhanh.length)})`], ['cham', `Chậm hơn / giảm (${so(xhMa.cham.length)})`]];
+    if (xhMa.noi || xhMa.moi.length) tabs.push(['moi', `Mới xuất hiện (${so(xhMa.moi.length)})`]);
+    if (xhMa.het.length) tabs.push(['het', `Ngừng xuất (${so(xhMa.het.length)})`]);
+    // Chỉ nói trong phạm vi mã được xét (nhóm lớn: 30 mã lớn nhất) — mã nhỏ hơn vẫn có thể mới / ngừng xuất
+    const pv = xhMa.noi ? `trong ${so(xhMa.xet.length)} mã lớn nhất của nhóm` : 'trong các mã được xét';
+    const trong: Record<LoaiXH, string> = {
+      nhanh: `Không có mã nào ${pv} tăng nhanh hơn mức chung từ ${CHENH_DANG_KE} điểm.`,
+      cham: `Không có mã nào ${pv} chậm hơn mức chung từ ${CHENH_DANG_KE} điểm hoặc giảm.`,
+      moi: `Không có mã mới xuất hiện ở nửa sau ${pv}.`,
+      het: `Không có mã ngừng xuất ở nửa sau ${pv}.`,
+    };
     return (
-      <td key={key} className={`${bang.tdSo} ${cls}`}>
-        {chu ? <button type="button" onClick={onClick} title="Bấm xem chứng từ" className={`${bang.soBam} rounded px-1 hover:bg-blue-50 hover:text-blue-700`}>{chu}</button> : ''}
-      </td>
-    );
-  };
-  const soCot = thang.length + (laMa ? 9 + (coGia ? 1 : 0) : 8);
-  return (
-    <>
-      <div className={`${bang.khung} ${maxH}`}>
-        <table className={bang.table}>
-          <thead className={bang.thead}>
-            <tr>
-              <th className={`${bang.thC} w-12`}>STT</th>
-              <th className={`${bang.thB} sticky left-0 z-30 bg-emerald-300 text-left`}>{TEN_COT[theo]}</th>
-              {laMa && <th className={bang.thC}>ĐVT</th>}
-              {thang.map(m => <th key={m} className={`${bang.thC} whitespace-nowrap`}>{nhanThangNgan(m)}</th>)}
-              <th className={`${bang.thC} whitespace-nowrap`}>Tổng{laMa ? ' SL' : ''}<br /><span className="text-xs font-semibold text-slate-700">{du.thang.length > thang.length ? 'cả khoảng lọc' : ''}</span></th>
-              {laMa && coGia && <th className={`${bang.thC} whitespace-nowrap`}>Giá trị<br /><span className="text-xs font-semibold text-slate-700">triệu</span></th>}
-              <th className={`${bang.thC} whitespace-nowrap`}>TB 3 tháng<br /><span className="text-xs font-semibold text-slate-700">{laMa ? 'SL' : coGia ? 'triệu' : ''}</span></th>
-              {laMa && <th className={bang.thC}>Tồn hiện tại</th>}
-              {laMa && <th className={`${bang.thC} whitespace-nowrap`}>Số tháng<br />đủ dùng</th>}
-              <th className={`${bang.thC} whitespace-nowrap`}>Hao hụt Z14<br /><span className="text-xs font-semibold text-slate-700">{laMa ? 'SL' : coGia ? 'triệu' : 'dòng'}</span></th>
-              {!laMa && <th className={bang.thC}>% hao hụt</th>}
-              {!laMa && <th className={bang.thC}>Số mã</th>}
-              <th className={bang.thC}>Số dòng</th>
-            </tr>
-          </thead>
-          <tbody>
-            {du.dong.map((d, i) => {
-              const muc = mucThangDuDung(d.soThangDuDung);
-              const hh = soCuaO(d.tong, cheDoHh, true);
-              return (
-                <tr key={d.khoa} className="group hover:bg-slate-50">
-                  <td className={bang.tdSo}>{i + 1}</td>
-                  <td className={`${bang.tdB} sticky left-0 z-[1] min-w-[14rem] bg-white group-hover:bg-slate-50`}>
-                    {onXemCon ? (
-                      <button type="button" onClick={() => onXemCon(d)} title={theo === 'nhom' ? 'Bấm xem từng mã trong nhóm' : 'Bấm xem từng HEX'}
-                        className="text-left font-semibold underline decoration-slate-300 decoration-dotted underline-offset-2 hover:text-blue-700">{d.ten}</button>
-                    ) : laMa ? (
-                      <span><span className="font-semibold tabular-nums">{d.ma ?? '(không mã)'}</span> <span className="text-slate-700">{d.ten}</span></span>
-                    ) : <span className="font-semibold">{d.ten}</span>}
-                    {d.phu && <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-600">{d.phu}</span>}
-                  </td>
-                  {laMa && <td className={`${bang.tdB} whitespace-nowrap text-center`}>{d.dvt ?? ''}</td>}
-                  {thang.map(m => oBam(m, soCuaO(d.thang[m], cheDo, haoHut), cheDo, () => xem(d, `tháng ${nhanThangNgan(m)}`, { tu: m, den: m, mvt: mvtO })))}
-                  {oBam('tong', soCuaO(d.tong, cheDo, haoHut), cheDo, () => xem(d, 'mọi tháng trong khoảng lọc', { mvt: mvtO }), 'font-semibold')}
-                  {laMa && coGia && oBam('gt', soCuaO(d.tong, 'giaTri', haoHut), 'giaTri', () => xem(d, 'mọi tháng trong khoảng lọc', { mvt: mvtO }))}
-                  <td className={bang.tdSo}>{fmtSoO(laMa ? d.slTb3 : coGia ? d.gtTb3 : null, laMa ? 'soLuong' : 'giaTri')}</td>
-                  {laMa && <td className={bang.tdSo}>{d.ton === null || d.ton === undefined ? '' : `${d.ton.toLocaleString('en-US', { maximumFractionDigits: 3 })}${d.dvtTon && d.dvtTon !== d.dvt ? ` ${d.dvtTon}` : ''}`}</td>}
-                  {laMa && <td className={`${bang.tdSo} ${muc === 'do' ? 'bg-red-50 font-bold text-red-600' : muc === 'cam' ? 'font-semibold text-amber-700' : ''}`}>{fmtThangDuDung(d.soThangDuDung)}</td>}
-                  {oBam('hh', hh, cheDoHh, () => xem(d, 'hao hụt Z14', { mvt: 'z14' }), 'text-rose-700')}
-                  {!laMa && <td className={bang.tdSo}>{coGia ? fmtPt(d.tong.th !== null && d.tong.hh !== null && d.tong.th + d.tong.hh > 0 ? (d.tong.hh / (d.tong.th + d.tong.hh)) * 100 : null).replace('—', '') : ''}</td>}
-                  {!laMa && <td className={bang.tdSo}>{d.soMa ? fmtInt(d.soMa) : ''}</td>}
-                  <td className={bang.tdSo}>{d.tong.sd ? fmtInt(d.tong.sd) : ''}</td>
-                </tr>
-              );
-            })}
-            {!du.dong.length && (
-              <tr><td colSpan={soCot} className={`${bang.tdB} py-8 text-center text-slate-500`}>Không có dòng xuất nào khớp bộ lọc.</td></tr>
-            )}
-          </tbody>
-          {du.dong.length > 0 && !laMa && (
-            <tfoot className={bang.tfoot}>
-              <tr>
-                <td colSpan={2} className={`${bang.tdB} text-center`}>TỔNG ({fmtInt(du.soKhoa)} dòng)</td>
-                {thang.map(m => oBam(m, soCuaO(du.tong.thang[m], cheDo, haoHut), cheDo, () => xem(null, `tháng ${nhanThangNgan(m)}`, { tu: m, den: m, mvt: mvtO })))}
-                {oBam('tong', soCuaO(du.tong.tong, cheDo, haoHut), cheDo, () => xem(null, 'mọi tháng trong khoảng lọc', { mvt: mvtO }))}
-                <td className={bang.tdSo}>{coGia ? fmtSoO(du.the.thTb3, 'giaTri') : ''}</td>
-                {oBam('hh', soCuaO(du.tong.tong, cheDoHh, true), cheDoHh, () => xem(null, 'hao hụt Z14', { mvt: 'z14' }))}
-                <td className={bang.tdSo}>{coGia ? fmtPt(du.the.ptHaoHut).replace('—', '') : ''}</td>
-                <td className={bang.tdSo}>{fmtInt(du.tong.soMa)}</td>
-                <td className={bang.tdSo}>{fmtInt(du.tong.tong.sd)}</td>
-              </tr>
-            </tfoot>
-          )}
-        </table>
-      </div>
-      {du.catBot && <p className="mt-1 text-xs text-amber-700">Chỉ hiện {fmtInt(du.dong.length)} / {fmtInt(du.soKhoa)} dòng lớn nhất — lọc thêm để xem phần còn lại.</p>}
-    </>
-  );
-};
-
-// ---------------------------------------------------------------------------
-// Cửa sổ bảng con: mã của 1 nhóm / HEX của 1 công trình
-// ---------------------------------------------------------------------------
-const CuaSoCon = ({ yc, coGia, tren, onClose, onXemChungTu }: {
-  yc: XemCon; coGia: boolean; tren: boolean; onClose: () => void; onXemChungTu: (x: XemChungTu) => void;
-}) => {
-  const [du, setDu] = useState<TongHopTieuHao | null>(null);
-  const [loi, setLoi] = useState<string | null>(null);
-  useEsc(tren, onClose);
-  const moc = useMocBang(['tieuHao', 'tonKhoVt']);
-  const daTai = useRef<XemCon | null>(null);
-  useEffect(() => {
-    const ac = new AbortController();
-    layTongHopTieuHao(yc.loc, yc.theo, ac.signal)
-      .then(d => {
-        if (ac.signal.aborted) return;
-        if (laChuaCo(d)) setLoi('Chưa có dữ liệu xuất tiêu hao'); else { daTai.current = yc; setDu(d); setLoi(null); }
-      })
-      .catch(e => { if (!ac.signal.aborted && daTai.current !== yc) setLoi(thongBaoLoi(e)); });
-    return () => ac.abort();
-  }, [yc, moc]);
-  return (
-    <div className={bang.cuaSoNen} onClick={onClose}>
-      <div className={bang.cuaSoKhung} onClick={e => e.stopPropagation()}>
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-bold text-slate-900">{yc.tieuDe}</p>
-            <p className="text-sm text-slate-500">
-              {yc.theo === 'ma' ? 'Từng mã vật tư (mã + ĐVT) · ô tháng là SL theo ĐVT' : 'Từng HEX'} · bấm số xem chứng từ
-              {du ? ` · ${fmtInt(du.soKhoa)} dòng` : ''}
-            </p>
-          </div>
-          <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100" aria-label="Đóng">×</button>
-        </div>
-        {loi ? <p className="text-sm text-red-600">{loi}</p> : !du ? <p className="text-sm text-slate-500">Đang tải…</p> : (
-          <div className="flex min-h-0 flex-1 flex-col">
-            <BangGop du={du} theo={yc.theo} loc={yc.loc} coGia={coGia && du.coGia} maxH="min-h-0 flex-1" onXemChungTu={onXemChungTu} />
+      <BangVatTu<MaXH> key={`${tabHien}|${nhomXh ?? ''}|${khoaLoc}`} rong="c12" dong={dsXh} khoa={m => m.x[0]} trong={trong[tabHien]}
+        tieuDe={`${tieuDeMaXh(xhMa, chung, sd.f, hai)}${tenNh && !hai ? ` · ${tenNh}` : ''}`}
+        nguon={xhMa.noi
+          ? `${so(xhMa.xet.length)} mã lớn nhất của nhóm (từ ${nguong} 12 tháng), giữ ${pt(mauSo > 0 ? (T / mauSo) * 100 : null, 0)} tiêu hao 12 tháng của nhóm${hai && Math.abs(khac) >= 0.5 ? ` · mã nhỏ + mã đổi sát mức chung: ${fd(khac)}` : ''}`
+          : `${so(xhMa.du.length)} mã đủ dữ liệu, giữ ${pt(mauSo > 0 ? (T / mauSo) * 100 : null, 0)} tiêu hao 12 tháng · so số lượng nửa sau với nửa đầu`}
+        chuThich={`${xhMa.noi
+          ? `Đang xem 1 nhóm: xét 30 mã lớn nhất của nhóm (tiêu hao 12 tháng từ ${nguong}, kể cả mã không xuất đều tháng) cùng các mã xuất đều tháng đủ dữ liệu; số mã ở các tab chỉ tính trong các mã này.`
+          : `Mã đủ dữ liệu = có xuất ở ít nhất ${SO_THANG_CO_XUAT}/12 tháng và tiêu hao 12 tháng từ ${nguong}; bấm 1 nhóm ở thanh bên trên để xét cả mã không xuất đều.`} So SỐ LƯỢNG theo đơn vị của mã (không lẫn giá). "Nhanh hơn" = % đổi số lượng cao hơn mức chung từ ${CHENH_DANG_KE} điểm; "chậm hơn" = thấp hơn từ ${CHENH_DANG_KE} điểm (gồm mã giảm thật). "Mới xuất hiện" = không xuất ở nửa đầu ${k1}, chỉ xuất ở nửa sau ${k2} (mã mới / hàng theo dự án); "ngừng xuất" = có ở nửa đầu, nửa sau không xuất. Cột "Đổi" = tiêu hao nửa sau trừ nửa đầu — cộng lại ra phần đổi của nhóm. "Theo dự án" = hơn ${pt(TY_PHAN_DU_AN * 100, 0)} số lượng xuất vào 1 công trình — tăng / giảm do thiết kế công trình, không phải xu hướng. Bấm dòng xem chứng từ.`}
+        dau={(
+          <div className="flex flex-wrap items-center gap-2">
+            <NutTab<LoaiXH> ds={tabs} chon={tabHien} onChon={datTabXh} />
+            {nhomXh && <Chip chon onClick={() => { datNhomXh(null); datTabXh(null); }}>{tenNh} ✕</Chip>}
           </div>
         )}
-      </div>
-    </div>
+        bam={m => ctMa(m.x[0], m.x[1], 'tieuHao')}
+        cot={[
+          {
+            ten: 'Mã vật tư',
+            f: m => (
+              <div className="min-w-[170px] max-w-[260px] whitespace-normal [overflow-wrap:anywhere]">
+                <NutChu onClick={coView(1) ? () => di(1, { ma: m.x[0] }, false) : null}>{m.x[0]}</NutChu>
+                <div className="text-[0.8125rem] leading-snug text-slate-700">{m.x[1]}</div>
+              </div>
+            ),
+          },
+          { ten: 'Nhóm', f: m => tenGon(d, m.x[2]) },
+          { ten: 'ĐVT', f: m => m.x[3] },
+          { ten: `SL ${k1}`, so: true, f: m => chuSL(m.x[8]) },
+          { ten: `SL ${k2}`, so: true, f: m => chuSL(m.x[9]) },
+          { ten: '% đổi SL', so: true, lop: 'whitespace-nowrap', f: m => <b>{m.loai === 'moi' ? 'mới' : ptDau(m.pSl)}</b> },
+          { ten: 'So mức chung', so: true, lop: 'whitespace-nowrap', f: m => diemDau(m.chenh) },
+          { ten: `Đổi ${sd.dv}`, so: true, lop: 'whitespace-nowrap', f: m => { const v = m.d2 - m.d1; return `${v > 0 ? '+' : v < 0 ? '−' : ''}${so(Math.abs(v))}`; } },
+          { ten: `12 tháng ${sd.dv}`, so: true, f: m => so(m.t12) },
+          { ten: 'Theo dự án', lop: 'whitespace-nowrap', f: m => (m.duAn ? <span className="font-semibold text-slate-800">{m.x[12]} · {pt((m.x[11] ?? 0) * 100, 0)}</span> : '') },
+        ]} />
+    );
+  })();
+
+  // ----- 3. hao hụt -----
+  const hhNhom = useMemo(() => nhomHaoHut(d, sd.coGia ? 1000 : T12 * 0.01, nhom), [d, sd.coGia, T12, nhom]);
+  const hhHien = hhNhom.filter(x => (x.p ?? 0) >= MOC_HH_CON_LAI), hhCon = hhNhom.filter(x => (x.p ?? 0) < MOC_HH_CON_LAI);
+  const giamManh = hhNhom.filter(x => x.giamManh);
+  const dongHhN: DongNgang[] = hhHien.map(x => ({
+    k: x.m, ten: x.ten, phu: `${k1}: ${pt(x.p1)} → ${k2}: ${pt(x.p2)}`, v: x.p ?? 0, phai: `${pt(x.p)} · ${sd.f(x.hh)}`,
+    meo: `${x.m} ${x.ten}\nTiêu hao 12 tháng ${sd.f(x.t12)}, hao hụt ${sd.f(x.hh)}`,
+  }));
+  if (hhCon.length) {
+    const t = tong(hhCon.map(x => x.t12)), h = tong(hhCon.map(x => x.hh)), p = t + h > 0 ? (h / (t + h)) * 100 : 0;
+    // 02/12/2026: dòng gộp chỉ để xem (tat), không lọc được
+    dongHhN.push({
+      k: '_con', ten: `Còn lại (${so(hhCon.length)} nhóm, mỗi nhóm dưới ${pt(MOC_HH_CON_LAI)})`, v: p, phai: `${pt(p)} · ${sd.f(h)}`, mau: VIZ.khac, tat: true,
+      meo: `Gộp các nhóm hao hụt dưới ${pt(MOC_HH_CON_LAI)}, không lọc được — chọn nhóm cụ thể ở trên`,
+    });
+  }
+  const haoHutN = !coMa && (
+    <KhungBieuDo rong="c6" tieuDe={tieuDeHaoHutNhom(hhNhom, sd.coGia ? 'tiền hao hụt' : 'dòng hao hụt')} nguon={`${kh.k12} · nhóm từ ${sd.coGia ? '1 tỷ' : '1% số dòng'} tiêu hao`}
+      chuThich={`% hao hụt = hao hụt (Z14) ÷ (tiêu hao + hao hụt), 12 tháng đủ; dòng dưới tên là % của 2 nửa năm — số trung bình 12 tháng có thể che thay đổi cách ghi. Không có định mức hao hụt chuẩn theo nhóm nên chưa nói được "cao so với định mức". Bấm một nhóm (trừ dòng Còn lại) để lọc danh sách mã bên cạnh.${khongGia}`}
+      chuGiai={giamManh.length ? (
+        <p className="mb-1 text-[0.8125rem] font-semibold" style={{ color: DO }}>
+          {giamManh.map(x => `${x.ten}: ${pt(x.p1)} → ${pt(x.p2)} ở nửa sau`).join(' · ')} — hỏi kế toán kho: đổi cách ghi Z14 hay hao ít đi thật?
+        </p>
+      ) : undefined}>
+      {dongHhN.length ? <ThanhNgang dong={dongHhN} chon={nhomHh} rongPhai={120} bam={k => datNhomHh(c => (c === k ? null : k))} /> : 'Không có nhóm đủ lớn.'}
+    </KhungBieuDo>
   );
-};
-
-// ---------------------------------------------------------------------------
-// Cửa sổ danh sách chứng từ (phân trang + xuất Excel)
-// ---------------------------------------------------------------------------
-const CO_TRANG = 200;
-const CO_EXCEL = 30000;
-const CuaSoChungTu = ({ yc, onClose }: { yc: XemChungTu; onClose: () => void }) => {
-  const [trang, setTrang] = useState(1);
-  const [du, setDu] = useState<ChiTietTieuHao | null>(null);
-  const [loi, setLoi] = useState<string | null>(null);
-  const [dangXuat, setDangXuat] = useState(false);
-  const { showToast } = useToast();
-  useEsc(true, onClose);
-  const moc = useMocBang(['tieuHao']);
-  const daTai = useRef<[XemChungTu, number] | null>(null);
-  useEffect(() => {
-    const ac = new AbortController();
-    const im = daTai.current?.[0] === yc && daTai.current[1] === trang;
-    if (!im) { daTai.current = null; setLoi(null); }
-    layChiTietTieuHao(yc.loc, { ma: yc.ma, dvt: yc.dvt, trang, co: CO_TRANG }, ac.signal)
-      .then(d => {
-        if (ac.signal.aborted) return;
-        if (laChuaCo(d)) { daTai.current = null; setLoi('Chưa có dữ liệu xuất tiêu hao'); return; }
-        // Dữ liệu mới ít trang hơn => về trang cuối
-        const cuoi = Math.max(1, Math.ceil(d.tong / CO_TRANG));
-        if (trang > cuoi) { setTrang(cuoi); return; }
-        daTai.current = [yc, trang];
-        setDu(d);
-      })
-      .catch(e => { if (!ac.signal.aborted && !im) setLoi(thongBaoLoi(e)); });
-    return () => ac.abort();
-  }, [yc, trang, moc]);
-  const coGia = du?.coGia === true;
-  const cot = useMemo(() => cotChungTuHien(coGia), [coGia]);
-  const soTrang = du ? Math.max(1, Math.ceil(du.tong / CO_TRANG)) : 1;
-
-  const xuatExcel = async () => {
-    setDangXuat(true);
-    try {
-      const tat = await layChiTietTieuHao(yc.loc, { ma: yc.ma, dvt: yc.dvt, trang: 1, co: CO_EXCEL });
-      if (laChuaCo(tat)) throw new Error('chưa có bảng');
-      const XLSX = await import('xlsx');
-      const aoa = bangExcelChungTu(tat.dong, tat.coGia);
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      ws['!cols'] = aoa[0].map((_, c) => {
-        let max = 8;
-        for (let r = 0; r < Math.min(aoa.length, 400); r++) max = Math.max(max, String(aoa[r][c] ?? '').length);
-        return { wch: Math.min(48, max + 1) };
-      });
-      ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: aoa.length - 1, c: aoa[0].length - 1 } }) };
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Chứng từ xuất');
-      XLSX.writeFile(wb, `tieu-hao_${tenFileAnToan(yc.tieuDe)}_${tat.homNay || 'hom-nay'}.xlsx`);
-      if (tat.tong > tat.dong.length) showToast(`File chỉ có ${fmtInt(tat.dong.length)} / ${fmtInt(tat.tong)} dòng đầu`, 'info');
-    } catch (e) {
-      console.error('Lỗi xuất Excel Xuất tiêu hao:', e);
-      showToast('Không xuất được file Excel, hãy thử lại', 'error');
-    } finally {
-      setDangXuat(false);
-    }
-  };
-
-  return (
-    <div className={bang.cuaSoNen} onClick={onClose}>
-      <div className={bang.cuaSoKhung} onClick={e => e.stopPropagation()}>
-        <div className="flex flex-wrap items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-lg font-bold text-slate-900">{yc.tieuDe}</p>
-            <p className="text-sm text-slate-500">{du ? `${fmtInt(du.tong)} dòng chứng từ` : 'Đang tải…'} · SL xuất dương = xuất, âm = hoàn trả (262)</p>
+  const hhMa = useMemo(() => (duPt ? maHaoHut(duPt, nhomHh ? [nhomHh] : nhom) : null), [duPt, nhomHh, nhom]);
+  const haoHutMa = coMa ? null : !duPt || !hhMa ? loiPt('Mã hao hụt cao') : (() => {
+    const top = hhMa.thuong.slice(0, SO_MA_HH), tren20 = hhMa.thuong.filter(x => (ptHhMa(x) ?? 0) > 20).length;
+    const tenNh = nhomHh ? tenGon(d, nhomHh) : '';
+    return (
+      <KhungBieuDo rong="c6" nguon={`${so(hhMa.thuong.length + hhMa.co.length)} mã đủ lớn để xét${tenNh ? ` · ${tenNh}` : ''}`}
+        tieuDe={top.length ? `${so(tren20)} mã hao hụt trên 20%; cao nhất ${top[0][1] || top[0][0]} ${pt(ptHhMa(top[0]))}` : 'Không có mã hao hụt đủ lớn để xét'}
+        chuThich={`Mã có tiêu hao + hao hụt 12 tháng từ ${sd.coGia ? `${so(duPt.nguong)} triệu` : `${so(duPt.nguong)} dòng`} và có Z14 ở ít nhất ${SO_THANG_Z14} tháng. Mã hao hụt trên ${PT_HH_NGHI}% (hoặc chỉ có Z14) để riêng cuối: nhiều khả năng Z14 bị dùng như xuất chính, cần xem cách hạch toán — không xếp hạng. Bấm mã xem chứng từ hao hụt.${khongGia}`}
+        chuGiai={nhomHh ? <div className="mb-1"><Chip chon onClick={() => datNhomHh(null)}>{tenNh} ✕</Chip></div> : undefined}>
+        {top.length ? (
+          <ThanhNgang rongPhai={120} bam={k => { const x = top.find(y => y[0] === k); if (x) ctMa(x[0], x[1], 'z14'); }}
+            dong={top.map(x => ({
+              k: x[0], ten: x[1] || x[0], phu: `${x[0]} · ${tenGon(d, x[2])} · Z14 ${so(x[10])}/12 tháng`, v: ptHhMa(x) ?? 0, phai: `${pt(ptHhMa(x))} · ${sd.f(x[5])}`,
+              meo: `${x[0]} ${x[1]}\nTiêu hao 12 tháng ${sd.f(tong(x[4]))}, hao hụt ${sd.f(x[5])}\n${k1}: ${sd.f(x[6])} · ${k2}: ${sd.f(x[7])}`,
+            }))} />
+        ) : 'Không có mã.'}
+        {hhMa.co.length > 0 && (
+          <div className="mt-3 border-t border-slate-200 pt-2">
+            <div className="mb-1 text-[0.8125rem] font-bold text-slate-800">Cần xem cách hạch toán ({so(hhMa.co.length)} mã, hao hụt trên {PT_HH_NGHI}%)</div>
+            <ul className="text-[0.8125rem]">
+              {hhMa.co.map(x => (
+                <li key={x[0]} className="flex items-baseline justify-between gap-2 py-0.5">
+                  <NutChu onClick={() => ctMa(x[0], x[1], 'z14')}>{x[1] || x[0]}</NutChu>
+                  <span className="shrink-0 tabular-nums text-slate-600">{tong(x[4]) > 0 ? pt(ptHhMa(x)) : 'chỉ có Z14'} · {sd.f(x[5])}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <button type="button" onClick={xuatExcel} disabled={!du?.tong || dangXuat}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-            {dangXuat ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
-            {dangXuat ? 'Đang xuất…' : 'Xuất Excel'}
-          </button>
-          <button type="button" onClick={onClose} className="rounded-lg px-2 py-1 text-xl leading-none text-slate-500 hover:bg-slate-100" aria-label="Đóng">×</button>
-        </div>
-        {loi ? <p className="flex items-center gap-2 text-sm text-red-600"><AlertTriangle size={15} />{loi}</p> : (
-          <div className={`${bang.khung} min-h-0 flex-1`}>
-            <table className={bang.table}>
-              <thead className={bang.thead}>
-                <tr>
-                  <th className={bang.thC}>STT</th>
-                  {cot.map(c => <th key={c.khoa} className={`${bang.thC} whitespace-nowrap`}>{c.nhan}</th>)}
-                </tr>
-              </thead>
-              <tbody>
-                {(du?.dong ?? []).map((d, i) => (
-                  <tr key={`${d.nam}|${d.soCt}|${d.dong}|${i}`} className="hover:bg-slate-50">
-                    <td className={bang.tdSo}>{(trang - 1) * CO_TRANG + i + 1}</td>
-                    {cot.map(c => {
-                      const so = c.kieu === 'so' || c.kieu === 'tien' || c.kieu === 'ma' || c.kieu === 'ngay' || c.kieu === 'mvt';
-                      const am = (c.kieu === 'so' || c.kieu === 'tien') && Number(d[c.khoa]) < 0;
-                      return (
-                        <td key={c.khoa} className={`${so ? bang.tdSo : `${bang.tdB} text-sm`} ${c.rong ?? ''} ${am ? 'text-emerald-700' : ''} ${c.kieu === 'mvt' && d.mvt === 'Z14' ? 'text-rose-700' : ''}`}>
-                          {chuOChungTu(c, d)}
-                        </td>
-                      );
-                    })}
+        )}
+      </KhungBieuDo>
+    );
+  })();
+
+  // ----- 4. loại sản phẩm: tab "Mọi nhóm" / "Nhóm đang lọc" của khối "Vật tư dùng cho sản phẩm nào" (01/12/2026 gộp, v3/TheoSanPham) -----
+  const moiNhom: MoiNhomSp | null = coMa ? null : (() => {
+    const tg = (m: string) => tenGon(d, m);
+    const ds = duPt ? xepLoai(lspL) : [], T = tong(ds.map(x => x.th));
+    const k = loaiChon && ds.some(x => x.k === loaiChon) ? loaiChon : ds[0]?.k ?? null, x = ds.find(y => y.k === k);
+    const dongL: DongNgang[] = ds.map(y => {
+      const nd = nhomDau(y);
+      return {
+        k: y.k, ten: tenLoai(y.k), phu: y.k === '-' ? 'lệnh chưa ghép HEX / sản phẩm' : nd && y.nhom.length > 1 ? `nhiều nhất: ${tg(nd[0])} ${pt(nd[1], 0)}` : '', v: y.th,
+        phai: `${sd.f(y.th)} · ${pt(T > 0 ? (y.th / T) * 100 : null, 0)}`, mau: y.k === '-' ? VIZ.khac : undefined,
+      };
+    });
+    const p2 = x && x.th1 > 0 ? (x.th2 / x.th1 - 1) * 100 : null;
+    const noiDung = !duPt ? (taiPt.loi ? <LoiTai chu={taiPt.loi} onThuLai={taiPt.taiLai} /> : taiPt.du?.chuaCo ? 'Chưa có dữ liệu.' : <DangTai />) : (
+      <div id="khoi-theo-sp" className="grid grid-cols-1 gap-x-6 gap-y-3 lg:grid-cols-2">
+        <ThanhNgang dong={dongL} chon={k} bam={datLoaiChon} rongPhai={112} />
+        {x && (
+          <div className="min-w-0">
+            <h3 className="text-[0.9375rem] font-bold text-slate-900">{tenLoai(x.k)}: {sd.f(x.th)}</h3>
+            <p className="mb-1 text-xs text-slate-500">
+              Hao hụt {ptHH(x.th, x.hh)} · nửa sau so nửa đầu {ptDau(p2)}{x.k === '-' ? ' (tăng do lệnh mới chưa ghép)' : ''}
+            </p>
+            {x.nhom.length > 1 && <ThanhNgang rongPhai={96} dong={x.nhom.map(([m, th]) => ({ k: m, ten: tg(m), v: th, phai: `${pt(x.th > 0 ? (th / x.th) * 100 : null, 0)} · ${sd.f(th)}` }))} />}
+            <h4 className="mb-1 mt-3 text-[0.8125rem] font-bold text-slate-800">Mã dùng nhiều nhất</h4>
+            <table className="w-full text-[0.8125rem]">
+              <tbody className="divide-y divide-slate-100">
+                {x.ma.map(m => (
+                  <tr key={m[0]}>
+                    <td className="py-1 pr-2 [overflow-wrap:anywhere]"><span className="font-semibold text-slate-800">{m[1] || m[0]}</span> <span className="text-xs text-slate-500">{tg(m[2])}</span></td>
+                    <td className="whitespace-nowrap py-1 pr-2 text-right tabular-nums text-slate-600">{chuSL(m[5])} {m[3]}</td>
+                    <td className="whitespace-nowrap py-1 text-right font-semibold tabular-nums">{sd.f(m[4])} · {pt(x.th > 0 ? (m[4] / x.th) * 100 : null, 0)}</td>
                   </tr>
                 ))}
-                {du && !du.dong.length && <tr><td colSpan={cot.length + 1} className={`${bang.tdB} py-6 text-center text-slate-500`}>Không có dòng nào.</td></tr>}
               </tbody>
             </table>
           </div>
         )}
-        {soTrang > 1 && (
-          <div className="flex items-center justify-end gap-2 text-sm text-slate-600">
-            <button type="button" disabled={trang <= 1} onClick={() => setTrang(t => t - 1)} className="rounded-md border border-slate-200 p-1 disabled:opacity-40" aria-label="Trang trước"><ChevronLeft size={16} /></button>
-            <span>Trang {trang} / {soTrang}</span>
-            <button type="button" disabled={trang >= soTrang} onClick={() => setTrang(t => t + 1)} className="rounded-md border border-slate-200 p-1 disabled:opacity-40" aria-label="Trang sau"><ChevronRight size={16} /></button>
-          </div>
-        )}
       </div>
+    );
+    return {
+      tieuDe: duPt ? tieuDeLoai(ds, tg) : 'Vật tư dùng cho sản phẩm nào', noiDung, thoiGian: `12 tháng đủ ${kh.k12}`, soDo: sd.coGia ? 'tiền' : 'số dòng',
+      nguon: `${kh.k12} · ${nhom.length ? pv : 'mọi nhóm đang hiện'} · ${sd.coGia ? 'tiền tiêu hao (261 − 262), không gồm hao hụt' : 'số dòng tiêu hao (261 + 262), không gồm hao hụt'}`,
+      chuThich: `Loại sản phẩm lấy theo HEX của lệnh sản xuất. "Chưa xác định" = lệnh chưa ghép HEX (lệnh mới thường ghép trễ), không xếp hạng cùng loại khác. "Dùng nhiều nhất" đo bằng ${sd.coGia ? 'tiền' : 'số dòng chứng từ'} nên loại sản lượng lớn đứng đầu. Bấm loại xem nhóm và mã dẫn đầu; chọn 1 trong 6 nhóm (Đá … Vải - Da - Mouss) xem số lượng theo ĐVT, khối BUILT / FITOUT / LOOSE và xuất Excel.${khongGia}`,
+    };
+  })();
+
+  // ----- 5. dự báo -----
+  const du = useMemo(() => { const z = dayDu(d, g.th); return duBao(z.v, z.thang, d.thang[n], d.dau262); }, [d, g.th, n]);
+  const nhom6 = useMemo(() => Object.entries(d.n).filter(([m]) => !nhom.length || nhom.includes(m))
+    .map(([m, x]) => { const z = dayDu(d, x.th); return { m, t12: khuc(x.th, i0, n), b: duBao(z.v, z.thang, d.thang[n], d.dau262), ss: saiSoThuLai(z.v) }; })
+    .sort((a, b) => b.t12 - a.t12).slice(0, 6), [d, nhom, i0, n]);
+  const kTb = du.chi.length ? `${thangNgan(d.thang[du.chi[0]])}–${thangNgan(d.thang[du.chi[du.chi.length - 1]])}` : '';
+  const kDu = `${thangNgan(du.thang[0])}–${thangNgan(du.thang[2])}`;
+  // Gộp "tiêu hao theo tháng" + "dự báo" (30/11/2026: người dùng thấy 2 biểu đồ trùng 12 tháng) — cột thực tế + mặt bằng + 3 cột dự báo
+  const duoiCot = /\s(tỷ|triệu|dòng)$/.exec(fCot(Math.max(...s13, 1)))?.[1] ?? '';
+  const fGon = (x: number) => fCot(x).replace(/\s(tỷ|triệu|dòng)$/, '');
+  const tongDuBao = !coMa && (
+    <KhungBieuDo rong="c6" nguon={`${kh.k12}${nhom.length ? ` · ${pv}` : ''}${T12 > 0 ? ` · dự báo = trung bình ${kTb}, dải ±${pt(DAI_DU_BAO * 100, 0)}, sai số thử lại ${du.saiSo === null ? '—' : `~${pt(du.saiSo, 0)}`}/tháng` : ''}`}
+      tieuDe={T12 > 0
+        ? `Mặt bằng nửa sau ~${sd.f(mb.b)}/tháng${nhom.length ? ` (${ptDau(pNhom)}, chung ${ptDau(chung)})` : ''}; ${kDu} dự kiến ~${sd.f(du.tb3)}/tháng (${sd.f(du.thap)}–${sd.f(du.cao)})`
+        : 'Không có tiêu hao trong 12 tháng'}
+      chuThich={`Cột đặc = tiêu hao từng tháng; ${kh.nay} chưa hết (cột nhạt viền đứt). Đường đứt = mặt bằng mỗi tháng của nửa đầu (${k1}) và nửa sau (${k2}). Nền xám = 3 tháng dự báo ${kDu}: cột viền đứt = trung bình 3 tháng đủ gần nhất (${kTb}), vạch = dải ±${pt(DAI_DU_BAO * 100, 0)} (${sd.f(du.thap)}–${sd.f(du.cao)}). Thử lại cách dự báo này ${SO_LAN_THU} lần trên số cũ: sai số trung bình ${du.saiSo === null ? 'chưa đủ tháng để tính' : `~${pt(du.saiSo, 0)}`}/tháng — ước lượng thô, chưa có kế hoạch sản xuất tháng đáng tin. Không dự báo theo mã.${d.dau262 && d.dau262 > d.thang[0] ? ` Từ ${thangNgan(d.dau262)} tiêu hao là số ròng (đã trừ hoàn xuất 262); các tháng trước là xuất gộp.` : ''}${du.boGay ? ` ${thangNgan(du.boGay)} lệch hơn ${pt(DAI_DU_BAO * 100, 0)} so 3 tháng trước nên chưa đưa vào trung bình.` : ''} Bấm cột xem từng nhóm của tháng.${khongGia}`}
+      chuGiai={<ChuGiai muc={[]} them={<>
+        {/* Ô chú giải vẽ bằng SVG giống đúng dấu trên hình (30/11: ô <i> co lại trong flex, đè chữ, 2 ô trông như nhau) */}
+        <span className="inline-flex items-center gap-1.5">
+          <svg aria-hidden width="14" height="14" className="shrink-0"><rect x="1" y="1" width="12" height="12" rx="2" fill={COT} /></svg>Thực tế
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg aria-hidden width="14" height="14" className="shrink-0"><rect x="1" y="1" width="12" height="12" rx="2" fill={COT} fillOpacity={0.38} stroke="#334155" strokeDasharray="3 2" /></svg>{kh.nay} chưa hết tháng
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <svg aria-hidden width="22" height="14" className="shrink-0"><line x1="1" x2="21" y1="7" y2="7" stroke="#334155" strokeWidth="1.75" strokeDasharray="5 3" /></svg>Mặt bằng nửa năm
+        </span>
+        {T12 > 0 && (
+          <span className="inline-flex items-center gap-1.5">
+            <svg aria-hidden width="20" height="16" className="shrink-0">
+              <rect x="1" y="5" width="12" height="10" rx="2" fill={COT} fillOpacity={0.14} stroke={COT} strokeWidth="1.25" strokeDasharray="3 2" />
+              <line x1="7" x2="7" y1="1" y2="12" stroke="#334155" strokeWidth="1.25" /><line x1="4.5" x2="9.5" y1="1" y2="1" stroke="#334155" strokeWidth="1.25" />
+            </svg>Dự báo (vạch = dải ±{pt(DAI_DU_BAO * 100, 0)})
+          </span>
+        )}
+      </>} />}>
+      <CotDuBao nhan={t13.map(thangNgan)} v={s13.map(x => Math.max(0, x))} iDo={12} f={fGon} donVi={sd.coGia ? duoiCot || 'tỷ' : 'dòng'} cao={360}
+        matBang={T12 > 0 ? [...new Array<number>(6).fill(mb.a), ...new Array<number>(6).fill(mb.b), null] : null}
+        du={T12 > 0 ? { nhan: du.thang.map(thangNgan), v: du.tb3, thap: du.thap, cao: du.cao } : null}
+        moTa="Tiêu hao theo tháng và dự báo 3 tháng" bam={i => mo({ loai: 'thang', i: i0 + i })} />
+      {nhom6.length > 0 && (
+        // 6 nhóm lớn nhất (30/11: gộp vào khối để cột trái lấp chỗ trống cạnh khối nhóm tăng / giảm)
+        <div className="mt-3 border-t border-slate-100 pt-2">
+          <div className="mb-1 text-xs text-slate-500">
+            6 nhóm lớn, mỗi tháng · ± = sai số thử lại của nhóm · rê chuột xem dải
+          </div>
+          <ul className="grid grid-cols-1 gap-x-6 gap-y-1 text-[0.8125rem] sm:grid-cols-2">
+            {nhom6.map(x => (
+              <li key={x.m} className="flex items-baseline justify-between gap-2"
+                {...meo(`${tenGon(d, x.m)}: ${sd.f(x.b.tb3)}/tháng, dải ${sd.f(x.b.thap)}–${sd.f(x.b.cao)}${x.ss === null ? '' : `, sai số thử lại ~${pt(x.ss, 0)}`}`)}>
+                <span className="min-w-0 truncate text-slate-700">{tenGon(d, x.m)}</span>
+                <span className="whitespace-nowrap tabular-nums">
+                  <b className="text-slate-900">{sd.f(x.b.tb3)}</b>
+                  {x.ss !== null && <span className="text-slate-500"> · ±{pt(x.ss, 0)}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </KhungBieuDo>
+  );
+
+  // ----- 6. bảng Nhóm / Công trình / Mã -----
+  const tho = tab === 'ma' ? dongMa(duMa?.dong ?? []) : xepDong(tab === 'nhom' ? dongNhom(d, nhom) : dongKhoa(duCt?.ct ?? [], nhom));
+  // Công trình: ghim dòng "Chưa ghép CT" lên đầu (lớn hơn mọi công trình nhưng không phải công trình)
+  const du6 = tab === 'ct' ? [...tho.filter(r => r.k === '-'), ...tho.filter(r => r.k !== '-')] : tho;
+  // Nhóm: gộp nhóm dưới 0,1 tỷ (không quyền giá: dưới 20 dòng) trong 6 tháng thành 1 dòng "Khác"
+  const all: DongKhac[] = tab === 'nhom' ? gopDongNho(du6, sd.coGia ? 100 : 20) : du6;
+  const laKhac = (r: DongKhac) => r.khac !== undefined;
+  // Đơn vị bảng: nhóm = tỷ; công trình / mã = triệu (số nhỏ); không quyền giá = dòng
+  // Nhãn tháng trong tiêu đề cột: bỏ năm khi 7 tháng đang hiện cùng năm ('T8/26–T10/26' => 'T8–T10')
+  const gon = (x: string) => (d.thang.slice(n - 6).every(t => t.slice(0, 4) === d.thang[n].slice(0, 4)) ? x.replace(/\/\d{2}(?=\D|$)/g, '') : x);
+  const ty = sd.coGia && tab === 'nhom', dvB = !sd.coGia ? '' : ty ? ' (tỷ)' : ' (triệu)';
+  /** Ô số: tỷ 1 số lẻ (dưới 1 tỷ: 2 số lẻ để không thành 0.0) hoặc triệu */
+  const oB = (v: number | null | undefined, le = 0) => (ty ? so((v ?? 0) / 1000, Math.abs(v ?? 0) < 999.5 ? 2 : 1) : sd.o(v, le));
+  const fB = (v: number) => (!sd.coGia || ty ? sd.f(v) : `${so(v)} triệu`);
+  const mx = all.reduce((m, r) => Math.max(m, r.k === '-' || laKhac(r) ? 0 : tong(r.m)), 0);
+  const T6 = tab === 'ma' ? khuc(duMa?.th ?? [], 6, 12) : tong(all.map(r => tong(r.m))), hhB = tab === 'ma' ? duMa?.hh6 ?? 0 : tong(all.map(r => r.hh));
+  const nhan = (r: DongKhac): ReactNode => laKhac(r) ? <span className="text-slate-600">Khác ({so(r.khac)} nhóm nhỏ)</span>
+    : tab === 'nhom' ? tenNhomTH(d, r.k) : tab === 'ct' ? (r.k === '-' ? <b className="text-[#D64545]">Chưa ghép công trình</b> : r.k)
+      : <><NutChu onClick={coView(1) ? () => di(1, { ma: r.k }, false) : null}>{r.k}</NutChu> {r.x?.[1]}</>;
+  const leHH = (v: number) => (v && Math.abs(v) < 10 ? 1 : 0);
+  /** Ô số => chứng từ; r = null: dòng TỔNG; dòng "Khác" chỉ là chữ */
+  const oCt = (r: DongKhac | null, v: number, i: number, j: number, mvt: Mvt, le = 0) => {
+    if (r && laKhac(r)) return oB(v, le);
+    const tenR = !r ? pv : tab === 'nhom' ? tenNhomTH(d, r.k) : tab === 'ct' && r.k === '-' ? 'Chưa ghép công trình' : tab === 'ma' ? `${r.k} · ${r.x?.[1] ?? ''}` : r.k;
+    const tieuDe = `${tenR} · ${mvt === 'z14' ? 'hao hụt' : 'tiêu hao'} ${i === j ? thangNgan(d.thang[i]) : kh.k6}`;
+    return <OSo v={v} chu={oB(v, le)} onClick={() => mo({ loai: 'chungTu', yc: { tieuDe, loc: { ...khoangThang(d, i, j), ...(r ? locDong(tab, r.k, nhom) : { nhom: qNhom }), mvt } } })} />;
+  };
+  const cot: CotVt<DongKhac>[] = [
+    { ten: { nhom: 'Nhóm', ct: 'Công trình', ma: 'Mã' }[tab], f: nhan },
+    { ten: gon(kh.k6), f: r => <Tia ds={r.m} mau={r.k === '-' && tab === 'ct' ? MAU.tre : COT} /> },
+    { ten: `Tổng 6 tháng${dvB}`, so: true, f: r => <>{oCt(r, tong(r.m), n - 6, n - 1, 'tieuHao')}{!(tab === 'ct' && r.k === '-') && !laKhac(r) && <ThanhO v={tong(r.m)} max={mx} mau={COT} />}</>, tong: oCt(null, T6, n - 6, n - 1, 'tieuHao') },
+    { ten: `TB/tháng ${gon(kh.k3)}`, so: true, f: r => oB(khuc(r.m, 3, 6) / 3), tong: oB(tong(all.map(r => khuc(r.m, 3, 6))) / 3) },
+    { ten: `${gon(kh.nay)} tới ${toi}`, so: true, f: r => oCt(r, r.nay, n, n, 'tieuHao'), tong: oCt(null, tong(all.map(r => r.nay)), n, n, 'tieuHao') },
+    { ten: `Hao hụt 6 tháng${dvB}`, so: true, f: r => oCt(r, r.hh, n - 6, n - 1, 'z14', leHH(r.hh)), tong: oCt(null, hhB, n - 6, n - 1, 'z14') },
+    {
+      ten: '% hao hụt 6 tháng', so: true, tong: ptHH(T6, hhB),
+      f: r => tab === 'nhom' && r.hh && d.n[r.k] ? <button type="button" className={CHAM_O} onClick={() => mo({ loai: 'haoHut', nhom: [r.k] })}><OHaoHut t={tong(r.m)} h={r.hh} /></button> : <OHaoHut t={tong(r.m)} h={r.hh} />,
+    },
+  ];
+  if (tab !== 'ma') cot.push({ ten: 'Số mã', so: true, f: r => so(r.so), tong: tab === 'nhom' ? so(g.ma) : '' });
+  if (tab === 'nhom') {
+    cot.push({
+      ten: 'Mã sắp hết', so: true, tong: so(g.b6[0]),
+      f: r => d.n[r.k]?.b6[0] ? <NutChu onClick={() => mo({ loai: 'b6', kieu: 'khong', ds: b6KhoChung(d.b6, [r.k]) })}>{so(d.n[r.k].b6[0])}</NutChu> : '',
+    });
+  }
+  if (tab === 'ma') {
+    cot.push(
+      { ten: 'Đơn vị', f: r => r.x?.[3] }, { ten: 'SL/tháng', so: true, f: r => so(r.x?.[7], 1) },
+      {
+        ten: 'Tồn', so: true,
+        f: ({ k, x }) => !x || x[8] === null ? '—' : <NutChu onClick={coView(4) ? () => di(4, { ma: k }, false) : null}>{chuSL(x[8])} {x[9] ?? ''}{x[13] === 1 ? '' : ' (gán CT)'}</NutChu>,
+      },
+      { ten: 'Đủ dùng', so: true, lop: 'whitespace-nowrap', f: r => duDung(r.x?.[11]) }, { ten: 'Bậc', f: r => <NhanBac bac={r.x?.[10]} /> },
+      {
+        ten: 'Đang về', so: true,
+        f: ({ k, x }) => x?.[12] ? <NutChu onClick={coView(2) ? () => di(2, { ma: k }, false) : null}>{so(x[12][0])} dòng{x[12][1] === null ? '' : ` · ${so(x[12][1])} triệu`}</NutChu> : '',
+      },
+    );
+  }
+  const dau = all.find(r => (tab !== 'ct' || r.k !== '-') && !laKhac(r)), nhieu = all.length > 1 ? ' nhiều nhất' : '';
+  const choBang = (tab === 'ma' && !duMa) || (tab === 'ct' && !duCt), loiBang = tab === 'ma' ? taiMa.loi : tab === 'ct' ? taiCt.loi : null;
+  const tdB = choBang ? (tab === 'ma' ? 'Mã vật tư' : 'Công trình') : !dau || T6 <= 0 ? 'Không có tiêu hao 6 tháng theo bộ lọc'
+    : `${tab === 'ma' ? `Mã ${dau.k}` : tab === 'nhom' ? tenNhomTH(d, dau.k) : dau.k} dùng${nhieu}: ${fB(tong(dau.m))} trong 6 tháng (${pt(T6 > 0 ? (tong(dau.m) / T6) * 100 : null, 0)})`;
+  const bamB = (r: DongKhac) => {
+    // 02/12/2026: dòng "Khác" lọc theo đúng các nhóm nhỏ đã gộp (chip Nhóm bỏ được), như bấm 1 nhóm
+    if (laKhac(r)) dat({ nhom: r.con.map(x => x.k).join(','), tab: 'ma', ma: null });
+    else if (tab === 'nhom') dat({ nhom: r.k, tab: 'ma', ma: null });
+    else if (tab === 'ma') { if (r.x) mo({ loai: 'ma', x: r.x }); }
+    else if (r.k === '-') mo({ loai: 'lenh' });
+    else mo({ loai: 'nhomCua', tieuDe: `Công trình ${r.k}`, ct: r.k, con: r.con });
+  };
+  const thieuDong = tab === 'ma' && duMa && duMa.tong > duMa.dong.length;
+  const ghiBang = tab === 'ma'
+    ? `${duMa ? ` ${so(duMa.soMa13)} mã có xuất trong 13 tháng` : ''}${thieuDong ? `, các mã đang hiện phủ ${pt(T6 > 0 ? (tong(all.map(r => tong(r.m))) / T6) * 100 : null)} ${sd.coGia ? 'giá trị' : 'số dòng'} 6 tháng.` : '.'}${d.ton ? ` Đủ dùng = tồn chốt ${ngayNgan(d.ton)} ÷ (số lượng xuất 3 tháng tới ngày chốt ÷ 3).` : ''}`
+    : tab === 'ct' ? ' Dòng "Chưa ghép công trình" ghim đầu, không xếp hạng cùng công trình.' : ` Số mã tính ${thangNgan(d.thang[n - 6])}–${kh.nay}. Bấm dòng xem mã của nhóm (dòng Khác: mã của các nhóm nhỏ).`;
+  const xuat = async () => {
+    let ds = du6, chu = '';
+    if (thieuDong) {
+      const k = await goiVatTu<DanhSachMaTH | ChuaCoTH>('v3/ma', { nhom: qNhom, ma: maL.join(',') || undefined, co: CO_HET });
+      if (k.chuaCo) throw new Error('chưa có bảng');
+      ds = dongMa(k.dong);
+      if (k.tong > k.dong.length) chu = `File chỉ có ${so(k.dong.length)} / ${so(k.tong)} mã`;
+    }
+    await xuatExcel(`tieu-hao_${tab}_${d.homNay}.xlsx`, cotExcelBang(tab, d, sd.coGia), ds, 'Tiêu hao');
+    return chu;
+  };
+  const timCt = (q: string) => {
+    if (q) mo({ loai: 'chungTu', yc: { tieuDe: `Chứng từ ${q}${nhom.length ? ` · ${pv}` : ''}`, loc: { q, nhom: qNhom } } });
+  };
+  const dauTab = (
+    <div className="flex flex-wrap items-center gap-2">
+      <NutTab<Tab> ds={TAB.map(([k, t]): [Tab, string] => [k, t])} chon={tab} onChon={t => dat({ tab: t })} />
+      <OTim nhac="Tìm chứng từ: HEX, lệnh, mã, tên" onTim={timCt} />
+      <NutExcel onXuat={xuat} tat={choBang || !all.length} />
     </div>
   );
+  const bang = choBang ? (
+    <KhungBieuDo rong="c12" tieuDe={tdB} chuGiai={dauTab}>
+      {loiBang ? <LoiTai chu={loiBang} onThuLai={tab === 'ma' ? taiMa.taiLai : taiCt.taiLai} /> : <DangTai />}
+    </KhungBieuDo>
+  ) : (
+    <BangVatTu<DongKhac> key={`${tab}|${khoaLoc}`} tieuDe={tdB} dau={dauTab} cot={cot} dong={all} khoa={r => r.k} bam={bamB} tong={tab !== 'ma'} dot={300}
+      nguon={`${kh.k6}${dvB ? ` · số tiền ${dvB.slice(2, -1)} đồng` : ' · số dòng chứng từ'}${coMa && tab === 'ma' ? ` · mã ${chuMa(maL)}` : nhom.length ? ` · ${pv}` : ''}${thieuDong ? ` · hiện ${so(all.length)}/${so(duMa.tong)} mã` : ''}`}
+      chuThich={`% hao hụt = hao hụt ÷ (tiêu hao + hao hụt) của ${kh.k6}.${ghiBang}`.trim()}
+      cuoi={thieuDong ? <Chip onClick={() => datHetLoc(khoaLoc)}>Xem đủ {so(duMa.tong)} mã</Chip> : undefined} />
+  );
+
+  // ----- 7. sức khoẻ dữ liệu (chỉ mục đủ lớn để đổi kết luận) — gồm phần chuyển từ các khối cũ đã bỏ -----
+  const sk: Array<{ ten: string; bam?: () => void; meo?: string }> = [];
+  if (g.g0[0] > NGUONG_SK) sk.push({ ten: `Chứng từ giá trị 0 (${thangNgan(d.thang[i0])}–nay): ${so(g.g0[0])} dòng / ${so(g.g0[1])} mã`, bam: () => mo({ loai: 'g0' }) });
+  if (d.dau262 && d.dau262 > d.thang[0]) {
+    const t = thangNgan(d.dau262);
+    // 02/12/2026: chỉ là giải thích => rê chuột xem (meo), không mở cửa sổ
+    sk.push({ ten: `Hoàn xuất 262 chỉ có từ ${t}`, meo: `Nguồn MB51 có dòng 262 từ ${t}. Các tháng trước chỉ có 261, nên tiêu hao các tháng trước là số gộp chưa trừ hoàn xuất (lệch khoảng 1%). Dự báo không lấy tháng này nếu nó làm gãy chuỗi.` });
+  }
+  if (cuTong > 0) {
+    sk.push({ ten: `Chưa ghép công trình, lệnh cũ (${thangNgan(t13[j0])}–${kh.nay}): ${sd.f(cuTong)}`, bam: () => mo({ loai: 'lenh' }) });
+  }
+  const chuaPl = lspL.find(x => x.k === '-'), tPl = tong(lspL.map(x => x.th));
+  if (chuaPl && tPl > 0) {
+    sk.push({
+      ten: `Chưa xác định loại sản phẩm: ${pt((chuaPl.th / tPl) * 100, 1)} tiêu hao 12 tháng`,
+      // 02/12/2026: bấm = chọn dòng "Chưa xác định" ở khối "Vật tư dùng cho sản phẩm nào", mở tab Mọi nhóm / Nhóm đang lọc (dù người dùng
+      // đang ở tab nhóm nào) rồi cuộn tới khi tab đã hiện (TheoSanPham gọi onMoTat)
+      bam: moiNhom ? () => { datLoaiChon('-'); datMoTatSp(n => n + 1); } : undefined,
+      meo: `${sd.f(chuaPl.th)} tiêu hao 12 tháng thuộc lệnh chưa ghép HEX nên không biết loại sản phẩm. Nửa sau ${sd.f(chuaPl.th2)} so nửa đầu ${sd.f(chuaPl.th1)} — lệnh mới thường ghép trễ.`,
+    });
+  }
+  if (d.ton && b6c.length) {
+    sk.push({ ten: `${so(b6c.length)} mã kho chung đủ dùng dưới 1 tháng (${so(b6KhongPo.length)} mã chưa có PO) — bấm xem danh sách mã`, bam: () => mo({ loai: 'b6', kieu: 'khong', ds: b6c }) });
+  }
+  const tlDoan = doanSauToi(d.toi);
+  if (sd.coGia ? (d.tuongLai[1] ?? 0) >= NGUONG_SK : d.tuongLai[0] >= NGUONG_SK) {
+    sk.push({
+      ten: `Ngày chứng từ sau ${toi} (toàn kho): ${so(d.tuongLai[0])} dòng${d.tuongLai[1] === null ? '' : ` · ${sd.f(d.tuongLai[1])}`}`,
+      // 02/12/2026: bấm = danh sách chứng từ ghi ngày sau ngày dữ liệu (mọi nhóm); câu giải thích chuyển vào tiêu đề cửa sổ
+      bam: tlDoan ? () => mo({
+        loai: 'chungTu',
+        yc: { tieuDe: `Chứng từ ghi ngày sau ${toi} (mọi nhóm) · nằm trong cột ${kh.nay} nhưng không tính vào số so cùng kỳ`, loc: { ...khoangThang(d, n), ...tlDoan } },
+      }) : undefined,
+    });
+  }
+  sk.push({ ten: `Không tính BTP / TP xuất lại vào lệnh (toàn kho, ${kh.k3}): ${sd.f(tong(d.an.map(x => x[1])))}`, bam: () => mo({ loai: 'an' }) });
+  const vang = veQuaIt(capVeXuat(d, nhom), sd.coGia);
+  if (vang.length) {
+    sk.push({
+      ten: `${so(vang.length)} nhóm về dưới 10% xuất (${kh.k3}) — xem ở Đặt – Mua`,
+      bam: vang.length > 1 ? () => mo({ loai: 'vang', ds: vang }) : coView(2) && vang[0].m !== '-' ? () => di(2, { nhom: vang[0].m }) : undefined,
+    });
+  }
+
+  return (
+    <>
+      {the}
+      {coMa ? chinh : tongDuBao}
+      {phanKy}
+      {giaCong}
+      {bangXh}
+      {haoHutN}
+      {haoHutMa}
+      {moiNhom && <TheoSanPham l={l} nhomTrang={nhom} moiNhom={moiNhom} moTat={moTatSp} onMoTat={cuonTheoSp} />}
+      {bang}
+      <SucKhoe ds={sk} />
+      {cs.map((c, i) => <CuaSoTieuHao key={i} c={c} d={d} sd={sd} nhom={nhom} l={l} mo={mo} dong={dong} dat={dat} />)}
+    </>
+  );
 };
+
+const TieuHao: React.FC = () => {
+  const l = useLocVatTu();
+  const { loc, di, dat, coView } = l;
+  const { du, dangTai, loi, taiLai } = useTaiVatTu<TongQuanTH | ChuaCoTH>(urlVatTu('v3/tong-quan'));
+  const nhom = useMemo(() => tachLoc(loc.nhom) ?? [], [loc.nhom]);
+  const maL = useMemo(() => tachMa(loc.ma), [loc.ma]);
+  const d = du && !du.chuaCo ? du : null;
+  const sd = useMemo(() => soDo(!!d?.coGia), [d?.coGia]);
+  // Bộ lọc kỳ (01/12/2026): null = cách tính cũ (12 tháng đủ), NoiDung giữ nguyên; có kỳ => NoiDungKy
+  const k = useMemo(() => (d ? docKyLoc(loc.kt, d.toi) : null), [d, loc.kt]);
+  const trong = d && nhom.length > 0 && !nhom.some(m => d.n[m]);
+  // Phân tích 12 tháng chỉ cần khi NoiDung hiện (không lọc mã, không kỳ hợp lệ, nhóm có số).
+  // 02/12/2026: không đợi tổng quan về nữa (đợi thêm 1 lượt đi–về) — chưa có tổng quan mà không lọc mã, không chọn kỳ thì gọi cùng lúc;
+  // tổng quan về rồi thì theo điều kiện đủ (nhóm rỗng => bỏ; kỳ không hợp lệ => vẫn cần). URL giống nhau nên không gọi lại.
+  const canPt = maL.length === 0 && (d ? !trong && !k : !du && !loc.kt);
+  const taiPt = useTaiVatTu<PhanTichTH | ChuaCoTH>(canPt ? urlVatTu('v3/phan-tich') : null);
+  // 02/12/2026: lọc có nhóm 806 (không lọc mã) => khối tiêu hao gia công theo loại; tải /gc/kho chỉ khi khối hiện
+  const giaCong = d && !trong && coGc(nhom) && !maL.length ? <KhoiThGc k={k} toi={d.toi} /> : null;
+  const ghiChu = d ? (
+    <span className="text-xs text-slate-500">
+      Số liệu SAP xuất kho tới {ngayNgan(d.toi)} · {d.coGia ? 'tỷ đồng' : 'số dòng chứng từ'} · đủ mọi nhóm như SAP, trừ BTP/TP xuất lại vào lệnh (đã tính ở lệnh BTP)
+    </span>
+  ) : undefined;
+  return (
+    <KhungVatTu view={3} cau={CAU} an={['tab']} dangTai={dangTai && !du} taiNgam={dangTai && !!du} loi={loi} onThuLai={taiLai} ghiChu={ghiChu}
+      ky={d ? { denDuLieu: d.toi, tuDuLieu: `${d.thang[0]}-01`, macDinh: '12 tháng đủ' } : null}
+      nutPhai={d ? <NutXuatTieuHao d={d} nhomLoc={nhom} /> : undefined}
+      tuoi={d && {
+        muc: mucTuoi(d.capNhat.xuat_tieu_hao_vt),
+        chu: `Xuất tới ${ngayNgan(d.toi)}, nạp ${lucNgan(d.capNhat.xuat_tieu_hao_vt)}${d.ton ? ` · tồn chốt tuần ${ngayNgan(d.ton)}` : ''} · PR/PO nạp ${lucNgan(d.capNhat.vat_tu)}`,
+      }}>
+      {du?.chuaCo && <KhungBieuDo rong="c12" tieuDe="Chưa có dữ liệu xuất tiêu hao">Bảng xuất tiêu hao chưa được nạp. Xem lại sau khi tool nạp file MB51 chạy xong.</KhungBieuDo>}
+      {d && (trong ? (
+        <KhungBieuDo rong="c12" nguon={`${thangNgan(d.thang[0])}–${thangNgan(d.thang[d.thang.length - 1])}`}
+          tieuDe={`Nhóm ${nhom.join(', ')}: ${nhom.every(m => d.nhomAn.includes(m)) ? 'BTP / TP xuất lại vào lệnh, không tính ở Tiêu hao (đã tính ở lệnh BTP)' : 'không có chứng từ xuất tiêu hao trong phạm vi đang xem'}`}>
+          <div className="flex flex-wrap gap-2">
+            {coView(2) && <Chip onClick={() => di(2, { nhom: loc.nhom })}>Xem nhóm này ở Đặt – Mua →</Chip>}
+            <Chip onClick={() => dat({ nhom: null })}>Bỏ lọc nhóm</Chip>
+          </div>
+        </KhungBieuDo>
+      ) : k ? <NoiDungKy key={k.kt} d={d} sd={sd} l={l} nhom={nhom} maL={maL} k={k} giaCong={giaCong} />
+        : <NoiDung d={d} sd={sd} l={l} nhom={nhom} maL={maL} taiPt={taiPt} giaCong={giaCong} />)}
+    </KhungVatTu>
+  );
+};
+
+export default TieuHao;

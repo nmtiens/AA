@@ -4,6 +4,7 @@ import { createCache, cachedByVersions } from '../server/cache.js';
 import { app } from '../server/app.js';
 import { userHasPermission, MATERIAL_PRICE_PERMISSION } from '../server/permissions.js';
 import { numericCol, numericColQualified, getRelevantVersions } from '../server/data.js';
+import { sqlHeSoGia, sqlVatTuQuyDoi } from '../server/heSoGiaVatTu.js';
 
 // ============================================================================
 // HỒ SƠ CÔNG TRÌNH (người dùng 20/11/2026): 1 công trình theo cây mục
@@ -28,7 +29,11 @@ const PR_COT = `trang_thai, so_pr, pr_line, ma_vat_tu_sap, ten_vat_tu, nhom_vt, 
                          to_char(ngay_pr, 'YYYY-MM-DD') AS ngay_pr, to_char(ngay_can_vat_tu, 'YYYY-MM-DD') AS ngay_can,
                          to_char(ngay_du_kien_giao_hang_pmh_nhap, 'YYYY-MM-DD') AS ngay_du_kien, to_char(ngay_thuc_te_ve, 'YYYY-MM-DD') AS ngay_ve,
                          code_vat_lieu, team_pr_note, thanh_tien`;
-const PR_TOP = `SELECT ${PR_COT} FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 ORDER BY trang_thai, ngay_pr DESC NULLS LAST, so_pr, pr_line LIMIT 500`;
+/** vat_tu của 1 CT đã QUY ĐỔI như mọi trang Vật tư (02/12/2026): sấy gỗ 806 ghi SL dm³ dưới ĐVT M3 chia 1.000 SL + thành tiền
+ *  (sqlVatTuQuyDoi), bê tông 117/499 giá gấp 1.000 chia thành tiền (sqlHeSoGia). Trước đó CT23-042 dư ~460 tỷ, SDC ~469 tỷ. */
+const VT_CT = `(SELECT q.*, q.thanh_tien / ${sqlHeSoGia('q')} AS thanh_tien_qd
+                 FROM ${sqlVatTuQuyDoi('q', true, 'UPPER(TRIM(v0.trackingno)) = $1')}) vat_tu`;
+const PR_TOP = `SELECT ${PR_COT.replace(/thanh_tien$/, 'thanh_tien_qd AS thanh_tien')} FROM ${VT_CT} ORDER BY trang_thai, ngay_pr DESC NULLS LAST, so_pr, pr_line LIMIT 500`;
 // Tài liệu thư mục dự án (cong_trinh_tai_lieu): dòng giao diện dùng (gốc + file + thư mục tới cấp 3)
 const TL_DIEU_KIEN = `ma_ct = $1 AND (duong_dan = '' OR NOT la_thu_muc OR array_length(string_to_array(duong_dan, '/'), 1) <= 3)`;
 /** Nhóm thư mục dự án => mục hồ sơ: CÙNG biểu thức với NHOM_TL ở frontend HoSoCongTrinh.tsx (so không phân biệt hoa thường) */
@@ -275,8 +280,8 @@ app.get('/api/ho-so-cong-trinh/:ma', async (req: Request, res: Response) => {
       doc(`SELECT sheet, tieu_de, dong FROM khnk_sheet ORDER BY nap_luc DESC LIMIT 1`),
       // 3. Danh mục vật liệu: PR / PO (vat_tu, khớp trackingno = mã CT)
       doc(`SELECT COALESCE(NULLIF(TRIM(trang_thai), ''), '(trống)') AS tt, count(*)::int AS so_dong, count(DISTINCT so_pr)::int AS so_pr,
-                         COALESCE(SUM(thanh_tien), 0)::float8 AS thanh_tien, count(*) FILTER (WHERE COALESCE(thanh_tien, 0) > 0)::int AS co_gia
-                    FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 GROUP BY 1 ORDER BY 1`, [ma]),
+                         COALESCE(SUM(thanh_tien_qd), 0)::float8 AS thanh_tien, count(*) FILTER (WHERE COALESCE(thanh_tien_qd, 0) > 0)::int AS co_gia
+                    FROM ${VT_CT} GROUP BY 1 ORDER BY 1`, [ma]),
       // Dòng PR đầy đủ tải sau ở GET /:ma/pr (28/11/2026: 499 dòng CT26-041 = 211 KB, đường DB chậm). Ở đây chỉ tóm tắt trên ĐÚNG
       // 500 dòng route /pr trả: số dòng, dòng còn lại > 0 theo trạng thái + ngày dự kiến về (giao diện tính "PR quá ngày về"), mã SAP (ảnh)
       doc(`WITH d AS (${PR_TOP})

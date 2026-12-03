@@ -50,12 +50,14 @@ describe('bộ lọc', () => {
   });
   it('tham số URL: chỉ gửi mục có giá trị; công tắc chỉ gửi khi hiện', () => {
     expect(thamSoBoLoc({}).toString()).toBe('');
-    const q = thamSoBoLoc({ tu: '2026-01-01', nhom: ['115', '110'], trangThai: ['tre'], an806: false, an401: true, q: ' 123 ' }, { trang: 2, ma: null });
+    const q = thamSoBoLoc({ tu: '2026-01-01', nhom: ['115', '110'], trangThai: ['tre'], anHuy: false, q: ' 123 ' }, { trang: 2, ma: null });
     expect(q.get('tu')).toBe('2026-01-01');
     expect(q.get('nhom')).toBe('115,110');
     expect(q.get('trangThai')).toBe('tre');
-    expect(q.get('an806')).toBe('0');
-    expect(q.has('an401')).toBe(false);
+    // 02/12/2026: chỉ còn công tắc HỦY; không gửi an806 / an401 / an800 (máy chủ tính đủ mọi nhóm)
+    expect(q.get('anHuy')).toBe('0');
+    expect(['an806', 'an401', 'an800'].some(k => q.has(k))).toBe(false);
+    expect(thamSoBoLoc({ anHuy: true }).has('anHuy')).toBe(false);
     expect(q.get('q')).toBe('123');
     expect(q.get('trang')).toBe('2');
     expect(q.has('ma')).toBe(false);

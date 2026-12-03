@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   trangThaiDongPr, hanGiao, phanTramDungHen, docBoLoc, docDanhSach, tachTimKiem, docThamSoDong, sqlDieuKien, boGia,
-  sqlTrangThai, RE_NGAY_GHI_CHU, TRANG_THAI, NHOM_TRONG_MA, khongPhanBietHoa, RE_DUNG_GHI_CHU, type DongPrTho,
+  sqlTrangThai, sqlHeSoGia, RE_NGAY_GHI_CHU, TRANG_THAI, TT_CON_CHO, NHOM_TRONG_MA, khongPhanBietHoa, RE_DUNG_GHI_CHU, type DongPrTho,
   laThang, congThang, thangDuCuoi, thangTb3, soThangDuDung, phanTramHaoHut, docBoLocTieuHao, sqlDieuKienTieuHao,
   docThamSoChiTietTH, boGiaTongHopTieuHao, ganTieuHaoNhom, ganTieuHaoMa, type TongHopTieuHao, type TheoNhom, type TheoMa,
   sqlGopTieuHao, sqlDieuKienGop, sqlDieuKienTho, dungDuocGop, chayTungDot, BANG_GOP_TIEU_HAO,
@@ -54,14 +54,21 @@ describe('trạng thái dòng PR', () => {
     assert.equal(trangThaiDongPr(dong({ ngay_du_kien_giao_hang_pmh_nhap: '2026-11-30', team_pr_note: '2026-11-01' }), HN), 'dungHen');
     assert.equal(trangThaiDongPr(dong({ ngay_du_kien_giao_hang_pmh_nhap: '2026-11-01', team_pr_note: 'GỌI NCC 2026-11-25' }), HN), 'tre');
   });
-  it('dòng còn mở mà PO hủy / tạm dừng / pending (kể cả chữ thường) hoặc CCLD => Tạm dừng, không tính chưa mua / trễ', () => {
+  it('dòng còn mở mà PO hủy / tạm dừng / pending (kể cả chữ thường) => Tạm dừng; CCLD => ccld, không tính chưa mua / trễ', () => {
     assert.equal(trangThaiDongPr(dong({ tinh_trang_po: 'PO đã hủy', ngay_du_kien_giao_hang_pmh_nhap: '2026-11-01' }), HN), 'tamDung');
     assert.equal(trangThaiDongPr(dong({ trang_thai: '1.CHƯA MUA', so_po: null, team_pr_note: 'hủy, sd tồn' }), HN), 'tamDung');
     assert.equal(trangThaiDongPr(dong({ team_pr_note: 'BOD pending' }), HN), 'tamDung');
     assert.equal(trangThaiDongPr(dong({ ghi_chu_tinh_trang_po: 'Tạm ngưng giao' }), HN), 'tamDung');
-    assert.equal(trangThaiDongPr(dong({ team_pr_note: 'ccld', ngay_du_kien_giao_hang_pmh_nhap: '2026-11-01' }), HN), 'tamDung');
-    // CCLD trên dòng CHƯA MUA vẫn là chưa mua (như materialLineState)
-    assert.equal(trangThaiDongPr(dong({ trang_thai: '1.CHƯA MUA', so_po: null, team_pr_note: 'CCLD' }), HN), 'chuaMua');
+    assert.equal(trangThaiDongPr(dong({ team_pr_note: 'ccld', ngay_du_kien_giao_hang_pmh_nhap: '2026-11-01' }), HN), 'ccld');
+    // 27/11/2026: CCLD trên dòng CHƯA MUA cũng là ccld (lệch có chủ ý với materialLineState)
+    assert.equal(trangThaiDongPr(dong({ trang_thai: '1.CHƯA MUA', so_po: null, team_pr_note: 'CCLD' }), HN), 'ccld');
+    assert.equal(trangThaiDongPr(dong({ so_po: null, team_pr_note: 'PM BÁO CHUYỂN CCLD' }), HN), 'ccld');
+    assert.equal(trangThaiDongPr(dong({ so_po: null, tinh_trang_po: 'CUNG CẤP LẮP ĐẶT' }), HN), 'ccld');
+  });
+  it('chưa có PO mà ghi chú về theo nhu cầu SX => choNhuCau (vẫn còn chờ, không tính chưa mua thật)', () => {
+    assert.equal(trangThaiDongPr(dong({ trang_thai: '1.CHƯA MUA', so_po: null, team_pr_note: 'VỀ THEO NHU CẦU SX' }), HN), 'choNhuCau');
+    assert.equal(trangThaiDongPr(dong({ so_po: null, ghi_chu_tinh_trang_po: 'dùng trước tồn kho' }), HN), 'choNhuCau');
+    assert.ok(TT_CON_CHO.includes('choNhuCau') && !TT_CON_CHO.includes('ccld'));
   });
   it('kho báo về đủ (≤ 1,5 lần SL yêu cầu) hoặc ghi chú HOÀN THÀNH => Đã về đủ', () => {
     assert.equal(trangThaiDongPr(dong({ sl_hang_ve_thuc_te: '10', ngay_du_kien_giao_hang_pmh_nhap: '2026-11-01' }), HN), 'du');
@@ -120,12 +127,16 @@ describe('% đúng hẹn', () => {
 });
 
 describe('đọc bộ lọc', () => {
-  it('mặc định ẩn 806 / 401 / 800 / HỦY; gửi 0 để hiện', () => {
+  it('chỉ còn ẩn HỦY (mặc định), gửi anHuy=0 để hiện; tham số cũ an806 / an401 / an800 bị bỏ qua (02/12/2026)', () => {
     const a = docBoLoc({});
     assert.ok(a.hopLe);
-    if (a.hopLe) assert.deepEqual([a.loc.an806, a.loc.an401, a.loc.an800, a.loc.anHuy], [true, true, true, true]);
-    const b = docBoLoc({ an806: '0', an401: 'false', an800: '1', anHuy: '0' });
-    if (b.hopLe) assert.deepEqual([b.loc.an806, b.loc.an401, b.loc.an800, b.loc.anHuy], [false, false, true, false]);
+    if (a.hopLe) assert.equal(a.loc.anHuy, true);
+    const b = docBoLoc({ an806: '1', an401: '1', an800: '1', anHuy: '0' });
+    assert.ok(b.hopLe);
+    if (b.hopLe) {
+      assert.equal(b.loc.anHuy, false);
+      assert.deepEqual(Object.keys(b.loc).filter(k => /^an(806|401|800)$/.test(k)), []);
+    }
   });
   it('ngày sai / nhóm lạ / trạng thái lạ => lỗi', () => {
     assert.equal(docBoLoc({ tu: '2026-02-30' }).hopLe, false);
@@ -153,17 +164,21 @@ describe('đọc bộ lọc', () => {
 });
 
 describe('SQL', () => {
-  it('điều kiện mặc định ẩn HỦY / 806 / 401 / 800; chọn nhóm 806 thì không ẩn 806', () => {
-    const a = docBoLoc({});
+  it('điều kiện mặc định chỉ bỏ HỦY: không loại 806 / dải 4xx / mã 800 (02/12/2026); chọn nhóm 806 thì lọc đúng 806', () => {
+    const a = docBoLoc({ an806: '1', an401: '1', an800: '1' });
     if (!a.hopLe) throw new Error('x');
     const p: unknown[] = ['2026-11-21'];
     const w = sqlDieuKien(a.loc, p);
-    assert.match(w, /b\.tt <> 'huy'/);
-    assert.match(w, /b\.ma_nhom <> '806'/);
-    assert.match(w, /NOT LIKE '800%'/);
+    assert.equal(w, `WHERE b.tt <> 'huy'`);
+    assert.deepEqual(p, ['2026-11-21']);
     const b = docBoLoc({ nhom: '806' });
     if (!b.hopLe) throw new Error('x');
-    assert.doesNotMatch(sqlDieuKien(b.loc, ['x']), /<> '806'/);
+    const pb: unknown[] = ['x'];
+    assert.equal(sqlDieuKien(b.loc, pb), `WHERE b.ma_nhom = ANY($2::text[]) AND b.tt <> 'huy'`);
+    assert.deepEqual(pb, ['x', ['806']]);
+    const c = docBoLoc({ anHuy: '0' });
+    if (!c.hopLe) throw new Error('x');
+    assert.equal(sqlDieuKien(c.loc, ['x']), '');
   });
   it('tìm chữ: thoát % và _', () => {
     const a = docBoLoc({ q: '50%_x' });
@@ -178,6 +193,10 @@ describe('SQL', () => {
     const w = sqlDieuKien(a.loc, ['x']);
     assert.ok(w.includes(') AND (b.ten_vat_tu ILIKE'), w);
     assert.ok(w.includes('b.ma = ANY($2::text[])) OR ((b.ten_vat_tu ILIKE'), w);
+  });
+  it('hệ số giá bê tông: nhóm 117 và 499, ĐVT M3, đơn giá > 10 triệu', () => {
+    assert.match(sqlHeSoGia('b'), /IN \('117', '499'\)/);
+    assert.match(sqlHeSoGia('b'), /= 'M3'/);
   });
   it('CASE trạng thái có đủ các nhãn', () => {
     const s = sqlTrangThai('$1::date');
@@ -226,15 +245,17 @@ describe('xuất tiêu hao — tháng / TB 3 tháng / số tháng đủ dùng', 
 });
 
 describe('xuất tiêu hao — đọc tham số + điều kiện SQL', () => {
-  it('mặc định: ẩn 806/401, mọi loại xuất', () => {
-    const a = docBoLocTieuHao({});
-    if (!a.hopLe) throw new Error(a.loi);
-    assert.equal(a.loc.mvt, '');
-    assert.ok(a.loc.an806 && a.loc.an401 && !a.loc.chuaGhep);
-    const w = sqlDieuKienTieuHao(a.loc, []);
-    assert.match(w, /b\.k_nhom <> '806'/);
-    assert.match(w, /b\.k_nhom <> '401'/);
-    assert.match(w, /b\.k_nhom NOT IN \('BTP', 'TP'\)/);
+  it('mặc định: tính đủ mọi nhóm (806 / 4xx) như dữ liệu gốc, chỉ bỏ BTP / TP; tham số cũ an806 / an401 bị bỏ qua (02/12/2026)', () => {
+    for (const q of [{}, { an806: '1', an401: '1' }]) {
+      const a = docBoLocTieuHao(q);
+      if (!a.hopLe) throw new Error(a.loi);
+      assert.equal(a.loc.mvt, '');
+      assert.ok(!a.loc.chuaGhep && !('an806' in a.loc) && !('an401' in a.loc));
+      for (const w of [sqlDieuKienTieuHao(a.loc, []), sqlDieuKienGop(a.loc, [])]) {
+        assert.doesNotMatch(w, /'806'|\^4\[0-9\]/);
+        assert.match(w, /b\.k_nhom NOT IN \('BTP', 'TP'\)/);
+      }
+    }
   });
   it('BTP / TP: mặc định ẩn; anBtp=0 hiện; chọn nhóm BTP thì chỉ ẩn TP', () => {
     const a = docBoLocTieuHao({ anBtp: '0' });
@@ -274,11 +295,14 @@ describe('xuất tiêu hao — đọc tham số + điều kiện SQL', () => {
     const p2: unknown[] = [];
     assert.ok(!sqlDieuKienTieuHao(a.loc, p2, true).includes('b.thang'));
   });
-  it('chọn nhóm 806 thì không ẩn 806; mvt tieuHao = 261 + 262', () => {
+  it('chọn nhóm 806 thì lọc đúng nhóm 806; mvt tieuHao = 261 + 262', () => {
     const a = docBoLocTieuHao({ nhom: '806', mvt: 'tieuHao' });
     if (!a.hopLe) throw new Error(a.loi);
-    const w = sqlDieuKienTieuHao(a.loc, []);
+    const p: unknown[] = [];
+    const w = sqlDieuKienTieuHao(a.loc, p);
     assert.doesNotMatch(w, /<> '806'/);
+    assert.match(w, /b\.k_nhom = ANY\(\$1::text\[\]\)/);
+    assert.deepEqual(p[0], ['806']);
     assert.match(w, /b\.k_mvt IN \('261','262'\)/);
   });
   it('tham số chi tiết: bỏ số 0 đầu mã, ĐVT viết hoa, "-" = trống', () => {

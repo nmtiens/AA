@@ -43,4 +43,14 @@ describe('guiTruocTrang', () => {
     ac.abort();
     await expect(p).rejects.toThrow();
   });
+  it('người nhận huỷ khi response chưa về: lần gắn sau nhận lại bản gửi trước, không gọi mạng lần 2', async () => {
+    const m = await nap();
+    m.guiTruocTrang(['/api/c']);
+    const ac = new AbortController();
+    const p = window.fetch('/api/c', { signal: ac.signal });
+    ac.abort();
+    await expect(p).rejects.toThrow();
+    expect(await (await window.fetch('/api/c')).json()).toEqual({ lan: 1 });
+    expect(goi.length).toBe(1);
+  });
 });

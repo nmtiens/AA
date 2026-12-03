@@ -106,8 +106,8 @@ describe('bấm ô → bộ lọc chứng từ', () => {
     expect(giaoThang({ tu: '2026-05', den: '2026-10' }, '2026-07')).toEqual({ tu: '2026-07', den: '2026-07' });
   });
   it('tham số URL: chỉ gửi mục có giá trị; công tắc chỉ gửi khi hiện', () => {
-    const q = thamSoTieuHao({ tu: '2026-08', nhom: ['115', '110'], ct: [], mvt: 'z14', an806: false, an401: true, chuaGhep: true }, { theo: 'nhom' });
-    expect(q.toString()).toBe('tu=2026-08&nhom=115%2C110&mvt=z14&an806=0&chuaGhep=1&theo=nhom');
+    const q = thamSoTieuHao({ tu: '2026-08', nhom: ['115', '110'], ct: [], mvt: 'z14', chuaGhep: true }, { theo: 'nhom' });
+    expect(q.toString()).toBe('tu=2026-08&nhom=115%2C110&mvt=z14&chuaGhep=1&theo=nhom');
     expect(thamSoTieuHao({ anBtp: false }).toString()).toBe('anBtp=0');
   });
   it('HEX ghép "H1, H2" gửi nguyên 1 tham số (không nối dấu phẩy)', () => {
@@ -139,6 +139,8 @@ describe('chứng từ', () => {
     expect(chuOChungTu(cot('mvt'), d)).toBe('262 Hoàn trả');
     expect(chuOChungTu(cot('sl'), d)).toBe('-2');
     expect(chuOChungTu(cot('salesOrder'), d)).toBe('');
+    expect(chuOChungTu(cot('phanLoai'), { ...d, phanLoai: '03. TỦ' })).toBe('G03. TỦ'); // nhãn hiển thị 03/12/2026
+    expect(bangExcelChungTu([{ ...d, phanLoai: '10. CỬA' }], true)[1][COT_CHUNG_TU.findIndex(c => c.khoa === 'phanLoai')]).toBe('G10. CỬA');
   });
   it('Excel: số giữ kiểu số, ô trống null', () => {
     const aoa = bangExcelChungTu([d], true);

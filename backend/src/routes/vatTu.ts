@@ -6,7 +6,7 @@ import { getRelevantVersions, hanPhienBan } from '../server/data.js';
 import { vnDayKey } from '../server/common.js';
 import { userHasPermission, MATERIAL_PRICE_PERMISSION } from '../server/permissions.js';
 import { laNgayHopLe } from './tonKhoVt.js';
-import { sqlHeSoGia } from '../server/heSoGiaVatTu.js';
+import { sqlHeSoGia, sqlVatTuQuyDoi } from '../server/heSoGiaVatTu.js';
 
 // ============================================================================
 // VẬT TƯ — ĐẶT / MUA THEO NHÓM SAP (bảng vat_tu: 1 dòng = 1 PR line) — trang /vat-tu/dat-mua (đợt 1, 21/11/2026)
@@ -19,8 +19,8 @@ import { sqlHeSoGia } from '../server/heSoGiaVatTu.js';
 // Bộ lọc chung (query): tu, den (ngày PR 'YYYY-MM-DD' — cột date, đã là ngày VN, không đổi múi giờ); ct (trackingno,
 // nhiều mã cách dấu phẩy, kể cả SDC…); nhom (mã nhóm 3 số, nhiều; '-' = chưa phân nhóm); trangThai (khoá TRANG_THAI,
 // nhiều); q (nhiều số PR / PO / mã SAP cách dấu cách, phẩy, chấm phẩy; chữ thì tìm trong tên vật tư / code VL);
-// an806 / an401 / an800 / anHuy (mặc định 1 = ẨN nhóm 806 Gia công, 401 CCDC, mã đầu 800, dòng HỦY; gửi 0 để hiện —
-// người dùng chốt 21/11/2026).
+// anHuy (mặc định 1 = ẨN dòng HỦY; gửi 0 để hiện). 02/12/2026 bỏ an806 / an401 / an800: người dùng chốt tính đủ mọi nhóm
+// như file nguồn (806 Gia công, dải 4xx CCDC / thiết bị, mã đầu 800 đều vào số; tham số cũ gửi lên bị bỏ qua).
 //
 // - Trạng thái dòng tính ở MỘT chỗ trong SQL (sqlTrangThai) và có bản TS y hệt (trangThaiDongPr) để test — khớp
 //   materialLineState (frontend/utils/productionMetrics.ts) cả nhóm cấp 1 lẫn cấp 2: HỦY ưu tiên; SAP 'Hoàn thành' = về
@@ -51,14 +51,20 @@ const SO_TU_TOI_DA = 300;
 // ---------------------------------------------------------------------------
 // TRẠNG THÁI DÒNG PR
 // ---------------------------------------------------------------------------
+// 27/11/2026 (người dùng chốt): tách 2 trạng thái khỏi chuaMua / tamDung để "Chưa mua" chỉ còn dòng phải mua thật:
+//   ccld       dòng CCLD (nhà cung cấp lo cả lắp đặt: ghi chú CCLD / 'PM BÁO CHUYỂN CCLD' / PO 'CUNG CẤP LẮP ĐẶT'), có PO hay
+//              chưa — trước: chưa PO => chuaMua, có PO => tamDung. Không còn chờ (như tamDung).
+//   choNhuCau  chưa có PO mà ghi chú "về theo nhu cầu SX / dùng trước tồn kho" — vẫn còn chờ (TT_CON_CHO), không tính "chưa
+//              mua thật". LỆCH CÓ CHỦ Ý với materialLineState (frontend/utils/productionMetrics.ts) ở 2 điểm này.
 export const TRANG_THAI = [
-  'chuaMua', 'dungHen', 'tre', 'motPhan', 'theoNhuCau', 'giaCong', 'du', 'dongThieu', 'dongKhongPo', 'tamDung', 'huy',
+  'chuaMua', 'choNhuCau', 'dungHen', 'tre', 'motPhan', 'theoNhuCau', 'giaCong', 'du', 'dongThieu', 'dongKhongPo', 'ccld',
+  'tamDung', 'huy',
 ] as const;
 export type TrangThaiPr = typeof TRANG_THAI[number];
 /** Có PO, đang chờ về (gồm về theo nhu cầu SX + gia công ngoài — như isMaterialPending) */
 export const TT_DANG_VE: readonly TrangThaiPr[] = ['dungHen', 'tre', 'motPhan', 'theoNhuCau', 'giaCong'];
 /** Còn phải chờ (chưa mua + đang về) */
-export const TT_CON_CHO: readonly TrangThaiPr[] = ['chuaMua', ...TT_DANG_VE];
+export const TT_CON_CHO: readonly TrangThaiPr[] = ['chuaMua', 'choNhuCau', ...TT_DANG_VE];
 /** Mọi trạng thái trừ HỦY (ô "Số dòng PR") */
 export const TT_KHONG_HUY: readonly TrangThaiPr[] = TRANG_THAI.filter(t => t !== 'huy');
 /** Số kho báo về vượt quá bội số này của SL yêu cầu => coi là ghi khác đơn vị (= KHO_BAO_MAX_RATIO ở frontend) */
@@ -138,8 +144,9 @@ export const sqlTrangThai = (homNay: string, b = 'v'): string => {
     WHEN ${b}.so_luong_con_lai IS NOT NULL AND ${b}.so_luong_con_lai <= 0 AND ${yc} > 0 THEN 'du'
     WHEN ${sap} ~ '${RE_DONG}' OR ${st} ~ '${RE_NHAP_KHO}' THEN CASE WHEN ${b}.so_po IS NULL THEN 'dongKhongPo' ELSE 'dongThieu' END
     WHEN ${po} ~ '${RE_DUNG_PO}' OR ${note} ~ '${RE_DUNG_GHI_CHU}' OR ${gpo} ~ '${RE_DUNG_GHI_CHU_PO}' THEN 'tamDung'
-    WHEN ${st} ~ '${RE_CHUA_MUA}' OR ${b}.so_po IS NULL THEN 'chuaMua'
-    WHEN ${note} ~ '${RE_CCLD}' OR ${po} ~ '${RE_CCLD_PO}' THEN 'tamDung'
+    WHEN ${note} ~ '${RE_CCLD}' OR ${po} ~ '${RE_CCLD_PO}' THEN 'ccld'
+    WHEN ${st} ~ '${RE_CHUA_MUA}' OR ${b}.so_po IS NULL THEN
+      CASE WHEN (${note} || ' ' || ${gpo}) ~ '${RE_THEO_NHU_CAU}' THEN 'choNhuCau' ELSE 'chuaMua' END
     WHEN ${yc} > 0 AND ${kho} >= ${yc} AND ${kho} <= ${yc} * ${KHO_BAO_TOI_DA} THEN 'du'
     WHEN ${note} ~ '${RE_GHI_CHU_XONG}' THEN 'du'
     WHEN btrim(normalize(COALESCE(${b}.nhom_vt, ''), NFC)) ~ '${RE_NHOM_GIA_CONG}' OR ${note} ~ '${RE_GHI_CHU_GIA_CONG}' THEN 'giaCong'
@@ -200,8 +207,8 @@ export const trangThaiDongPr = (r: DongPrTho, homNay: string): TrangThaiPr => {
   if (RE_JS.dong.test(sap) || RE_JS.nhapKho.test(st)) return coPo ? 'dongThieu' : 'dongKhongPo';
   const note = chuoi(r.team_pr_note).trim(), po = chuoi(r.tinh_trang_po), gpo = chuoi(r.ghi_chu_tinh_trang_po);
   if (RE_JS.dungPo.test(po) || RE_JS.dungGhiChu.test(note) || RE_JS.dungGhiChuPo.test(gpo)) return 'tamDung';
-  if (RE_JS.chuaMua.test(st) || !coPo) return 'chuaMua';
-  if (RE_JS.ccld.test(note) || RE_JS.ccldPo.test(po)) return 'tamDung';
+  if (RE_JS.ccld.test(note) || RE_JS.ccldPo.test(po)) return 'ccld';
+  if (RE_JS.chuaMua.test(st) || !coPo) return RE_JS.theoNhuCau.test(`${note} ${gpo}`) ? 'choNhuCau' : 'chuaMua';
   const khoTho = chuoi(r.sl_hang_ve_thuc_te).trim();
   const kho = RE_JS.so.test(khoTho) ? Number(khoTho) : 0;
   if (yc > 0 && kho >= yc && kho <= yc * KHO_BAO_TOI_DA) return 'du';
@@ -233,9 +240,6 @@ export interface BoLoc {
   so: string[];
   /** chữ (tên vật tư / code VL) */
   chu: string[];
-  an806: boolean;
-  an401: boolean;
-  an800: boolean;
   anHuy: boolean;
 }
 
@@ -300,7 +304,7 @@ export const docBoLoc = (q: Record<string, unknown>): { hopLe: true; loc: BoLoc 
     hopLe: true,
     loc: {
       tu: tu as string | null, den: den as string | null, ct, nhom, trangThai: tt as TrangThaiPr[], so, chu,
-      an806: docCo(q.an806, true), an401: docCo(q.an401, true), an800: docCo(q.an800, true), anHuy: docCo(q.anHuy, true),
+      anHuy: docCo(q.anHuy, true),
     },
   };
 };
@@ -308,8 +312,12 @@ export const docBoLoc = (q: Record<string, unknown>): { hopLe: true; loc: BoLoc 
 // ---------------------------------------------------------------------------
 // SQL
 // ---------------------------------------------------------------------------
-/** Dòng đã tính sẵn: trạng thái, hạn, mã nhóm, mã SAP chuỗi */
-export const sqlNguon = (homNay: string) => `
+/** Dòng đã tính sẵn: trạng thái, hạn, mã nhóm, mã SAP chuỗi. v = vat_tu ĐÃ quy đổi SL sấy dm³ (+ cột he_so_sl) — đổi ở
+ *  nguồn nên mọi nơi đọc b.so_luong_* / b.thanh_tien cùng số. Trạng thái tính trên SL đã chia: tỉ lệ nhận SAP / yêu cầu không đổi
+ *  (chia cả 2), nhưng sl_hang_ve_thuc_te (kho ghi đúng m³, KHÔNG chia) nay so đúng với yêu cầu => dòng sấy đang mở có số kho có thể
+ *  ra 'du' thay cho trạng thái cũ (đúng hướng). Đối chiếu 02/12/2026: 0/80 dòng đổi trạng thái (dòng có số kho đều đã Hoàn thành).
+ *  loc0: điều kiện trên bảng gốc (bí danh v0, cột không bị quy đổi) đẩy vào trong nguồn — xem sqlVatTuQuyDoi. */
+export const sqlNguon = (homNay: string, loc0 = '') => `
   SELECT v.*,
          ${sqlTrangThai(homNay)} AS tt,
          ${sqlHan()} AS han,
@@ -319,9 +327,10 @@ export const sqlNguon = (homNay: string) => `
          CASE WHEN v.so_po IS NULL THEN NULL ELSE (v.so_po::bigint)::text END AS so_po_txt,
          v.don_gia / ${sqlHeSoGia()} AS don_gia_dc,
          v.thanh_tien / ${sqlHeSoGia()} AS thanh_tien_dc
-  FROM vat_tu v`;
+  FROM ${sqlVatTuQuyDoi('v', true, loc0)}`;
 
-// Hệ số đơn giá bê tông 117 (TẠM) — chuyển sang server/heSoGiaVatTu.ts để /api/material dùng chung
+// Quy đổi đơn vị (TẠM): bê tông 117 / 499 chia đơn giá (sqlHeSoGia, áp ở don_gia_dc / thanh_tien_dc trên); sấy gỗ 806 ghi SL theo
+// dm³ chia mọi cột SL + thành tiền ngay ở nguồn (sqlVatTuQuyDoi, cột he_so_sl) — server/heSoGiaVatTu.ts, /api/material dùng chung
 export { sqlHeSoGia };
 
 /** Điều kiện lọc trên dòng đã tính (bí danh b). Tham số $1 luôn là ngày hôm nay; trả thêm tham số từ $2. */
@@ -334,9 +343,6 @@ export const sqlDieuKien = (loc: BoLoc, params: unknown[], boNgay = false): stri
   if (loc.nhom.length) dk.push(`b.ma_nhom = ANY(${p(loc.nhom)}::text[])`);
   if (loc.trangThai.length) dk.push(`b.tt = ANY(${p(loc.trangThai)}::text[])`);
   if (loc.anHuy && !loc.trangThai.includes('huy')) dk.push(`b.tt <> 'huy'`);
-  if (loc.an806 && !loc.nhom.includes('806')) dk.push(`b.ma_nhom <> '806'`);
-  if (loc.an401 && !loc.nhom.includes('401')) dk.push(`b.ma_nhom <> '401'`);
-  if (loc.an800) dk.push(`COALESCE(b.ma, '') NOT LIKE '800%'`);
   // Ô tìm: các số (PR / PO / mã) nối OR; các từ chữ nối AND ("kính ghép" = có cả "kính" lẫn "ghép"); hai nhóm nối OR
   const tim: string[] = [];
   if (loc.so.length) {
@@ -370,8 +376,8 @@ export const SQL_GOP = `
 // ---------------------------------------------------------------------------
 export interface SoGop {
   soDong: number;
-  chuaMua: number; dungHen: number; tre: number; motPhan: number; theoNhuCau: number; giaCong: number;
-  du: number; dongThieu: number; dongKhongPo: number; tamDung: number; huy: number;
+  chuaMua: number; choNhuCau: number; dungHen: number; tre: number; motPhan: number; theoNhuCau: number; giaCong: number;
+  du: number; dongThieu: number; dongKhongPo: number; ccld: number; tamDung: number; huy: number;
   /** % đúng hẹn của dòng đang về; null = không có dòng đang về */
   ptDungHen: number | null;
   /** Triệu đồng — null khi không có quyền giá */
@@ -429,9 +435,9 @@ const chuoiHoacNull = (v: unknown): string | null => (v === null || v === undefi
 const docGop = (r: Record<string, unknown>): SoGop => {
   const x = {
     soDong: so(r.so_dong),
-    chuaMua: so(r.chuaMua), dungHen: so(r.dungHen), tre: so(r.tre), motPhan: so(r.motPhan),
+    chuaMua: so(r.chuaMua), choNhuCau: so(r.choNhuCau), dungHen: so(r.dungHen), tre: so(r.tre), motPhan: so(r.motPhan),
     theoNhuCau: so(r.theoNhuCau), giaCong: so(r.giaCong), du: so(r.du),
-    dongThieu: so(r.dongThieu), dongKhongPo: so(r.dongKhongPo), tamDung: so(r.tamDung), huy: so(r.huy),
+    dongThieu: so(r.dongThieu), dongKhongPo: so(r.dongKhongPo), ccld: so(r.ccld), tamDung: so(r.tamDung), huy: so(r.huy),
     giaTriPr: so(r.gia_tri_pr), giaTriCho: so(r.gia_tri_cho),
     prChuaPoQua14: so(r.pr_chua_po_14), canTrong14: so(r.can_14), ve7Ngay: so(r.ve_7),
   };
@@ -445,7 +451,7 @@ export const boGia = <T extends { giaTriPr: number | null; giaTriCho: number | n
 // TÍNH (chay = hàm chạy truy vấn; mặc định timedQuery — truyền hàm khác để chạy thử trên giao dịch chỉ đọc)
 // ---------------------------------------------------------------------------
 export type Chay = (text: string, params: unknown[]) => Promise<{ rows: unknown[] }>;
-const chayMacDinh: Chay = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_MS, workMemMb: 32 });
+export const chayMacDinh: Chay = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_MS, workMemMb: 32, gopThamSo: true });
 
 export const tinhTheoNhom = async (loc: BoLoc, homNay: string, capNhat: string | null, chay: Chay = chayMacDinh): Promise<TheoNhom> => {
   const params: unknown[] = [homNay];
@@ -466,8 +472,8 @@ export const tinhTheoNhom = async (loc: BoLoc, homNay: string, capNhat: string |
   }
   nhom.sort((a, b) => b.soDong - a.soDong || a.ma.localeCompare(b.ma));
   const rong: TheoNhom['tong'] = {
-    soDong: 0, chuaMua: 0, dungHen: 0, tre: 0, motPhan: 0, theoNhuCau: 0, giaCong: 0, du: 0, dongThieu: 0, dongKhongPo: 0,
-    tamDung: 0, huy: 0,
+    soDong: 0, chuaMua: 0, choNhuCau: 0, dungHen: 0, tre: 0, motPhan: 0, theoNhuCau: 0, giaCong: 0, du: 0, dongThieu: 0,
+    dongKhongPo: 0, ccld: 0, tamDung: 0, huy: 0,
     ptDungHen: null, giaTriPr: 0, giaTriCho: 0, prChuaPoQua14: 0, canTrong14: 0, ve7Ngay: 0, soMa: 0,
   };
   return { capNhat, homNay, coGia: true, nhom, tong: tong ?? rong };
@@ -615,7 +621,7 @@ export const tinhTheoThang = async (loc: BoLoc, homNay: string, capNhat: string 
 //   TIÊU HAO (số dương) = −SUM(261 + 262) (xuất trừ hoàn trả — người dùng chốt 21/11/2026);
 //   HAO HỤT = −SUM(Z14), hiện RIÊNG; % hao hụt = hao hụt / (tiêu hao + hao hụt).
 // - Trục nhóm: nhóm SAP 3 số (cột nhom_sap đã phân giải lúc nạp; lấy phần trước ' - ' cho chắc), trống => '-' (chưa phân
-//   nhóm). Mặc định ẨN nhóm 806 / 401 (an806 / an401 = 0 để hiện) như Đặt – Mua.
+//   nhóm). Từ 02/12/2026 tính đủ mọi nhóm (806 / 4xx / mã 800 / 9xx) như dữ liệu gốc — bỏ an806 / an401 (tham số cũ bị bỏ qua).
 // - Mã 200* (bán thành phẩm) / 300* (thành phẩm) xuất lại vào lệnh: tool nạp ghi nguon_nhom 'BTP' / 'TP' => khoá nhóm
 //   riêng 'BTP' / 'TP', mặc định ẨN (anBtp = 0 để hiện) — vật tư làm ra BTP đã tính ở lệnh BTP, cộng nữa là trùng.
 //   Đặt – Mua (TB 3 tháng theo nhóm) luôn bỏ 2 nhóm này.
@@ -700,8 +706,6 @@ export interface BoLocTieuHao {
   mvt: MvtTieuHao;
   so: string[];
   chu: string[];
-  an806: boolean;
-  an401: boolean;
   /** Ẩn nhóm BTP / TP (mã 200* / 300* xuất lại vào lệnh) */
   anBtp: boolean;
   chuaGhep: boolean;
@@ -734,7 +738,7 @@ export const docBoLocTieuHao = (q: Record<string, unknown>): { hopLe: true; loc:
     hopLe: true,
     loc: {
       tu: tu as string | null, den: den as string | null, nhom, ct, hex, xuong, mvt: mvt as MvtTieuHao, so, chu,
-      an806: docCo(q.an806, true), an401: docCo(q.an401, true), anBtp: docCo(q.anBtp, true), chuaGhep: docCo(q.chuaGhep, false),
+      anBtp: docCo(q.anBtp, true), chuaGhep: docCo(q.chuaGhep, false),
     },
   };
 };
@@ -757,6 +761,9 @@ export const sqlNguonTieuHao = () => `
   FROM ${BANG_TIEU_HAO} x
   WHERE upper(btrim(x.mvt::text)) IN ('261','262','Z14','Z15')`;
 
+/** HEX toàn chữ số gõ ở ô tìm: khớp đúng 1 HEX trong ô (HEX ghép 'H1, H2') */
+const sqlHexTrong = (cot: string, ps: string) => `(${cot} LIKE ANY(ARRAY(SELECT '%' || u || '%' FROM unnest(${ps}::text[]) u)) AND string_to_array(replace(${cot}, ' ', ''), ',') && ${ps}::text[])`;
+
 /** Điều kiện lọc (bí danh b, tham số nối vào `params`). boThang = bỏ khoảng tháng (thẻ TB 3 tháng / tháng này). */
 export const sqlDieuKienTieuHao = (loc: BoLocTieuHao, params: unknown[], boThang = false): string => {
   const p = (v: unknown) => { params.push(v); return `$${params.length}`; };
@@ -764,8 +771,6 @@ export const sqlDieuKienTieuHao = (loc: BoLocTieuHao, params: unknown[], boThang
   if (!boThang && loc.tu) dk.push(`b.thang >= ${p(loc.tu)}`);
   if (!boThang && loc.den) dk.push(`b.thang <= ${p(loc.den)}`);
   if (loc.nhom.length) dk.push(`b.k_nhom = ANY(${p(loc.nhom)}::text[])`);
-  if (loc.an806 && !loc.nhom.includes('806')) dk.push(`b.k_nhom <> '806'`);
-  if (loc.an401 && !loc.nhom.includes('401')) dk.push(`b.k_nhom <> '401'`);
   if (loc.anBtp) {
     const an = NHOM_BTP.filter(n => !loc.nhom.includes(n));
     if (an.length) dk.push(`b.k_nhom NOT IN (${an.map(n => `'${n}'`).join(', ')})`);
@@ -779,7 +784,7 @@ export const sqlDieuKienTieuHao = (loc: BoLocTieuHao, params: unknown[], boThang
   const tim: string[] = [];
   if (loc.so.length) {
     const ps = p(loc.so);
-    tim.push(`b.k_ma = ANY(${ps}::text[]) OR ltrim(b.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(b.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(b.sales_order::text, '0') = ANY(${ps}::text[])`);
+    tim.push(`b.k_ma = ANY(${ps}::text[]) OR ltrim(b.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(b.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(b.sales_order::text, '0') = ANY(${ps}::text[]) OR ${sqlHexTrong('b.hex', ps)}`);
   }
   if (loc.chu.length) {
     tim.push(loc.chu.map(c => {
@@ -849,7 +854,7 @@ export const sqlDieuKienTho = (loc: BoLocTieuHao, params: unknown[]): string => 
   const tim: string[] = [];
   if (loc.so.length) {
     const ps = p(loc.so);
-    tim.push(`NULLIF(ltrim(btrim(x.ma_vat_tu::text), '0'), '') = ANY(${ps}::text[]) OR ltrim(x.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(x.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(x.sales_order::text, '0') = ANY(${ps}::text[])`);
+    tim.push(`NULLIF(ltrim(btrim(x.ma_vat_tu::text), '0'), '') = ANY(${ps}::text[]) OR ltrim(x.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(x.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(x.sales_order::text, '0') = ANY(${ps}::text[]) OR ${sqlHexTrong('x.hex', ps)}`);
   }
   if (loc.chu.length) {
     tim.push(loc.chu.map(c => {
@@ -868,8 +873,6 @@ export const sqlDieuKienGop = (loc: BoLocTieuHao, params: unknown[], boThang = f
   if (!boThang && loc.tu) dk.push(`b.thang >= ${p(loc.tu)}`);
   if (!boThang && loc.den) dk.push(`b.thang <= ${p(loc.den)}`);
   if (loc.nhom.length) dk.push(`b.k_nhom = ANY(${p(loc.nhom)}::text[])`);
-  if (loc.an806 && !loc.nhom.includes('806')) dk.push(`b.k_nhom <> '806'`);
-  if (loc.an401 && !loc.nhom.includes('401')) dk.push(`b.k_nhom <> '401'`);
   if (loc.anBtp) {
     const an = NHOM_BTP.filter(n => !loc.nhom.includes(n));
     if (an.length) dk.push(`b.k_nhom NOT IN (${an.map(n => `'${n}'`).join(', ')})`);
@@ -991,17 +994,20 @@ const SQL_O = `COALESCE(SUM(th), 0) AS th, COALESCE(SUM(hh), 0) AS hh, COALESCE(
 const tenMoi = (b: string, ten = 'ten_vat_tu') =>
   `(ARRAY_AGG(${b}.${ten} ORDER BY ${b}.ngay_ten DESC NULLS LAST, ${b}.${ten} DESC NULLS LAST))[1]`;
 
-/** Tên nhóm SAP '115 - Phụ kiện': từ vat_tu.nhom_vt, thiếu thì ban_vt_master; không có => mã */
+/** Tên nhóm SAP '115 - Phụ kiện': vt_master (ZMM60 đủ, 27/11/2026) → vat_tu.nhom_vt → ban_vt_master; không có => mã */
 const SQL_TEN_NHOM = `
-  SELECT ma, COALESCE(MIN(ten) FILTER (WHERE uu_tien = 0), MIN(ten)) AS ten FROM (
-    SELECT split_part(btrim(nhom_vt), ' - ', 1) AS ma, btrim(nhom_vt) AS ten, 0 AS uu_tien FROM vat_tu WHERE btrim(nhom_vt) LIKE '% - %'
+  SELECT ma, (ARRAY_AGG(ten ORDER BY uu_tien, ten))[1] AS ten FROM (
+    SELECT btrim(nhom_sap) AS ma, btrim(nhom_sap) || ' - ' || btrim(ten_nhom_sap) AS ten, -1 AS uu_tien FROM vt_master
+    WHERE NULLIF(btrim(nhom_sap), '') IS NOT NULL AND NULLIF(btrim(ten_nhom_sap), '') IS NOT NULL
+    UNION ALL
+    SELECT split_part(btrim(nhom_vt), ' - ', 1), btrim(nhom_vt), 0 FROM vat_tu WHERE btrim(nhom_vt) LIKE '% - %'
     UNION ALL
     SELECT btrim(nhom_sap), btrim(nhom_sap) || ' - ' || btrim(ten_nhom_sap), 1 FROM ban_vt_master
     WHERE NULLIF(btrim(nhom_sap), '') IS NOT NULL AND NULLIF(btrim(ten_nhom_sap), '') IS NOT NULL
   ) t
   GROUP BY ma`;
 
-const docTenNhom = async (chay: Chay): Promise<Record<string, string>> => {
+export const docTenNhom = async (chay: Chay): Promise<Record<string, string>> => {
   try {
     const r = await chay(SQL_TEN_NHOM, []);
     const ra: Record<string, string> = {};
@@ -1014,10 +1020,10 @@ const docTenNhom = async (chay: Chay): Promise<Record<string, string>> => {
 };
 
 const laThieuBangTH = (e: unknown) => (e as { code?: string })?.code === '42P01';
-const laThieuBangHoacCot = (e: unknown) => laThieuBangTH(e) || (e as { code?: string })?.code === '42703';
+export const laThieuBangHoacCot = (e: unknown) => laThieuBangTH(e) || (e as { code?: string })?.code === '42703';
 
 /** Ngày dữ liệu mới nhất của cả bảng — chỉ quét tháng mới nhất (chỉ mục (thang)), không quét cả bảng */
-const docMaxNgay = async (chay: Chay): Promise<string | null> => {
+export const docMaxNgay = async (chay: Chay): Promise<string | null> => {
   const r = await chay(
     // Bỏ chứng từ ghi ngày tương lai (vd 1 dòng Posting Date 30/11 trong file T11 lấy ngày 21/11) — không thì "Dữ liệu tới" sai
     `SELECT to_char(MAX(ngay), 'YYYY-MM-DD') AS d FROM ${BANG_TIEU_HAO}
@@ -1231,19 +1237,28 @@ export const docThamSoChiTietTH = (q: Record<string, unknown>): { ma: string | n
   return { ma, dvt, trang, co };
 };
 
+/** Điều kiện thêm của danh sách chứng từ (bí danh b): nhận hàm nối tham số, trả các mệnh đề AND */
+export type ThemDkTH = (p: (v: unknown) => string) => string[];
+/** WHERE của danh sách chứng từ: bộ lọc + mã / ĐVT + điều kiện thêm (danh sách và dòng tổng dùng chung) */
+export const sqlDieuKienChiTietTH = (
+  loc: BoLocTieuHao, t: { ma: string | null; dvt: string | null }, params: unknown[], them?: ThemDkTH,
+): string => {
+  const where = sqlDieuKienTieuHao(loc, params);
+  const p = (v: unknown) => { params.push(v); return `$${params.length}`; };
+  const dk: string[] = [];
+  if (t.ma !== null) dk.push(t.ma === '' ? 'b.k_ma IS NULL' : `b.k_ma = ${p(t.ma)}`);
+  if (t.dvt !== null) dk.push(`b.k_dvt IS NOT DISTINCT FROM ${p(t.dvt === '' ? null : t.dvt)}::text`);
+  if (them) dk.push(...them(p));
+  if (!dk.length) return where;
+  return where ? `${where} AND ${dk.join(' AND ')}` : `WHERE ${dk.join(' AND ')}`;
+};
+
 export const tinhChiTietTieuHao = async (
   loc: BoLocTieuHao, t: { ma: string | null; dvt: string | null; trang: number; co: number }, homNay: string, capNhat: string | null,
-  chay: Chay = chayMacDinh,
+  chay: Chay = chayMacDinh, them?: ThemDkTH,
 ): Promise<ChiTietTieuHao> => {
   const params: unknown[] = [];
-  let where = sqlDieuKienTieuHao(loc, params);
-  const them: string[] = [];
-  if (t.ma !== null) {
-    if (t.ma === '') them.push('b.k_ma IS NULL');
-    else { params.push(t.ma); them.push(`b.k_ma = $${params.length}`); }
-  }
-  if (t.dvt !== null) { params.push(t.dvt === '' ? null : t.dvt); them.push(`b.k_dvt IS NOT DISTINCT FROM $${params.length}::text`); }
-  if (them.length) where = where ? `${where} AND ${them.join(' AND ')}` : `WHERE ${them.join(' AND ')}`;
+  const where = sqlDieuKienChiTietTH(loc, t, params, them);
   params.push(t.co, (t.trang - 1) * t.co);
   const r = await chay(
     `WITH b AS (${sqlNguonTieuHao()})
@@ -1328,7 +1343,7 @@ export const tinhTieuHaoMa = async (ma: string[], ct: string[], chay: Chay = cha
 
 // Phiên bản riêng của bảng tiêu hao + tồn kho vật tư (cache + biết bảng đã có chưa) — giữ 30 giây
 /** coGop = bảng gộp có và không cũ hơn bảng gốc (table_versions của bảng gộp >= của bảng gốc) */
-interface PhienBanTH { coBang: boolean; coGop: boolean; khoa: string; capNhat: string | null }
+export interface PhienBanTH { coBang: boolean; coGop: boolean; khoa: string; capNhat: string | null }
 let pbThNho: { luc: number; giaTri: PhienBanTH } | null = null;
 let pbThDangDoc: Promise<PhienBanTH> | null = null;
 const PB_TH_TTL_MS = 30_000;
@@ -1337,7 +1352,7 @@ const chuoiLuc = (v: unknown): string | null => {
   if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString();
   return String(v);
 };
-const docPhienBanTH = async (): Promise<PhienBanTH> => {
+export const docPhienBanTH = async (): Promise<PhienBanTH> => {
   if (pbThNho && Date.now() - pbThNho.luc < hanPhienBan(PB_TH_TTL_MS)) return pbThNho.giaTri;
   if (pbThDangDoc) return pbThDangDoc;
   pbThDangDoc = (async () => {

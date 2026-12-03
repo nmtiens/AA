@@ -29,7 +29,7 @@ sys.dont_write_bytecode = True
 sys.stdout.reconfigure(encoding='utf-8')
 
 GOC_DU_AN = r'G:\Shared drives\PPD-Production Planning Department\005_PROJECT'
-ENV_DRIVE = r'G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\Code upload dữ liệu web\.env'
+ENV_DRIVE = r'G:\Shared drives\PPD-Production Planning Department\003_PERSONAL\13_MR_TIEN\04_NAP_APP\nap-du-lieu-web\.env'
 SHEET = '03_MATERIALS'
 COT_MOC = 'CODE VẬT LIỆU'
 COT_HINH = 'HÌNH MẪU VẬT LIỆU'

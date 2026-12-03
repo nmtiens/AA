@@ -208,6 +208,20 @@ describe('urlGuiTruocTrang', () => {
     expect(urlGuiTruocTrang('/', '#/nhap-bot', { role: 'USER', permissions: [] })).toEqual(
       ['/api/auth/me', '/api/check-versions', '/api/bot-cong-doan/hex', '/api/bot-cong-doan']);
   });
+  it('Vật tư: Tồn kho gửi cả danh sách mã; Đặt–Mua gửi số mua chỉ khi không lọc kỳ', () => {
+    const vt = { role: 'USER', permissions: ['chart_stock_vt', 'materials'] };
+    expect(urlGuiTruocTrang('/', '#/charts/ton-kho-vat-tu?nhom=806', vt)).toEqual(
+      ['/api/auth/me', '/api/check-versions', '/api/vat-tu/v4/tong-quan', '/api/vat-tu/v4/ma']);
+    expect(urlGuiTruocTrang('/', '#/vat-tu/dat-mua', vt)).toEqual(
+      ['/api/auth/me', '/api/check-versions', '/api/vat-tu/v2/tong-quan', '/api/vat-tu/v2/mua']);
+    expect(urlGuiTruocTrang('/', '#/vat-tu/dat-mua?kt=m:2026-11', vt)).toEqual(
+      ['/api/auth/me', '/api/check-versions', '/api/vat-tu/v2/tong-quan']);
+    const th = { role: 'USER', permissions: ['vt_tieu_hao'] };
+    expect(urlGuiTruocTrang('/', '#/vat-tu/tieu-hao', th)).toEqual(
+      ['/api/auth/me', '/api/check-versions', '/api/vat-tu/v3/tong-quan', '/api/vat-tu/v3/phan-tich']);
+    expect(urlGuiTruocTrang('/', '#/vat-tu/tieu-hao?ma=123', th)).toEqual(
+      ['/api/auth/me', '/api/check-versions', '/api/vat-tu/v3/tong-quan']);
+  });
   it('không có quyền trang đó: chỉ đăng nhập + phiên bản; app điện thoại / đăng nhập: không gửi', () => {
     expect(urlGuiTruocTrang('/', '#/users', coCt)).toEqual(['/api/auth/me', '/api/check-versions']);
     expect(urlGuiTruocTrang('/m/', '', coCt)).toEqual([]);

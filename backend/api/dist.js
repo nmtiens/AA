@@ -23039,17 +23039,17 @@ var require_send = __commonJS({
       }
       var res = this.res;
       var msg = statuses.message[status] || String(status);
-      var doc2 = createHtmlDocument("Error", escapeHtml(msg));
+      var doc4 = createHtmlDocument("Error", escapeHtml(msg));
       clearHeaders(res);
       if (err && err.headers) {
         setHeaders(res, err.headers);
       }
       res.statusCode = status;
       res.setHeader("Content-Type", "text/html; charset=UTF-8");
-      res.setHeader("Content-Length", Buffer.byteLength(doc2));
+      res.setHeader("Content-Length", Buffer.byteLength(doc4));
       res.setHeader("Content-Security-Policy", "default-src 'none'");
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.end(doc2);
+      res.end(doc4);
     };
     SendStream.prototype.hasTrailingSlash = function hasTrailingSlash() {
       return this.path[this.path.length - 1] === "/";
@@ -23139,14 +23139,14 @@ var require_send = __commonJS({
         return;
       }
       var loc = encodeUrl(collapseLeadingSlashes(this.path + "/"));
-      var doc2 = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
+      var doc4 = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
       res.statusCode = 301;
       res.setHeader("Content-Type", "text/html; charset=UTF-8");
-      res.setHeader("Content-Length", Buffer.byteLength(doc2));
+      res.setHeader("Content-Length", Buffer.byteLength(doc4));
       res.setHeader("Content-Security-Policy", "default-src 'none'");
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Location", loc);
-      res.end(doc2);
+      res.end(doc4);
     };
     SendStream.prototype.pipe = function pipe2(res) {
       var root = this._root;
@@ -24096,14 +24096,14 @@ var require_serve_static = __commonJS({
         originalUrl.path = null;
         originalUrl.pathname = collapseLeadingSlashes(originalUrl.pathname + "/");
         var loc = encodeUrl(url2.format(originalUrl));
-        var doc2 = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
+        var doc4 = createHtmlDocument("Redirecting", "Redirecting to " + escapeHtml(loc));
         res.statusCode = 301;
         res.setHeader("Content-Type", "text/html; charset=UTF-8");
-        res.setHeader("Content-Length", Buffer.byteLength(doc2));
+        res.setHeader("Content-Length", Buffer.byteLength(doc4));
         res.setHeader("Content-Security-Policy", "default-src 'none'");
         res.setHeader("X-Content-Type-Options", "nosniff");
         res.setHeader("Location", loc);
-        res.end(doc2);
+        res.end(doc4);
       };
     }
   }
@@ -28798,7 +28798,7 @@ var require_re = __commonJS({
     var src = exports.src = [];
     var safeSrc = exports.safeSrc = [];
     var t = exports.t = {};
-    var R = 0;
+    var R2 = 0;
     var LETTERDASHNUMBER = "[a-zA-Z0-9-]";
     var safeRegexReplacements = [
       ["\\s", 1],
@@ -28813,7 +28813,7 @@ var require_re = __commonJS({
     };
     var createToken = (name, value, isGlobal) => {
       const safe = makeSafeRegex(value);
-      const index = R++;
+      const index = R2++;
       debug(name, index, value);
       t[name] = index;
       src[index] = value;
@@ -29499,7 +29499,7 @@ var require_cmp = __commonJS({
     var gte = require_gte();
     var lt = require_lt();
     var lte = require_lte();
-    var cmp = (a, op, b, loose) => {
+    var cmp2 = (a, op, b, loose) => {
       switch (op) {
         case "===":
           if (typeof a === "object") {
@@ -29535,7 +29535,7 @@ var require_cmp = __commonJS({
           throw new TypeError(`Invalid operator: ${op}`);
       }
     };
-    module.exports = cmp;
+    module.exports = cmp2;
   }
 });
 
@@ -30110,7 +30110,7 @@ var require_comparator = __commonJS({
             return false;
           }
         }
-        return cmp(version3, this.operator, this.semver, this.options);
+        return cmp2(version3, this.operator, this.semver, this.options);
       }
       intersects(comp, options) {
         if (!(comp instanceof _Comparator)) {
@@ -30143,10 +30143,10 @@ var require_comparator = __commonJS({
         if (this.semver.version === comp.semver.version && this.operator.includes("=") && comp.operator.includes("=")) {
           return true;
         }
-        if (cmp(this.semver, "<", comp.semver, options) && this.operator.startsWith(">") && comp.operator.startsWith("<")) {
+        if (cmp2(this.semver, "<", comp.semver, options) && this.operator.startsWith(">") && comp.operator.startsWith("<")) {
           return true;
         }
-        if (cmp(this.semver, ">", comp.semver, options) && this.operator.startsWith("<") && comp.operator.startsWith(">")) {
+        if (cmp2(this.semver, ">", comp.semver, options) && this.operator.startsWith("<") && comp.operator.startsWith(">")) {
           return true;
         }
         return false;
@@ -30155,7 +30155,7 @@ var require_comparator = __commonJS({
     module.exports = Comparator;
     var parseOptions2 = require_parse_options();
     var { safeRe: re, t } = require_re();
-    var cmp = require_cmp();
+    var cmp2 = require_cmp();
     var debug = require_debug();
     var SemVer = require_semver();
     var Range = require_range2();
@@ -30666,7 +30666,7 @@ var require_semver2 = __commonJS({
     var neq = require_neq();
     var gte = require_gte();
     var lte = require_lte();
-    var cmp = require_cmp();
+    var cmp2 = require_cmp();
     var coerce = require_coerce();
     var truncate = require_truncate();
     var Comparator = require_comparator();
@@ -30705,7 +30705,7 @@ var require_semver2 = __commonJS({
       neq,
       gte,
       lte,
-      cmp,
+      cmp: cmp2,
       coerce,
       truncate,
       Comparator,
@@ -37766,15 +37766,15 @@ var require_bn = __commonJS({
           this.negative = 1;
           return this._normSign();
         }
-        var cmp = this.cmp(num2);
-        if (cmp === 0) {
+        var cmp2 = this.cmp(num2);
+        if (cmp2 === 0) {
           this.negative = 0;
           this.length = 1;
           this.words[0] = 0;
           return this;
         }
         var a, b;
-        if (cmp > 0) {
+        if (cmp2 > 0) {
           a = this;
           b = num2;
         } else {
@@ -39015,8 +39015,8 @@ var require_bn = __commonJS({
         var mod = dm.mod.abs();
         var half = num2.abs().iushrn(1);
         var r2 = num2.words[0] & 1;
-        var cmp = mod.cmp(half);
-        if (cmp < 0 || r2 === 1 && cmp === 0) return dm.div;
+        var cmp2 = mod.cmp(half);
+        if (cmp2 < 0 || r2 === 1 && cmp2 === 0) return dm.div;
         var up = new BN(1);
         up.negative = this.negative ^ num2.negative;
         return dm.div.iadd(up);
@@ -39247,7 +39247,7 @@ var require_bn = __commonJS({
         if (this.negative !== 0) return -res | 0;
         return res;
       };
-      BN.prototype.cmp = function cmp(num2) {
+      BN.prototype.cmp = function cmp2(num2) {
         if (this.negative !== 0 && num2.negative === 0) return -1;
         if (this.negative === 0 && num2.negative !== 0) return 1;
         var res = this.ucmp(num2);
@@ -39408,11 +39408,11 @@ var require_bn = __commonJS({
           r = r.iadd(this.tmp);
           rlen = r.bitLength();
         } while (rlen > this.n);
-        var cmp = rlen < this.n ? -1 : r.ucmp(this.p);
-        if (cmp === 0) {
+        var cmp2 = rlen < this.n ? -1 : r.ucmp(this.p);
+        if (cmp2 === 0) {
           r.words[0] = 0;
           r.length = 1;
-        } else if (cmp > 0) {
+        } else if (cmp2 > 0) {
           r.isub(this.p);
         } else {
           if (r.strip !== void 0) {
@@ -55616,9 +55616,9 @@ var hang = (v) => {
     }
   }
   if (!hopLe) return null;
-  const chu2 = prepareValue(v);
-  if (typeof chu2 !== "string" || chu2.includes("\0")) return null;
-  return `(${esm_default.escapeLiteral(chu2).trimStart()})`;
+  const chu7 = prepareValue(v);
+  if (typeof chu7 !== "string" || chu7.includes("\0")) return null;
+  return `(${esm_default.escapeLiteral(chu7).trimStart()})`;
 };
 var laKyTuTu = (c) => c !== void 0 && (/[A-Za-z0-9_$]/.test(c) || c.charCodeAt(0) >= 128);
 var TU_CAM = /* @__PURE__ */ new Set(["INSERT", "UPDATE", "DELETE", "MERGE", "INTO", "TRUNCATE", "DROP", "ALTER", "CREATE", "GRANT", "COPY", "CALL"]);
@@ -55680,17 +55680,17 @@ var gopThamSo = (text, params, chatChe = false) => {
       let j = i + 1;
       while (j < n && text[j] >= "0" && text[j] <= "9") j++;
       if (j === i + 1 || text[i + 1] === "0" || laKyTuTu(text[j])) return null;
-      const so11 = Number(text.slice(i + 1, j));
-      if (so11 > params.length || trongBy.some(Boolean)) return null;
-      let h = hangDa.get(so11);
+      const so15 = Number(text.slice(i + 1, j));
+      if (so15 > params.length || trongBy.some(Boolean)) return null;
+      let h = hangDa.get(so15);
       if (h === void 0) {
-        const x = hang(params[so11 - 1]);
+        const x = hang(params[so15 - 1]);
         if (x === null) return null;
-        hangDa.set(so11, h = x);
+        hangDa.set(so15, h = x);
       }
-      const ep = epKieuSau(text, j), epTruoc = epDa.get(so11);
+      const ep = epKieuSau(text, j), epTruoc = epDa.get(so15);
       if (epTruoc !== void 0 && (epTruoc !== ep || chatChe && ep === "")) return null;
-      epDa.set(so11, ep);
+      epDa.set(so15, ep);
       ra += text.slice(dau, i) + h;
       dau = i = j;
       tuTruoc = "";
@@ -55806,9 +55806,9 @@ var lenhMoGiaoDich = ({ timeoutMs, workMemMb } = {}) => {
   if (workMemMb) lenh.push(`SET LOCAL work_mem = '${Math.max(1, Math.floor(workMemMb))}MB'`);
   return lenh.join("; ");
 };
-async function chayCoGioiHan(client, text, params, gioiHan) {
-  if (GOP_LENH && gioiHan?.gopThamSo && typeof text === "string" && Array.isArray(params) && params.length > 0) {
-    const daGhep = gopThamSo(text, params, gioiHan.gopThamSo === "tuDong");
+async function chayCoGioiHan(client, text, params, gioiHan2) {
+  if (GOP_LENH && gioiHan2?.gopThamSo && typeof text === "string" && Array.isArray(params) && params.length > 0) {
+    const daGhep = gopThamSo(text, params, gioiHan2.gopThamSo === "tuDong");
     if (daGhep !== null) {
       text = daGhep;
       params = void 0;
@@ -55816,7 +55816,7 @@ async function chayCoGioiHan(client, text, params, gioiHan) {
   }
   try {
     if (GOP_LENH && typeof text === "string" && (params == null || Array.isArray(params) && params.length === 0)) {
-      const mo = lenhMoGiaoDich(gioiHan);
+      const mo = lenhMoGiaoDich(gioiHan2);
       const soMo = mo.split("; ").length;
       const ds2 = await client.query(`${mo};
 ${text.replace(/[;\s]+$/, "")}
@@ -55825,7 +55825,7 @@ ${text.replace(/[;\s]+$/, "")}
       const giua = ds2.slice(soMo, ds2.length - 1);
       return giua.length === 1 ? giua[0] : giua;
     }
-    await client.query(lenhMoGiaoDich(gioiHan));
+    await client.query(lenhMoGiaoDich(gioiHan2));
     const result = await client.query(text, params);
     await client.query("COMMIT");
     return result;
@@ -56356,9 +56356,9 @@ var compute = async () => {
   return { r: r.rows, canon: canon.rows };
 };
 var load = async () => {
-  const doc2 = await docChungTheoBang(ALIAS_SHARED_KEY, ALIAS_VERSION_TABLES);
-  const versions = doc2.versions;
-  let data = versions ? doc2.data : void 0;
+  const doc4 = await docChungTheoBang(ALIAS_SHARED_KEY, ALIAS_VERSION_TABLES);
+  const versions = doc4.versions;
+  let data = versions ? doc4.data : void 0;
   if (!data) {
     data = await compute();
     if (versions) await writeShared(ALIAS_SHARED_KEY, versions, data);
@@ -56554,8 +56554,132 @@ var isoWeekRangeInYear = (year, week) => {
   return { start: isoDateStr(new Date(start)), end: isoDateStr(new Date(end)) };
 };
 
+// src/server/loaiGiaCong.ts
+var TT = "^(((CC|CUNG CAP) ?[&+]? ?(GC|GIA CONG)|GIA CONG|G[.] ?CONG|GCKL|GC|CG)[ _.:+-]*)*";
+var TTN = `${TT}(NC[ _.]+)?`;
+var R = "([^A-Z0-9]|$)";
+var KIM = `(^|[^A-Z])(INOX|INBOX|SAT|THEP|DONG|NHOM|KIM LOAI|KLOAI)${R}`;
+var LOAI_GC = [
+  { k: "say", ten: "S\u1EA5y g\u1ED7" },
+  { k: "ccld", ten: "CCL\u0110 (\u0111i\u1EC7n, \u0111\xE8n, k\xEDnh)" },
+  { k: "da", ten: "\u0110\xE1" },
+  { k: "nc", ten: "S\u1EA3n ph\u1EA9m nguy\xEAn chi\u1EBFc" },
+  { k: "boc", ten: "B\u1ECDc n\u1EC7m / may / th\xEAu" },
+  { k: "lancan", ten: "Lan can" },
+  { k: "ksat", ten: "Khung s\u1EAFt / inox" },
+  { k: "kgo", ten: "Khung / chi ti\u1EBFt g\u1ED7" },
+  { k: "cua", ten: "C\u1EEDa" },
+  { k: "hoanthien", ten: "S\u01A1n / m\u1EA1 / c\u1EA9n / ch\u1EA1m (ho\xE0n thi\u1EC7n)" },
+  { k: "kl", ten: "Kim lo\u1EA1i" },
+  { k: "cnc", ten: "CNC / v\xE1n / v\xE1ch / composite" },
+  { k: "khac", ten: "Kh\xE1c" }
+];
+var KHOA_KHAC = "khac";
+var LUAT_GC = [
+  { k: "say", re: `(^|[^A-Z])(SAY|THERMO)${R}` },
+  { k: "ccld", re: `^CCLD|${TT}(KINH|GUONG|DEN)${R}` },
+  {
+    k: "da",
+    re: `${TT}(DA|SAN DA|MARMO|MARBLE|TERRAZZO|TRAVERTINE|GRANITE|THACH ANH|SOLID)${R}|(^|[^A-Z])(DA (MARBLE|TRAVERTINE|OTTOMAN|PESCO|CARRARA|MINT|LAURENT)|SAN DA|HOAN THIEN DA|CNC DA)${R}`
+  },
+  {
+    k: "nc",
+    re: `${TT}(NC|GCNC|NGUYEN CON|NGUYEN CHIEC|THANH PHAM|TPHT|MINIBAR|CABINET|CLOSET|TABLE|BEDSIDE|DINING|ARMCHAIR|LOUNGE|CHAIR|WORKING|DESK|BED|BENCH|SOFA|BAN|TU|GHE|GH[.]? ?BANH|GIUONG|DAU GIUONG|KE|VANITY|QUAY)${R}|^GCNC`,
+    bo: `${TTN}BAN (GO|LE)${R}|${TT}NC[ _.]+(TAY NAM|T[.]? ?NAM|KH?[.]? ?(SAT|INOX))`
+  },
+  { k: "boc", re: `${TT}(CONG )?(BOC|NEM|THEU|IN THEU|MAY VO|MAY AO|MAY RAP|VAI|GOI|REM)${R}` },
+  { k: "lancan", re: `(^|[^A-Z])LAN CAN${R}` },
+  {
+    k: "ksat",
+    re: `^GCKL|${TTN}(HE |BO )?(K[.]? ?SAT|KH[.]? ?SAT|K[.]? ?INOX|KH[.]? ?INOX|KS[+])|${TTN}(HE |BO )?(KH[.]? ?S|KHUNG (VK|KL|KLOAI|KIM LOAI))${R}|${TTN}(HE |BO )?(KHUNG|KH[.]?|K[.]|KGUONG)[^A-Z0-9]([^_]*[^A-Z])?(INOX|INBOX|SAT|THEP|NHOM|KIM LOAI|KLOAI)${R}`
+  },
+  {
+    k: "kgo",
+    kimLoai: "ksat",
+    re: `${TT}(HE )?(KHUNG|K[.]? ?(GO|G|VACH|CHAN|GIUONG|VAN|VE|GHE)|KH[.]? ?GO|KCHAN|KGIUONG|KGHE|KC|KH[.]?|K[.]|M[.]? ?MOC|MAY MOC|MOC|RAP MOC|LR KGHE|MM|GCMM|TLUNG|CAT BAO|BAN GO|NUT GO)${R}|^GCMM`
+  },
+  // Tiện gỗ: TIỆN không kèm chữ kim loại. Xưởng chỉ làm kim loại tiện => chi tiết kim loại (Kim loại), không phải khung
+  { k: "kgo", kimLoai: "kl", re: `${TT}(C[.]? ?|CAY |CHAN |TRU )?TIEN`, bo: KIM },
+  { k: "cua", re: `${TT}(CUA)${R}` },
+  {
+    k: "hoanthien",
+    re: `${TT}(SON|SON MAI|S[.] ?MAI|VECNI|XI MA|MA|CAN|CAN XA|KHAM|PHAP LAM|CAO GO|CHA NHAM|IN|IN UV|IN MUC|PHU|HOA VAN|HOA TIET|CHAM|CHAM HV|VE)${R}|^TAMTANSANG IN`
+  },
+  { k: "cnc", re: `(^|[^A-Z])COMPOSITE${R}` },
+  {
+    k: "kl",
+    re: `${TTN}(TAY NAM|T[.]? ?NAM|TIEN|NGUOI|DUC|CHAN|GOT|INOX|SAT|THEP|DONG|NHOM|THANH|TRU|B[.]? ?CHAN|BAO CHAN|DE|C[.]? ?BAN|KIENG|T[.]? ?TREO|T[.]? ?GIUONG|T[.]? ?DE|TAY|TUA|PHAN CHAN|NUT|VIEN|PAT|BAS|HA NGUOI|HAN NGUOI|HAN|HE TH[.]?|TAM (DE )?(SAT|INOX)|BAN LE|KHOEN|TH[.]? ?NAN|B[.]? ?GOT)${R}|${TTN}(T[.]? ?TRI|TUONG|LA|TH[.]? ?TREO( AO)?|VACH) (INOX|SAT|THEP|DONG|NHOM)${R}`
+  },
+  { k: "cnc", re: `${TT}(CNC|MDF|VACH|N-VACH|V[.]? ?GIUONG|VDG|VAN|VENEER|PANEL|TAM|PLYWOOD|HDF)${R}` }
+];
+var NCC_KIM_LOAI = [
+  ["10001584", "C\u01A0 KH\xCD M\u1EF8 ANH"],
+  ["10002919", "KIM LO\u1EA0I T&L"],
+  ["10000889", "L\u1ED8C PH\xC1T"],
+  ["10000041", "K.C.S"],
+  ["10000731", "T\xC2M PH\xC1T H\u01AFNG"],
+  ["10003771", "D\u1ECACH V\u1EE4 LBN"],
+  ["10003851", "METAL ART"],
+  ["10004003", "B\u1EA2O TR\xC2M METAL FURNITURE"],
+  ["10004574", "C\u01A0 KH\xCD TO\xC0N C\u1EA6U"],
+  ["10002899", "LUX METAL"],
+  ["10004049", "THI\xCAN T\xC2N METAL"]
+];
+var MA_NCC_KIM_LOAI = new Set(NCC_KIM_LOAI.map((x) => x[0]));
+var maNccGc = (ncc) => String(ncc ?? "").replace(/^ +| +$/g, "").split(" - ")[0].replace(/^ +| +$/g, "");
+var sqlMaNccGc = (bt) => `btrim(split_part(btrim(COALESCE(${bt}::text, '')), ' - ', 1))`;
+var laNccKimLoai = (ncc) => MA_NCC_KIM_LOAI.has(maNccGc(ncc));
+var NGUON = "\xE0\xE1\u1EA3\xE3\u1EA1\u0103\u1EB1\u1EAF\u1EB3\u1EB5\u1EB7\xE2\u1EA7\u1EA5\u1EA9\u1EAB\u1EAD\xE8\xE9\u1EBB\u1EBD\u1EB9\xEA\u1EC1\u1EBF\u1EC3\u1EC5\u1EC7\xEC\xED\u1EC9\u0129\u1ECB\xF2\xF3\u1ECF\xF5\u1ECD\xF4\u1ED3\u1ED1\u1ED5\u1ED7\u1ED9\u01A1\u1EDD\u1EDB\u1EDF\u1EE1\u1EE3\xF9\xFA\u1EE7\u0169\u1EE5\u01B0\u1EEB\u1EE9\u1EED\u1EEF\u1EF1\u1EF3\xFD\u1EF7\u1EF9\u1EF5\u0111\xC0\xC1\u1EA2\xC3\u1EA0\u0102\u1EB0\u1EAE\u1EB2\u1EB4\u1EB6\xC2\u1EA6\u1EA4\u1EA8\u1EAA\u1EAC\xC8\xC9\u1EBA\u1EBC\u1EB8\xCA\u1EC0\u1EBE\u1EC2\u1EC4\u1EC6\xCC\xCD\u1EC8\u0128\u1ECA\xD2\xD3\u1ECE\xD5\u1ECC\xD4\u1ED2\u1ED0\u1ED4\u1ED6\u1ED8\u01A0\u1EDC\u1EDA\u1EDE\u1EE0\u1EE2\xD9\xDA\u1EE6\u0168\u1EE4\u01AF\u1EEA\u1EE8\u1EEC\u1EEE\u1EF0\u1EF2\xDD\u1EF6\u1EF8\u1EF4\u0110abcdefghijklmnopqrstuvwxyz	\n\r\xA0";
+var DICH = "AAAAAAAAAAAAAAAAAEEEEEEEEEEEIIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUYYYYYDAAAAAAAAAAAAAAAAAEEEEEEEEEEEIIIIIOOOOOOOOOOOOOOOOOUUUUUUUUUUUYYYYYDABCDEFGHIJKLMNOPQRSTUVWXYZ    ";
+var BANG = new Map([...NGUON].map((c, i) => [c, DICH[i]]));
+if ([...NGUON].length !== [...DICH].length) throw new Error("loaiGiaCong: b\u1EA3ng b\u1ECF d\u1EA5u l\u1EC7ch \u0111\u1ED9 d\xE0i");
+var chuanTenGc = (ten) => [...String(ten ?? "").normalize("NFC")].map((c) => BANG.get(c) ?? c).join("").replace(/ +/g, " ").replace(/^ | $/g, "");
+var sqlChuanTenGc = (bt) => `btrim(regexp_replace(translate(normalize(COALESCE(${bt}::text, ''), NFC), '${NGUON}', '${DICH}'), ' +', ' ', 'g'), ' ')`;
+var RE_JS = LUAT_GC.map((l) => ({ k: l.k, kimLoai: l.kimLoai, re: new RegExp(l.re), bo: l.bo === void 0 ? null : new RegExp(l.bo) }));
+var loaiGiaCong = (ten, ncc) => {
+  const t = chuanTenGc(ten);
+  for (const l of RE_JS) {
+    if (!l.re.test(t) || l.bo?.test(t)) continue;
+    return l.kimLoai !== void 0 && laNccKimLoai(ncc) ? l.kimLoai : l.k;
+  }
+  return KHOA_KHAC;
+};
+var sqlLoaiTuChuan = (btChuan, btNcc) => {
+  const laKl = btNcc === void 0 ? null : `${sqlMaNccGc(btNcc)} IN (${NCC_KIM_LOAI.map((x) => `'${x[0]}'`).join(", ")})`;
+  const ra = (l) => laKl && l.kimLoai !== void 0 ? `(CASE WHEN ${laKl} THEN '${l.kimLoai}' ELSE '${l.k}' END)` : `'${l.k}'`;
+  const nhanh = LUAT_GC.map((l) => `WHEN ${btChuan} ~ '${l.re}'${l.bo === void 0 ? "" : ` AND ${btChuan} !~ '${l.bo}'`} THEN ${ra(l)}`);
+  return `(CASE ${nhanh.join(" ")} ELSE '${KHOA_KHAC}' END)`;
+};
+var sqlTachMaCtTuChuan = (btTkChuan, btTenChuan) => `COALESCE(substring(${btTkChuan} from '^([A-Z]{2}[0-9]{2}-[0-9]{3})'), substring(${btTenChuan} from '([A-Z]{2}[0-9]{2}-[0-9]{3})[^A-Z0-9]*$'))`;
+var LOAI_GO = ["TEAK", "ASH", "OAK", "WALNUT", "BEECH", "MAPLE", "CHERRY", "SOI", "XOAN", "TAU", "CAO SU", "THONG"];
+var loaiGoSay = (ten) => {
+  const t = chuanTenGc(ten);
+  for (const g of LOAI_GO) if (new RegExp(`(^|[^A-Z])${g}${R}`).test(t)) return g;
+  return null;
+};
+var quyCachSay = (ten) => {
+  const m = /(^|[^A-Z0-9])F ?(\d{2,3})([^0-9]|$)/.exec(chuanTenGc(ten));
+  return m ? `F${m[2]}` : null;
+};
+
 // src/server/heSoGiaVatTu.ts
-var sqlHeSoGia = (v = "v") => `(CASE WHEN split_part(btrim(${v}.nhom_vt), ' - ', 1) = '117' AND upper(btrim(${v}.dvt)) = 'M3' AND ${v}.don_gia > 1e7 THEN 1000 ELSE 1 END)`;
+var sqlHeSoGia = (v = "v") => `(CASE WHEN split_part(btrim(${v}.nhom_vt), ' - ', 1) IN ('117', '499') AND upper(btrim(${v}.dvt)) = 'M3' AND ${v}.don_gia > 1e7 THEN 1000 ELSE 1 END)`;
+var NGUONG_SL_DM3 = 100;
+var HE_SO_DM3 = 1e3;
+var RE_SAY = "(^|[^A-Z])SAY([^A-Z0-9]|$)";
+var sqlLaSayDm3 = (v = "v") => `(split_part(btrim(${v}.nhom_vt), ' - ', 1) = '806' AND upper(btrim(${v}.dvt)) = 'M3' AND ${v}.so_luong_yeu_cau >= ${NGUONG_SL_DM3} AND ${sqlChuanTenGc(`${v}.ten_vat_tu`)} ~ '${RE_SAY}')`;
+var sqlHeSoSl = (v = "v") => `(CASE WHEN ${sqlLaSayDm3(v)} THEN ${HE_SO_DM3} ELSE 1 END)`;
+var sqlHeSoTien = (v = "v") => `(${sqlHeSoGia(v)} * ${sqlHeSoSl(v)})`;
+var COT_SL_DM3 = ["so_luong_yeu_cau", "so_luong_da_nhan_sap", "so_luong_con_lai"];
+var sqlVatTuQuyDoi = (bd = "v", coTien = true, loc0 = "") => `(
+    SELECT (q.r).*, q.he_so_sl FROM (
+      SELECT CASE WHEN h.k = 1 THEN v0 ELSE jsonb_populate_record(v0, jsonb_build_object(
+               ${[...COT_SL_DM3, ...coTien ? ["thanh_tien"] : []].map((c) => `'${c}', v0.${c} / h.k`).join(", ")})) END AS r,
+             h.k AS he_so_sl
+      FROM vat_tu v0 CROSS JOIN LATERAL (SELECT ${sqlHeSoSl("v0")} AS k OFFSET 0) h${loc0 ? `
+      WHERE ${loc0}` : ""}
+      OFFSET 0) q
+  ) ${bd}`;
 
 // src/server/data.ts
 var REPORT_COLUMNS = {
@@ -56817,7 +56941,10 @@ var buildMatchedProductionCTE = (joinKey) => {
 `;
 };
 var COT_BIEU_THUC = {
-  vat_tu: { thanh_tien: `vat_tu.thanh_tien / ${sqlHeSoGia("vat_tu")}` }
+  vat_tu: {
+    thanh_tien: `vat_tu.thanh_tien / ${sqlHeSoTien("vat_tu")}`,
+    ...Object.fromEntries(COT_SL_DM3.map((c) => [c, `vat_tu.${c} / ${sqlHeSoSl("vat_tu")}`]))
+  }
 };
 var fetchTableData = async (tableName, updatedAfter, strict = false) => {
   try {
@@ -60719,7 +60846,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   const generateFastpass = (shape) => {
     const normalized = _normalized.value;
     const syms = normalized.symbolKeys;
-    const doc2 = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
+    const doc4 = new Doc(["payload", "ctx"], { shape, inst, memo: memo2, syms });
     const parseStr = (k) => `shape[${k}]._zod.run({ value: input[${k}], issues: [] }, ctx)`;
     const prefixStr = (id, k) => `
           for (let i = 0; i < ${id}.issues.length; i++) {
@@ -60727,13 +60854,13 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
             iss.path = iss.path ? [${k}, ...iss.path] : [${k}];
             payload.issues.push(iss);
           }`;
-    doc2.write(`const input = payload.value;`);
+    doc4.write(`const input = payload.value;`);
     const ids = /* @__PURE__ */ Object.create(null);
     let counter = 0;
     for (const key of normalized.allKeys) {
       ids[key] = `key_${counter++}`;
     }
-    doc2.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
+    doc4.write(memo2 ? `const newResult = memo.alloc(inst, payload, {}, ctx);` : `const newResult = {};`);
     for (const key of normalized.allKeys) {
       if (key === "__proto__")
         continue;
@@ -60744,10 +60871,10 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       const optin = schema?._zod?.optin;
       const isOptionalIn = optin !== void 0;
       const isOptionalOut = schema?._zod?.optout === "optional";
-      doc2.write(`const ${id} = ${parseStr(k)};`);
+      doc4.write(`const ${id} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
         const assign = optin === "optional" ? `${id}_present` : `${id}.value !== undefined || ${id}_present`;
-        doc2.write(`
+        doc4.write(`
         const ${id}_present = ${isPresent};
         if (!${id}.issues.length || ${id}_present) {
           if (${id}.issues.length) {${prefixStr(id, k)}
@@ -60760,7 +60887,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
 
       `);
       } else if (!isOptionalIn) {
-        doc2.write(`
+        doc4.write(`
         const ${id}_present = ${isPresent};
         if (${id}.issues.length) {${prefixStr(id, k)}
         }
@@ -60779,7 +60906,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
 
       `);
       } else {
-        doc2.write(`
+        doc4.write(`
         if (${id}.issues.length) {${prefixStr(id, k)}
         }
         
@@ -60794,9 +60921,9 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       `);
       }
     }
-    doc2.write(`payload.value = newResult;`);
-    doc2.write(`return payload;`);
-    return doc2.compile();
+    doc4.write(`payload.value = newResult;`);
+    doc4.write(`return payload;`);
+    return doc4.compile();
   };
   let fastpass;
   const isObject2 = isObject;
@@ -69778,12 +69905,12 @@ function compileFn(schema, options) {
     constantCounter: 0,
     varCounter: 0
   };
-  const doc2 = new Doc(["input"]);
-  const outputAccessor = generateCheck(doc2, ctx, schema, "input", !options?.assertOnly);
-  doc2.write(outputAccessor === null ? `return true;` : `return ${outputAccessor};`);
+  const doc4 = new Doc(["input"]);
+  const outputAccessor = generateCheck(doc4, ctx, schema, "input", !options?.assertOnly);
+  doc4.write(outputAccessor === null ? `return true;` : `return ${outputAccessor};`);
   const constantNames = ["INVALID", ...ctx.constants.keys()];
   const constantValues = [INVALID, ...ctx.constants.values()];
-  const code = doc2.content.join("\n");
+  const code = doc4.content.join("\n");
   const fullCode = options?.debug ? constantNames.length > 0 ? `// Constants: ${constantNames.join(", ")}
 ${code}` : code : "";
   const F = Function;
@@ -69821,17 +69948,17 @@ function runtimeRun(schema, value) {
   const r = result;
   return r.issues.length === 0 ? r.value : INVALID;
 }
-function compileChild(doc2, ctx, schema, accessor, needsValue = true) {
-  const contentLen = doc2.content.length;
+function compileChild(doc4, ctx, schema, accessor, needsValue = true) {
+  const contentLen = doc4.content.length;
   const constantCount = ctx.constants.size;
   const constantCounter = ctx.constantCounter;
   const varCounter = ctx.varCounter;
   try {
-    return generateCheck(doc2, ctx, schema, accessor, needsValue);
+    return generateCheck(doc4, ctx, schema, accessor, needsValue);
   } catch (err) {
     if (!(err instanceof ZodCompileUnsupportedError) || !err.islandable)
       throw err;
-    doc2.content.length = contentLen;
+    doc4.content.length = contentLen;
     if (ctx.constants.size > constantCount) {
       const trailing = Array.from(ctx.constants.keys()).slice(constantCount);
       for (const k of trailing)
@@ -69839,15 +69966,15 @@ function compileChild(doc2, ctx, schema, accessor, needsValue = true) {
     }
     ctx.constantCounter = constantCounter;
     ctx.varCounter = varCounter;
-    return emitRuntimeIsland(doc2, ctx, schema, accessor);
+    return emitRuntimeIsland(doc4, ctx, schema, accessor);
   }
 }
-function emitRuntimeIsland(doc2, ctx, schema, accessor) {
+function emitRuntimeIsland(doc4, ctx, schema, accessor) {
   const schemaConst = addConstant(ctx, schema);
   const runConst = addConstant(ctx, runtimeRun);
   const outVar = newVar(ctx);
-  doc2.write(`const ${outVar} = ${runConst}(${schemaConst}, ${accessor});`);
-  doc2.write(`if (${outVar} === INVALID) return INVALID;`);
+  doc4.write(`const ${outVar} = ${runConst}(${schemaConst}, ${accessor});`);
+  doc4.write(`if (${outVar} === INVALID) return INVALID;`);
   return outVar;
 }
 var WHEN_DEFAULTED_CHECKS = /* @__PURE__ */ new Set([
@@ -69858,7 +69985,7 @@ var WHEN_DEFAULTED_CHECKS = /* @__PURE__ */ new Set([
   "min_length",
   "length_equals"
 ]);
-function generateChecks(doc2, ctx, schema, accessor) {
+function generateChecks(doc4, ctx, schema, accessor) {
   const schemaChecks = schema._zod.def.checks;
   if (!schemaChecks || schemaChecks.length === 0)
     return accessor;
@@ -69870,62 +69997,62 @@ function generateChecks(doc2, ctx, schema, accessor) {
     }
     switch (def.check) {
       case "greater_than":
-        generateGreaterThanCheck(doc2, ctx, def, currentAccessor);
+        generateGreaterThanCheck(doc4, ctx, def, currentAccessor);
         break;
       case "less_than":
-        generateLessThanCheck(doc2, ctx, def, currentAccessor);
+        generateLessThanCheck(doc4, ctx, def, currentAccessor);
         break;
       case "multiple_of":
-        generateMultipleOfCheck(doc2, ctx, def, currentAccessor);
+        generateMultipleOfCheck(doc4, ctx, def, currentAccessor);
         break;
       case "number_format":
-        generateNumberFormatCheck(doc2, def, currentAccessor);
+        generateNumberFormatCheck(doc4, def, currentAccessor);
         break;
       case "min_length": {
         const min = numericOperand(def.minimum, "min_length");
-        const len = codePointLengthVar(doc2, ctx, currentAccessor, `${currentAccessor}.length >= ${min} && ${currentAccessor}.length < ${def.minimum * 2}`);
-        doc2.write(`if (${len} < ${min}) return INVALID;`);
+        const len = codePointLengthVar(doc4, ctx, currentAccessor, `${currentAccessor}.length >= ${min} && ${currentAccessor}.length < ${def.minimum * 2}`);
+        doc4.write(`if (${len} < ${min}) return INVALID;`);
         break;
       }
       case "max_length": {
         const max = numericOperand(def.maximum, "max_length");
-        const len = codePointLengthVar(doc2, ctx, currentAccessor, `${currentAccessor}.length > ${max}`);
-        doc2.write(`if (${len} > ${max}) return INVALID;`);
+        const len = codePointLengthVar(doc4, ctx, currentAccessor, `${currentAccessor}.length > ${max}`);
+        doc4.write(`if (${len} > ${max}) return INVALID;`);
         break;
       }
       case "length_equals": {
         const exact = numericOperand(def.length, "length_equals");
-        const len = codePointLengthVar(doc2, ctx, currentAccessor, `${currentAccessor}.length >= ${exact} && ${currentAccessor}.length <= ${def.length * 2}`);
-        doc2.write(`if (${len} !== ${exact}) return INVALID;`);
+        const len = codePointLengthVar(doc4, ctx, currentAccessor, `${currentAccessor}.length >= ${exact} && ${currentAccessor}.length <= ${def.length * 2}`);
+        doc4.write(`if (${len} !== ${exact}) return INVALID;`);
         break;
       }
       case "min_size":
-        doc2.write(`if (${currentAccessor}.size < ${numericOperand(def.minimum, "min_size")}) return INVALID;`);
+        doc4.write(`if (${currentAccessor}.size < ${numericOperand(def.minimum, "min_size")}) return INVALID;`);
         break;
       case "max_size":
-        doc2.write(`if (${currentAccessor}.size > ${numericOperand(def.maximum, "max_size")}) return INVALID;`);
+        doc4.write(`if (${currentAccessor}.size > ${numericOperand(def.maximum, "max_size")}) return INVALID;`);
         break;
       case "size_equals":
-        doc2.write(`if (${currentAccessor}.size !== ${numericOperand(def.size, "size_equals")}) return INVALID;`);
+        doc4.write(`if (${currentAccessor}.size !== ${numericOperand(def.size, "size_equals")}) return INVALID;`);
         break;
       case "string_format":
-        currentAccessor = generateStringFormatCheck(doc2, ctx, def, currentAccessor);
+        currentAccessor = generateStringFormatCheck(doc4, ctx, def, currentAccessor);
         break;
       case "custom":
-        currentAccessor = generateCustomRefineCheck(doc2, ctx, check2, currentAccessor);
+        currentAccessor = generateCustomRefineCheck(doc4, ctx, check2, currentAccessor);
         break;
       case "bigint_format":
-        generateBigIntFormatCheck(doc2, def, currentAccessor);
+        generateBigIntFormatCheck(doc4, def, currentAccessor);
         break;
       case "mime_type":
-        generateMimeTypeCheck(doc2, ctx, def, currentAccessor);
+        generateMimeTypeCheck(doc4, ctx, def, currentAccessor);
         break;
       case "property":
-        generatePropertyCheck(doc2, ctx, def, currentAccessor);
+        generatePropertyCheck(doc4, ctx, def, currentAccessor);
         break;
       case "overwrite": {
         const newAccessor = newVar(ctx);
-        generateOverwriteCheck(doc2, ctx, check2, currentAccessor, newAccessor);
+        generateOverwriteCheck(doc4, ctx, check2, currentAccessor, newAccessor);
         currentAccessor = newAccessor;
         break;
       }
@@ -69937,10 +70064,10 @@ function generateChecks(doc2, ctx, schema, accessor) {
   }
   return currentAccessor;
 }
-function codePointLengthVar(doc2, ctx, accessor, inDoubt) {
+function codePointLengthVar(doc4, ctx, accessor, inDoubt) {
   const cpLen = addConstant(ctx, codePointLength);
   const v = newVar(ctx);
-  doc2.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
+  doc4.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
   return v;
 }
 function numericOperand(value, label) {
@@ -69965,41 +70092,41 @@ function comparisonOperand(ctx, value) {
   }
   throw new ZodCompileUnsupportedError(`comparison check bound of type ${typeof value}`);
 }
-function generateGreaterThanCheck(doc2, ctx, def, accessor) {
+function generateGreaterThanCheck(doc4, ctx, def, accessor) {
   const op = def.inclusive ? "<" : "<=";
-  doc2.write(`if (${accessor} ${op} ${comparisonOperand(ctx, def.value)}) return INVALID;`);
+  doc4.write(`if (${accessor} ${op} ${comparisonOperand(ctx, def.value)}) return INVALID;`);
 }
-function generateLessThanCheck(doc2, ctx, def, accessor) {
+function generateLessThanCheck(doc4, ctx, def, accessor) {
   const op = def.inclusive ? ">" : ">=";
-  doc2.write(`if (${accessor} ${op} ${comparisonOperand(ctx, def.value)}) return INVALID;`);
+  doc4.write(`if (${accessor} ${op} ${comparisonOperand(ctx, def.value)}) return INVALID;`);
 }
-function generateMultipleOfCheck(doc2, ctx, def, accessor) {
+function generateMultipleOfCheck(doc4, ctx, def, accessor) {
   if (typeof def.value === "bigint") {
     if (def.value === BigInt(0))
       throw new ZodCompileUnsupportedError("multiple_of check with a zero divisor");
-    doc2.write(`if (${accessor} % ${def.value}n !== 0n) return INVALID;`);
+    doc4.write(`if (${accessor} % ${def.value}n !== 0n) return INVALID;`);
   } else {
     const remainder = addConstant(ctx, floatSafeRemainder);
-    doc2.write(`if (${remainder}(${accessor}, ${numericOperand(def.value, "multiple_of")}) !== 0) return INVALID;`);
+    doc4.write(`if (${remainder}(${accessor}, ${numericOperand(def.value, "multiple_of")}) !== 0) return INVALID;`);
   }
 }
-function generateNumberFormatCheck(doc2, def, accessor) {
+function generateNumberFormatCheck(doc4, def, accessor) {
   const format = def.format;
   switch (format) {
     case "safeint":
-      doc2.write(`if (!Number.isSafeInteger(${accessor})) return INVALID;`);
+      doc4.write(`if (!Number.isSafeInteger(${accessor})) return INVALID;`);
       break;
     case "int32":
-      doc2.write(`if (!Number.isInteger(${accessor}) || ${accessor} < -2147483648 || ${accessor} > 2147483647) return INVALID;`);
+      doc4.write(`if (!Number.isInteger(${accessor}) || ${accessor} < -2147483648 || ${accessor} > 2147483647) return INVALID;`);
       break;
     case "uint32":
-      doc2.write(`if (!Number.isInteger(${accessor}) || ${accessor} < 0 || ${accessor} > 4294967295) return INVALID;`);
+      doc4.write(`if (!Number.isInteger(${accessor}) || ${accessor} < 0 || ${accessor} > 4294967295) return INVALID;`);
       break;
     case "float32":
-      doc2.write(`if (!Number.isFinite(${accessor}) || ${accessor} < -3.4028234663852886e38 || ${accessor} > 3.4028234663852886e38) return INVALID;`);
+      doc4.write(`if (!Number.isFinite(${accessor}) || ${accessor} < -3.4028234663852886e38 || ${accessor} > 3.4028234663852886e38) return INVALID;`);
       break;
     case "float64":
-      doc2.write(`if (!Number.isFinite(${accessor})) return INVALID;`);
+      doc4.write(`if (!Number.isFinite(${accessor})) return INVALID;`);
       break;
     default: {
       void format;
@@ -70007,16 +70134,16 @@ function generateNumberFormatCheck(doc2, def, accessor) {
     }
   }
 }
-function generateBigIntFormatCheck(doc2, def, accessor) {
+function generateBigIntFormatCheck(doc4, def, accessor) {
   const format = def.format;
   if (!format)
     return;
   switch (format) {
     case "int64":
-      doc2.write(`if (${accessor} < -9223372036854775808n || ${accessor} > 9223372036854775807n) return INVALID;`);
+      doc4.write(`if (${accessor} < -9223372036854775808n || ${accessor} > 9223372036854775807n) return INVALID;`);
       break;
     case "uint64":
-      doc2.write(`if (${accessor} < 0n || ${accessor} > 18446744073709551615n) return INVALID;`);
+      doc4.write(`if (${accessor} < 0n || ${accessor} > 18446744073709551615n) return INVALID;`);
       break;
     default: {
       void format;
@@ -70024,18 +70151,18 @@ function generateBigIntFormatCheck(doc2, def, accessor) {
     }
   }
 }
-function generateMimeTypeCheck(doc2, ctx, def, accessor) {
+function generateMimeTypeCheck(doc4, ctx, def, accessor) {
   const mimeTypes = def.mime;
   if (mimeTypes && mimeTypes.length > 0) {
     const mimeSet = addConstant(ctx, new Set(mimeTypes));
-    doc2.write(`if (!${mimeSet}.has(${accessor}.type)) return INVALID;`);
+    doc4.write(`if (!${mimeSet}.has(${accessor}.type)) return INVALID;`);
   }
 }
-function generatePropertyCheck(doc2, ctx, def, accessor) {
+function generatePropertyCheck(doc4, ctx, def, accessor) {
   const propAccessor = `${accessor}[${JSON.stringify(def.property)}]`;
-  generateCheck(doc2, ctx, def.schema, propAccessor);
+  generateCheck(doc4, ctx, def.schema, propAccessor);
 }
-function generateOverwriteCheck(doc2, ctx, check2, currentAccessor, newAccessor) {
+function generateOverwriteCheck(doc4, ctx, check2, currentAccessor, newAccessor) {
   const tx = check2._zod.def.tx;
   if (!tx) {
     throw new ZodCompileUnsupportedError("overwrite check without a transform function");
@@ -70044,7 +70171,7 @@ function generateOverwriteCheck(doc2, ctx, check2, currentAccessor, newAccessor)
     throw new ZodCompileAsyncError("z.compile: async overwrite transforms are not supported");
   }
   const txConst = addConstant(ctx, tx);
-  doc2.write(`const ${newAccessor} = ${txConst}(${currentAccessor});`);
+  doc4.write(`const ${newAccessor} = ${txConst}(${currentAccessor});`);
 }
 function throwAsync() {
   throw new $ZodAsyncError();
@@ -70052,7 +70179,7 @@ function throwAsync() {
 function pushIssue(issue2) {
   this.issues.push(issue2);
 }
-function generateCustomRefineCheck(doc2, ctx, check2, accessor) {
+function generateCustomRefineCheck(doc4, ctx, check2, accessor) {
   const def = check2._zod.def;
   if (def.fn) {
     if (isAsyncFunction(def.fn)) {
@@ -70061,9 +70188,9 @@ function generateCustomRefineCheck(doc2, ctx, check2, accessor) {
     const fnConst = addConstant(ctx, def.fn);
     const throwAsyncConst = addConstant(ctx, throwAsync);
     const resVar = newVar(ctx);
-    doc2.write(`const ${resVar} = ${fnConst}(${accessor});`);
-    doc2.write(`if (${resVar} instanceof Promise) ${throwAsyncConst}();`);
-    doc2.write(`if (!${resVar}) return INVALID;`);
+    doc4.write(`const ${resVar} = ${fnConst}(${accessor});`);
+    doc4.write(`if (${resVar} instanceof Promise) ${throwAsyncConst}();`);
+    doc4.write(`if (!${resVar}) return INVALID;`);
     return accessor;
   }
   if (check2._zod.check) {
@@ -70080,8 +70207,8 @@ function generateCustomRefineCheck(doc2, ctx, check2, accessor) {
     };
     const helperConst = addConstant(ctx, helperFn);
     const outVar = newVar(ctx);
-    doc2.write(`const ${outVar} = ${helperConst}(${accessor});`);
-    doc2.write(`if (${outVar} === INVALID) return INVALID;`);
+    doc4.write(`const ${outVar} = ${helperConst}(${accessor});`);
+    doc4.write(`if (${outVar} === INVALID) return INVALID;`);
     return outVar;
   }
   throw new ZodCompileUnsupportedError("custom check without a predicate or check function");
@@ -70112,37 +70239,37 @@ var PATTERN_IS_COMPLETE = /* @__PURE__ */ new Set([
   "uuid",
   "xid"
 ]);
-function generateStringFormatCheck(doc2, ctx, def, accessor) {
+function generateStringFormatCheck(doc4, ctx, def, accessor) {
   const fmt = def.format;
   if (fmt === "base64") {
     const validator = addConstant(ctx, isValidBase64);
-    doc2.write(`if (!${validator}(${accessor})) return INVALID;`);
+    doc4.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   if (fmt === "base64url") {
     const validator = addConstant(ctx, isValidBase64URL);
-    doc2.write(`if (!${validator}(${accessor})) return INVALID;`);
+    doc4.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   if (fmt === "jwt") {
     const validator = addConstant(ctx, isValidJWT);
     const alg = addConstant(ctx, def.alg ?? null);
-    doc2.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
+    doc4.write(`if (!${validator}(${accessor}, ${alg})) return INVALID;`);
     return accessor;
   }
   if (fmt === "ipv6") {
     const validator = addConstant(ctx, isValidIPv6);
-    doc2.write(`if (!${validator}(${accessor})) return INVALID;`);
+    doc4.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   if (fmt === "cidrv6") {
     const validator = addConstant(ctx, isValidCIDRv6);
-    doc2.write(`if (!${validator}(${accessor})) return INVALID;`);
+    doc4.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   if (fmt === "credit_card") {
     const validator = addConstant(ctx, isValidCreditCard);
-    doc2.write(`if (!${validator}(${accessor})) return INVALID;`);
+    doc4.write(`if (!${validator}(${accessor})) return INVALID;`);
     return accessor;
   }
   const formatDef = def;
@@ -70151,20 +70278,20 @@ function generateStringFormatCheck(doc2, ctx, def, accessor) {
     const defConst = addConstant(ctx, def);
     const trimVar = newVar(ctx);
     const urlVar = newVar(ctx);
-    doc2.write(`const ${trimVar} = ${accessor}.trim();`);
-    doc2.write(`const ${urlVar} = ${parseConst}(${trimVar}, ${defConst});`);
-    doc2.write(`if (typeof ${urlVar} === "number") return INVALID;`);
+    doc4.write(`const ${trimVar} = ${accessor}.trim();`);
+    doc4.write(`const ${urlVar} = ${parseConst}(${trimVar}, ${defConst});`);
+    doc4.write(`if (typeof ${urlVar} === "number") return INVALID;`);
     if (formatDef.hostname !== void 0) {
       const hostnameConst = addConstant(ctx, urlHostnameOk);
-      doc2.write(`if (!${hostnameConst}(${urlVar}, ${defConst}.hostname)) return INVALID;`);
+      doc4.write(`if (!${hostnameConst}(${urlVar}, ${defConst}.hostname)) return INVALID;`);
     }
     if (formatDef.protocol !== void 0) {
       const protocolConst = addConstant(ctx, urlProtocolOk);
-      doc2.write(`if (!${protocolConst}(${urlVar}, ${defConst}.protocol)) return INVALID;`);
+      doc4.write(`if (!${protocolConst}(${urlVar}, ${defConst}.protocol)) return INVALID;`);
     }
     const outputVar = newVar(ctx);
     const outputExpr = formatDef.normalize ? `${urlVar}.href` : `${addConstant(ctx, stripTabAndNewline)}(${trimVar})`;
-    doc2.write(`const ${outputVar} = ${outputExpr};`);
+    doc4.write(`const ${outputVar} = ${outputExpr};`);
     return outputVar;
   }
   const customFn = def.fn;
@@ -70172,13 +70299,13 @@ function generateStringFormatCheck(doc2, ctx, def, accessor) {
     if (isAsyncFunction(customFn))
       throw new ZodCompileUnsupportedError(`async string format ${fmt}`);
     const fnConst = addConstant(ctx, customFn);
-    doc2.write(`if (!${fnConst}(${accessor})) return INVALID;`);
+    doc4.write(`if (!${fnConst}(${accessor})) return INVALID;`);
     return accessor;
   }
   if (PATTERN_IS_COMPLETE.has(fmt) && def.pattern) {
     const patternConst = addConstant(ctx, def.pattern);
-    doc2.write(`${patternConst}.lastIndex = 0;`);
-    doc2.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
+    doc4.write(`${patternConst}.lastIndex = 0;`);
+    doc4.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
     return accessor;
   }
   const format = def.format;
@@ -70186,22 +70313,22 @@ function generateStringFormatCheck(doc2, ctx, def, accessor) {
     case "regex":
       throw new ZodCompileUnsupportedError("regex format without a pattern");
     case "lowercase":
-      doc2.write(`if (${accessor} !== ${accessor}.toLowerCase()) return INVALID;`);
+      doc4.write(`if (${accessor} !== ${accessor}.toLowerCase()) return INVALID;`);
       break;
     case "uppercase":
-      doc2.write(`if (${accessor} !== ${accessor}.toUpperCase()) return INVALID;`);
+      doc4.write(`if (${accessor} !== ${accessor}.toUpperCase()) return INVALID;`);
       break;
     case "includes":
-      doc2.write(`if (!${accessor}.includes(${esc(def.includes)})) return INVALID;`);
+      doc4.write(`if (!${accessor}.includes(${esc(def.includes)})) return INVALID;`);
       break;
     case "starts_with": {
       const prefix = def.prefix;
-      doc2.write(`if (${accessor}.slice(0, ${prefix.length}) !== ${esc(prefix)}) return INVALID;`);
+      doc4.write(`if (${accessor}.slice(0, ${prefix.length}) !== ${esc(prefix)}) return INVALID;`);
       break;
     }
     case "ends_with": {
       const suffix = def.suffix;
-      doc2.write(`if (${accessor}.slice(-${suffix.length}) !== ${esc(suffix)}) return INVALID;`);
+      doc4.write(`if (${accessor}.slice(-${suffix.length}) !== ${esc(suffix)}) return INVALID;`);
       break;
     }
     default: {
@@ -70211,7 +70338,7 @@ function generateStringFormatCheck(doc2, ctx, def, accessor) {
   }
   return accessor;
 }
-function generateCheck(doc2, ctx, schema, accessor, needsValue = true) {
+function generateCheck(doc4, ctx, schema, accessor, needsValue = true) {
   const def = schema._zod.def;
   const type = def.type;
   if (def.coerce) {
@@ -70221,117 +70348,117 @@ function generateCheck(doc2, ctx, schema, accessor, needsValue = true) {
   let typeAccessor;
   switch (type) {
     case "string":
-      typeAccessor = generateStringCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateStringCheck(doc4, ctx, schema, accessor);
       break;
     case "number":
-      typeAccessor = generateNumberCheck(doc2, schema, accessor);
+      typeAccessor = generateNumberCheck(doc4, schema, accessor);
       break;
     case "boolean":
-      typeAccessor = generateBooleanCheck(doc2, accessor);
+      typeAccessor = generateBooleanCheck(doc4, accessor);
       break;
     case "bigint":
-      typeAccessor = generateBigIntCheck(doc2, schema, accessor);
+      typeAccessor = generateBigIntCheck(doc4, schema, accessor);
       break;
     case "symbol":
-      typeAccessor = generateSymbolCheck(doc2, accessor);
+      typeAccessor = generateSymbolCheck(doc4, accessor);
       break;
     case "undefined":
-      typeAccessor = generateUndefinedCheck(doc2, accessor);
+      typeAccessor = generateUndefinedCheck(doc4, accessor);
       break;
     case "null":
-      typeAccessor = generateNullCheck(doc2, accessor);
+      typeAccessor = generateNullCheck(doc4, accessor);
       break;
     case "any":
     case "unknown":
       typeAccessor = accessor;
       break;
     case "never":
-      doc2.write("return INVALID;");
+      doc4.write("return INVALID;");
       typeAccessor = accessor;
       break;
     case "void":
-      typeAccessor = generateVoidCheck(doc2, accessor);
+      typeAccessor = generateVoidCheck(doc4, accessor);
       break;
     case "nan":
-      typeAccessor = generateNaNCheck(doc2, accessor);
+      typeAccessor = generateNaNCheck(doc4, accessor);
       break;
     case "date":
-      typeAccessor = generateDateCheck(doc2, accessor);
+      typeAccessor = generateDateCheck(doc4, accessor);
       break;
     case "object":
-      typeAccessor = generateObjectCheck(doc2, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateObjectCheck(doc4, ctx, schema, accessor, buildsValue);
       break;
     case "optional":
-      typeAccessor = generateOptionalCheck(doc2, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateOptionalCheck(doc4, ctx, schema, accessor, buildsValue);
       break;
     case "nullable":
-      typeAccessor = generateNullableCheck(doc2, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateNullableCheck(doc4, ctx, schema, accessor, buildsValue);
       break;
     case "array":
-      typeAccessor = generateArrayCheck(doc2, ctx, schema, accessor, buildsValue);
+      typeAccessor = generateArrayCheck(doc4, ctx, schema, accessor, buildsValue);
       break;
     case "literal":
-      typeAccessor = generateLiteralCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateLiteralCheck(doc4, ctx, schema, accessor);
       break;
     case "enum":
-      typeAccessor = generateEnumCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateEnumCheck(doc4, ctx, schema, accessor);
       break;
     case "readonly": {
-      const innerOut = generateWrapperCheck(doc2, ctx, schema, accessor);
+      const innerOut = generateWrapperCheck(doc4, ctx, schema, accessor);
       const frozenVar = newVar(ctx);
-      doc2.write(`const ${frozenVar} = Object.freeze(${innerOut});`);
+      doc4.write(`const ${frozenVar} = Object.freeze(${innerOut});`);
       typeAccessor = frozenVar;
       break;
     }
     case "success":
-      generateWrapperCheck(doc2, ctx, schema, accessor);
+      generateWrapperCheck(doc4, ctx, schema, accessor);
       typeAccessor = "true";
       break;
     case "default":
     case "prefault":
-      typeAccessor = generateDefaultCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateDefaultCheck(doc4, ctx, schema, accessor);
       break;
     case "nonoptional":
-      typeAccessor = generateNonOptionalCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateNonOptionalCheck(doc4, ctx, schema, accessor);
       break;
     case "tuple":
-      typeAccessor = generateTupleCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateTupleCheck(doc4, ctx, schema, accessor);
       break;
     case "union":
-      typeAccessor = generateUnionCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateUnionCheck(doc4, ctx, schema, accessor);
       break;
     case "intersection":
-      typeAccessor = generateIntersectionCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateIntersectionCheck(doc4, ctx, schema, accessor);
       break;
     case "record":
-      typeAccessor = generateRecordCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateRecordCheck(doc4, ctx, schema, accessor);
       break;
     case "map":
-      typeAccessor = generateMapCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateMapCheck(doc4, ctx, schema, accessor);
       break;
     case "set":
-      typeAccessor = generateSetCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateSetCheck(doc4, ctx, schema, accessor);
       break;
     case "file":
-      typeAccessor = generateFileCheck(doc2, accessor);
+      typeAccessor = generateFileCheck(doc4, accessor);
       break;
     case "template_literal":
-      typeAccessor = generateTemplateLiteralCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateTemplateLiteralCheck(doc4, ctx, schema, accessor);
       break;
     case "lazy":
-      typeAccessor = generateLazyCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateLazyCheck(doc4, ctx, schema, accessor);
       break;
     case "pipe":
-      typeAccessor = generatePipeCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generatePipeCheck(doc4, ctx, schema, accessor);
       break;
     case "custom":
-      typeAccessor = generateCustomCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateCustomCheck(doc4, ctx, schema, accessor);
       break;
     case "transform":
-      typeAccessor = generateTransformCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateTransformCheck(doc4, ctx, schema, accessor);
       break;
     case "catch":
-      typeAccessor = generateCatchCheck(doc2, ctx, schema, accessor);
+      typeAccessor = generateCatchCheck(doc4, ctx, schema, accessor);
       break;
     default: {
       void type;
@@ -70340,69 +70467,69 @@ function generateCheck(doc2, ctx, schema, accessor, needsValue = true) {
   }
   if (typeAccessor === null)
     return null;
-  return generateChecks(doc2, ctx, schema, typeAccessor);
+  return generateChecks(doc4, ctx, schema, typeAccessor);
 }
-function generateStringCheck(doc2, ctx, schema, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "string") return INVALID;`);
+function generateStringCheck(doc4, ctx, schema, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "string") return INVALID;`);
   const def = schema._zod.def;
   if (def.format === void 0)
     return accessor;
-  return generateStringFormatCheck(doc2, ctx, def, accessor);
+  return generateStringFormatCheck(doc4, ctx, def, accessor);
 }
-function generateNumberCheck(doc2, schema, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "number" || !Number.isFinite(${accessor})) return INVALID;`);
+function generateNumberCheck(doc4, schema, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "number" || !Number.isFinite(${accessor})) return INVALID;`);
   const def = schema._zod.def;
   if (def.check === "number_format" && def.format) {
-    generateNumberFormatCheck(doc2, { format: def.format }, accessor);
+    generateNumberFormatCheck(doc4, { format: def.format }, accessor);
   }
   return accessor;
 }
-function generateBooleanCheck(doc2, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "boolean") return INVALID;`);
+function generateBooleanCheck(doc4, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "boolean") return INVALID;`);
   return accessor;
 }
-function generateBigIntCheck(doc2, schema, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "bigint") return INVALID;`);
+function generateBigIntCheck(doc4, schema, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "bigint") return INVALID;`);
   const def = schema._zod.def;
   if (def.format) {
     switch (def.format) {
       case "int64":
-        doc2.write(`if (${accessor} < -9223372036854775808n || ${accessor} > 9223372036854775807n) return INVALID;`);
+        doc4.write(`if (${accessor} < -9223372036854775808n || ${accessor} > 9223372036854775807n) return INVALID;`);
         break;
       case "uint64":
-        doc2.write(`if (${accessor} < 0n || ${accessor} > 18446744073709551615n) return INVALID;`);
+        doc4.write(`if (${accessor} < 0n || ${accessor} > 18446744073709551615n) return INVALID;`);
         break;
     }
   }
   return accessor;
 }
-function generateSymbolCheck(doc2, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "symbol") return INVALID;`);
+function generateSymbolCheck(doc4, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "symbol") return INVALID;`);
   return accessor;
 }
-function generateUndefinedCheck(doc2, accessor) {
-  doc2.write(`if (${accessor} !== undefined) return INVALID;`);
+function generateUndefinedCheck(doc4, accessor) {
+  doc4.write(`if (${accessor} !== undefined) return INVALID;`);
   return accessor;
 }
-function generateNullCheck(doc2, accessor) {
-  doc2.write(`if (${accessor} !== null) return INVALID;`);
+function generateNullCheck(doc4, accessor) {
+  doc4.write(`if (${accessor} !== null) return INVALID;`);
   return accessor;
 }
-function generateVoidCheck(doc2, accessor) {
-  doc2.write(`if (${accessor} !== undefined) return INVALID;`);
+function generateVoidCheck(doc4, accessor) {
+  doc4.write(`if (${accessor} !== undefined) return INVALID;`);
   return accessor;
 }
-function generateNaNCheck(doc2, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "number" || !Number.isNaN(${accessor})) return INVALID;`);
+function generateNaNCheck(doc4, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "number" || !Number.isNaN(${accessor})) return INVALID;`);
   return accessor;
 }
-function generateDateCheck(doc2, accessor) {
-  doc2.write(`if (!(${accessor} instanceof Date) || Number.isNaN(${accessor}.getTime())) return INVALID;`);
+function generateDateCheck(doc4, accessor) {
+  doc4.write(`if (!(${accessor} instanceof Date) || Number.isNaN(${accessor}.getTime())) return INVALID;`);
   return accessor;
 }
-function generateObjectCheck(doc2, ctx, schema, accessor, buildsValue = true) {
+function generateObjectCheck(doc4, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
-  doc2.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
+  doc4.write(`if (typeof ${accessor} !== "object" || ${accessor} === null || Array.isArray(${accessor})) return INVALID;`);
   const shape = def.shape;
   const keys = Object.keys(shape);
   const symbolKeys = Object.getOwnPropertySymbols(shape);
@@ -70418,31 +70545,31 @@ function generateObjectCheck(doc2, ctx, schema, accessor, buildsValue = true) {
     const propSchema = propShape[key];
     const kx = keyExpr(key);
     const inputVar = newVar(ctx);
-    doc2.write(`const ${inputVar} = ${accessor}[${kx}];`);
+    doc4.write(`const ${inputVar} = ${accessor}[${kx}];`);
     if (propSchema._zod.optin !== void 0) {
       const outputVar2 = newVar(ctx);
-      doc2.write(`let ${outputVar2} = (() => {`);
-      doc2.indented((d) => {
+      doc4.write(`let ${outputVar2} = (() => {`);
+      doc4.indented((d) => {
         const outputAccessor = compileChild(d, ctx, propSchema, inputVar);
         d.write(`return ${outputAccessor};`);
       });
-      doc2.write(`})();`);
+      doc4.write(`})();`);
       if (propSchema._zod.optout === "optional") {
-        doc2.write(`if (${outputVar2} === INVALID) {`);
-        doc2.indented((d) => {
+        doc4.write(`if (${outputVar2} === INVALID) {`);
+        doc4.indented((d) => {
           d.write(`if (${kx} in ${accessor}) return INVALID;`);
           d.write(`${outputVar2} = undefined;`);
         });
-        doc2.write(`}`);
+        doc4.write(`}`);
       } else {
-        doc2.write(`if (${outputVar2} === INVALID) return INVALID;`);
+        doc4.write(`if (${outputVar2} === INVALID) return INVALID;`);
       }
       propOutputs.set(key, outputVar2);
     } else {
       if (requiresPresenceCheck(propSchema)) {
-        doc2.write(`if (!(${kx} in ${accessor})) return INVALID;`);
+        doc4.write(`if (!(${kx} in ${accessor})) return INVALID;`);
       }
-      const outputAccessor = compileChild(doc2, ctx, propSchema, inputVar, buildsValue);
+      const outputAccessor = compileChild(doc4, ctx, propSchema, inputVar, buildsValue);
       if (outputAccessor !== null)
         propOutputs.set(key, outputAccessor);
     }
@@ -70453,11 +70580,11 @@ function generateObjectCheck(doc2, ctx, schema, accessor, buildsValue = true) {
     const catchallType = catchall._zod.def.type;
     if (catchallType === "never") {
       const condition = keys.map((k) => `k !== ${esc(k)}`).join(" && ") || "true";
-      doc2.write(`for (const k in ${accessor}) {`);
-      doc2.indented((d) => {
+      doc4.write(`for (const k in ${accessor}) {`);
+      doc4.indented((d) => {
         d.write(`if (${condition}) return INVALID;`);
       });
-      doc2.write(`}`);
+      doc4.write(`}`);
     } else if ((catchallType === "unknown" || catchallType === "any") && !catchall._zod.def.checks?.length) {
       unknownKeysMode = "passthrough";
     } else {
@@ -70469,8 +70596,8 @@ function generateObjectCheck(doc2, ctx, schema, accessor, buildsValue = true) {
   if (!buildsValue) {
     if (unknownKeysMode === "schema") {
       const knownSet = keys.length > 0 ? addConstant(ctx, new Set(keys)) : null;
-      doc2.write(`for (const k in ${accessor}) {`);
-      doc2.indented((d) => {
+      doc4.write(`for (const k in ${accessor}) {`);
+      doc4.indented((d) => {
         d.write(`if (k === "__proto__") continue;`);
         if (knownSet)
           d.write(`if (${knownSet}.has(k)) continue;`);
@@ -70478,31 +70605,31 @@ function generateObjectCheck(doc2, ctx, schema, accessor, buildsValue = true) {
         d.write(`const ${valVar} = ${accessor}[k];`);
         compileChild(d, ctx, catchall, valVar, false);
       });
-      doc2.write(`}`);
+      doc4.write(`}`);
     }
     return null;
   }
   if (!hasConditionalKeys) {
     const propLiterals = allKeys.map((k) => `${propKey(k)}: ${propOutputs.get(k)}`).join(", ");
-    doc2.write(`const ${outputVar} = { ${propLiterals} };`);
+    doc4.write(`const ${outputVar} = { ${propLiterals} };`);
   } else {
-    doc2.write(`const ${outputVar} = {};`);
+    doc4.write(`const ${outputVar} = {};`);
     for (const k of allKeys) {
       const kx = keyExpr(k);
       const out = propOutputs.get(k);
       if (dropsWhenAbsent(propShape[k])) {
-        doc2.write(`if (${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
+        doc4.write(`if (${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
       } else if (mayOutputUndefined(propShape[k])) {
-        doc2.write(`if (${out} !== undefined || ${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
+        doc4.write(`if (${out} !== undefined || ${kx} in ${accessor}) ${outputVar}[${kx}] = ${out};`);
       } else {
-        doc2.write(`${outputVar}[${kx}] = ${out};`);
+        doc4.write(`${outputVar}[${kx}] = ${out};`);
       }
     }
   }
   if (unknownKeysMode !== "none") {
     const knownSet = keys.length > 0 ? addConstant(ctx, new Set(keys)) : null;
-    doc2.write(`for (const k in ${accessor}) {`);
-    doc2.indented((d) => {
+    doc4.write(`for (const k in ${accessor}) {`);
+    doc4.indented((d) => {
       d.write(`if (k === "__proto__") continue;`);
       if (knownSet)
         d.write(`if (${knownSet}.has(k)) continue;`);
@@ -70515,21 +70642,21 @@ function generateObjectCheck(doc2, ctx, schema, accessor, buildsValue = true) {
         d.write(`${outputVar}[k] = ${catchallOut};`);
       }
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
   }
   return outputVar;
 }
-function generateOptionalCheck(doc2, ctx, schema, accessor, buildsValue = true) {
+function generateOptionalCheck(doc4, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
   if (isExactOptional(schema)) {
-    return generateCheck(doc2, ctx, def.innerType, accessor, buildsValue);
+    return generateCheck(doc4, ctx, def.innerType, accessor, buildsValue);
   }
   if (def.innerType._zod.optin === "defaulted") {
     const outputVar2 = newVar(ctx);
     const branchVar = newVar(ctx);
-    doc2.write(`let ${outputVar2};`);
-    doc2.write(`if (${accessor} === undefined) {`);
-    doc2.indented((d) => {
+    doc4.write(`let ${outputVar2};`);
+    doc4.write(`if (${accessor} === undefined) {`);
+    doc4.indented((d) => {
       d.write(`const ${branchVar} = (() => {`);
       d.indented((d2) => {
         const innerOutput = generateCheck(d2, ctx, def.innerType, accessor);
@@ -70538,24 +70665,24 @@ function generateOptionalCheck(doc2, ctx, schema, accessor, buildsValue = true) 
       d.write(`})();`);
       d.write(`if (${branchVar} !== INVALID) ${outputVar2} = ${branchVar};`);
     });
-    doc2.write(`} else {`);
-    doc2.indented((d) => {
+    doc4.write(`} else {`);
+    doc4.indented((d) => {
       const innerOutput = generateCheck(d, ctx, def.innerType, accessor);
       d.write(`${outputVar2} = ${innerOutput};`);
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
     return outputVar2;
   }
   const outputVar = buildsValue ? newVar(ctx) : null;
   if (outputVar)
-    doc2.write(`let ${outputVar};`);
-  doc2.write(`if (${accessor} !== undefined) {`);
-  doc2.indented((d) => {
+    doc4.write(`let ${outputVar};`);
+  doc4.write(`if (${accessor} !== undefined) {`);
+  doc4.indented((d) => {
     const innerOutput = generateCheck(d, ctx, def.innerType, accessor, buildsValue);
     if (outputVar && innerOutput !== null)
       d.write(`${outputVar} = ${innerOutput};`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
 function isExactOptional(schema) {
@@ -70667,147 +70794,147 @@ function mayOutputUndefined(schema) {
       return true;
   }
 }
-function generateNullableCheck(doc2, ctx, schema, accessor, buildsValue = true) {
+function generateNullableCheck(doc4, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
   const outputVar = buildsValue ? newVar(ctx) : null;
   if (outputVar)
-    doc2.write(`let ${outputVar} = null;`);
-  doc2.write(`if (${accessor} !== null) {`);
-  doc2.indented((d) => {
+    doc4.write(`let ${outputVar} = null;`);
+  doc4.write(`if (${accessor} !== null) {`);
+  doc4.indented((d) => {
     const innerOutput = generateCheck(d, ctx, def.innerType, accessor, buildsValue);
     if (outputVar && innerOutput !== null)
       d.write(`${outputVar} = ${innerOutput};`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
-function generateArrayCheck(doc2, ctx, schema, accessor, buildsValue = true) {
+function generateArrayCheck(doc4, ctx, schema, accessor, buildsValue = true) {
   const def = schema._zod.def;
-  doc2.write(`if (!Array.isArray(${accessor})) return INVALID;`);
+  doc4.write(`if (!Array.isArray(${accessor})) return INVALID;`);
   const outputVar = buildsValue ? newVar(ctx) : null;
   const iVar = newVar(ctx);
   const elemVar = newVar(ctx);
   if (outputVar)
-    doc2.write(`const ${outputVar} = new Array(${accessor}.length);`);
-  doc2.write(`for (let ${iVar} = 0; ${iVar} < ${accessor}.length; ${iVar}++) {`);
-  doc2.indented((d) => {
+    doc4.write(`const ${outputVar} = new Array(${accessor}.length);`);
+  doc4.write(`for (let ${iVar} = 0; ${iVar} < ${accessor}.length; ${iVar}++) {`);
+  doc4.indented((d) => {
     d.write(`const ${elemVar} = ${accessor}[${iVar}];`);
     const elemOutput = compileChild(d, ctx, def.element, elemVar, buildsValue);
     if (outputVar && elemOutput !== null)
       d.write(`${outputVar}[${iVar}] = ${elemOutput};`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
-function generateLiteralCheck(doc2, ctx, schema, accessor) {
+function generateLiteralCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   const values = def.values;
   if (values.length !== 1) {
     const literalSet = addConstant(ctx, new Set(values));
-    doc2.write(`if (!${literalSet}.has(${accessor})) return INVALID;`);
+    doc4.write(`if (!${literalSet}.has(${accessor})) return INVALID;`);
     return accessor;
   }
   const value = values[0];
   if (typeof value === "number" && Number.isNaN(value)) {
     const literalSet = addConstant(ctx, new Set(values));
-    doc2.write(`if (!${literalSet}.has(${accessor})) return INVALID;`);
+    doc4.write(`if (!${literalSet}.has(${accessor})) return INVALID;`);
     return accessor;
   }
   if (typeof value === "string") {
-    doc2.write(`if (${accessor} !== ${esc(value)}) return INVALID;`);
+    doc4.write(`if (${accessor} !== ${esc(value)}) return INVALID;`);
   } else if (typeof value === "number" || typeof value === "boolean") {
-    doc2.write(`if (${accessor} !== ${value}) return INVALID;`);
+    doc4.write(`if (${accessor} !== ${value}) return INVALID;`);
   } else if (value === null) {
-    doc2.write(`if (${accessor} !== null) return INVALID;`);
+    doc4.write(`if (${accessor} !== null) return INVALID;`);
   } else if (value === void 0) {
-    doc2.write(`if (${accessor} !== undefined) return INVALID;`);
+    doc4.write(`if (${accessor} !== undefined) return INVALID;`);
   } else if (typeof value === "bigint") {
-    doc2.write(`if (${accessor} !== ${value}n) return INVALID;`);
+    doc4.write(`if (${accessor} !== ${value}n) return INVALID;`);
   } else {
     throw new ZodCompileUnsupportedError(`literal type ${typeof value}`);
   }
   return accessor;
 }
-function generateEnumCheck(doc2, ctx, schema, accessor) {
+function generateEnumCheck(doc4, ctx, schema, accessor) {
   const values = schema._zod.values;
   if (!values) {
     throw new ZodCompileUnsupportedError("enum schema without enumerated values");
   }
   const enumSet = addConstant(ctx, values);
-  doc2.write(`if (!${enumSet}.has(${accessor})) return INVALID;`);
+  doc4.write(`if (!${enumSet}.has(${accessor})) return INVALID;`);
   return accessor;
 }
-function generateWrapperCheck(doc2, ctx, schema, accessor) {
+function generateWrapperCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
-  return generateCheck(doc2, ctx, def.innerType, accessor);
+  return generateCheck(doc4, ctx, def.innerType, accessor);
 }
-function generateDefaultCheck(doc2, ctx, schema, accessor) {
+function generateDefaultCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   const descriptor = Object.getOwnPropertyDescriptor(schema._zod.def, "defaultValue");
   const defaultGetter = descriptor ? () => schema._zod.def.defaultValue : void 0;
   if (schema._zod.def.type === "prefault") {
     if (!defaultGetter) {
-      return generateCheck(doc2, ctx, def.innerType, accessor);
+      return generateCheck(doc4, ctx, def.innerType, accessor);
     }
     const defaultFn = addConstant(ctx, defaultGetter);
     const inputVar = newVar(ctx);
-    doc2.write(`let ${inputVar} = ${accessor};`);
-    doc2.write(`if (${accessor} === undefined) ${inputVar} = ${defaultFn}();`);
-    return generateCheck(doc2, ctx, def.innerType, inputVar);
+    doc4.write(`let ${inputVar} = ${accessor};`);
+    doc4.write(`if (${accessor} === undefined) ${inputVar} = ${defaultFn}();`);
+    return generateCheck(doc4, ctx, def.innerType, inputVar);
   }
   const outputVar = newVar(ctx);
   if (defaultGetter) {
     const defaultFn = addConstant(ctx, defaultGetter);
     const cloneFn = addConstant(ctx, shallowClone);
-    doc2.write(`let ${outputVar};`);
-    doc2.write(`if (${accessor} === undefined) {`);
-    doc2.indented((d) => {
+    doc4.write(`let ${outputVar};`);
+    doc4.write(`if (${accessor} === undefined) {`);
+    doc4.indented((d) => {
       d.write(`${outputVar} = ${cloneFn}(${defaultFn}());`);
     });
-    doc2.write(`} else {`);
-    doc2.indented((d) => {
+    doc4.write(`} else {`);
+    doc4.indented((d) => {
       const innerOutput = generateCheck(d, ctx, def.innerType, accessor);
       d.write(`${outputVar} = ${innerOutput} === undefined ? ${cloneFn}(${defaultFn}()) : ${innerOutput};`);
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
   } else {
-    doc2.write(`let ${outputVar};`);
-    doc2.write(`if (${accessor} !== undefined) {`);
-    doc2.indented((d) => {
+    doc4.write(`let ${outputVar};`);
+    doc4.write(`if (${accessor} !== undefined) {`);
+    doc4.indented((d) => {
       const innerOutput = generateCheck(d, ctx, def.innerType, accessor);
       d.write(`${outputVar} = ${innerOutput};`);
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
   }
   return outputVar;
 }
-function generateNonOptionalCheck(doc2, ctx, schema, accessor) {
+function generateNonOptionalCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
-  const innerOutput = generateCheck(doc2, ctx, def.innerType, accessor);
+  const innerOutput = generateCheck(doc4, ctx, def.innerType, accessor);
   const outputVar = newVar(ctx);
-  doc2.write(`const ${outputVar} = ${innerOutput};`);
-  doc2.write(`if (${outputVar} === undefined) return INVALID;`);
+  doc4.write(`const ${outputVar} = ${innerOutput};`);
+  doc4.write(`if (${outputVar} === undefined) return INVALID;`);
   return outputVar;
 }
-function generateTupleCheck(doc2, ctx, schema, accessor) {
+function generateTupleCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   const items = def.items;
   const rest = def.rest;
-  doc2.write(`if (!Array.isArray(${accessor})) return INVALID;`);
+  doc4.write(`if (!Array.isArray(${accessor})) return INVALID;`);
   const optinStart = getTupleOptStart2(items, "optin");
   const optoutStart = getTupleOptStart2(items, "optout");
   if (rest) {
-    doc2.write(`if (${accessor}.length < ${optinStart}) return INVALID;`);
+    doc4.write(`if (${accessor}.length < ${optinStart}) return INVALID;`);
   } else {
-    doc2.write(`if (${accessor}.length < ${optinStart} || ${accessor}.length > ${items.length}) return INVALID;`);
+    doc4.write(`if (${accessor}.length < ${optinStart} || ${accessor}.length > ${items.length}) return INVALID;`);
   }
   const outputVar = newVar(ctx);
-  doc2.write(`const ${outputVar} = [];`);
+  doc4.write(`const ${outputVar} = [];`);
   for (let i = 0; i < items.length; i++) {
     const itemSchema = items[i];
     if (i >= optoutStart) {
-      doc2.write(`if (${outputVar}.length === ${i}) {`);
-      doc2.indented((d) => {
+      doc4.write(`if (${outputVar}.length === ${i}) {`);
+      doc4.indented((d) => {
         d.write(`if (${i} < ${accessor}.length) {`);
         d.indented((d2) => {
           const elemVar = newVar(ctx);
@@ -70835,24 +70962,24 @@ function generateTupleCheck(doc2, ctx, schema, accessor) {
         });
         d.write(`}`);
       });
-      doc2.write(`}`);
+      doc4.write(`}`);
     } else {
       const elemVar = newVar(ctx);
-      doc2.write(`const ${elemVar} = ${accessor}[${i}];`);
-      const elemOutput = compileChild(doc2, ctx, itemSchema, elemVar);
-      doc2.write(`${outputVar}[${i}] = ${elemOutput};`);
+      doc4.write(`const ${elemVar} = ${accessor}[${i}];`);
+      const elemOutput = compileChild(doc4, ctx, itemSchema, elemVar);
+      doc4.write(`${outputVar}[${i}] = ${elemOutput};`);
     }
   }
   if (rest) {
     const iVar = newVar(ctx);
     const elemVar = newVar(ctx);
-    doc2.write(`for (let ${iVar} = ${items.length}; ${iVar} < ${accessor}.length; ${iVar}++) {`);
-    doc2.indented((d) => {
+    doc4.write(`for (let ${iVar} = ${items.length}; ${iVar} < ${accessor}.length; ${iVar}++) {`);
+    doc4.indented((d) => {
       d.write(`const ${elemVar} = ${accessor}[${iVar}];`);
       const elemOutput = compileChild(d, ctx, rest, elemVar);
       d.write(`${outputVar}[${iVar}] = ${elemOutput};`);
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
   }
   return outputVar;
 }
@@ -70864,59 +70991,59 @@ function getTupleOptStart2(items, key) {
   }
   return 0;
 }
-function generateUnionCheck(doc2, ctx, schema, accessor) {
+function generateUnionCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   const options = def.options;
   if (def.discriminator) {
-    return generateDiscriminatedUnionCheck(doc2, ctx, def, accessor);
+    return generateDiscriminatedUnionCheck(doc4, ctx, def, accessor);
   }
   if (def.inclusive === false) {
     throw new ZodCompileUnsupportedError("exclusive unions (z.xor)");
   }
   if (options.length === 0) {
-    doc2.write("return INVALID;");
+    doc4.write("return INVALID;");
     return accessor;
   }
   if (options.length === 1) {
-    return generateCheck(doc2, ctx, options[0], accessor);
+    return generateCheck(doc4, ctx, options[0], accessor);
   }
   const allLiterals = options.every((opt) => opt._zod.def.type === "literal" && !opt._zod.def.checks?.length);
   if (allLiterals) {
     const values = new Set(options.flatMap((opt) => opt._zod.def.values));
     const valuesConst = addConstant(ctx, values);
-    doc2.write(`if (!${valuesConst}.has(${accessor})) return INVALID;`);
+    doc4.write(`if (!${valuesConst}.has(${accessor})) return INVALID;`);
     return accessor;
   }
   const outputVar = newVar(ctx);
-  doc2.write(`let ${outputVar};`);
+  doc4.write(`let ${outputVar};`);
   for (let i = 0; i < options.length; i++) {
     const opt = options[i];
     if (i === 0) {
-      doc2.write(`${outputVar} = (() => {`);
+      doc4.write(`${outputVar} = (() => {`);
     } else {
-      doc2.write(`if (${outputVar} === INVALID) ${outputVar} = (() => {`);
+      doc4.write(`if (${outputVar} === INVALID) ${outputVar} = (() => {`);
     }
-    doc2.indented((d) => {
+    doc4.indented((d) => {
       const branchOutput = generateCheck(d, ctx, opt, accessor);
       d.write(`return ${branchOutput};`);
     });
-    doc2.write(`})();`);
+    doc4.write(`})();`);
   }
-  doc2.write(`if (${outputVar} === INVALID) return INVALID;`);
+  doc4.write(`if (${outputVar} === INVALID) return INVALID;`);
   return outputVar;
 }
-function generateDiscriminatedUnionCheck(doc2, ctx, def, accessor) {
+function generateDiscriminatedUnionCheck(doc4, ctx, def, accessor) {
   if (def.unionFallback) {
     throw new ZodCompileUnsupportedError("discriminated union with unionFallback");
   }
   if (def.options.length === 0) {
-    doc2.write("return INVALID;");
+    doc4.write("return INVALID;");
     return accessor;
   }
   const discVar = newVar(ctx);
   const outputVar = newVar(ctx);
-  doc2.write(`const ${discVar} = ${accessor}?.[${esc(def.discriminator)}];`);
-  doc2.write(`let ${outputVar};`);
+  doc4.write(`const ${discVar} = ${accessor}?.[${esc(def.discriminator)}];`);
+  doc4.write(`let ${outputVar};`);
   let firstBranch = true;
   const claimed = /* @__PURE__ */ new Set();
   for (const option of def.options) {
@@ -70932,15 +71059,15 @@ function generateDiscriminatedUnionCheck(doc2, ctx, def, accessor) {
     }
     const conditions = Array.from(values, (value) => literalEquality(ctx, discVar, value));
     const prefix = firstBranch ? "if" : "else if";
-    doc2.write(`${prefix} (${conditions.join(" || ")}) {`);
-    doc2.indented((d) => {
+    doc4.write(`${prefix} (${conditions.join(" || ")}) {`);
+    doc4.indented((d) => {
       const branchOutput = generateCheck(d, ctx, option, accessor);
       d.write(`${outputVar} = ${branchOutput};`);
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
     firstBranch = false;
   }
-  doc2.write(`else { return INVALID; }`);
+  doc4.write(`else { return INVALID; }`);
   return outputVar;
 }
 function literalEquality(ctx, accessor, value) {
@@ -70965,24 +71092,24 @@ function literalEquality(ctx, accessor, value) {
   }
   throw new ZodCompileUnsupportedError(`literal discriminator value ${String(value)}`);
 }
-function generateIntersectionCheck(doc2, ctx, schema, accessor) {
+function generateIntersectionCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
-  const leftOutput = compileChild(doc2, ctx, def.left, accessor);
-  const rightOutput = compileChild(doc2, ctx, def.right, accessor);
+  const leftOutput = compileChild(doc4, ctx, def.left, accessor);
+  const rightOutput = compileChild(doc4, ctx, def.right, accessor);
   const mergeConst = addConstant(ctx, mergeValues);
   const mergedVar = newVar(ctx);
-  doc2.write(`const ${mergedVar} = ${mergeConst}(${leftOutput}, ${rightOutput});`);
-  doc2.write(`if (!${mergedVar}.valid) return INVALID;`);
+  doc4.write(`const ${mergedVar} = ${mergeConst}(${leftOutput}, ${rightOutput});`);
+  doc4.write(`if (!${mergedVar}.valid) return INVALID;`);
   return `${mergedVar}.data`;
 }
-function generateRecordCheck(doc2, ctx, schema, accessor) {
+function generateRecordCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   const isPlainObjectConst = addConstant(ctx, isPlainObject);
-  doc2.write(`if (!${isPlainObjectConst}(${accessor})) return INVALID;`);
+  doc4.write(`if (!${isPlainObjectConst}(${accessor})) return INVALID;`);
   const outputVar = newVar(ctx);
   const kVar = newVar(ctx);
   const valVar = newVar(ctx);
-  doc2.write(`const ${outputVar} = {};`);
+  doc4.write(`const ${outputVar} = {};`);
   const recordDef = def;
   const keyValues = recordDef.partial ? void 0 : def.keyType._zod.values;
   if (keyValues) {
@@ -70997,15 +71124,15 @@ function generateRecordCheck(doc2, ctx, schema, accessor) {
       }
       inputKeys.push(inputKey);
       const keyConst = addConstant(ctx, key);
-      const outKey = generateCheck(doc2, ctx, def.keyType, keyConst);
+      const outKey = generateCheck(doc4, ctx, def.keyType, keyConst);
       const valueVar = newVar(ctx);
-      doc2.write(`const ${valueVar} = ${accessor}[${literalPropertyKey(ctx, inputKey)}];`);
-      const valOutput = compileChild(doc2, ctx, def.valueType, valueVar);
-      doc2.write(`${outputVar}[${outKey}] = ${valOutput};`);
+      doc4.write(`const ${valueVar} = ${accessor}[${literalPropertyKey(ctx, inputKey)}];`);
+      const valOutput = compileChild(doc4, ctx, def.valueType, valueVar);
+      doc4.write(`${outputVar}[${outKey}] = ${valOutput};`);
     }
     const knownKeysConst = addConstant(ctx, new Set(inputKeys));
-    doc2.write(`for (const ${kVar} in ${accessor}) {`);
-    doc2.indented((d) => {
+    doc4.write(`for (const ${kVar} in ${accessor}) {`);
+    doc4.indented((d) => {
       d.write(`if (${knownKeysConst}.has(${kVar})) continue;`);
       if (recordDef.mode === "loose") {
         d.write(`if (${kVar} !== "__proto__") ${outputVar}[${kVar}] = ${accessor}[${kVar}];`);
@@ -71013,7 +71140,7 @@ function generateRecordCheck(doc2, ctx, schema, accessor) {
         d.write(`return INVALID;`);
       }
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
     return outputVar;
   }
   const keyDef = def.keyType._zod.def;
@@ -71024,8 +71151,8 @@ function generateRecordCheck(doc2, ctx, schema, accessor) {
     const numericConst = addConstant(ctx, number);
     const propIsEnumerableConst = addConstant(ctx, Object.prototype.propertyIsEnumerable);
     const outKeyVar = newVar(ctx);
-    doc2.write(`for (const ${kVar} of Reflect.ownKeys(${accessor})) {`);
-    doc2.indented((d) => {
+    doc4.write(`for (const ${kVar} of Reflect.ownKeys(${accessor})) {`);
+    doc4.indented((d) => {
       d.write(`if (${kVar} === "__proto__") continue;`);
       d.write(`if (!${propIsEnumerableConst}.call(${accessor}, ${kVar})) continue;`);
       d.write(`let ${outKeyVar} = ${keyFast}(${kVar});`);
@@ -71041,12 +71168,12 @@ function generateRecordCheck(doc2, ctx, schema, accessor) {
       const valOutput = compileChild(d, ctx, def.valueType, valueVar);
       d.write(`${outputVar}[${outKeyVar}] = ${valOutput};`);
     });
-    doc2.write(`}`);
+    doc4.write(`}`);
     return outputVar;
   }
   const propIsEnumerable = addConstant(ctx, Object.prototype.propertyIsEnumerable);
-  doc2.write(`for (const ${kVar} of Reflect.ownKeys(${accessor})) {`);
-  doc2.indented((d) => {
+  doc4.write(`for (const ${kVar} of Reflect.ownKeys(${accessor})) {`);
+  doc4.indented((d) => {
     d.write(`if (${kVar} === "__proto__") continue;`);
     d.write(`if (!${propIsEnumerable}.call(${accessor}, ${kVar})) continue;`);
     d.write(`if (typeof ${kVar} !== "string") return INVALID;`);
@@ -71054,7 +71181,7 @@ function generateRecordCheck(doc2, ctx, schema, accessor) {
     const valOutput = compileChild(d, ctx, def.valueType, valVar);
     d.write(`${outputVar}[${kVar}] = ${valOutput};`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
 function literalPropertyKey(ctx, key) {
@@ -71062,56 +71189,56 @@ function literalPropertyKey(ctx, key) {
     return esc(key);
   return addConstant(ctx, key);
 }
-function generateMapCheck(doc2, ctx, schema, accessor) {
+function generateMapCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
-  doc2.write(`if (!(${accessor} instanceof Map)) return INVALID;`);
+  doc4.write(`if (!(${accessor} instanceof Map)) return INVALID;`);
   const outputVar = newVar(ctx);
   const kVar = newVar(ctx);
   const valVar = newVar(ctx);
-  doc2.write(`const ${outputVar} = new Map();`);
-  doc2.write(`for (const [${kVar}, ${valVar}] of ${accessor}) {`);
-  doc2.indented((d) => {
+  doc4.write(`const ${outputVar} = new Map();`);
+  doc4.write(`for (const [${kVar}, ${valVar}] of ${accessor}) {`);
+  doc4.indented((d) => {
     const keyOutput = generateCheck(d, ctx, def.keyType, kVar);
     const valOutput = generateCheck(d, ctx, def.valueType, valVar);
     d.write(`${outputVar}.set(${keyOutput}, ${valOutput});`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
-function generateSetCheck(doc2, ctx, schema, accessor) {
+function generateSetCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
-  doc2.write(`if (!(${accessor} instanceof Set)) return INVALID;`);
+  doc4.write(`if (!(${accessor} instanceof Set)) return INVALID;`);
   const outputVar = newVar(ctx);
   const valVar = newVar(ctx);
-  doc2.write(`const ${outputVar} = new Set();`);
-  doc2.write(`for (const ${valVar} of ${accessor}) {`);
-  doc2.indented((d) => {
+  doc4.write(`const ${outputVar} = new Set();`);
+  doc4.write(`for (const ${valVar} of ${accessor}) {`);
+  doc4.indented((d) => {
     const valOutput = generateCheck(d, ctx, def.valueType, valVar);
     d.write(`${outputVar}.add(${valOutput});`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
-function generateFileCheck(doc2, accessor) {
-  doc2.write(`if (!(${accessor} instanceof File)) return INVALID;`);
+function generateFileCheck(doc4, accessor) {
+  doc4.write(`if (!(${accessor} instanceof File)) return INVALID;`);
   return accessor;
 }
-function generateTemplateLiteralCheck(doc2, ctx, schema, accessor) {
-  doc2.write(`if (typeof ${accessor} !== "string") return INVALID;`);
+function generateTemplateLiteralCheck(doc4, ctx, schema, accessor) {
+  doc4.write(`if (typeof ${accessor} !== "string") return INVALID;`);
   const pattern = schema._zod.pattern;
   if (pattern) {
     const patternConst = addConstant(ctx, pattern);
-    doc2.write(`${patternConst}.lastIndex = 0;`);
-    doc2.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
+    doc4.write(`${patternConst}.lastIndex = 0;`);
+    doc4.write(`if (!${patternConst}.test(${accessor})) return INVALID;`);
   }
   return accessor;
 }
-function generateLazyCheck(doc2, ctx, schema, accessor) {
+function generateLazyCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   const getterConst = addConstant(ctx, def.getter);
   const cacheConst = addConstant(ctx, { parser: null });
-  doc2.write(`if (!${cacheConst}.parser) {`);
-  doc2.indented((d) => {
+  doc4.write(`if (!${cacheConst}.parser) {`);
+  doc4.indented((d) => {
     d.write(`const inner = ${getterConst}();`);
     d.write(`${cacheConst}.parser = function(input) {`);
     d.indented((d2) => {
@@ -71120,15 +71247,15 @@ function generateLazyCheck(doc2, ctx, schema, accessor) {
     });
     d.write(`};`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   const outputVar = newVar(ctx);
-  doc2.write(`const ${outputVar} = ${cacheConst}.parser(${accessor});`);
-  doc2.write(`if (${outputVar} === INVALID) return INVALID;`);
+  doc4.write(`const ${outputVar} = ${cacheConst}.parser(${accessor});`);
+  doc4.write(`if (${outputVar} === INVALID) return INVALID;`);
   return outputVar;
 }
-function generatePipeCheck(doc2, ctx, schema, accessor) {
+function generatePipeCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
-  const inputOutput = generateCheck(doc2, ctx, def.in, accessor);
+  const inputOutput = generateCheck(doc4, ctx, def.in, accessor);
   if (def.transform) {
     if (isAsyncFunction(def.transform)) {
       throw new ZodCompileAsyncError("z.compile: async transforms in pipes are not supported");
@@ -71143,17 +71270,17 @@ function generatePipeCheck(doc2, ctx, schema, accessor) {
     };
     const helperConst = addConstant(ctx, helperFn);
     const transformedVar = newVar(ctx);
-    doc2.write(`const ${transformedVar} = ${helperConst}(${inputOutput});`);
-    doc2.write(`if (${transformedVar} === INVALID) return INVALID;`);
-    return generateCheck(doc2, ctx, def.out, transformedVar);
+    doc4.write(`const ${transformedVar} = ${helperConst}(${inputOutput});`);
+    doc4.write(`if (${transformedVar} === INVALID) return INVALID;`);
+    return generateCheck(doc4, ctx, def.out, transformedVar);
   } else {
-    return generateCheck(doc2, ctx, def.out, inputOutput);
+    return generateCheck(doc4, ctx, def.out, inputOutput);
   }
 }
 function isAsyncFunction(fn) {
   return typeof fn === "function" && (fn.constructor.name === "AsyncFunction" || fn[Symbol.toStringTag] === "AsyncFunction");
 }
-function generateCustomCheck(doc2, ctx, schema, accessor) {
+function generateCustomCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   if (def.fn) {
     if (isAsyncFunction(def.fn)) {
@@ -71162,9 +71289,9 @@ function generateCustomCheck(doc2, ctx, schema, accessor) {
     const fnConst = addConstant(ctx, def.fn);
     const throwAsyncConst = addConstant(ctx, throwAsync);
     const resVar = newVar(ctx);
-    doc2.write(`const ${resVar} = ${fnConst}(${accessor});`);
-    doc2.write(`if (${resVar} instanceof Promise) ${throwAsyncConst}();`);
-    doc2.write(`if (!${resVar}) return INVALID;`);
+    doc4.write(`const ${resVar} = ${fnConst}(${accessor});`);
+    doc4.write(`if (${resVar} instanceof Promise) ${throwAsyncConst}();`);
+    doc4.write(`if (!${resVar}) return INVALID;`);
   } else {
     throw new ZodCompileUnsupportedError("custom schema without a predicate function");
   }
@@ -71179,30 +71306,30 @@ function runtimeCatch(innerSchema, catchValue, value) {
     return r.value;
   return catchValue();
 }
-function generateCatchCheck(doc2, ctx, schema, accessor) {
+function generateCatchCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   if (!def.catchValue[CONSTANT_CATCH]) {
     throw new ZodCompileUnsupportedError("catch with a callback (only a constant catch value compiles)", false);
   }
   const outputVar = newVar(ctx);
-  doc2.write(`let ${outputVar} = (() => {`);
-  doc2.indented((d) => {
+  doc4.write(`let ${outputVar} = (() => {`);
+  doc4.indented((d) => {
     const innerOut = compileChild(d, ctx, def.innerType, accessor);
     d.write(`return ${innerOut};`);
   });
-  doc2.write(`})();`);
+  doc4.write(`})();`);
   const innerConst = addConstant(ctx, def.innerType);
   const catchConst = addConstant(ctx, def.catchValue);
   const catchHelperConst = addConstant(ctx, runtimeCatch);
-  doc2.write(`if (${outputVar} === INVALID) {`);
-  doc2.indented((d) => {
+  doc4.write(`if (${outputVar} === INVALID) {`);
+  doc4.indented((d) => {
     d.write(`${outputVar} = ${catchHelperConst}(${innerConst}, ${catchConst}, ${accessor});`);
     d.write(`if (${outputVar} === INVALID) return INVALID;`);
   });
-  doc2.write(`}`);
+  doc4.write(`}`);
   return outputVar;
 }
-function generateTransformCheck(doc2, ctx, schema, accessor) {
+function generateTransformCheck(doc4, ctx, schema, accessor) {
   const def = schema._zod.def;
   if (def.transform) {
     if (isAsyncFunction(def.transform)) {
@@ -71218,8 +71345,8 @@ function generateTransformCheck(doc2, ctx, schema, accessor) {
     };
     const helperConst = addConstant(ctx, helperFn);
     const outputVar = newVar(ctx);
-    doc2.write(`const ${outputVar} = ${helperConst}(${accessor});`);
-    doc2.write(`if (${outputVar} === INVALID) return INVALID;`);
+    doc4.write(`const ${outputVar} = ${helperConst}(${accessor});`);
+    doc4.write(`if (${outputVar} === INVALID) return INVALID;`);
     return outputVar;
   }
   return accessor;
@@ -76457,7 +76584,8 @@ var NHOM_MOC = {
   tonKhoVt: ["ton_kho_vt"],
   tieuHao: ["xuat_tieu_hao_vt", "xuat_tieu_hao_vt_gop"],
   nhanVt: ["vat_tu_nhan_ls"],
-  banVt: ["ban_vt_ton", "ban_vt_master", "ban_vt_anh", "ban_vt_thong_tin"],
+  banVt: ["ban_vt_ton", "ban_vt_master", "ban_vt_anh", "ban_vt_thong_tin", "vt_master"],
+  // vt_master: ZMM60 đủ (27/11/2026)
   nhapKhoSap: ["nhap_kho_mb51"],
   hoSo: ["bien_ban_hop", "cong_trinh_tai_lieu", "ct_vl", "ct_vl_anh_dong", "ct_vl_file"],
   vuongMac: ["vuong_mac", "vuong_mac_log"]
@@ -76466,8 +76594,8 @@ var gopMoc = (rows) => {
   const dem2 = new Map(rows.map((r) => [r.t, String(r.n)]));
   const ra = {};
   for (const [nhom, bang2] of Object.entries(NHOM_MOC)) {
-    const co3 = bang2.filter((b) => dem2.has(b));
-    if (co3.length) ra[nhom] = co3.map((b) => dem2.get(b)).join(".");
+    const co4 = bang2.filter((b) => dem2.has(b));
+    if (co4.length) ra[nhom] = co4.map((b) => dem2.get(b)).join(".");
   }
   return ra;
 };
@@ -76748,7 +76876,7 @@ var gzip = promisify(gzipCb);
 var gunzip = promisify(gunzipCb);
 var brotli = promisify(brCb);
 var nenBr = (s) => brotli(s, { params: { [Z.BROTLI_PARAM_QUALITY]: 5, [Z.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(s) } });
-var PHIEN_BAN_COT = { material: 2 };
+var PHIEN_BAN_COT = { material: 3 };
 var tenKhoaBang = (key) => `${key}${PHIEN_BAN_COT[key] ? `#${PHIEN_BAN_COT[key]}` : ""}`;
 var khoaBang = (key, gia, cot) => `${cot ? "bangc" : "bang"}:${tenKhoaBang(key)}|${key === "material" && !gia ? 0 : 1}`;
 var verBang = (v) => v instanceof Date ? v.toISOString() : String(v ?? "");
@@ -76790,7 +76918,7 @@ function manhThieu(can, verDaCo) {
   });
 }
 async function docNhieuManh(thieu) {
-  const co3 = /* @__PURE__ */ new Set();
+  const co4 = /* @__PURE__ */ new Set();
   try {
     const r = await pool.query(
       `SELECT s.khoa, s.du_lieu FROM all_data_snapshot s
@@ -76803,12 +76931,12 @@ async function docNhieuManh(thieu) {
       const ver = verCua.get(khoa);
       if (ver === void 0 || !row.du_lieu) continue;
       nhoManh(khoa, ver, row.du_lieu);
-      co3.add(khoa);
+      co4.add(khoa);
     }
   } catch (e) {
     if (e?.code !== "42P01") console.error("[all-data] \u0111\u1ECDc g\u1ED9p m\u1EA3nh l\u1ED7i", e);
   }
-  return co3;
+  return co4;
 }
 async function manhBang(key, gia, verGoc, nguon, cot = false) {
   const khoa = khoaBang(key, gia, cot);
@@ -76860,7 +76988,7 @@ async function dungGoi(keys, gia, versions, cot = false, br = false) {
 }
 
 // src/server/lamNong.ts
-var BANG = ["production", "inventory", "material", "order", "export", "pthsp", "tkbv", "khsx", "analysis", "stock", "attendance", "yearlyPlan"];
+var BANG2 = ["production", "inventory", "material", "order", "export", "pthsp", "tkbv", "khsx", "analysis", "stock", "attendance", "yearlyPlan"];
 var viecThem = [];
 var dangKyLamNong = (ten, chay3) => {
   viecThem.push({ ten, chay: chay3 });
@@ -76872,11 +77000,11 @@ async function lamNong(versions) {
   const kq = [];
   const coSan = /* @__PURE__ */ new Map();
   try {
-    const r = await pool.query("SELECT khoa, ver FROM all_data_snapshot WHERE khoa = ANY($1::text[])", [BANG.map((k) => khoaBang(k, true, true))]);
+    const r = await pool.query("SELECT khoa, ver FROM all_data_snapshot WHERE khoa = ANY($1::text[])", [BANG2.map((k) => khoaBang(k, true, true))]);
     for (const row of r.rows) coSan.set(String(row.khoa), String(row.ver));
   } catch {
   }
-  for (const key of BANG) {
+  for (const key of BANG2) {
     if (!(key in versions)) continue;
     if (coSan.get(khoaBang(key, true, true)) === verBang(versions[key])) continue;
     const n = { v: "" };
@@ -76924,12 +77052,12 @@ var KHOA_HOP_LE = /^(CHUA|\d{4}|\d{4}-\d{2}|\d{4}-\d{2}-\d{2})$/;
 var dinhDang = (khoa) => khoa.length === 4 ? "YYYY" : khoa.length === 7 ? "YYYY-MM" : "YYYY-MM-DD";
 var chuoi = (x) => x === null || x === void 0 ? "" : String(x);
 var oTuDong = (r) => {
-  const ngay3 = chuoi(r.ngay);
+  const ngay4 = chuoi(r.ngay);
   return {
     ten: chuoi(r.ten),
     ipo: chuoi(r.ipo),
-    ngay: ngay3,
-    thang: ngay3.slice(0, 7),
+    ngay: ngay4,
+    thang: ngay4.slice(0, 7),
     ct: !!r.ct,
     tt: r.tt === null || r.tt === void 0 ? null : Number(r.tt),
     so: Number(r.so) || 0,
@@ -77054,23 +77182,23 @@ function sqlHangMuc(cot = COT_CT, kieuApp = {}) {
 function moDoi(doi) {
   if (!doi || typeof doi !== "object") return 0;
   const ra = {};
-  let co3 = false;
+  let co4 = false;
   for (const [k, v] of Object.entries(doi)) {
     if (Array.isArray(v)) {
       ra[k] = v[0] ?? null;
-      co3 = true;
+      co4 = true;
     }
   }
-  return co3 ? ra : 0;
+  return co4 ? ra : 0;
 }
-function taoNhoCoHan(hanMs, doc2, bayGio = Date.now) {
+function taoNhoCoHan(hanMs, doc4, bayGio = Date.now) {
   let nho6 = null;
   let dangDoc2 = null;
   let luot = 0;
   const docMoi = () => {
     if (dangDoc2) return dangDoc2;
     const l = luot;
-    const p = doc2().then((v) => {
+    const p = doc4().then((v) => {
       if (l === luot) nho6 = { luc: bayGio(), v };
       return v;
     }).finally(() => {
@@ -77322,7 +77450,7 @@ var nhanNgoaiApp = (e) => !!(e.congDoanNguonId || e.xuongNguon);
 function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
   const own2 = suKienConHieuLuc(cuaCongDoan);
   const incoming = suKienConHieuLuc(giaoDen2).filter((e) => e.loai === "giao" || e.loai === "khai_bao_cd");
-  const co3 = /* @__PURE__ */ new Set();
+  const co4 = /* @__PURE__ */ new Set();
   const slGiaoDen = slGiaoDenDongBo(incoming, tuyen, congDoanId);
   let slNhan = 0;
   let slNhanTrongApp = 0;
@@ -77335,7 +77463,7 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
   const doanChay = [];
   const batDauChay = (e) => {
     if (dangChayTu !== null) {
-      co3.add("bat_dau_hai_lan");
+      co4.add("bat_dau_hai_lan");
     } else {
       dangChayTu = e.ts;
       doanChay.push({ start: e.ts, end: null });
@@ -77360,15 +77488,15 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
         batDauChay(e);
         break;
       case "tiep_tuc":
-        if (dangChayTu === null && !tamNgung) co3.add("tiep_tuc_khi_chua_tam_ngung");
+        if (dangChayTu === null && !tamNgung) co4.add("tiep_tuc_khi_chua_tam_ngung");
         batDauChay(e);
         break;
       case "tam_ngung":
-        if (!dungChay(e)) co3.add("tam_ngung_khi_khong_chay");
+        if (!dungChay(e)) co4.add("tam_ngung_khi_khong_chay");
         tamNgung = true;
         break;
       case "hoan_thanh":
-        if (!daBatDau) co3.add("hoan_thanh_chua_bat_dau");
+        if (!daBatDau) co4.add("hoan_thanh_chua_bat_dau");
         slHoanThanh += so(e.soLuong);
         if (slHoanThanh >= slNhan) {
           dungChay(e);
@@ -77382,9 +77510,9 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
         break;
     }
   }
-  if (slNhanTrongApp > slGiaoDen) co3.add("nhan_chua_thay_giao");
-  if (slGiao > slHoanThanh) co3.add("giao_vuot_hoan_thanh");
-  if (slHoanThanh > slNhan && slNhan > 0) co3.add("hoan_thanh_vuot_nhan");
+  if (slNhanTrongApp > slGiaoDen) co4.add("nhan_chua_thay_giao");
+  if (slGiao > slHoanThanh) co4.add("giao_vuot_hoan_thanh");
+  if (slHoanThanh > slNhan && slNhan > 0) co4.add("hoan_thanh_vuot_nhan");
   let trangThai;
   if (dangChayTu !== null) trangThai = "dang_lam";
   else if (tamNgung) trangThai = "tam_ngung";
@@ -77405,7 +77533,7 @@ function tinhTrangThai(cuaCongDoan, giaoDen2, tuyen = [], congDoanId = null) {
     dangChayTu,
     suKienCuoi,
     doanChay,
-    co: [...co3].sort()
+    co: [...co4].sort()
   };
 }
 
@@ -77542,11 +77670,11 @@ function dungBanDo(dong2, suKien, cd, opt = {}) {
   return { map: map2, thongKe: { soHex: Object.keys(map2).length, chuaNoi: [...chuaNoi].sort((a, b) => a.localeCompare(b, "vi")), giuPc } };
 }
 function verBanDo(map2) {
-  const ngay3 = (tu) => {
+  const ngay4 = (tu) => {
     const t = tu ? new Date(tu) : null;
     return t && Number.isFinite(t.getTime()) ? vnDayKey(t) : "";
   };
-  const sap = Object.keys(map2).sort().map((k) => [k, map2[k].ma, map2[k].cd, ngay3(map2[k].tu)]);
+  const sap = Object.keys(map2).sort().map((k) => [k, map2[k].ma, map2[k].cd, ngay4(map2[k].tu)]);
   return crypto2.createHash("sha1").update(JSON.stringify(sap)).digest("hex").slice(0, 16);
 }
 var BAN_DO_TAT = Object.freeze({ ver: "off", map: {}, tinhLuc: null, thongKe: { soHex: 0, chuaNoi: [], giuPc: 0 } });
@@ -77642,11 +77770,11 @@ function taoNguonBanDo(deps) {
     const now = bayGio();
     lucDo = now;
     if (ban && dauMoi === dau && now - lucDung < DUNG_LAI_MS) return ban;
-    const [doc2, coCot, giu] = await Promise.all([docTrangThaiMra("tat-ca", deps.q), coCotMaBop(deps.q), deps.q(SQL_GIU_PC)]);
+    const [doc4, coCot, giu2] = await Promise.all([docTrangThaiMra("tat-ca", deps.q), coCotMaBop(deps.q), deps.q(SQL_GIU_PC)]);
     const dm = await deps.q(`SELECT id, xuong, ten_cd, cd_chi_tiet, thu_tu, la_bao_bi${coCot ? ", ma_bop" : ""} FROM xuong_cong_doan`);
-    const dung2 = dungBanDo(doc2.dong.map(thanhDong), doc2.suKien.map(thanhSuKien), dm.rows.map(thanhCongDoan), deps.opt);
+    const dung2 = dungBanDo(doc4.dong.map(thanhDong), doc4.suKien.map(thanhSuKien), dm.rows.map(thanhCongDoan), deps.opt);
     const { map: map2 } = dung2;
-    const thongKe = { ...dung2.thongKe, giuPc: dung2.thongKe.giuPc + (Number(giu.rows[0]?.so_giu) || 0) };
+    const thongKe = { ...dung2.thongKe, giuPc: dung2.thongKe.giuPc + (Number(giu2.rows[0]?.so_giu) || 0) };
     const ver = verBanDo(map2);
     ban = ban && ban.ver === ver ? { ...ban, thongKe } : { ver, map: map2, tinhLuc: new Date(now).toISOString(), thongKe };
     dau = dauMoi;
@@ -77833,7 +77961,7 @@ var PERMISSION_GROUPS = [
       { id: "chart_inventory", label: "4. Nh\u1EADp kho (P022)" },
       { id: "chart_export", label: "5. Xu\u1EA5t kho (P025)" },
       { id: "chart_stock", label: "6. T\u1ED3n kho" },
-      { id: "chart_stock_vt", label: "7. T\u1ED3n kho v\u1EADt t\u01B0" }
+      { id: "chart_stock_vt", label: "7. T\u1ED3n kho v\u1EADt t\u01B0 (nh\xF3m V\u1EADt t\u01B0)" }
     ]
   },
   {
@@ -77841,7 +77969,7 @@ var PERMISSION_GROUPS = [
     label: "Danh m\u1EE5c v\u1EADt t\u01B0",
     items: [
       { id: "ban_vat_tu", label: "Danh m\u1EE5c v\u1EADt t\u01B0 (xem danh s\xE1ch)" },
-      { id: "vt_tieu_hao", label: "Xu\u1EA5t ti\xEAu hao v\u1EADt t\u01B0" }
+      { id: "vt_tieu_hao", label: "Ti\xEAu hao v\u1EADt t\u01B0" }
     ]
   },
   {
@@ -77859,7 +77987,7 @@ var PERMISSION_GROUPS = [
       { id: "analysis", label: "Ph\xE2n t\xEDch KH-TH" },
       { id: "tkbv", label: "D\u1EEF li\u1EC7u TKBV" },
       { id: "pthsp", label: "D\u1EEF li\u1EC7u PTHSP" },
-      { id: "materials", label: "V\u1EADt t\u01B0" },
+      { id: "materials", label: "V\u1EADt t\u01B0 (\u0110\u1EB7t \u2013 Mua, D\u1EEF li\u1EC7u PR/PO)" },
       { id: "data_log", label: "Nh\u1EADt k\xFD c\u1EADp nh\u1EADt" }
     ]
   },
@@ -78954,11 +79082,11 @@ function aggregateMix(rows, dimOf, ctOf, totalTrieuOf, metric, countOf = () => 1
       m.set(name, e);
     }
     const ty = totalTrieuOf(r) / UNIT;
-    const so11 = countOf(r);
-    e.items += so11;
+    const so15 = countOf(r);
+    e.items += so15;
     e.totalTy += ty;
     e.cts.add(ctOf(r));
-    e.value += metric === "count" ? so11 : ty;
+    e.value += metric === "count" ? so15 : ty;
   }
   return [...m.values()].filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
 }
@@ -79222,13 +79350,13 @@ function nenBanGhi(recs) {
     }
     return i;
   };
-  const chu2 = Object.fromEntries(COT_CHU.map((k) => [k, recs.map((r) => ma(String(r[k])))]));
-  const so11 = Object.fromEntries(COT_SO.map((k) => [k, recs.map((r) => r[k])]));
+  const chu7 = Object.fromEntries(COT_CHU.map((k) => [k, recs.map((r) => ma(String(r[k])))]));
+  const so15 = Object.fromEntries(COT_SO.map((k) => [k, recs.map((r) => r[k])]));
   return {
     n: recs.length,
     tu,
-    chu: chu2,
-    so: so11,
+    chu: chu7,
+    so: so15,
     open: recs.map((r) => r.open ? 1 : 0),
     qtyDone: recs.map((r) => r.qtyDone ? 1 : 0),
     planMet: recs.map((r) => r.planMet ? 1 : 0),
@@ -79754,8 +79882,8 @@ var dangKyNhanBop = (f) => {
 var nhanHex = null;
 var NHAN_HEX_MS = 36e5;
 async function nhanBopChoHex() {
-  const co3 = nhanBopHienCo();
-  if (co3) return co3;
+  const co4 = nhanBopHienCo();
+  if (co4) return co4;
   if (nhanHex && Date.now() - nhanHex.luc < NHAN_HEX_MS) return nhanHex.nhan;
   try {
     const r = await timedQuery(
@@ -80713,8 +80841,8 @@ var soNgay = (den, tu) => Math.round((Date.parse(den) - Date.parse(tu)) / MOT_NG
 var luiNgay = (d, n) => new Date(Date.parse(d) - n * MOT_NGAY).toISOString().slice(0, 10);
 var tinhTuoi = (d, nk) => nk ? Math.floor((10 * soNgay(d, nk) + 152) / 304) : null;
 var laCu = (d, nk) => (tinhTuoi(d, nk) ?? 0) > 6;
-var chonCuoiThang = (ngay3) => {
-  const ds2 = [...new Set(ngay3)].sort();
+var chonCuoiThang = (ngay4) => {
+  const ds2 = [...new Set(ngay4)].sort();
   const theoThang = /* @__PURE__ */ new Map();
   for (const d of ds2) theoThang.set(d.slice(0, 7), d);
   return [...theoThang.values()];
@@ -80743,8 +80871,8 @@ var laDonCon = (p) => /ĐANG SẢN XUẤT|CẦN XỬ LÝ|TẠM/.test(p.ipo ?? ""
 var tinhTonKhoV5 = (input2) => phanTichV5(input2).kq;
 var daPhanTich = /* @__PURE__ */ new WeakMap();
 var phanTichV5 = (input2) => {
-  const co3 = daPhanTich.get(input2);
-  if (co3) return co3;
+  const co4 = daPhanTich.get(input2);
+  if (co4) return co4;
   const pt = tinhPhanTich(input2);
   daPhanTich.set(input2, pt);
   return pt;
@@ -80938,12 +81066,12 @@ var tinhPhanTich = (input2) => {
       cungPm.set(p.ct, !!cungPm.get(p.ct) || daOf(p.ct, p.ten) === daGoi);
     }
     for (const [ct, m] of pmDon) if (dauBang(m)[0][0] !== pm) cungPm.delete(ct);
-    const xepHang = [...cungPm].map(([ct, cungDa]) => ({ ct, cungDa, x60: xtCt.get(ct)?.tt60 ?? 0 })).filter((x) => x.x60 > 0).sort((a, b) => Number(b.cungDa) - Number(a.cungDa) || b.x60 - a.x60).map((x) => x.ct);
+    const xepHang2 = [...cungPm].map(([ct, cungDa]) => ({ ct, cungDa, x60: xtCt.get(ct)?.tt60 ?? 0 })).filter((x) => x.x60 > 0).sort((a, b) => Number(b.cungDa) - Number(a.cungDa) || b.x60 - a.x60).map((x) => x.ct);
     const tenGoi = (ct) => tenCt.get(ct) ?? input2.psaNhom.find((p) => p.ct === ct)?.ten?.trim() ?? "";
-    for (const ct of xepHang.slice(SO_GOI_SO_SANH)) {
+    for (const ct of xepHang2.slice(SO_GOI_SO_SANH)) {
       goiCungPm.push({ ct, ten: tenGoi(ct), ton: lam(tonCt.get(ct) ?? 0), xuat60: lam(xtCt.get(ct)?.tt60 ?? 0), xuatCuoi: xuatCuoiCt(ct) });
     }
-    const cts = [goiDung.ct, ...xepHang.slice(0, SO_GOI_SO_SANH)];
+    const cts = [goiDung.ct, ...xepHang2.slice(0, SO_GOI_SO_SANH)];
     const thangN = /* @__PURE__ */ new Map(), thangX = /* @__PURE__ */ new Map();
     for (const c of cts) {
       thangN.set(c, /* @__PURE__ */ new Map());
@@ -81049,9 +81177,9 @@ var tinhPhanTich = (input2) => {
   }).sort((a, b) => b.ton - a.ton);
   const H = /* @__PURE__ */ new Map();
   for (const t of O) {
-    const co3 = t.hex ? P.has(t.hex) : false;
-    const k = co3 ? t.hex : `_${t.sap}${t.ct}`;
-    const e = H.get(k) ?? { hex: co3 ? t.hex : null, rows: [] };
+    const co4 = t.hex ? P.has(t.hex) : false;
+    const k = co4 ? t.hex : `_${t.sap}${t.ct}`;
+    const e = H.get(k) ?? { hex: co4 ? t.hex : null, rows: [] };
     e.rows.push(t);
     H.set(k, e);
   }
@@ -81497,8 +81625,8 @@ var sqlTonKhoV5 = (t) => {
   };
   return { ton, tonMoc, psa, luong };
 };
-var sqlTonNgay = (t, ngay3) => {
-  const ps = [ngay3];
+var sqlTonNgay = (t, ngay4) => {
+  const ps = [ngay4];
   return {
     sql: `SELECT s.date_parsed::text AS d, ${cotTon(t)}
       FROM ton_kho s WHERE s.date_parsed = ANY($1::date[]) ${dieuKienPham(t).dk(t.phamViTon(ps))}`,
@@ -81508,8 +81636,8 @@ var sqlTonNgay = (t, ngay3) => {
 var sqlDongLuong = (t, o) => {
   const ps = [t.date];
   const whereP = dieuKienPham(t).dkPsa(ps);
-  const ngay3 = o.loai === "n" ? NGAY_N : NGAY_X;
-  const dk = [`${ngay3} <= $1::date`];
+  const ngay4 = o.loai === "n" ? NGAY_N : NGAY_X;
+  const dk = [`${ngay4} <= $1::date`];
   if (t.phamViPsa) dk.push("p.hex IS NOT NULL");
   if (o.cts) {
     ps.push(o.cts);
@@ -81517,20 +81645,20 @@ var sqlDongLuong = (t, o) => {
   }
   if (o.tu) {
     ps.push(o.tu);
-    dk.push(`${ngay3} > $${ps.length}::date`);
+    dk.push(`${ngay4} > $${ps.length}::date`);
   }
   if (o.den) {
     ps.push(o.den);
-    dk.push(`${ngay3} <= $${ps.length}::date`);
+    dk.push(`${ngay4} <= $${ps.length}::date`);
   }
   const cte = `WITH p AS MATERIALIZED (SELECT hex, TRIM(ma_cong_trinh) AS ct, ten_cong_trinh AS ten, ten_hang_muc AS hm, tinh_trang_ipo AS ipo, tam_ngung_huy_don_hang_tong AS tn
         FROM production_status_app ${whereP})`;
   return {
     sql: o.loai === "n" ? `${cte}
-      SELECT ${ngay3}::text AS d, n.hex::bigint::text AS hex, p.ct, p.ten, COALESCE(NULLIF(TRIM(n.ten_hang_muc), ''), p.hm) AS hm, NULLIF(n.lenh_san_xuat, 0)::bigint::text AS ctu,
+      SELECT ${ngay4}::text AS d, n.hex::bigint::text AS hex, p.ct, p.ten, COALESCE(NULLIF(TRIM(n.ten_hang_muc), ''), p.hm) AS hm, NULLIF(n.lenh_san_xuat, 0)::bigint::text AS ctu,
           n.so_luong_nhap_kho::float8 AS sl, (${t.tienNhap})::float8 AS tt, n.ghi_chu AS gc
         FROM nhap_kho n LEFT JOIN p ON p.hex = n.hex::bigint WHERE ${dk.join(" AND ")}` : `${cte}
-      SELECT ${ngay3}::text AS d, x.hex::bigint::text AS hex, p.ct, p.ten, COALESCE(NULLIF(TRIM(x.ten_hang_muc), ''), p.hm) AS hm, x.so_phieu AS ctu, p.tn, p.ipo, ${coXuatSql} AS co,
+      SELECT ${ngay4}::text AS d, x.hex::bigint::text AS hex, p.ct, p.ten, COALESCE(NULLIF(TRIM(x.ten_hang_muc), ''), p.hm) AS hm, x.so_phieu AS ctu, p.tn, p.ipo, ${coXuatSql} AS co,
           (${t.soLuongXuat})::float8 AS sl, x.thanh_tien_xuat_kho::float8 AS tt, x.ghi_chu AS gc
         FROM xuat_kho x LEFT JOIN p ON p.hex = x.hex::bigint WHERE ${dk.join(" AND ")}`,
     params: ps
@@ -81605,17 +81733,17 @@ var LOAI_CHI_TIET = [
 ];
 var LoiChiTiet = class extends Error {
 };
-var ghepDocThem = (ngay3, tonNgay, nhap, xuat, don) => {
-  const so11 = (x) => Number(x) || 0;
+var ghepDocThem = (ngay4, tonNgay, nhap, xuat, don) => {
+  const so15 = (x) => Number(x) || 0;
   const them = {};
   if (tonNgay) {
-    const m = Object.fromEntries(ngay3.map((d) => [d, []]));
+    const m = Object.fromEntries(ngay4.map((d) => [d, []]));
     for (const r of tonNgay) m[r.d]?.push(ghepDongTon(r));
     them.tonNgay = m;
   }
-  if (nhap) them.nhap = nhap.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, sl: r.sl === null ? null : so11(r.sl), tt: so11(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
-  if (xuat) them.xuat = xuat.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, tn: r.tn, ipo: r.ipo, co: r.co, sl: so11(r.sl), tt: so11(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
-  if (don) them.don = don.map((r) => ({ hex: r.hex, ct: r.ct, ten: r.ten, hm: r.hm, pm: r.pm, ipo: r.ipo, ttda: r.ttda, tn: r.tn, gtd: so11(r.gtd), nhapCap: so11(r.nhap_cap), con: so11(r.con) }));
+  if (nhap) them.nhap = nhap.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, sl: r.sl === null ? null : so15(r.sl), tt: so15(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
+  if (xuat) them.xuat = xuat.map((r) => ({ d: r.d, hex: r.hex, ct: r.ct, ten: r.ten, tn: r.tn, ipo: r.ipo, co: r.co, sl: so15(r.sl), tt: so15(r.tt), gc: r.gc, ctu: r.ctu, hm: r.hm }));
+  if (don) them.don = don.map((r) => ({ hex: r.hex, ct: r.ct, ten: r.ten, hm: r.hm, pm: r.pm, ipo: r.ipo, ttda: r.ttda, tn: r.tn, gtd: so15(r.gtd), nhapCap: so15(r.nhap_cap), con: so15(r.con) }));
   return them;
 };
 var SO_DONG_TOI_DA = 5e3;
@@ -81922,8 +82050,8 @@ var chiTietTonKhoV5 = (input2, yc, them = {}) => {
       let lo = dau ? nguon.filter((l) => l.i >= a.iRa) : nguon.filter((l) => l.d === yc.d);
       if (dau && yc.ct !== void 0) lo = lo.filter((l) => l.ct === yc.ct);
       if (yc.conLai) {
-        const giu = new Set(a.goiDau.filter((g) => !g.huy).map((g) => g.ct));
-        lo = lo.filter((l) => !giu.has(l.ct));
+        const giu2 = new Set(a.goiDau.filter((g) => !g.huy).map((g) => g.ct));
+        lo = lo.filter((l) => !giu2.has(l.ct));
       }
       return banLo(a, yc, lo, tonTai, moTa);
     }
@@ -82380,12 +82508,12 @@ var thamSoHealth = (date5, filters, cuoiThang) => ({
   phamViTon: (ps) => stockScopeConds(filters, ps, "s"),
   phamViPsa: healthCoLoc(filters) ? (ps) => productionConds(filters, ps) : null
 });
-var docLaiKhiDutKetNoi = async (doc2) => {
+var docLaiKhiDutKetNoi = async (doc4) => {
   try {
-    return await doc2();
+    return await doc4();
   } catch (e) {
     if (!/idle-in-transaction|Connection terminated|conn crashed/i.test(String(e?.message))) throw e;
-    return doc2();
+    return doc4();
   }
 };
 var docDauVaoHealth = (date5, filters) => cachedByVersions(stockHealthInputCache, `${date5}|${JSON.stringify(filters)}`, stockHealthVersionKeys, () => docLaiKhiDutKetNoi(async () => {
@@ -82406,13 +82534,13 @@ app.get("/api/stock/health", async (req, res) => {
     const { date: date5 } = req.query;
     if (!laNgay(date5)) return res.status(400).json({ error: "Invalid date" });
     const filters = parseHealthFilters(req);
-    let khoaChung2 = "";
+    let khoaChung3 = "";
     if (!healthCoLoc(filters)) {
       if (!projectAliasesVersion()) {
         await Promise.race([ensureProjectAliases().catch(() => {
         }), new Promise((resolve) => setTimeout(resolve, CHO_BANG_TEN_MS))]);
       }
-      if (projectAliasesVersion()) khoaChung2 = "stock-health";
+      if (projectAliasesVersion()) khoaChung3 = "stock-health";
     }
     const chuoi2 = await cachedByVersions(
       stockHealthPayloadCache,
@@ -82420,7 +82548,7 @@ app.get("/api/stock/health", async (req, res) => {
       stockHealthVersionKeys,
       async () => JSON.stringify(tinhTonKhoV5(await docDauVaoHealth(date5, filters))),
       `${workshopGroupsVersion()}|${projectAliasesVersion()}|${date5}`,
-      khoaChung2
+      khoaChung3
     );
     res.type("json").send(chuoi2);
   } catch (error61) {
@@ -82449,12 +82577,12 @@ app.get("/api/stock/health/chi-tiet", async (req, res) => {
       const [input2, moTa] = await Promise.all([docDauVaoHealth(date5, filters), docMoTaHealth()]);
       const can = canDocChiTiet(input2, yc);
       const t = thamSoHealth(date5, filters, []);
-      const doc2 = (c) => docLaiKhiDutKetNoi(async () => (await timedQuery(c.sql, c.params)).rows);
+      const doc4 = (c) => docLaiKhiDutKetNoi(async () => (await timedQuery(c.sql, c.params)).rows);
       const [tonNgay, nhap, xuat, don] = await Promise.all([
-        can.tonNgay.length ? doc2(sqlTonNgay(t, can.tonNgay)) : null,
-        can.nhap ? doc2(sqlDongLuong(t, { loai: "n", ...can.nhap })) : null,
-        can.xuat ? doc2(sqlDongLuong(t, { loai: "x", ...can.xuat })) : null,
-        can.don ? doc2(sqlDonPsa(t, can.don)) : null
+        can.tonNgay.length ? doc4(sqlTonNgay(t, can.tonNgay)) : null,
+        can.nhap ? doc4(sqlDongLuong(t, { loai: "n", ...can.nhap })) : null,
+        can.xuat ? doc4(sqlDongLuong(t, { loai: "x", ...can.xuat })) : null,
+        can.don ? doc4(sqlDonPsa(t, can.don)) : null
       ]);
       return chiTietTonKhoV5(input2, yc, { moTa, ...ghepDocThem(can.tonNgay, tonNgay, nhap, xuat, don) });
     }, workshopGroupsVersion());
@@ -82664,15 +82792,15 @@ var docNhom = (v) => {
 };
 var laNgayHopLe = (s) => {
   if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
-  const [nam, thang2, ngay3] = s.split("-").map(Number);
-  if (nam < 1 || thang2 < 1 || thang2 > 12 || ngay3 < 1) return false;
+  const [nam, thang2, ngay4] = s.split("-").map(Number);
+  if (nam < 1 || thang2 < 1 || thang2 > 12 || ngay4 < 1) return false;
   const nhuan = nam % 4 === 0 && nam % 100 !== 0 || nam % 400 === 0;
-  const soNgay2 = [31, nhuan ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][thang2 - 1];
-  return ngay3 <= soNgay2;
+  const soNgay4 = [31, nhuan ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][thang2 - 1];
+  return ngay4 <= soNgay4;
 };
-var docNgayTruoc = (v, ngay3) => {
+var docNgayTruoc = (v, ngay4) => {
   if (v === void 0 || v === "") return { hopLe: true, truoc: null };
-  if (!laNgayHopLe(v) || v >= ngay3) return { hopLe: false };
+  if (!laNgayHopLe(v) || v >= ngay4) return { hopLe: false };
   return { hopLe: true, truoc: v };
 };
 var xepNhom = (diem) => {
@@ -82777,8 +82905,8 @@ var tinhTongHop = async (capNhat, loc) => {
     soMa: so3(row.so_ma),
     soMaCham: so3(row.so_ma_cham)
   }));
-  const ngay3 = [...new Set(diem.map((d) => d.ngay))].sort();
-  return { capNhat, ngay: ngay3, nhom: xepNhom(diem), diem };
+  const ngay4 = [...new Set(diem.map((d) => d.ngay))].sort();
+  return { capNhat, ngay: ngay4, nhom: xepNhom(diem), diem };
 };
 app.get("/api/ton-kho-vt/tong-hop", async (req, res) => {
   try {
@@ -82893,10 +83021,10 @@ var SQL_CHI_TIET = `
   SELECT to_char(m.d_truoc, 'YYYY-MM-DD') AS ngay_truoc, x.*
   FROM moc m
   LEFT JOIN dong x ON TRUE`;
-var tinhChiTiet = async (ngay3, nhom, coGia, truoc = null, ten = []) => {
+var tinhChiTiet = async (ngay4, nhom, coGia, truoc = null, ten = []) => {
   let rows;
   try {
-    const r = await timedQuery(SQL_CHI_TIET, [ngay3, nhom, truoc, ten], { timeoutMs: TIMEOUT_MS, workMemMb: 16 });
+    const r = await timedQuery(SQL_CHI_TIET, [ngay4, nhom, truoc, ten], { timeoutMs: TIMEOUT_MS, workMemMb: 16 });
     rows = r.rows;
   } catch (e) {
     if (!laThieuBang(e)) throw e;
@@ -82923,16 +83051,16 @@ var tinhChiTiet = async (ngay3, nhom, coGia, truoc = null, ten = []) => {
     });
   }
   dong2.sort(coGia ? (a, b) => (b.giaTri ?? 0) - (a.giaTri ?? 0) || (b.giaTriTruoc ?? 0) - (a.giaTriTruoc ?? 0) || (a.ma < b.ma ? -1 : a.ma > b.ma ? 1 : 0) : (a, b) => a.ma < b.ma ? -1 : a.ma > b.ma ? 1 : 0);
-  return { ngay: ngay3, ngayTruoc, coGia, dong: dong2 };
+  return { ngay: ngay4, ngayTruoc, coGia, dong: dong2 };
 };
 var xuLyChiTiet = async (req, res, src) => {
   try {
     if (!await userHasPermission(req, QUYEN_XEM)) return res.status(403).json(LOI_QUYEN);
-    const ngay3 = src.ngay;
-    if (!laNgayHopLe(ngay3)) return res.status(400).json({ error: "Ng\xE0y kh\xF4ng h\u1EE3p l\u1EC7 (c\u1EA7n d\u1EA1ng YYYY-MM-DD)" });
+    const ngay4 = src.ngay;
+    if (!laNgayHopLe(ngay4)) return res.status(400).json({ error: "Ng\xE0y kh\xF4ng h\u1EE3p l\u1EC7 (c\u1EA7n d\u1EA1ng YYYY-MM-DD)" });
     const nhom = docNhom(src.nhom);
     if (nhom === null) return res.status(400).json({ error: "Nh\xF3m v\u1EADt t\u01B0 kh\xF4ng h\u1EE3p l\u1EC7" });
-    const thamSoTruoc = docNgayTruoc(src.truoc ?? void 0, ngay3);
+    const thamSoTruoc = docNgayTruoc(src.truoc ?? void 0, ngay4);
     if (!thamSoTruoc.hopLe) return res.status(400).json({ error: "Ng\xE0y so s\xE1nh kh\xF4ng h\u1EE3p l\u1EC7 (c\u1EA7n d\u1EA1ng YYYY-MM-DD, tr\u01B0\u1EDBc ng\xE0y ch\u1ED1t)" });
     const { truoc } = thamSoTruoc;
     const ds2 = docDanhSachTen(src.ten);
@@ -82941,9 +83069,9 @@ var xuLyChiTiet = async (req, res, src) => {
     const pb = await docPhienBan();
     const payload = await cachedByVersions(
       cacheChiTiet,
-      `chi-tiet|${ngay3}|${truoc ?? ""}|${nhom}|${coGia ? 1 : 0}|${ds2.ten.length ? hashKey(ds2.ten) : ""}`,
+      `chi-tiet|${ngay4}|${truoc ?? ""}|${nhom}|${coGia ? 1 : 0}|${ds2.ten.length ? hashKey(ds2.ten) : ""}`,
       [],
-      () => tinhChiTiet(ngay3, nhom, coGia, truoc, ds2.ten),
+      () => tinhChiTiet(ngay4, nhom, coGia, truoc, ds2.ten),
       pb.khoa,
       "",
       false
@@ -82955,8 +83083,8 @@ var xuLyChiTiet = async (req, res, src) => {
   }
 };
 app.get("/api/ton-kho-vt/chi-tiet", (req, res) => {
-  const { ngay: ngay3, nhom, truoc } = req.query;
-  return xuLyChiTiet(req, res, { ngay: ngay3, nhom, truoc });
+  const { ngay: ngay4, nhom, truoc } = req.query;
+  return xuLyChiTiet(req, res, { ngay: ngay4, nhom, truoc });
 });
 app.post("/api/ton-kho-vt/chi-tiet", (req, res) => xuLyChiTiet(req, res, req.body ?? {}));
 
@@ -83475,6 +83603,7 @@ var SO_MA_TOI_DA = 3e3;
 var SO_TU_TOI_DA = 300;
 var TRANG_THAI = [
   "chuaMua",
+  "choNhuCau",
   "dungHen",
   "tre",
   "motPhan",
@@ -83483,11 +83612,12 @@ var TRANG_THAI = [
   "du",
   "dongThieu",
   "dongKhongPo",
+  "ccld",
   "tamDung",
   "huy"
 ];
 var TT_DANG_VE = ["dungHen", "tre", "motPhan", "theoNhuCau", "giaCong"];
-var TT_CON_CHO = ["chuaMua", ...TT_DANG_VE];
+var TT_CON_CHO = ["chuaMua", "choNhuCau", ...TT_DANG_VE];
 var TT_KHONG_HUY = TRANG_THAI.filter((t) => t !== "huy");
 var KHO_BAO_TOI_DA = 1.5;
 var RE_HUY = "[Hh]([\u1EE6\u1EE7][Yy]|[Uu][\u1EF6\u1EF7])";
@@ -83553,8 +83683,9 @@ var sqlTrangThai = (homNay, b = "v") => {
     WHEN ${b}.so_luong_con_lai IS NOT NULL AND ${b}.so_luong_con_lai <= 0 AND ${yc} > 0 THEN 'du'
     WHEN ${sap} ~ '${RE_DONG}' OR ${st} ~ '${RE_NHAP_KHO}' THEN CASE WHEN ${b}.so_po IS NULL THEN 'dongKhongPo' ELSE 'dongThieu' END
     WHEN ${po} ~ '${RE_DUNG_PO}' OR ${note} ~ '${RE_DUNG_GHI_CHU}' OR ${gpo} ~ '${RE_DUNG_GHI_CHU_PO}' THEN 'tamDung'
-    WHEN ${st} ~ '${RE_CHUA_MUA}' OR ${b}.so_po IS NULL THEN 'chuaMua'
-    WHEN ${note} ~ '${RE_CCLD}' OR ${po} ~ '${RE_CCLD_PO}' THEN 'tamDung'
+    WHEN ${note} ~ '${RE_CCLD}' OR ${po} ~ '${RE_CCLD_PO}' THEN 'ccld'
+    WHEN ${st} ~ '${RE_CHUA_MUA}' OR ${b}.so_po IS NULL THEN
+      CASE WHEN (${note} || ' ' || ${gpo}) ~ '${RE_THEO_NHU_CAU}' THEN 'choNhuCau' ELSE 'chuaMua' END
     WHEN ${yc} > 0 AND ${kho} >= ${yc} AND ${kho} <= ${yc} * ${KHO_BAO_TOI_DA} THEN 'du'
     WHEN ${note} ~ '${RE_GHI_CHU_XONG}' THEN 'du'
     WHEN btrim(normalize(COALESCE(${b}.nhom_vt, ''), NFC)) ~ '${RE_NHOM_GIA_CONG}' OR ${note} ~ '${RE_GHI_CHU_GIA_CONG}' THEN 'giaCong'
@@ -83564,7 +83695,7 @@ var sqlTrangThai = (homNay, b = "v") => {
   END`;
 };
 var reJs = (s) => new RegExp(s);
-var RE_JS = {
+var RE_JS2 = {
   huy: reJs(RE_HUY),
   dong: reJs(RE_DONG),
   hoanThanh: reJs(RE_HOAN_THANH),
@@ -83610,13 +83741,13 @@ var docCo = (v, macDinh) => {
 var tachTimKiem = (q) => {
   const tu = q.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean);
   if (tu.length > SO_TU_TOI_DA) return null;
-  const so11 = /* @__PURE__ */ new Set(), chu2 = /* @__PURE__ */ new Set();
+  const so15 = /* @__PURE__ */ new Set(), chu7 = /* @__PURE__ */ new Set();
   for (const t of tu) {
     const m = /^0*(\d{1,15})(?:\.0+)?$/.exec(t);
-    if (m) so11.add(m[1]);
-    else chu2.add(t.normalize("NFC"));
+    if (m) so15.add(m[1]);
+    else chu7.add(t.normalize("NFC"));
   }
-  return { so: [...so11].sort(), chu: [...chu2].sort() };
+  return { so: [...so15].sort(), chu: [...chu7].sort() };
 };
 var docBoLoc = (q) => {
   const tu = q.tu === void 0 || q.tu === "" ? null : q.tu;
@@ -83629,12 +83760,12 @@ var docBoLoc = (q) => {
   if (!ct) return { hopLe: false, loi: "Danh s\xE1ch c\xF4ng tr\xECnh kh\xF4ng h\u1EE3p l\u1EC7" };
   if (!nhom || nhom.some((n) => n !== NHOM_TRONG_MA && !/^\d{1,5}$/.test(n))) return { hopLe: false, loi: "Danh s\xE1ch nh\xF3m kh\xF4ng h\u1EE3p l\u1EC7" };
   if (!tt || tt.some((t) => !TRANG_THAI.includes(t))) return { hopLe: false, loi: "Tr\u1EA1ng th\xE1i kh\xF4ng h\u1EE3p l\u1EC7" };
-  let so11 = [], chu2 = [];
+  let so15 = [], chu7 = [];
   if (q.q !== void 0 && q.q !== "") {
     if (typeof q.q !== "string" || q.q.length > 4e3) return { hopLe: false, loi: "\xD4 t\xECm qu\xE1 d\xE0i" };
     const t = tachTimKiem(q.q);
     if (!t) return { hopLe: false, loi: "\xD4 t\xECm c\xF3 qu\xE1 nhi\u1EC1u m\u1EE5c" };
-    ({ so: so11, chu: chu2 } = t);
+    ({ so: so15, chu: chu7 } = t);
   }
   return {
     hopLe: true,
@@ -83644,16 +83775,13 @@ var docBoLoc = (q) => {
       ct,
       nhom,
       trangThai: tt,
-      so: so11,
-      chu: chu2,
-      an806: docCo(q.an806, true),
-      an401: docCo(q.an401, true),
-      an800: docCo(q.an800, true),
+      so: so15,
+      chu: chu7,
       anHuy: docCo(q.anHuy, true)
     }
   };
 };
-var sqlNguon = (homNay) => `
+var sqlNguon = (homNay, loc0 = "") => `
   SELECT v.*,
          ${sqlTrangThai(homNay)} AS tt,
          ${sqlHan()} AS han,
@@ -83663,7 +83791,7 @@ var sqlNguon = (homNay) => `
          CASE WHEN v.so_po IS NULL THEN NULL ELSE (v.so_po::bigint)::text END AS so_po_txt,
          v.don_gia / ${sqlHeSoGia()} AS don_gia_dc,
          v.thanh_tien / ${sqlHeSoGia()} AS thanh_tien_dc
-  FROM vat_tu v`;
+  FROM ${sqlVatTuQuyDoi("v", true, loc0)}`;
 var sqlDieuKien = (loc, params, boNgay = false) => {
   const p = (v) => {
     params.push(v);
@@ -83676,9 +83804,6 @@ var sqlDieuKien = (loc, params, boNgay = false) => {
   if (loc.nhom.length) dk.push(`b.ma_nhom = ANY(${p(loc.nhom)}::text[])`);
   if (loc.trangThai.length) dk.push(`b.tt = ANY(${p(loc.trangThai)}::text[])`);
   if (loc.anHuy && !loc.trangThai.includes("huy")) dk.push(`b.tt <> 'huy'`);
-  if (loc.an806 && !loc.nhom.includes("806")) dk.push(`b.ma_nhom <> '806'`);
-  if (loc.an401 && !loc.nhom.includes("401")) dk.push(`b.ma_nhom <> '401'`);
-  if (loc.an800) dk.push(`COALESCE(b.ma, '') NOT LIKE '800%'`);
   const tim = [];
   if (loc.so.length) {
     const ps = p(loc.so);
@@ -83711,6 +83836,7 @@ var docGop = (r) => {
   const x = {
     soDong: so5(r.so_dong),
     chuaMua: so5(r.chuaMua),
+    choNhuCau: so5(r.choNhuCau),
     dungHen: so5(r.dungHen),
     tre: so5(r.tre),
     motPhan: so5(r.motPhan),
@@ -83719,6 +83845,7 @@ var docGop = (r) => {
     du: so5(r.du),
     dongThieu: so5(r.dongThieu),
     dongKhongPo: so5(r.dongKhongPo),
+    ccld: so5(r.ccld),
     tamDung: so5(r.tamDung),
     huy: so5(r.huy),
     giaTriPr: so5(r.gia_tri_pr),
@@ -83730,14 +83857,14 @@ var docGop = (r) => {
   return { ...x, ptDungHen: phanTramDungHen(x) };
 };
 var boGia = (x) => ({ ...x, giaTriPr: null, giaTriCho: null });
-var chayMacDinh = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_MS3, workMemMb: 32 });
+var chayMacDinh = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_MS3, workMemMb: 32, gopThamSo: true });
 var tinhTheoNhom = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
-  const where = sqlDieuKien(loc, params);
+  const where2 = sqlDieuKien(loc, params);
   const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")})
      SELECT b.ma_nhom, MIN(btrim(b.nhom_vt)) AS ten, COUNT(DISTINCT b.ma) AS so_ma, GROUPING(b.ma_nhom) AS la_tong, ${SQL_GOP}
-     FROM b ${where}
+     FROM b ${where2}
      GROUP BY GROUPING SETS ((b.ma_nhom), ())`,
     params
   );
@@ -83756,6 +83883,7 @@ var tinhTheoNhom = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const rong = {
     soDong: 0,
     chuaMua: 0,
+    choNhuCau: 0,
     dungHen: 0,
     tre: 0,
     motPhan: 0,
@@ -83764,6 +83892,7 @@ var tinhTheoNhom = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
     du: 0,
     dongThieu: 0,
     dongKhongPo: 0,
+    ccld: 0,
     tamDung: 0,
     huy: 0,
     ptDungHen: null,
@@ -83778,7 +83907,7 @@ var tinhTheoNhom = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
 };
 var tinhTheoMa = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
-  const where = sqlDieuKien(loc, params);
+  const where2 = sqlDieuKien(loc, params);
   const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")})
      SELECT b.ma, NULLIF(btrim(b.dvt), '') AS dvt,
@@ -83787,7 +83916,7 @@ var tinhTheoMa = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
             COALESCE(SUM(GREATEST(COALESCE(b.so_luong_con_lai, 0), 0)) FILTER (WHERE b.tt IN (${DS_SQL(TT_DANG_VE)})), 0) AS sl_cho,
             to_char(MIN(b.han) FILTER (WHERE b.tt IN ('dungHen','motPhan') AND b.han >= $1::date), 'YYYY-MM-DD') AS ve_gan_nhat,
             ${SQL_GOP}
-     FROM b ${where}
+     FROM b ${where2}
      GROUP BY b.ma, 2
      ORDER BY COUNT(*) FILTER (WHERE b.tt IN (${DS_SQL(TT_CON_CHO)})) DESC, COUNT(*) DESC, b.ma NULLS LAST
      LIMIT ${SO_MA_TOI_DA + 1}`,
@@ -83813,7 +83942,7 @@ var LOAI_O = {
   dangVe: `b.tt IN (${DS_SQL(TT_DANG_VE)})`
 };
 var dieuKienDong = (loc, chon, params) => {
-  const where = sqlDieuKien(loc, params);
+  const where2 = sqlDieuKien(loc, params);
   const them = [];
   const { ma, dvt, loai } = chon;
   if (ma !== null) {
@@ -83828,13 +83957,13 @@ var dieuKienDong = (loc, chon, params) => {
     them.push(`NULLIF(btrim(b.dvt), '') IS NOT DISTINCT FROM $${params.length}::text`);
   }
   if (loai) them.push(LOAI_O[loai]);
-  if (!them.length) return where;
-  return where ? `${where} AND ${them.join(" AND ")}` : `WHERE ${them.join(" AND ")}`;
+  if (!them.length) return where2;
+  return where2 ? `${where2} AND ${them.join(" AND ")}` : `WHERE ${them.join(" AND ")}`;
 };
-var tinhDong = async (loc, chon, trang, co3, homNay, capNhat, chay3 = chayMacDinh) => {
+var tinhDong = async (loc, chon, trang, co4, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
-  const where = dieuKienDong(loc, chon, params);
-  params.push(co3, (trang - 1) * co3);
+  const where2 = dieuKienDong(loc, chon, params);
+  params.push(co4, (trang - 1) * co4);
   const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")})
      SELECT b.id, b.so_pr_txt, b.pr_line, to_char(b.ngay_pr, 'YYYY-MM-DD') AS ngay_pr, b.trackingno, b.ten_cong_trinh,
@@ -83845,7 +83974,7 @@ var tinhDong = async (loc, chon, trang, co3, homNay, capNhat, chay3 = chayMacDin
             b.don_gia_dc AS don_gia, b.thanh_tien_dc / 1e6 AS thanh_tien, b.trang_thai, b.trang_thai_sap, b.tt,
             b.team_pr_note, b.ghi_chu_tinh_trang_po, b.nguoi_yeu_cau, b.ma_nha_may, b.code_vat_lieu, b.item_note_pr,
             COUNT(*) OVER () AS tong
-     FROM b ${where}
+     FROM b ${where2}
      ORDER BY b.ngay_pr DESC NULLS LAST, b.so_pr DESC NULLS LAST, b.pr_line NULLS LAST, b.id DESC
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params
@@ -83895,11 +84024,11 @@ var tinhDong = async (loc, chon, trang, co3, homNay, capNhat, chay3 = chayMacDin
     codeVatLieu: chuoiHoacNull2(x.code_vat_lieu),
     itemNote: chuoiHoacNull2(x.item_note_pr)
   }));
-  return { capNhat, homNay, coGia: true, tong: tong3, trang, co: co3, dong: dong2 };
+  return { capNhat, homNay, coGia: true, tong: tong3, trang, co: co4, dong: dong2 };
 };
 var tinhTheoThang = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const params = [homNay];
-  const where = sqlDieuKien(loc, params, true);
+  const where2 = sqlDieuKien(loc, params, true);
   const khoang = (cot) => {
     const d = [];
     if (loc.tu) {
@@ -83916,7 +84045,7 @@ var tinhTheoThang = async (loc, homNay, capNhat, chay3 = chayMacDinh) => {
   const kVe = khoang("l.ngay_thuc_te_ve");
   const r = await chay3(
     `WITH b AS (${sqlNguon("$1::date")}),
-          l AS (SELECT * FROM b ${where})
+          l AS (SELECT * FROM b ${where2})
      SELECT thang, SUM(pr_dong) AS pr_dong, SUM(pr_gt) AS pr_gt, SUM(ve_dong) AS ve_dong, SUM(ve_gt) AS ve_gt
      FROM (
        SELECT to_char(l.ngay_pr, 'YYYY-MM') AS thang, COUNT(*) AS pr_dong, COALESCE(SUM(l.thanh_tien_dc), 0) / 1e6 AS pr_gt, 0 AS ve_dong, 0 AS ve_gt
@@ -83992,12 +84121,12 @@ var docBoLocTieuHao = (q) => {
   if (!xuong) return { hopLe: false, loi: "Danh s\xE1ch x\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7" };
   const mvt = q.mvt === void 0 ? "" : q.mvt;
   if (typeof mvt !== "string" || !MVT_TIEU_HAO.includes(mvt)) return { hopLe: false, loi: "Lo\u1EA1i xu\u1EA5t (mvt) kh\xF4ng h\u1EE3p l\u1EC7" };
-  let so11 = [], chu2 = [];
+  let so15 = [], chu7 = [];
   if (q.q !== void 0 && q.q !== "") {
     if (typeof q.q !== "string" || q.q.length > 4e3) return { hopLe: false, loi: "\xD4 t\xECm qu\xE1 d\xE0i" };
     const t = tachTimKiem(q.q);
     if (!t) return { hopLe: false, loi: "\xD4 t\xECm c\xF3 qu\xE1 nhi\u1EC1u m\u1EE5c" };
-    ({ so: so11, chu: chu2 } = t);
+    ({ so: so15, chu: chu7 } = t);
   }
   return {
     hopLe: true,
@@ -84009,10 +84138,8 @@ var docBoLocTieuHao = (q) => {
       hex: hex3,
       xuong,
       mvt,
-      so: so11,
-      chu: chu2,
-      an806: docCo(q.an806, true),
-      an401: docCo(q.an401, true),
+      so: so15,
+      chu: chu7,
       anBtp: docCo(q.anBtp, true),
       chuaGhep: docCo(q.chuaGhep, false)
     }
@@ -84034,6 +84161,7 @@ var sqlNguonTieuHao = () => `
          CASE WHEN upper(btrim(x.mvt::text)) IN ('Z14','Z15') THEN -COALESCE(x.so_luong, 0) ELSE 0 END AS hh_sl
   FROM ${BANG_TIEU_HAO} x
   WHERE upper(btrim(x.mvt::text)) IN ('261','262','Z14','Z15')`;
+var sqlHexTrong = (cot, ps) => `(${cot} LIKE ANY(ARRAY(SELECT '%' || u || '%' FROM unnest(${ps}::text[]) u)) AND string_to_array(replace(${cot}, ' ', ''), ',') && ${ps}::text[])`;
 var sqlDieuKienTieuHao = (loc, params, boThang = false) => {
   const p = (v) => {
     params.push(v);
@@ -84043,8 +84171,6 @@ var sqlDieuKienTieuHao = (loc, params, boThang = false) => {
   if (!boThang && loc.tu) dk.push(`b.thang >= ${p(loc.tu)}`);
   if (!boThang && loc.den) dk.push(`b.thang <= ${p(loc.den)}`);
   if (loc.nhom.length) dk.push(`b.k_nhom = ANY(${p(loc.nhom)}::text[])`);
-  if (loc.an806 && !loc.nhom.includes("806")) dk.push(`b.k_nhom <> '806'`);
-  if (loc.an401 && !loc.nhom.includes("401")) dk.push(`b.k_nhom <> '401'`);
   if (loc.anBtp) {
     const an = NHOM_BTP.filter((n) => !loc.nhom.includes(n));
     if (an.length) dk.push(`b.k_nhom NOT IN (${an.map((n) => `'${n}'`).join(", ")})`);
@@ -84058,7 +84184,7 @@ var sqlDieuKienTieuHao = (loc, params, boThang = false) => {
   const tim = [];
   if (loc.so.length) {
     const ps = p(loc.so);
-    tim.push(`b.k_ma = ANY(${ps}::text[]) OR ltrim(b.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(b.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(b.sales_order::text, '0') = ANY(${ps}::text[])`);
+    tim.push(`b.k_ma = ANY(${ps}::text[]) OR ltrim(b.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(b.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(b.sales_order::text, '0') = ANY(${ps}::text[]) OR ${sqlHexTrong("b.hex", ps)}`);
   }
   if (loc.chu.length) {
     tim.push(loc.chu.map((c) => {
@@ -84105,7 +84231,7 @@ var sqlDieuKienTho = (loc, params) => {
   const tim = [];
   if (loc.so.length) {
     const ps = p(loc.so);
-    tim.push(`NULLIF(ltrim(btrim(x.ma_vat_tu::text), '0'), '') = ANY(${ps}::text[]) OR ltrim(x.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(x.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(x.sales_order::text, '0') = ANY(${ps}::text[])`);
+    tim.push(`NULLIF(ltrim(btrim(x.ma_vat_tu::text), '0'), '') = ANY(${ps}::text[]) OR ltrim(x.so_ct::text, '0') = ANY(${ps}::text[]) OR ltrim(x.order_sx::text, '0') = ANY(${ps}::text[]) OR ltrim(x.sales_order::text, '0') = ANY(${ps}::text[]) OR ${sqlHexTrong("x.hex", ps)}`);
   }
   if (loc.chu.length) {
     tim.push(loc.chu.map((c) => {
@@ -84125,8 +84251,6 @@ var sqlDieuKienGop = (loc, params, boThang = false) => {
   if (!boThang && loc.tu) dk.push(`b.thang >= ${p(loc.tu)}`);
   if (!boThang && loc.den) dk.push(`b.thang <= ${p(loc.den)}`);
   if (loc.nhom.length) dk.push(`b.k_nhom = ANY(${p(loc.nhom)}::text[])`);
-  if (loc.an806 && !loc.nhom.includes("806")) dk.push(`b.k_nhom <> '806'`);
-  if (loc.an401 && !loc.nhom.includes("401")) dk.push(`b.k_nhom <> '401'`);
   if (loc.anBtp) {
     const an = NHOM_BTP.filter((n) => !loc.nhom.includes(n));
     if (an.length) dk.push(`b.k_nhom NOT IN (${an.map((n) => `'${n}'`).join(", ")})`);
@@ -84140,8 +84264,8 @@ var sqlDieuKienGop = (loc, params, boThang = false) => {
 };
 var nguonGop = (loc, coGop, params, theoHex = false, coTen = false) => {
   if (coGop) return BANG_GOP_TIEU_HAO;
-  const where = loc ? sqlDieuKienTho(loc, params) : "";
-  return `(${sqlGopTieuHao({ where, theoHex, coTen })})`;
+  const where2 = loc ? sqlDieuKienTho(loc, params) : "";
+  return `(${sqlGopTieuHao({ where: where2, theoHex, coTen })})`;
 };
 var chayTungDot = async (viec, n = 2) => {
   const ra = new Array(viec.length);
@@ -84185,8 +84309,11 @@ var SQL_O = `COALESCE(SUM(th), 0) AS th, COALESCE(SUM(hh), 0) AS hh, COALESCE(SU
   COALESCE(SUM(sl_hh), 0) AS sl_hh, COALESCE(SUM(sd), 0) AS sd, COALESCE(SUM(sd_th), 0) AS sd_th`;
 var tenMoi = (b, ten = "ten_vat_tu") => `(ARRAY_AGG(${b}.${ten} ORDER BY ${b}.ngay_ten DESC NULLS LAST, ${b}.${ten} DESC NULLS LAST))[1]`;
 var SQL_TEN_NHOM = `
-  SELECT ma, COALESCE(MIN(ten) FILTER (WHERE uu_tien = 0), MIN(ten)) AS ten FROM (
-    SELECT split_part(btrim(nhom_vt), ' - ', 1) AS ma, btrim(nhom_vt) AS ten, 0 AS uu_tien FROM vat_tu WHERE btrim(nhom_vt) LIKE '% - %'
+  SELECT ma, (ARRAY_AGG(ten ORDER BY uu_tien, ten))[1] AS ten FROM (
+    SELECT btrim(nhom_sap) AS ma, btrim(nhom_sap) || ' - ' || btrim(ten_nhom_sap) AS ten, -1 AS uu_tien FROM vt_master
+    WHERE NULLIF(btrim(nhom_sap), '') IS NOT NULL AND NULLIF(btrim(ten_nhom_sap), '') IS NOT NULL
+    UNION ALL
+    SELECT split_part(btrim(nhom_vt), ' - ', 1), btrim(nhom_vt), 0 FROM vat_tu WHERE btrim(nhom_vt) LIKE '% - %'
     UNION ALL
     SELECT btrim(nhom_sap), btrim(nhom_sap) || ' - ' || btrim(ten_nhom_sap), 1 FROM ban_vt_master
     WHERE NULLIF(btrim(nhom_sap), '') IS NOT NULL AND NULLIF(btrim(ten_nhom_sap), '') IS NOT NULL
@@ -84235,10 +84362,10 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay3 = chayMacDinh,
   const maxNgay = await docMaxNgay(chay3);
   const tb3 = thangTb3(maxNgay);
   const thangMoi = maxNgay ? maxNgay.slice(0, 7) : null;
-  const gop = coGop && dungDuocGop(loc, theo);
+  const gop2 = coGop && dungDuocGop(loc, theo);
   const theoHex = theo === "hex";
   const pThe = [];
-  const nguonThe = nguonGop(loc, gop, pThe);
+  const nguonThe = nguonGop(loc, gop2, pThe);
   const whereThe = sqlDieuKienGop(loc, pThe, true);
   const kTu = loc.tu ? (pThe.push(loc.tu), `$${pThe.length}`) : null;
   const kDen = loc.den ? (pThe.push(loc.den), `$${pThe.length}`) : null;
@@ -84261,7 +84388,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay3 = chayMacDinh,
     pThe
   );
   const pTong = [];
-  const nguonTong = nguonGop(loc, gop, pTong);
+  const nguonTong = nguonGop(loc, gop2, pTong);
   const whereTong = sqlDieuKienGop(loc, pTong);
   const pheTong = () => chay3(
     `WITH m AS (SELECT b.thang, b.k_ma, ${SQL_COT_M} FROM ${nguonTong} b ${whereTong} GROUP BY 1, 2)
@@ -84274,7 +84401,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay3 = chayMacDinh,
   const khoaSql = laMa ? `COALESCE(b.k_ma, '${KHOA_TRONG}') || '|' || COALESCE(b.k_dvt, '')` : KHOA_THEO[theo];
   const phuSql = laMa ? "NULL" : PHU_THEO[theo] ?? "NULL";
   const pDong = [];
-  const nguonDong = nguonGop(loc, gop, pDong, theoHex, laMa);
+  const nguonDong = nguonGop(loc, gop2, pDong, theoHex, laMa);
   const whereDong = sqlDieuKienGop(loc, pDong);
   const pheDong = () => chay3(
     `WITH l AS (SELECT ${khoaSql} AS khoa, b.thang, b.k_ma, ${SQL_COT_M}, ${phuSql} AS phu, MAX(b.k_nhom) AS nhom,
@@ -84294,7 +84421,7 @@ var tinhTongHopTieuHao = async (loc, theo, homNay, capNhat, chay3 = chayMacDinh,
     pDong
   );
   const pTb3 = [];
-  const nguonTb3 = nguonGop(loc, gop, pTb3, theoHex);
+  const nguonTb3 = nguonGop(loc, gop2, pTb3, theoHex);
   const whereTb3 = sqlDieuKienGop(loc, pTb3, true);
   pTb3.push(tb3);
   const pheTb3 = () => tb3.length ? chay3(
@@ -84417,27 +84544,27 @@ var docThamSoChiTietTH = (q) => {
     dvt = q.dvt === KHOA_TRONG ? "" : q.dvt.trim().toUpperCase();
   }
   const trang = q.trang === void 0 || q.trang === "" ? 1 : Number(q.trang);
-  const co3 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
+  const co4 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
   if (!Number.isInteger(trang) || trang < 1 || trang > 1e5) return null;
-  if (!Number.isInteger(co3) || co3 < 1 || co3 > TRANG_TOI_DA) return null;
-  return { ma, dvt, trang, co: co3 };
+  if (!Number.isInteger(co4) || co4 < 1 || co4 > TRANG_TOI_DA) return null;
+  return { ma, dvt, trang, co: co4 };
 };
-var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay3 = chayMacDinh) => {
+var sqlDieuKienChiTietTH = (loc, t, params, them) => {
+  const where2 = sqlDieuKienTieuHao(loc, params);
+  const p = (v) => {
+    params.push(v);
+    return `$${params.length}`;
+  };
+  const dk = [];
+  if (t.ma !== null) dk.push(t.ma === "" ? "b.k_ma IS NULL" : `b.k_ma = ${p(t.ma)}`);
+  if (t.dvt !== null) dk.push(`b.k_dvt IS NOT DISTINCT FROM ${p(t.dvt === "" ? null : t.dvt)}::text`);
+  if (them) dk.push(...them(p));
+  if (!dk.length) return where2;
+  return where2 ? `${where2} AND ${dk.join(" AND ")}` : `WHERE ${dk.join(" AND ")}`;
+};
+var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay3 = chayMacDinh, them) => {
   const params = [];
-  let where = sqlDieuKienTieuHao(loc, params);
-  const them = [];
-  if (t.ma !== null) {
-    if (t.ma === "") them.push("b.k_ma IS NULL");
-    else {
-      params.push(t.ma);
-      them.push(`b.k_ma = $${params.length}`);
-    }
-  }
-  if (t.dvt !== null) {
-    params.push(t.dvt === "" ? null : t.dvt);
-    them.push(`b.k_dvt IS NOT DISTINCT FROM $${params.length}::text`);
-  }
-  if (them.length) where = where ? `${where} AND ${them.join(" AND ")}` : `WHERE ${them.join(" AND ")}`;
+  const where2 = sqlDieuKienChiTietTH(loc, t, params, them);
   params.push(t.co, (t.trang - 1) * t.co);
   const r = await chay3(
     `WITH b AS (${sqlNguonTieuHao()})
@@ -84446,7 +84573,7 @@ var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay3 = chayMacDinh) =>
             b.order_sx::text AS order_sx, b.sales_order::text AS sales_order, b.wbs::text AS wbs, b.hex, b.ma_ct,
             b.phan_loai_nhom_sp, b.xuong, b.plant::text AS plant, b.sloc::text AS sloc, b.nguoi, b.nguon_nhom, b.nguon_file,
             COUNT(*) OVER () AS tong
-     FROM b ${where}
+     FROM b ${where2}
      ORDER BY b.ngay DESC NULLS LAST, b.so_ct DESC NULLS LAST, b.dong NULLS LAST
      LIMIT $${params.length - 1} OFFSET $${params.length}`,
     params
@@ -84454,7 +84581,7 @@ var tinhChiTietTieuHao = async (loc, t, homNay, capNhat, chay3 = chayMacDinh) =>
   const rows = r.rows;
   let tong3 = rows.length ? so5(rows[0].tong) : 0;
   if (!rows.length && t.trang > 1) {
-    const c = await chay3(`WITH b AS (${sqlNguonTieuHao()}) SELECT COUNT(*) AS n FROM b ${where}`, params.slice(0, -2));
+    const c = await chay3(`WITH b AS (${sqlNguonTieuHao()}) SELECT COUNT(*) AS n FROM b ${where2}`, params.slice(0, -2));
     tong3 = so5(c.rows[0]?.n);
   }
   const dong2 = rows.map((x) => ({
@@ -84703,10 +84830,10 @@ var docThamSoDong = (q) => {
     loai = q.loai;
   }
   const trang = q.trang === void 0 || q.trang === "" ? 1 : Number(q.trang);
-  const co3 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
+  const co4 = q.co === void 0 || q.co === "" ? TRANG_MAC_DINH : Number(q.co);
   if (!Number.isInteger(trang) || trang < 1 || trang > 1e5) return null;
-  if (!Number.isInteger(co3) || co3 < 1 || co3 > TRANG_TOI_DA) return null;
-  return { ma, dvt, loai, trang, co: co3 };
+  if (!Number.isInteger(co4) || co4 < 1 || co4 > TRANG_TOI_DA) return null;
+  return { ma, dvt, loai, trang, co: co4 };
 };
 var CO_CACHE_TOI_DA = 500;
 dangKy("dong", async (req, loc, homNay, coGia) => {
@@ -84772,13 +84899,13 @@ var dangKyTH = (duong, xuLy) => {
 dangKyTH("tong-hop", async (req, loc, homNay, coGia, pb) => {
   const theo = req.query.theo === void 0 || req.query.theo === "" ? "nhom" : req.query.theo;
   if (typeof theo !== "string" || !THEO_TIEU_HAO.includes(theo)) return null;
-  const gop = pb.coGop && dungDuocGop(loc, theo);
+  const gop2 = pb.coGop && dungDuocGop(loc, theo);
   const tinh = (g) => tinhTongHopTieuHao(loc, theo, homNay, pb.capNhat, chayMacDinh, g);
   let tho;
   try {
-    tho = await cachedByVersions(cacheThTongHop, `th|${theo}|${gop ? "gop" : "tho"}|${hashKey(loc)}`, [], () => tinh(gop), pb.khoa, "", false);
+    tho = await cachedByVersions(cacheThTongHop, `th|${theo}|${gop2 ? "gop" : "tho"}|${hashKey(loc)}`, [], () => tinh(gop2), pb.khoa, "", false);
   } catch (e) {
-    if (!gop || !laThieuBangTH(e)) throw e;
+    if (!gop2 || !laThieuBangTH(e)) throw e;
     quenPhienBanTH();
     tho = await tinh(false);
   }
@@ -84856,9 +84983,9 @@ var phanLoai = (o, lk) => {
 var mocThang = (f, ngayApp) => {
   const sau = khoangThang(f.thang)[1];
   const lui = (n) => new Date(Date.parse(`${sau}T00:00:00Z`) - n * 864e5).toISOString().slice(0, 10);
-  const tron2 = f.ngayChot >= sau && f.ngayCuoi >= lui(3);
-  const sap = tron2 ? lui(1) : f.ngayCuoi < f.ngayChot ? f.ngayCuoi : f.ngayChot;
-  return { thang: f.thang, den: ngayApp < sap ? ngayApp : sap, dangDo: !tron2 && ngayApp >= sap, appDo: ngayApp <= sap };
+  const tron5 = f.ngayChot >= sau && f.ngayCuoi >= lui(3);
+  const sap = tron5 ? lui(1) : f.ngayCuoi < f.ngayChot ? f.ngayCuoi : f.ngayChot;
+  return { thang: f.thang, den: ngayApp < sap ? ngayApp : sap, dangDo: !tron5 && ngayApp >= sap, appDo: ngayApp <= sap };
 };
 var LENH = `CASE WHEN n.lenh_san_xuat > 0 THEN n.lenh_san_xuat::bigint::text ELSE '' END`;
 var sqlMaTran = (coGia) => `
@@ -85112,8 +85239,8 @@ var dungDongThang = (lenh, app2, sap, gopXuong = (x) => x, coGt = false, den = "
 };
 var dungNgay = (app2, sap, coGt = false) => {
   const m = /* @__PURE__ */ new Map();
-  const o = (khoa, ngay3) => {
-    const l = m.get(khoa) ?? /* @__PURE__ */ new Map(), n = so6(ngay3), v = l.get(n) ?? [0, 0, 0];
+  const o = (khoa, ngay4) => {
+    const l = m.get(khoa) ?? /* @__PURE__ */ new Map(), n = so6(ngay4), v = l.get(n) ?? [0, 0, 0];
     m.set(khoa, l.set(n, v));
     return v;
   };
@@ -85211,10 +85338,10 @@ app.get("/api/nhap-kho-sap/doi-chieu", async (req, res) => {
     const f = pb.file.find((x) => x.thang === thang2);
     if (!f) return res.json({ chuaCo: true, thang: thang2 });
     const moc2 = pb.file.map((x) => mocThang(x, pb.ngayApp));
-    const khoaPb = `${pb.tv}|${pb.capNhatApp ?? ""}|${JSON.stringify(moc2)}|${pb.coGia ? 1 : 0}`;
+    const khoaPb3 = `${pb.tv}|${pb.capNhatApp ?? ""}|${JSON.stringify(moc2)}|${pb.coGia ? 1 : 0}`;
     res.json(await cachedByVersions(cacheThang2, thang2, ["inventory"], async () => {
       const [mt, d] = await Promise.all([
-        cachedByVersions(cacheMaTran, "tatCa", ["inventory"], () => tinhMaTran(moc2, chay, pb.coGia), khoaPb, "", false),
+        cachedByVersions(cacheMaTran, "tatCa", ["inventory"], () => tinhMaTran(moc2, chay, pb.coGia), khoaPb3, "", false),
         taiDongThang(thang2, chay, pb.coGia)
       ]);
       const { den } = mocThang(f, pb.ngayApp), coGt = mt.cacThang.some((t) => t.thang === thang2 && t.gt !== null);
@@ -85233,7 +85360,7 @@ app.get("/api/nhap-kho-sap/doi-chieu", async (req, res) => {
         dong: dungDongThang(mt.theoThang.get(thang2) ?? /* @__PURE__ */ new Map(), d.app, d.sap, workshopGroupOf, coGt, den),
         ngay: dungNgay(d.app, d.sap, coGt)
       };
-    }, `${khoaPb}|${workshopGroupsVersion()}`, "", false));
+    }, `${khoaPb3}|${workshopGroupsVersion()}`, "", false));
   } catch (error61) {
     if (laThieuBang3(error61)) {
       nho3 = null;
@@ -85249,12 +85376,12 @@ app.get("/api/nhap-kho-sap/lenh/:lenh", async (req, res) => {
     const lenh = String(req.params.lenh ?? "");
     if (!/^[1-9]\d{0,14}$/.test(lenh)) return res.status(400).json({ error: "S\u1ED1 l\u1EC7nh kh\xF4ng h\u1EE3p l\u1EC7" });
     const [a, s] = await Promise.all([chay(SQL_LENH_APP, [lenh]), chay(SQL_LENH_SAP, [lenh])]);
-    const ngay3 = (v) => v === null ? null : ngayChu(v);
+    const ngay4 = (v) => v === null ? null : ngayChu(v);
     res.json({
       lenh,
       app: a.rows.map((x) => ({
         id: x.id,
-        ngay: ngay3(x.ngay),
+        ngay: ngay4(x.ngay),
         hex: x.hex,
         ct: x.ct,
         ten: x.ten,
@@ -85269,7 +85396,7 @@ app.get("/api/nhap-kho-sap/lenh/:lenh", async (req, res) => {
         nam: x.nam_ct,
         soCt: x.so_ct,
         dong: x.dong,
-        ngay: ngay3(x.ngay),
+        ngay: ngay4(x.ngay),
         mvt: x.mvt,
         mvtTen: x.mvt_ten,
         plant: x.plant,
@@ -85284,6 +85411,4646 @@ app.get("/api/nhap-kho-sap/lenh/:lenh", async (req, res) => {
     console.error("L\u1ED7i nhap-kho-sap/lenh:", error61);
     res.status(500).json({ error: "Internal Server Error" });
   }
+});
+
+// src/server/vatTuChung.ts
+var TIMEOUT_VT_MS = 15e3;
+var chayVt = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_VT_MS, workMemMb: 32 });
+var laNhom4xx = (n) => /^4\d\d$/.test(n ?? "") && n !== "499";
+var loaiMa = (nhom) => nhom === "806" ? "gc" : laNhom4xx(nhom) ? "ccdc" : "vt";
+var danhSachSql = (xs) => xs.map((x) => `'${x}'`).join(",");
+var sqlMaNhom = (cot) => `COALESCE(NULLIF(split_part(btrim(${cot}), ' - ', 1), ''), '${KHOA_TRONG}')`;
+var sqlKhoaMa = (cot) => `NULLIF(ltrim(btrim(${cot}::text), '0'), '')`;
+var sqlNhomTheoMa = (coGop) => `
+  SELECT DISTINCT ON (ma) ma, nhom FROM (
+    SELECT ${sqlKhoaMa("z.ma_vat_tu")} AS ma, btrim(z.nhom_sap) AS nhom, -1 AS uu_tien
+      FROM vt_master z WHERE NULLIF(btrim(z.nhom_sap), '') IS NOT NULL
+    UNION ALL
+    SELECT ${sqlKhoaMa("m.ma_vat_tu")} AS ma, btrim(m.nhom_sap) AS nhom, 0 AS uu_tien
+      FROM ban_vt_master m WHERE NULLIF(btrim(m.nhom_sap), '') IS NOT NULL
+    UNION ALL
+    (SELECT DISTINCT ON (v.ma_vat_tu_sap) (v.ma_vat_tu_sap::bigint)::text, ${sqlMaNhom("v.nhom_vt")}, 1
+       FROM vat_tu v WHERE v.ma_vat_tu_sap IS NOT NULL AND NULLIF(btrim(v.nhom_vt), '') IS NOT NULL
+       ORDER BY v.ma_vat_tu_sap, v.ngay_pr DESC NULLS LAST, v.id DESC)${coGop ? `
+    UNION ALL
+    (SELECT DISTINCT ON (g.k_ma) g.k_ma, g.k_nhom, 2
+       FROM ${BANG_GOP_TIEU_HAO} g WHERE g.k_ma IS NOT NULL AND g.k_nhom NOT IN ('${KHOA_TRONG}', ${danhSachSql(NHOM_BTP)})
+       ORDER BY g.k_ma, g.thang DESC)` : ""}
+  ) z WHERE ma IS NOT NULL
+  ORDER BY ma, uu_tien`;
+var boMaNhom = (ma, ten) => (ten.startsWith(`${ma} - `) ? ten.slice(ma.length + 3).trim() : ten.trim()) || ma;
+var dungDanhSachNhom = (ten) => [
+  { ma: KHOA_TRONG, ten: "Ch\u01B0a g\u1EAFn nh\xF3m" },
+  ...Object.keys(ten).filter((m) => /^\d{3}$/.test(m)).sort().map((ma) => ({ ma, ten: boMaNhom(ma, ten[ma]) }))
+];
+var docNhomSap = async (chay3 = chayVt) => dungDanhSachNhom(await docTenNhom(chay3));
+var docThamSoNhom = (v) => {
+  if (v === void 0 || v === null || v === "") return [];
+  if (typeof v !== "string" || v.length > 400) return null;
+  const ds2 = [...new Set(v.split(",").map((x) => x.trim()).filter(Boolean))].sort();
+  return ds2.every((n) => n === KHOA_TRONG || /^\d{1,5}$/.test(n)) ? ds2 : null;
+};
+var docThamSoMa = (v, toiDa = 500) => {
+  if (v === void 0 || v === null || v === "") return [];
+  if (typeof v !== "string" || v.length > 2e4) return null;
+  const ds2 = [...new Set(v.split(/[\s,;]+/).map((x) => x.trim().replace(/^0+(?=.)/, "")).filter(Boolean))].sort();
+  return ds2.length <= toiDa && ds2.every((m) => m.length <= 40) ? ds2 : null;
+};
+var BAC_TON = ["B1", "B2", "B3", "B4", "B5", "B6"];
+var SL_GAN_0 = 1e-6;
+var bacTon = (sl, sl3, sl12) => {
+  if (!(sl12 > SL_GAN_0)) return "B1";
+  if (!(sl3 > SL_GAN_0)) return "B2";
+  const k = sl / (sl3 / 3);
+  return k > 12 ? "B3" : k > 3 ? "B4" : k >= 1 ? "B5" : "B6";
+};
+var luiThang = (ngay4, n) => {
+  const thang2 = congThang(ngay4.slice(0, 7), -n);
+  const cuoi = new Date(Date.UTC(Number(thang2.slice(0, 4)), Number(thang2.slice(5, 7)), 0)).getUTCDate();
+  return `${thang2}-${String(Math.min(cuoi, Number(ngay4.slice(8, 10)))).padStart(2, "0")}`;
+};
+var khoangXuat = (chot) => {
+  const tu3 = luiThang(chot, 3), tu12 = luiThang(chot, 12);
+  const thangLe = [.../* @__PURE__ */ new Set([tu12.slice(0, 7), tu3.slice(0, 7), chot.slice(0, 7)])].sort();
+  const thangGop = [];
+  for (let t = congThang(tu12.slice(0, 7), 1); t < chot.slice(0, 7); t = congThang(t, 1)) if (!thangLe.includes(t)) thangGop.push(t);
+  return { tu3, tu12, thangLe, thangGop };
+};
+var sqlXuatRong = (chot, coGop) => {
+  if (!laNgayHopLe(chot)) throw new Error("Ng\xE0y ch\u1ED1t t\u1ED3n kh\xF4ng h\u1EE3p l\u1EC7");
+  const { tu3, tu12, thangLe, thangGop } = khoangXuat(chot);
+  const le = coGop ? thangLe : [...thangLe, ...thangGop].sort();
+  return `
+  SELECT ma, COALESCE(SUM(sl) FILTER (WHERE trong3), 0)::float8 AS sl3, COALESCE(SUM(sl), 0)::float8 AS sl12,
+         COALESCE(SUM(gt) FILTER (WHERE trong3), 0)::float8 AS gt3, COALESCE(SUM(gt), 0)::float8 AS gt12
+  FROM (
+    SELECT ${sqlKhoaMa("x.ma_vat_tu")} AS ma, -COALESCE(x.so_luong, 0) AS sl, -COALESCE(x.gia_tri, 0) AS gt, x.ngay > '${tu3}'::date AS trong3
+      FROM ${BANG_TIEU_HAO} x
+     WHERE x.thang IN (${danhSachSql(le)}) AND x.ngay > '${tu12}'::date AND x.ngay <= '${chot}'::date
+       AND upper(btrim(x.mvt::text)) IN ('261','262')${coGop && thangGop.length ? `
+    UNION ALL
+    SELECT g.k_ma, g.th_sl, g.th_gt, g.thang > '${tu3.slice(0, 7)}'
+      FROM ${BANG_GOP_TIEU_HAO} g WHERE g.thang IN (${danhSachSql(thangGop)}) AND g.k_loai = 'TH'` : ""}
+  ) z WHERE ma IS NOT NULL GROUP BY ma`;
+};
+var daySoThang = (cuoi, n) => laThang(cuoi) ? Array.from({ length: n }, (_, i) => congThang(cuoi, i - n + 1)) : [];
+var BANG_PHIEN_BAN = ["vat_tu", "xuat_tieu_hao_vt", "xuat_tieu_hao_vt_gop", "ton_kho_vt", "ban_vt", "vat_tu_nhan_ls", "vt_master"];
+var PB_TTL_MS = 3e3;
+var pbNho = null;
+var pbDangDoc = null;
+var docPhienBanVt = async () => {
+  if (pbNho && Date.now() - pbNho.luc < PB_TTL_MS) return pbNho.giaTri;
+  if (pbDangDoc) return pbDangDoc;
+  pbDangDoc = (async () => {
+    try {
+      const [r, th] = await Promise.all([
+        timedQuery("SELECT table_name, last_updated FROM table_versions WHERE table_name = ANY($1::text[])", [[...BANG_PHIEN_BAN]]),
+        docPhienBanTH()
+      ]);
+      const capNhat = Object.fromEntries(BANG_PHIEN_BAN.map((b) => [b, null]));
+      for (const x of r.rows) {
+        const v = x.last_updated;
+        capNhat[x.table_name] = v instanceof Date ? v.toISOString() : v === null || v === void 0 ? null : String(v);
+      }
+      const giaTri = {
+        khoa: `${BANG_PHIEN_BAN.map((b) => capNhat[b] ?? "").join("|")}|${th.khoa}`,
+        capNhat,
+        coTieuHao: th.coBang,
+        coGop: th.coGop
+      };
+      pbNho = { luc: Date.now(), giaTri };
+      return giaTri;
+    } finally {
+      pbDangDoc = null;
+    }
+  })();
+  return pbDangDoc;
+};
+var QUYEN_VIEW = { 1: "ban_vat_tu", 2: "materials", 3: "vt_tieu_hao", 4: "chart_stock_vt", 5: "materials" };
+var LoiThamSo = class extends Error {
+};
+var dangKyVt = (duong, views, xuLy) => {
+  const quyen = [...new Set(views.map((v) => QUYEN_VIEW[v]))];
+  app.get(`/api/vat-tu/${duong}`, async (req, res) => {
+    try {
+      const co4 = await Promise.all([...quyen, MATERIAL_PRICE_PERMISSION].map((q) => userHasPermission(req, q)));
+      const coGia = co4[co4.length - 1];
+      if (!co4.slice(0, -1).some(Boolean)) return res.status(403).json({ error: "B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem trang v\u1EADt t\u01B0 n\xE0y" });
+      const pb = await docPhienBanVt();
+      res.json(await xuLy({ req, query: req.query, homNay: vnDayKey(/* @__PURE__ */ new Date()), coGia, pb }));
+    } catch (error61) {
+      if (error61 instanceof LoiThamSo) return res.status(400).json({ error: error61.message });
+      console.error(`L\u1ED7i vat-tu/${duong}:`, error61);
+      res.status(500).json({ error: "Internal Server Error" });
+    }
+  });
+};
+var LA_NGAY_KY = /^\d{4}-\d{2}-\d{2}$/;
+var ngayHopLe = (v) => typeof v === "string" && LA_NGAY_KY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`)) && (/* @__PURE__ */ new Date(`${v}T00:00:00Z`)).toISOString().slice(0, 10) === v;
+var docKyApi = (q) => {
+  const { kyTu: tu, kyDen: den, truocTu, truocDen } = q;
+  if (!ngayHopLe(tu) || !ngayHopLe(den) || !ngayHopLe(truocTu) || !ngayHopLe(truocDen)) return null;
+  if (tu > den || truocTu > truocDen || truocDen >= tu) return null;
+  const dai = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+  if (dai(tu, den) > 6 * 366 || dai(truocTu, truocDen) > 6 * 366) return null;
+  return { tu, den, truocTu, truocDen };
+};
+var khoaKy = (k) => k ? `|ky:${k.tu}~${k.den}~${k.truocTu}~${k.truocDen}` : "";
+
+// src/routes/vtNhom.ts
+var cacheNhomSap = createCache(1);
+dangKyVt("nhom", [1, 2, 3, 4, 5], async ({ pb }) => ({
+  nhom: await cachedByVersions(cacheNhomSap, "nhom2", [], () => docNhomSap(), `${pb.capNhat.vat_tu}|${pb.capNhat.ban_vt}|${pb.capNhat.vt_master}`, "", false)
+}));
+
+// src/routes/vtDanhMuc.ts
+import { createHash as createHash5 } from "node:crypto";
+var CO = {
+  /** Không có trong ZMM60 (bảng vt_master — 27/11/2026, chỉ xét mã thuộc dải đầu số có trong ZMM60; trước là "không có trong ban_vt_master" = chỉ mã đang tồn, đo sai) */
+  chuaMaster: 1,
+  thieuChungLoai: 2,
+  thieuQuyCach: 4,
+  thieuMau: 8,
+  /** Có từ 2 PO có giá trong 12 tháng, cùng ĐVT, loại Vật tư, khác nhóm 110 */
+  soDuoc: 32,
+  /** Giá cao ÷ thấp trên 1,2 tới 3 lần */
+  lech: 64,
+  /** Giá cao ÷ thấp trên 3 lần: không tính vào hình */
+  lechLon: 128,
+  trungTen: 256,
+  /** Đã xuất kho trước lần mua đầu */
+  xuatTruoc: 512,
+  /** Giá lệch trung vị hoặc cao ÷ thấp > 10 lần */
+  nghiGia: 1024,
+  /** Giá gần nhất lệch bình quân master > 10 lần */
+  nghiMaster: 2048,
+  /** Đặt rồi đóng, chưa nhận */
+  dongChuaNhan: 4096,
+  /** Chưa có thuộc tính MP (không có dòng ban_vt_master) — chủng loại / quy cách / màu không xét được */
+  chuaMp: 8192
+};
+var CO_GIA = CO.soDuoc | CO.lech | CO.lechLon | CO.nghiGia | CO.nghiMaster;
+var NHOM_KINH = "110";
+var gonChu = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+var khoaTen = (s) => gonChu(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐÐð]/g, "d").toLowerCase().replace(/[^a-z0-9.,+*/]+/g, " ").trim();
+var tinhCo = (x, m, xuatTruoc, z2, coZmm = false, tienTo) => {
+  let f = 0;
+  if (coZmm ? !z2 && (!tienTo || tienTo.has(x.ma.slice(0, 3))) : !m) f |= CO.chuaMaster;
+  if (!m) f |= CO.chuaMp;
+  else f |= (m.coChungLoai ? 0 : CO.thieuChungLoai) | (m.coQuyCach ? 0 : CO.thieuQuyCach) | (m.coMau || z2?.coMau ? 0 : CO.thieuMau);
+  if (xuatTruoc) f |= CO.xuatTruoc;
+  if (loaiMa(x.nhom) === "vt" && x.nhom !== NHOM_KINH) {
+    if (x.po12 >= 2 && x.dvt12 === 1 && x.gl12 > 0) {
+      const k = x.gh12 / x.gl12;
+      f |= CO.soDuoc | (k > 3 ? CO.lechLon : k > 1.2 ? CO.lech : 0);
+    }
+    const lechTrungVi = x.soGia >= 3 && (x.gh > x.trungVi * 10 || x.gl < x.trungVi / 10);
+    if (lechTrungVi || x.soGia >= 2 && x.gl > 0 && x.gh / x.gl > 10) f |= CO.nghiGia;
+    const gm = z2 && z2.gbq !== null && z2.gbq > 0 ? z2 : m;
+    if (gm && gm.gbq !== null && gm.gbq > 0 && x.gN > 0 && gm.dvt === x.dvt && (x.gN / gm.gbq > 10 || x.gN / gm.gbq < 0.1)) f |= CO.nghiMaster;
+  }
+  if (!(x.daNhan > 0) && x.moiDongDong) f |= CO.dongChuaNhan;
+  return f;
+};
+var thangDuMua = (theoThang, thangNay) => {
+  const ds2 = Object.keys(theoThang).filter((t) => /^\d{4}-\d{2}$/.test(t) && t < thangNay).sort();
+  if (!ds2.length) return null;
+  const gan = ds2.slice(-12).map((t) => theoThang[t]).sort((a, b) => a - b);
+  const nguong = gan[gan.length >> 1] * 0.3;
+  return ds2.find((t) => [0, 1, 2].every((k) => {
+    const u = congThang(t, k);
+    return u >= thangNay || (theoThang[u] ?? 0) >= nguong;
+  })) ?? null;
+};
+var DUNG = "s.tt IN ('tamDung', 'huy')";
+var SQL_DONG = `
+  SELECT v.id, CASE WHEN v.ma_vat_tu_sap IS NULL THEN NULL ELSE (v.ma_vat_tu_sap::bigint)::text END AS ma,
+         v.ten_vat_tu AS ten, ${sqlMaNhom("v.nhom_vt")} AS nhom, btrim(v.dvt) AS dvt, v.trang_thai_sap AS ts, v.so_pr, v.pr_line,
+         v.so_po, COALESCE(v.nha_cung_cap, '') AS ncc, upper(v.trackingno) AS ct, v.ten_cong_trinh AS ten_ct, v.ngay_pr,
+         v.don_gia / ${sqlHeSoGia()} AS g, v.so_luong_da_nhan_sap AS nhan, s.tt,
+         CASE WHEN v.trang_thai_sap = '\u0110\xF3ng' OR ${DUNG} THEN COALESCE(v.so_luong_da_nhan_sap, 0) ELSE COALESCE(v.so_luong_yeu_cau, 0) END AS q,
+         (COALESCE(v.so_luong_da_nhan_sap, 0) > 0 OR (v.so_po IS NOT NULL AND NOT ${DUNG})) AS mua
+  FROM ${sqlVatTuQuyDoi("v")} CROSS JOIN LATERAL (SELECT ${sqlTrangThai("CURRENT_DATE")} AS tt) s
+  WHERE v.trang_thai_sap IS DISTINCT FROM 'H\u1EE7y'`;
+var SQL_DONG_RAO = SQL_DONG.replace(" AS tt) s", " AS tt OFFSET 0) s");
+var CUOI = "ORDER BY d.ngay_pr DESC NULLS LAST, d.so_pr DESC NULLS LAST, d.pr_line DESC NULLS LAST, d.id DESC";
+var mangCuoi = (cot, dk) => `(array_agg(${cot} ${CUOI}) FILTER (WHERE ${dk}))[1]`;
+var PO = "COALESCE(d.so_po::bigint, 0)";
+var MO = "d.ts = 'M\u1EDF' AND d.tt NOT IN ('tamDung', 'huy')";
+var SQL_THEO_MA_WITH = `
+  WITH d AS MATERIALIZED (${SQL_DONG_RAO}),
+  ct AS (
+    SELECT d.ma, COUNT(DISTINCT x.m[1])::int AS so
+    FROM d CROSS JOIN LATERAL regexp_matches(d.ct, '[A-Z]{2}[0-9]{2}-[0-9]{2,3}', 'g') AS x(m)
+    WHERE d.ma IS NOT NULL AND d.mua GROUP BY d.ma
+  ), g AS (
+    SELECT d.ma, COALESCE(${mangCuoi("d.ten", "d.mua")}, ${mangCuoi("d.ten", "d.ts = 'M\u1EDF'")}) AS ten,
+           COALESCE(${mangCuoi("d.nhom", "d.mua")}, ${mangCuoi("d.nhom", "d.ts = 'M\u1EDF'")}) AS nhom, ${mangCuoi("d.dvt", "d.mua")} AS dvt,
+           COUNT(DISTINCT ${PO}) FILTER (WHERE d.mua)::int AS po, COUNT(*) FILTER (WHERE d.mua)::int AS dong,
+           COALESCE(SUM(d.q) FILTER (WHERE d.mua), 0)::float8 AS sl,
+           COALESCE(SUM(d.q) FILTER (WHERE d.mua AND d.g > 0 AND d.ngay_pr >= $1::date), 0)::float8 AS sl12,
+           (COALESCE(SUM(d.q * COALESCE(d.g, 0)) FILTER (WHERE d.mua), 0) / 1e6)::float8 AS tien,
+           (COALESCE(SUM(d.q * d.g) FILTER (WHERE d.mua AND d.g > 0 AND d.ngay_pr >= $1::date), 0) / 1e6)::float8 AS tien12,
+           to_char(MIN(d.ngay_pr) FILTER (WHERE d.mua), 'YYYY-MM-DD') AS d0, to_char(MAX(d.ngay_pr) FILTER (WHERE d.mua), 'YYYY-MM-DD') AS d1,
+           COUNT(DISTINCT d.ncc) FILTER (WHERE d.mua)::int AS so_ncc, ${mangCuoi("d.ncc", "d.mua")} AS ncc,
+           ${mangCuoi("d.g", "d.mua AND d.g > 0")}::float8 AS gn,
+           MIN(d.g) FILTER (WHERE d.mua AND d.g > 0)::float8 AS gl, MAX(d.g) FILTER (WHERE d.mua AND d.g > 0)::float8 AS gh,
+           COUNT(*) FILTER (WHERE d.mua AND d.g > 0)::int AS so_gia,
+           (array_agg(d.g ORDER BY d.g) FILTER (WHERE d.mua AND d.g > 0))[(COUNT(*) FILTER (WHERE d.mua AND d.g > 0))::int / 2 + 1]::float8 AS trung_vi,
+           COUNT(DISTINCT ${PO}) FILTER (WHERE d.mua AND d.g > 0 AND d.ngay_pr >= $1::date)::int AS po12,
+           COUNT(DISTINCT COALESCE(d.dvt, '')) FILTER (WHERE d.mua AND d.g > 0 AND d.ngay_pr >= $1::date)::int AS dvt12,
+           MIN(d.g) FILTER (WHERE d.mua AND d.g > 0 AND d.ngay_pr >= $1::date)::float8 AS gl12,
+           MAX(d.g) FILTER (WHERE d.mua AND d.g > 0 AND d.ngay_pr >= $1::date)::float8 AS gh12,
+           COALESCE(SUM(d.nhan) FILTER (WHERE d.mua), 0)::float8 AS da_nhan,
+           COALESCE(bool_and(COALESCE(d.ts, '') = '\u0110\xF3ng') FILTER (WHERE d.mua), false) AS moi_dong,
+           COUNT(*) FILTER (WHERE ${MO})::int AS mo_dong,
+           to_char(MAX(d.ngay_pr) FILTER (WHERE ${MO}), 'YYYY-MM-DD') AS mo_cuoi, to_char(MIN(d.ngay_pr), 'YYYY-MM-DD') AS pr_dau
+    FROM d WHERE d.ma IS NOT NULL GROUP BY d.ma
+  )`;
+var SQL_THEO_MA_CUOI = "FROM g LEFT JOIN ct ON ct.ma = g.ma WHERE g.dong > 0 OR g.mo_dong > 0";
+var SQL_THEO_MA = `${SQL_THEO_MA_WITH}
+  SELECT g.*, COALESCE(ct.so, 0) AS so_ct ${SQL_THEO_MA_CUOI}`;
+var sqlXt = (g) => `CASE WHEN NOT (${g}.dong > 0 AND ${g}.d0 IS NOT NULL AND xd.t <> '') THEN false
+              WHEN xd.t COLLATE "C" < left(${g}.d0, 7) COLLATE "C" THEN true
+              WHEN xd.t = left(${g}.d0, 7) THEN EXISTS (
+                SELECT 1 FROM ${BANG_TIEU_HAO} x WHERE x.ma_vat_tu IN (${g}.ma, '000000' || ${g}.ma) AND x.ngay < ${g}.d0::date)
+              ELSE false END AS xt`;
+var sqlXd = (g) => `LEFT JOIN (SELECT k_ma, MIN(thang) AS t FROM ${BANG_GOP_TIEU_HAO} WHERE k_ma IS NOT NULL GROUP BY 1) xd ON xd.k_ma = ${g}.ma`;
+var SQL_THEO_MA_XT = `${SQL_THEO_MA_WITH}
+  SELECT g.*, COALESCE(ct.so, 0) AS so_ct,
+         ${sqlXt("g")}
+  ${SQL_THEO_MA_CUOI.replace("WHERE", `${sqlXd("g")}
+  WHERE`)}`;
+var SQL_PHU = `
+  WITH d AS NOT MATERIALIZED (${SQL_DONG})
+  SELECT
+    (SELECT json_agg(k ORDER BY k.nhom, k.ten, k.dvt) FROM (
+       SELECT d.nhom, d.ten, d.dvt, COUNT(*)::int AS dong, array_agg(DISTINCT ${PO}::text) AS po,
+              (SUM(d.q * COALESCE(d.g, 0)) / 1e6)::float8 AS tien, to_char(MAX(d.ngay_pr), 'YYYY-MM-DD') AS cuoi
+       FROM d WHERE d.ma IS NULL AND d.mua GROUP BY 1, 2, 3) k) AS km,
+    (SELECT json_agg(m) FROM (
+       SELECT to_char(d.ngay_pr, 'YYYY-MM') AS thang, d.nhom, COUNT(DISTINCT d.ma)::int AS n
+       FROM d WHERE d.mua AND d.ma IS NOT NULL AND d.ngay_pr IS NOT NULL GROUP BY 1, 2) m) AS mt,
+    (SELECT json_agg(t) FROM (
+       SELECT to_char(d.ngay_pr, 'YYYY-MM') AS thang, COUNT(*)::int AS n, to_char(MIN(d.ngay_pr), 'YYYY-MM-DD') AS dau,
+              COUNT(*) FILTER (WHERE d.ma IS NOT NULL AND NOT COALESCE(d.g, 0) > 0)::int AS khong_gia
+       FROM d WHERE d.mua GROUP BY 1) t) AS thang`;
+var SQL_MA_CO_DONG = `SELECT (v.ma_vat_tu_sap::bigint)::text FROM vat_tu v WHERE v.ma_vat_tu_sap IS NOT NULL AND v.trang_thai_sap IS DISTINCT FROM 'H\u1EE7y'`;
+var coChu = (bt) => `(COALESCE(btrim(${bt}), '') NOT IN ('', '-'))`;
+var suy = (k) => coChu(`m.suy_tu_ten->>'${k}'`);
+var SQL_MASTER = `
+  SELECT ${sqlKhoaMa("m.ma_vat_tu")} AS ma, m.dvt, m.gia_binh_quan::float8 AS gbq, m.price_unit::float8 AS pu,
+         (${coChu("m.chung_loai")} OR ${suy("chung_loai")}) AS cl, (${coChu("m.quy_cach")} OR ${suy("quy_cach")}) AS qc,
+         (${coChu("m.mau")} OR ${suy("mau")} OR ${suy("ma_mau")} OR (jsonb_typeof(m.thuoc_tinh) = 'object' AND EXISTS (
+           SELECT 1 FROM jsonb_each_text(m.thuoc_tinh) e WHERE e.key ~ 'M\xC0U|H\u1ECCA TI\u1EBET' AND ${coChu("e.value")}))) AS mau
+  FROM ban_vt_master m WHERE ${sqlKhoaMa("m.ma_vat_tu")} IN (${SQL_MA_CO_DONG})`;
+var SQL_ZMM = `
+  SELECT ${sqlKhoaMa("z.ma_vat_tu")} AS ma, z.ten, btrim(z.dvt) AS dvt, NULLIF(btrim(z.nhom_sap), '') AS nhom,
+         z.gia_binh_quan::float8 AS gbq, z.price_unit::float8 AS pu, ${coChu("z.mau")} AS mau
+  FROM vt_master z WHERE ${sqlKhoaMa("z.ma_vat_tu")} IN (${SQL_MA_CO_DONG})`;
+var SQL_ZMM_TONG = `
+  SELECT COUNT(DISTINCT k)::int AS n, array_agg(DISTINCT left(k, 3)) AS tien_to
+  FROM (SELECT COALESCE(${sqlKhoaMa("z.ma_vat_tu")}, 'null') AS k FROM vt_master z) x`;
+var docNeuCo = async (chay3, sql, params = []) => {
+  try {
+    return (await chay3(sql, params)).rows;
+  } catch (e) {
+    if (!laThieuBangHoacCot2(e)) throw e;
+    return [];
+  }
+};
+var BANG_TOM_TAT = "vt_danh_muc_ma";
+var BANG_TOM_TAT_META = "vt_danh_muc_meta";
+var COT_TOM_TAT = [
+  "ma",
+  "ten",
+  "nhom",
+  "dvt",
+  "po",
+  "dong",
+  "sl",
+  "sl12",
+  "tien",
+  "tien12",
+  "d0",
+  "d1",
+  "so_ncc",
+  "ncc",
+  "gn",
+  "gl",
+  "gh",
+  "so_gia",
+  "trung_vi",
+  "po12",
+  "dvt12",
+  "gl12",
+  "gh12",
+  "da_nhan",
+  "moi_dong",
+  "mo_dong",
+  "mo_cuoi",
+  "pr_dau",
+  "so_ct"
+];
+var SQL_MOC_12 = `((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - interval '12 months')::date`;
+var CONG_THUC_TOM_TAT = createHash5("md5").update(`${SQL_THEO_MA}
+${SQL_PHU}
+${COT_TOM_TAT.join(",")}`).digest("hex").slice(0, 16);
+var SQL_DUNG_TOM_TAT = `-- D\u1EF1ng l\u1EA1i b\u1EA3ng t\xF3m t\u1EAFt danh m\u1EE5c v\u1EADt t\u01B0 (sinh t\u1EEB backend/src/routes/vtDanhMuc.ts SQL_DUNG_TOM_TAT \u2014 KH\xD4NG s\u1EEDa tay)
+DELETE FROM ${BANG_TOM_TAT};
+INSERT INTO ${BANG_TOM_TAT} (${COT_TOM_TAT.join(", ")})
+SELECT ${COT_TOM_TAT.join(", ")} FROM (${SQL_THEO_MA.replaceAll("$1::date", SQL_MOC_12)}) x;
+INSERT INTO ${BANG_TOM_TAT_META} (id, moc, tv_vat_tu, cong_thuc, phu, so_ma, dung_luc)
+SELECT 1, ${SQL_MOC_12}, (SELECT last_updated FROM table_versions WHERE table_name = 'vat_tu'), '${CONG_THUC_TOM_TAT}',
+       (SELECT row_to_json(p) FROM (${SQL_PHU}) p), (SELECT COUNT(*)::int FROM ${BANG_TOM_TAT}), now()
+ON CONFLICT (id) DO UPDATE SET moc = EXCLUDED.moc, tv_vat_tu = EXCLUDED.tv_vat_tu, cong_thuc = EXCLUDED.cong_thuc,
+       phu = EXCLUDED.phu, so_ma = EXCLUDED.so_ma, dung_luc = EXCLUDED.dung_luc;
+INSERT INTO table_versions (table_name, last_updated)
+SELECT '${BANG_TOM_TAT}', v.last_updated FROM table_versions v WHERE v.table_name = 'vat_tu'
+ON CONFLICT (table_name) DO UPDATE SET last_updated = EXCLUDED.last_updated;
+`;
+var sqlDocTomTat = (coXt) => `
+  SELECT CASE WHEN r.n_tom_tat = 1 THEN m.phu END AS phu_tom_tat, r.*
+  FROM ${BANG_TOM_TAT_META} m LEFT JOIN LATERAL (
+    SELECT row_number() OVER () AS n_tom_tat, t.*${coXt ? `,
+         ${sqlXt("t")}` : ""}
+    FROM ${BANG_TOM_TAT} t${coXt ? `
+    ${sqlXd("t")}` : ""}) r ON true
+  WHERE m.id = 1 AND m.moc = $1::date AND m.cong_thuc = $2
+    AND m.tv_vat_tu = (SELECT last_updated FROM table_versions WHERE table_name = 'vat_tu')`;
+var docTomTat = async (chay3, moc2, coXt) => {
+  try {
+    const rows = (await chay3(sqlDocTomTat(coXt), [moc2, CONG_THUC_TOM_TAT])).rows;
+    if (!rows.length) return null;
+    const phu2 = rows[0].phu_tom_tat ?? {};
+    const ma = rows.filter((x) => x.ma !== null && x.ma !== void 0);
+    for (const x of ma) {
+      delete x.phu_tom_tat;
+      delete x.n_tom_tat;
+    }
+    return { ma, phu: phu2 };
+  } catch (e) {
+    if (!laThieuBangHoacCot2(e)) console.error("B\u1EA3ng t\xF3m t\u1EAFt danh m\u1EE5c l\u1ED7i, \u0111\u1ECDc c\xE2u c\u0169:", e);
+    return null;
+  }
+};
+var SQL_XUAT_TU = `SELECT to_char(MIN(ngay), 'YYYY-MM-DD') AS d FROM ${BANG_TIEU_HAO} WHERE thang = (SELECT MIN(thang) FROM ${BANG_TIEU_HAO})`;
+var docXuatTruocBangGoc = async (chay3, mua) => {
+  const ma = /* @__PURE__ */ new Set();
+  const dongDau = await docNeuCo(chay3, `SELECT ${sqlKhoaMa("x.ma_vat_tu")} AS ma, to_char(MIN(x.ngay), 'YYYY-MM-DD') AS d FROM ${BANG_TIEU_HAO} x GROUP BY 1`);
+  const dau = new Map(dongDau.map((x) => [String(x.ma), x.d ? String(x.d) : ""]));
+  for (const [m, d0] of mua) {
+    const d = dau.get(m);
+    if (d && d < d0) ma.add(m);
+  }
+  return ma;
+};
+var gioiHan = (n) => {
+  let dang2 = 0;
+  const cho = [];
+  return async (f) => {
+    if (dang2 < n) dang2++;
+    else await new Promise((r) => cho.push(r));
+    try {
+      return await f();
+    } finally {
+      const tiep = cho.shift();
+      if (tiep) tiep();
+      else dang2--;
+    }
+  };
+};
+var soNgay2 = (s, goc2) => s ? Math.round((Date.parse(s) - Date.parse(goc2)) / 864e5) : 0;
+var lam2 = (v, le) => Number(v.toFixed(le));
+var lamGia = (v) => v >= 100 ? Math.round(v) : lam2(v, 2);
+var n0 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var chu2 = (v) => v === null || v === void 0 ? null : String(v);
+var docMa = (r) => ({
+  ma: String(r.ma),
+  ten: gonChu(r.ten),
+  nhom: String(r.nhom ?? KHOA_TRONG),
+  dvt: chu2(r.dvt),
+  po: n0(r.po),
+  dong: n0(r.dong),
+  sl: n0(r.sl),
+  sl12: n0(r.sl12),
+  tien12: n0(r.tien12),
+  tien: n0(r.tien),
+  d0: chu2(r.d0) ?? "",
+  d1: chu2(r.d1) ?? "",
+  soNcc: n0(r.so_ncc),
+  ncc: gonChu(tenNcc(r.ncc)),
+  gN: n0(r.gn),
+  gl: n0(r.gl),
+  gh: n0(r.gh),
+  trungVi: n0(r.trung_vi),
+  soGia: n0(r.so_gia),
+  po12: n0(r.po12),
+  dvt12: n0(r.dvt12),
+  gl12: n0(r.gl12),
+  gh12: n0(r.gh12),
+  soCt: n0(r.so_ct),
+  daNhan: n0(r.da_nhan),
+  moiDongDong: r.moi_dong === true,
+  moDong: n0(r.mo_dong)
+});
+var danhSo = (ds2) => {
+  const i = /* @__PURE__ */ new Map();
+  return (v) => {
+    let k = i.get(v);
+    if (k === void 0) {
+      k = ds2.length;
+      i.set(v, k);
+      ds2.push(v);
+    }
+    return k;
+  };
+};
+var tinhTong = async (pb, homNay, chay3 = chayVt) => {
+  let coXt = pb.coTieuHao && pb.coGop;
+  const lan = gioiHan(2);
+  const docTheoMa = async () => {
+    const p = [luiThang(homNay, 12)];
+    if (coXt) {
+      try {
+        return (await chay3(SQL_THEO_MA_XT, p)).rows;
+      } catch (e) {
+        if (!laThieuBangHoacCot2(e)) throw e;
+        coXt = false;
+      }
+    }
+    return docNeuCo(chay3, SQL_THEO_MA, p);
+  };
+  const tomTat = lan(() => docTomTat(chay3, luiThang(homNay, 12), coXt));
+  const [dongMa2, [phu2], dongMaster, dongZmm, [zmmTong], tenNhom, [dongTu]] = await Promise.all([
+    tomTat.then((t) => t ? t.ma : lan(docTheoMa)),
+    tomTat.then((t) => t ? [t.phu] : lan(() => docNeuCo(chay3, SQL_PHU))),
+    lan(() => docNeuCo(chay3, SQL_MASTER)),
+    lan(() => docNeuCo(chay3, SQL_ZMM)),
+    lan(() => docNeuCo(chay3, SQL_ZMM_TONG)),
+    lan(() => docTenNhom(chay3)),
+    lan(async () => pb.coTieuHao ? docNeuCo(chay3, SQL_XUAT_TU) : [])
+  ]);
+  const mang2 = (v) => Array.isArray(v) ? v : [];
+  const dongKm = mang2(phu2?.km), dongThang = mang2(phu2?.thang), dongMt = mang2(phu2?.mt);
+  const zmm = /* @__PURE__ */ new Map();
+  for (const x of dongZmm) {
+    zmm.set(String(x.ma), {
+      ten: gonChu(x.ten) || null,
+      dvt: chu2(x.dvt),
+      nhom: chu2(x.nhom),
+      gbq: x.gbq === null || x.gbq === void 0 ? null : n0(x.gbq) / (n0(x.pu) > 0 ? n0(x.pu) : 1),
+      coMau: x.mau === true
+    });
+  }
+  const soZmm = n0(zmmTong?.n);
+  const coZmm = soZmm > 0;
+  const tienTo = new Set(mang2(zmmTong?.tien_to).map(String));
+  const theoZmm = (x) => {
+    const z2 = zmm.get(String(x.ma));
+    return z2 ? { ...x, ten: z2.ten || x.ten, nhom: z2.nhom || x.nhom } : x;
+  };
+  const ds2 = dongMa2.filter((x) => n0(x.dong) > 0).map(docMa).map(theoZmm);
+  const xuat = {
+    ma: coXt ? new Set(dongMa2.filter((x) => x.xt === true).map((x) => String(x.ma))) : pb.coTieuHao ? await docXuatTruocBangGoc(chay3, ds2.filter((x) => x.d0).map((x) => [x.ma, x.d0])) : /* @__PURE__ */ new Set(),
+    tu: dongTu?.d ? String(dongTu.d) : null
+  };
+  const thang2 = {};
+  let goc2 = homNay, khongGia = 0;
+  for (const x of dongThang) {
+    khongGia += n0(x.khong_gia);
+    if (!x.thang) continue;
+    thang2[String(x.thang)] = n0(x.n);
+    if (String(x.dau) < goc2) goc2 = String(x.dau);
+  }
+  const master = /* @__PURE__ */ new Map();
+  for (const x of dongMaster) {
+    const gbq = x.gbq === null || x.gbq === void 0 ? null : n0(x.gbq) / (n0(x.pu) > 0 ? n0(x.pu) : 1);
+    master.set(String(x.ma), { dvt: chu2(x.dvt), gbq, coChungLoai: x.cl === true, coQuyCach: x.qc === true, coMau: x.mau === true });
+  }
+  const khoaTrung = (x) => `${loaiMa(x.nhom)}|${khoaTen(x.ten)}`;
+  const trung = /* @__PURE__ */ new Map();
+  for (const x of ds2) trung.set(khoaTrung(x), (trung.get(khoaTrung(x)) ?? 0) + 1);
+  ds2.sort((x, y) => y.tien - x.tien || (x.ma < y.ma ? -1 : 1));
+  const nhom = [], dvt = [], ncc = [];
+  const iNhom = danhSo(nhom), iDvt = danhSo(dvt), iNcc = danhSo(ncc);
+  const r = ds2.map((x) => {
+    const f = tinhCo(x, master.get(x.ma), xuat.ma.has(x.ma), zmm.get(x.ma), coZmm, tienTo) | ((trung.get(khoaTrung(x)) ?? 0) > 1 ? CO.trungTen : 0);
+    const d0 = soNgay2(x.d0 || goc2, goc2);
+    const s = [
+      x.ma,
+      x.ten,
+      iNhom(x.nhom),
+      iDvt(x.dvt ?? ""),
+      x.po,
+      x.dong - x.po,
+      lam2(x.sl, x.sl < 1 ? 3 : x.sl < 100 ? 1 : 0),
+      lam2(x.tien, x.tien < 1 ? 2 : x.tien < 1e3 ? 1 : 0),
+      d0,
+      soNgay2(x.d1 || goc2, goc2) - d0,
+      x.soNcc,
+      iNcc(x.ncc),
+      lamGia(x.gN),
+      x.gl === x.gN ? 0 : lamGia(x.gl),
+      x.gh === x.gN ? 0 : lamGia(x.gh),
+      x.soCt,
+      f,
+      x.moDong,
+      // SL 12 tháng giữ 3 số lẻ: trả thêm = tien12 − gl12 × sl12, làm tròn SL về số nguyên lệch tới 0,5 × giá (mã giá chục triệu lệch vài triệu)
+      lamGia(x.gl12),
+      lamGia(x.gh12),
+      lam2(x.sl12, 3),
+      lam2(x.tien12, 3)
+    ];
+    while (s[s.length - 1] === 0) s.pop();
+    return s;
+  });
+  const gomKm = /* @__PURE__ */ new Map();
+  for (const x of dongKm) {
+    const k = `${x.nhom}|${khoaTen(x.ten)}|${x.dvt ?? ""}`;
+    const y = gomKm.get(k) ?? { nhom: String(x.nhom), ten: gonChu(x.ten), dvt: chu2(x.dvt), po: /* @__PURE__ */ new Set(), tien: 0, cuoi: "", dong: 0 };
+    for (const p of x.po) y.po.add(p);
+    y.tien += n0(x.tien);
+    y.dong += n0(x.dong);
+    if (x.cuoi && String(x.cuoi) > y.cuoi) y.cuoi = String(x.cuoi);
+    gomKm.set(k, y);
+  }
+  return {
+    capNhat: pb.capNhat.vat_tu,
+    homNay,
+    coGia: true,
+    goc: goc2,
+    du: thangDuMua(thang2, homNay.slice(0, 7)),
+    xuTu: xuat.tu,
+    khongGia,
+    nhom,
+    tenNhom: Object.fromEntries(Object.entries(tenNhom).map(([k, v]) => [k, (v.startsWith(`${k} - `) ? v.slice(k.length + 3) : v).trim()])),
+    dvt,
+    ncc,
+    r,
+    km: [...gomKm.values()].sort((x, y) => y.tien - x.tien || (x.nhom + x.ten + x.dvt < y.nhom + y.ten + y.dvt ? -1 : 1)).map((y) => [y.nhom, y.ten, y.dvt, y.po.size, lam2(y.tien, 3), soNgay2(y.cuoi || goc2, goc2), y.dong]),
+    mt: dongMt.map((x) => [String(x.thang), String(x.nhom ?? KHOA_TRONG), n0(x.n)]).sort((a, b) => a[0] + a[1] < b[0] + b[1] ? -1 : 1),
+    coZmm,
+    soZmm,
+    tzm: [...tienTo].sort(),
+    yc: dongMa2.filter((x) => n0(x.dong) === 0).map((x) => theoZmm(x)).map((x) => [
+      String(x.ma),
+      gonChu(x.ten).slice(0, 80),
+      String(x.nhom ?? KHOA_TRONG),
+      soNgay2(chu2(x.mo_cuoi) ?? goc2, goc2),
+      n0(x.mo_dong),
+      soNgay2(chu2(x.pr_dau) ?? goc2, goc2)
+    ]).sort((x, y) => y[3] - x[3] || (x[0] < y[0] ? -1 : 1))
+  };
+};
+var catGia = (t) => {
+  const nhom = [...t.nhom].sort(), dvt = [...t.dvt].sort();
+  const doiN = t.nhom.map((v) => nhom.indexOf(v)), doiD = t.dvt.map((v) => dvt.indexOf(v));
+  const r = t.r.map((x) => {
+    const s = x.slice();
+    s[2] = doiN[n0(x[2])];
+    s[3] = doiD[n0(x[3])];
+    for (const i of [7, 10, 11, 12, 13, 14, 18, 19, 21]) if (s.length > i) s[i] = 0;
+    if (s.length > 16) s[16] = n0(s[16]) & ~CO_GIA;
+    while (s.length && s[s.length - 1] === 0) s.pop();
+    return s;
+  });
+  r.sort((x, y) => n0(y[4]) - n0(x[4]) || (x[0] < y[0] ? -1 : 1));
+  return {
+    ...t,
+    coGia: false,
+    khongGia: 0,
+    nhom,
+    dvt,
+    ncc: [],
+    r,
+    km: t.km.map((y) => [y[0], y[1], y[2], y[3], 0, y[5], y[6]]).sort((x, y) => y[6] - x[6] || (x[1] < y[1] ? -1 : 1))
+  };
+};
+var cacheTong = createCache(2);
+var KHOA_CHUNG = "vat-tu/danh-muc/tong/5";
+var khoaPb = (pb, homNay) => `${pb.capNhat.vat_tu}|${pb.capNhat.ban_vt}|${pb.capNhat.vt_master}|${pb.capNhat.xuat_tieu_hao_vt}|${pb.capNhat.xuat_tieu_hao_vt_gop}|${pb.coTieuHao}|${pb.coGop}|${homNay}`;
+dangKyVt("danh-muc/tong", [1], async ({ pb, homNay, coGia }) => {
+  const khoa = khoaPb(pb, homNay);
+  const day = () => cachedByVersions(cacheTong, "du", [], () => tinhTong(pb, homNay), khoa, KHOA_CHUNG, false);
+  return coGia ? day() : cachedByVersions(cacheTong, "khong-gia", [], async () => catGia(await day()), khoa, "", false);
+});
+var SQL_ANH = `
+  SELECT a.id, ${sqlKhoaMa("a.ma_vat_tu")} AS ma_vat_tu, a.chac_chan, a.trang_thai, a.cong_trinh, a.code_vat_lieu,
+         to_char(a.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') AS tao_luc
+  FROM ban_vt_anh a WHERE a.trang_thai IN ('tu_dong', 'da_duyet')`;
+var anhChac = (a) => a.chacChan || a.trangThai === "da_duyet";
+dangKyVt("danh-muc/anh", [1], async ({ req }) => {
+  const [rows, coSua] = await Promise.all([docNeuCo(chayVt, SQL_ANH), userHasPermission(req, QUYEN_SUA)]);
+  const anh = {};
+  for (const [ma, ds2] of gomAnhTheoMa(rows)) anh[ma] = [ds2[0].id, anhChac(ds2[0]) ? 1 : 0];
+  return { coSua, anh };
+});
+var SO_GIA_HO_SO = 400;
+var SO_NCC_HO_SO = 6;
+var SO_CT_HO_SO = 12;
+var maCongTrinh = (s) => [...new Set(String(s ?? "").toUpperCase().match(/[A-Z]{2}\d{2}-\d{2,3}/g) ?? [])];
+var co3 = (v) => {
+  const s = gonChu(v);
+  return s && s !== "-" ? s : null;
+};
+var vat = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+var dungThuocTinh = (m) => {
+  const st = vat(m.suy_tu_ten), tt = vat(m.thuoc_tinh);
+  const lay = (ten, cot) => {
+    const a = co3(m[cot]);
+    return a ? { ten, gt: a, suy: false } : { ten, gt: co3(st[cot]), suy: co3(st[cot]) !== null };
+  };
+  const mau = lay("M\xE0u", "mau");
+  if (!mau.gt) {
+    const khoa = Object.keys(tt).find((k) => /MÀU|HỌA TIẾT/.test(k) && co3(tt[k]));
+    if (khoa) mau.gt = `m\xE3 ${co3(tt[khoa])}`;
+    else if (co3(st.ma_mau)) {
+      mau.gt = `m\xE3 ${co3(st.ma_mau)}`;
+      mau.suy = true;
+    }
+  }
+  return [lay("Ch\u1EE7ng lo\u1EA1i", "chung_loai"), lay("Quy c\xE1ch", "quy_cach"), mau, lay("Th\u01B0\u01A1ng hi\u1EC7u", "thuong_hieu"), lay("Ch\u1EA5t li\u1EC7u", "chat_lieu")];
+};
+var thuocTinhExcel = (m) => {
+  const tt = vat(m.thuoc_tinh), a = co3(tt[Object.keys(tt).find((k) => /^MP16(\s|$)/i.test(k.trim())) ?? ""]), b = co3(vat(m.suy_tu_ten).ma_mau);
+  const ds2 = dungThuocTinh(m);
+  ds2.splice(3, 0, { ten: "M\xE3 m\xE0u", gt: a ?? b, suy: !a && !!b });
+  return [...ds2, { ten: "Xu\u1EA5t x\u1EE9", gt: co3(m.xuat_xu), suy: false }];
+};
+var dungThuocTinhDanhMuc = (rows) => {
+  const tt = {};
+  for (const m of rows) {
+    const ds2 = thuocTinhExcel(m);
+    tt[String(m.ma)] = [...ds2.map((x) => x.gt), ds2.reduce((t, x, i) => t | (x.suy ? 1 << i : 0), 0)];
+  }
+  return { ten: thuocTinhExcel({}).map((x) => x.ten), tt };
+};
+var dungHoSo = (ma, rows, master, moc2 = "") => {
+  const ncc = /* @__PURE__ */ new Map(), ct = /* @__PURE__ */ new Map();
+  for (const r of rows) {
+    const ten = gonChu(tenNcc(r.ncc)) || "Kh\xF4ng ghi NCC", x = ncc.get(ten) ?? [ten, 0, 0];
+    x[1]++;
+    x[2] += n0(r.tien);
+    ncc.set(ten, x);
+    const ds2 = maCongTrinh(r.ct);
+    for (const c of ds2) {
+      const y = ct.get(c) ?? [c, null, 0];
+      y[2]++;
+      const tenCt = gonChu(r.ten_ct).replace(/[_\s-]+[A-Z]{2}\d{2}-\d{2,3}$/, "");
+      if (ds2.length === 1 && tenCt) y[1] = tenCt;
+      ct.set(c, y);
+    }
+  }
+  return {
+    ma,
+    coGia: true,
+    gia: rows.filter((r) => n0(r.g) > 0 && r.ngay && String(r.ngay) >= moc2).slice(-SO_GIA_HO_SO).map((r) => [String(r.ngay), lamGia(n0(r.g))]),
+    ncc: [...ncc.values()].sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, SO_NCC_HO_SO).map(([t, n, v]) => [t, n, lam2(v, 1)]),
+    ct: [...ct.values()].sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : 1)).slice(0, SO_CT_HO_SO),
+    thuocTinh: master ? dungThuocTinh(master) : null
+  };
+};
+var catGiaHoSo = (h) => ({ ...h, coGia: false, gia: null, ncc: null });
+var cacheHoSo = createCache(300);
+var SQL_HO_SO = `
+  SELECT to_char(d.ngay_pr, 'YYYY-MM-DD') AS ngay, d.g::float8 AS g, (d.q * COALESCE(d.g, 0) / 1e6)::float8 AS tien, d.ncc, d.ct, d.ten_ct
+  FROM (${SQL_DONG} AND v.ma_vat_tu_sap = $1::double precision) d
+  WHERE d.mua ORDER BY d.ngay_pr NULLS FIRST, d.so_pr, d.pr_line, d.id`;
+var SQL_MASTER_1 = `
+  SELECT chung_loai, quy_cach, mau, thuong_hieu, chat_lieu, thuoc_tinh, suy_tu_ten FROM ban_vt_master
+  WHERE ma_vat_tu IN ($1, '000000' || $1) LIMIT 1`;
+var cacheThuocTinh = createCache(1);
+var SQL_THUOC_TINH = `
+  SELECT ${sqlKhoaMa("ma_vat_tu")} AS ma, chung_loai, quy_cach, mau, thuong_hieu, chat_lieu, xuat_xu, thuoc_tinh, suy_tu_ten FROM ban_vt_master`;
+dangKyVt("danh-muc/thuoc-tinh", [1], async ({ pb }) => cachedByVersions(cacheThuocTinh, "du", [], async () => dungThuocTinhDanhMuc(await docNeuCo(chayVt, SQL_THUOC_TINH)), String(pb.capNhat.ban_vt), "", false));
+dangKyVt("danh-muc/ho-so", [1], async ({ query, req, pb, coGia, homNay }) => {
+  const ds2 = docThamSoMa(query.ma, 1);
+  if (!ds2 || ds2.length !== 1 || !/^[1-9]\d{0,14}$/.test(ds2[0])) throw new LoiThamSo("M\xE3 v\u1EADt t\u01B0 kh\xF4ng h\u1EE3p l\u1EC7");
+  const ma = ds2[0];
+  const hoSo = await cachedByVersions(cacheHoSo, ma, [], async () => {
+    const [rows, ms2] = await chayTungDot([() => docNeuCo(chayVt, SQL_HO_SO, [ma]), () => docNeuCo(chayVt, SQL_MASTER_1, [ma])]);
+    return dungHoSo(ma, rows, ms2[0], luiThang(homNay, 12));
+  }, `${pb.capNhat.vat_tu}|${pb.capNhat.ban_vt}|${homNay}`, "", false);
+  const [anh, coSua] = await Promise.all([
+    docNeuCo(chayVt, `${SQL_ANH} AND a.ma_vat_tu IN ($1, '000000' || $1)`, [ma]),
+    userHasPermission(req, QUYEN_SUA)
+  ]);
+  return { ...coGia ? hoSo : catGiaHoSo(hoSo), anh: gomAnhTheoMa(anh).get(ma) ?? [], coSua };
+});
+
+// src/routes/vtDatMua.ts
+var TT_DONG = ["chuaMua", "dungHen", "tre", "nhuCau", "dongThieu", "choNhuCau", "giaCong"];
+var DOI_TT = {
+  chuaMua: "chuaMua",
+  dungHen: "dungHen",
+  motPhan: "dungHen",
+  tre: "tre",
+  theoNhuCau: "nhuCau",
+  dongThieu: "dongThieu",
+  choNhuCau: "choNhuCau",
+  giaCong: "giaCong"
+};
+var NCC_TOI_THIEU = 30;
+var GOC = "2020-01-01";
+var soNgay3 = (c) => `(${c} - DATE '${GOC}')`;
+var sqlNguonMotLan = (where2) => `SELECT * FROM (${sqlNguon("$1::date")} ${where2}) b0 OFFSET 0`;
+var sqlTongQuan = () => `
+WITH b AS (${sqlNguonMotLan("")}),
+l AS MATERIALIZED (
+  SELECT b.id, b.tt, b.ma_nhom, b.ma, b.so_pr_txt, b.pr_line, b.ngay_pr, b.trackingno, b.ten_vat_tu, b.dvt, b.ngay_can_vat_tu AS can, b.han,
+         b.ngay_thuc_te_ve AS ve, GREATEST(COALESCE(b.so_luong_con_lai, 0), 0) AS sl, COALESCE(b.don_gia_dc, 0) AS gia, b.nha_cung_cap,
+         to_char(b.ngay_pr, 'YYYY-MM') AS t_pr, to_char(b.ngay_thuc_te_ve, 'YYYY-MM') AS t_ve,
+         (b.tt = 'du' AND b.ngay_thuc_te_ve >= $3::date AND b.ngay_thuc_te_ve <= $1::date) AS ve_nam
+  FROM b WHERE b.tt <> 'huy'
+),
+d AS (
+  SELECT l.*, CASE WHEN l.ma IS NULL THEN btrim(l.ten_vat_tu)
+                   ELSE first_value(btrim(l.ten_vat_tu)) OVER (PARTITION BY l.ma ORDER BY l.ngay_pr DESC NULLS LAST, l.id DESC) END AS ten
+  FROM l WHERE l.tt IN (${Object.keys(DOI_TT).map((t) => `'${t}'`).join(",")})
+),
+pr AS (
+  SELECT COALESCE(ma_nhom, '*') AS n, t_pr AS t,
+         COUNT(*) FILTER (WHERE han <= can)::int AS du, COUNT(*) FILTER (WHERE han > can AND han - can <= 14)::int AS m1,
+         COUNT(*) FILTER (WHERE han - can > 14)::int AS m2,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY can - ngay_pr) AS bao,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY han - ngay_pr) AS giao
+  FROM l WHERE ngay_pr >= $2::date GROUP BY GROUPING SETS ((ma_nhom, t_pr), (t_pr))
+),
+ve AS (
+  SELECT COALESCE(ma_nhom, '*') AS n, t_ve AS t, COUNT(*)::int AS c, COUNT(*) FILTER (WHERE ve <= can)::int AS kip,
+         COUNT(*) FILTER (WHERE han IS NOT NULL)::int AS co_han, COUNT(*) FILTER (WHERE ve <= han)::int AS dung_han
+  FROM l WHERE tt = 'du' AND ve >= $2::date AND ve <= $1::date GROUP BY GROUPING SETS ((ma_nhom, t_ve), (t_ve))
+),
+ncc AS (
+  SELECT btrim(nha_cung_cap) AS k, COUNT(*)::int AS c, COUNT(*) FILTER (WHERE han IS NOT NULL)::int AS co_han,
+         COUNT(*) FILTER (WHERE ve <= han)::int AS dung_han, COUNT(*) FILTER (WHERE ve <= can)::int AS kip,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY ve - han) FILTER (WHERE ve > han) AS tre
+  FROM l WHERE ve_nam AND NULLIF(btrim(nha_cung_cap), '') IS NOT NULL
+  GROUP BY 1 HAVING COUNT(*) >= ${NCC_TOI_THIEU}
+),
+nam AS (
+  SELECT COALESCE(ma_nhom, '*') AS n,
+         COUNT(*) FILTER (WHERE ve_nam)::int AS c,
+         COUNT(*) FILTER (WHERE ve_nam AND ve <= can)::int AS kip,
+         COUNT(*) FILTER (WHERE ve_nam AND ve >= ngay_pr)::int AS c50,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY ve - ngay_pr) FILTER (WHERE ve_nam AND ve >= ngay_pr) AS p50,
+         COUNT(*) FILTER (WHERE ngay_pr >= $3::date AND han IS NOT NULL AND can IS NOT NULL)::int AS co_han,
+         COUNT(*) FILTER (WHERE ngay_pr >= $3::date AND han > can)::int AS muon,
+         COUNT(*) FILTER (WHERE tt = 'dongKhongPo')::int AS dkp,
+         COUNT(*) FILTER (WHERE ve_nam AND han IS NOT NULL)::int AS co_han_ve,
+         COUNT(*) FILTER (WHERE ve_nam AND ve <= han)::int AS dung_han,
+         COUNT(*) FILTER (WHERE tt = 'tamDung')::int AS tam,
+         COUNT(*) FILTER (WHERE tt = 'ccld')::int AS ccld,
+         COUNT(*) FILTER (WHERE tt = 'du' AND ve IS NULL)::int AS du_khong_ngay
+  FROM l GROUP BY GROUPING SETS ((ma_nhom), ())
+)
+SELECT json_build_object(
+  'soMa', (SELECT COUNT(DISTINCT ma) FROM l),
+  'veToi', (SELECT to_char(MAX(ve), 'YYYY-MM-DD') FROM l WHERE tt = 'du' AND ve <= $1::date),
+  'pr', (SELECT json_agg(json_build_array(n, t, du, m1, m2, bao, giao)) FROM pr),
+  've', (SELECT json_agg(json_build_array(n, t, c, kip, co_han, dung_han)) FROM ve),
+  'nam', (SELECT json_agg(json_build_array(n, c, kip, c50, p50, co_han, muon, dkp, co_han_ve, dung_han, tam, ccld, du_khong_ngay)) FROM nam),
+  'ncc', (SELECT json_agg(json_build_array(k, c, co_han, dung_han, kip, tre)) FROM ncc),
+  'dong', (SELECT json_agg(json_build_array(so_pr_txt, pr_line, ${soNgay3("ngay_pr")}, ma, ten, ma_nhom, NULLIF(btrim(trackingno), ''), ${soNgay3("can")}, ${soNgay3("han")},
+             round(sl::numeric, 3), COALESCE(btrim(dvt), ''), round((sl * gia / 1e6)::numeric, 2), tt, COALESCE(btrim(nha_cung_cap), ''), CASE WHEN gia > 0 THEN 0 ELSE 1 END)
+             ORDER BY ngay_pr, id) FROM d)
+) AS kq`;
+var tuDien = () => {
+  const ds2 = [], m = /* @__PURE__ */ new Map();
+  return { ds: ds2, so: (s) => {
+    let i = m.get(s);
+    if (i === void 0) {
+      i = ds2.push(s) - 1;
+      m.set(s, i);
+    }
+    return i;
+  } };
+};
+var so7 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var soN = (v) => v === null || v === void 0 || !Number.isFinite(Number(v)) ? null : Number(v);
+var tron = (v, le) => v === null ? null : Math.round(v * 10 ** le) / 10 ** le;
+var nenDong = (tho) => {
+  const nhomD = tuDien(), ct = tuDien(), dvt = tuDien(), ncc = tuDien(), khoaMa = tuDien();
+  const ma = [];
+  const dong2 = tho.map((x) => {
+    const m = String(x[3] ?? ""), ten = String(x[4] ?? "");
+    const i = khoaMa.so(`${m}|${ten}`);
+    if (i === ma.length) ma.push([m, ten]);
+    return [
+      x[0] === null ? null : String(x[0]),
+      soN(x[1]),
+      soN(x[2]),
+      i,
+      nhomD.so(String(x[5] ?? KHOA_TRONG)),
+      ct.so(String(x[6] ?? "")),
+      soN(x[7]),
+      soN(x[8]),
+      so7(x[9]),
+      dvt.so(String(x[10] ?? "")),
+      so7(x[11]),
+      TT_DONG.indexOf(DOI_TT[String(x[12])]),
+      ncc.so(String(x[13] ?? "")),
+      x[14] ? 1 : 0,
+      x[12] === "motPhan" ? 1 : 0
+    ];
+  });
+  return { nhomD: nhomD.ds, ct: ct.ds, dvt: dvt.ds, ncc: ncc.ds, ma, dong: dong2 };
+};
+var thu = async (f) => {
+  try {
+    return await f();
+  } catch (e) {
+    if (laThieuBangHoacCot2(e)) return null;
+    throw e;
+  }
+};
+var docTonNhom = async (coGop, chay3) => {
+  const r = await chay3(
+    `WITH c AS (SELECT MAX(x."date") AS d FROM ton_kho_vt x), n AS (${sqlNhomTheoMa(coGop)})
+     SELECT COALESCE(n.nhom, '${KHOA_TRONG}') AS nhom, to_char(MAX(c.d), 'YYYY-MM-DD') AS chot, SUM(COALESCE(t.gia_tri, 0)) AS gt
+     FROM ton_kho_vt t JOIN c ON t."date" = c.d LEFT JOIN n ON n.ma = ${sqlKhoaMa("t.ma_vat_tu")}
+     GROUP BY 1`,
+    []
+  );
+  const gt = /* @__PURE__ */ new Map();
+  let chot = null;
+  for (const x of r.rows) {
+    gt.set(String(x.nhom), so7(x.gt));
+    chot = x.chot ? String(x.chot) : chot;
+  }
+  return { gt, chot };
+};
+var docXuatTuongLai = async (homNay, chay3) => {
+  const r = await chay3(
+    `SELECT COUNT(*)::int AS n, to_char(MAX(x.ngay), 'YYYY-MM-DD') AS d FROM ${BANG_TIEU_HAO} x WHERE x.thang >= $1 AND x.ngay > $2::date`,
+    [homNay.slice(0, 7), homNay]
+  );
+  const x = r.rows[0];
+  return x && so7(x.n) > 0 ? { soDong: so7(x.n), ngay: String(x.d) } : null;
+};
+var tinhTongQuanV2 = async (homNay, pb, chay3 = chayVt) => {
+  const thang2 = daySoThang(homNay.slice(0, 7), 12);
+  let thNhom = null, ton = null;
+  let tuongLai = null;
+  const [{ kq, maTho, nen: nen2, thMa }] = await Promise.all([
+    (async () => {
+      const r = await chay3(sqlTongQuan(), [homNay, `${thang2[0]}-01`, `${homNay.slice(0, 4)}-01-01`]);
+      const kq2 = r.rows[0].kq;
+      const { ma: maTho2, ...nen3 } = nenDong(kq2.dong ?? []);
+      const maCo = [...new Set(maTho2.map((m) => m[0]).filter(Boolean))];
+      const thMa2 = pb.coTieuHao ? await thu(() => tinhTieuHaoMa(maCo, [], chay3, pb.coGop)) : null;
+      return { kq: kq2, maTho: maTho2, nen: nen3, thMa: thMa2 };
+    })(),
+    chayTungDot([
+      async () => {
+        ton = await thu(() => docTonNhom(pb.coGop, chay3));
+      },
+      async () => {
+        if (pb.coTieuHao) thNhom = await thu(() => tinhTieuHaoNhom([], chay3, pb.coGop));
+      },
+      async () => {
+        if (pb.coTieuHao) tuongLai = await thu(() => docXuatTuongLai(homNay, chay3));
+      }
+    ], 1)
+  ]);
+  return ghepTongQuan({ homNay, pb, thang: thang2, kq, maTho, nen: nen2, thMa, thNhom, ton, tuongLai });
+};
+var ghepTongQuan = ({ homNay, pb, thang: thang2, kq, maTho, nen: nen2, thMa, thNhom, ton, tuongLai }) => {
+  const ds2 = (k) => kq[k] ?? [];
+  const pr = {}, ve = {}, nam = {}, th = {};
+  for (const x of ds2("pr")) (pr[String(x[0])] ??= {})[String(x[1])] = [so7(x[2]), so7(x[3]), so7(x[4]), soN(x[5]), soN(x[6])];
+  for (const x of ds2("ve")) (ve[String(x[0])] ??= {})[String(x[1])] = [so7(x[2]), so7(x[3]), so7(x[4]), so7(x[5])];
+  for (const x of ds2("nam")) {
+    nam[String(x[0])] = [so7(x[1]), so7(x[2]), so7(x[3]), soN(x[4]), so7(x[5]), so7(x[6]), so7(x[7]), so7(x[8]), so7(x[9]), so7(x[10]), so7(x[11]), so7(x[12])];
+  }
+  const nccNam = ds2("ncc").map((x) => [String(x[0]), so7(x[1]), so7(x[2]), so7(x[3]), so7(x[4]), tron(soN(x[5]), 1)]);
+  nccNam.sort((a, b) => b[1] - a[1]);
+  for (const n of nen2.nhomD) {
+    const t = thNhom ? thNhom.gt.get(n) ?? 0 : null, k = ton?.gt.get(n) ?? 0;
+    th[n] = [tron(t, 2), n !== KHOA_TRONG && t !== null && t >= 1 && k > 0 ? tron(k / t, 2) : null];
+  }
+  return {
+    capNhat: pb.capNhat.vat_tu,
+    homNay,
+    coGia: true,
+    goc: GOC,
+    soMa: so7(kq.soMa),
+    veToi: kq.veToi ? String(kq.veToi) : null,
+    tonChot: ton?.chot ?? null,
+    thangTb3: thNhom?.thangTb3 ?? [],
+    xuatTuongLai: tuongLai,
+    thang: thang2,
+    ...nen2,
+    ma: maTho.map(([m, ten]) => {
+      const t = m ? thMa?.ma.get(m) : void 0;
+      if (!t) return [m, ten, null, null, "", null];
+      const duDung = t.ton ? soThangDuDung(t.ton, t.dvtTon, t.soDvt > 1 ? null : t.sl, t.dvt) : null;
+      return [m, ten, tron(t.gt, 2), tron(t.ton, 3), t.dvtTon ?? "", tron(duDung, 2)];
+    }),
+    pr,
+    ve,
+    nam,
+    nccNam,
+    th,
+    tonKhongNhom: tron(ton?.gt.get(KHOA_TRONG) ?? null, 1)
+  };
+};
+var boGiaV2 = (x) => ({
+  ...x,
+  coGia: false,
+  ncc: [""],
+  nccNam: [],
+  tonKhongNhom: null,
+  dong: x.dong.map((d) => {
+    const y = [...d];
+    y[10] = null;
+    y[12] = 0;
+    return y;
+  }),
+  ma: x.ma.map((m) => [m[0], m[1], null, m[3], m[4], m[5]]),
+  th: Object.fromEntries(Object.keys(x.th).map((n) => [n, [null, null]]))
+});
+var boTieuHaoV2 = (x) => ({
+  ...x,
+  thangTb3: [],
+  xuatTuongLai: null,
+  tonChot: null,
+  tonKhongNhom: null,
+  th: {},
+  ma: x.ma.map((m) => [m[0], m[1], null, null, "", null])
+});
+var PB = "b4|";
+var cacheTongQuan = createCache(1);
+var KHOA_CHUNG2 = "vat-tu/v2/tong-quan/5";
+dangKyVt("v2/tong-quan", [2], async ({ req, homNay, coGia, pb }) => {
+  const [x, coTH] = await Promise.all([
+    cachedByVersions(cacheTongQuan, `${PB}v2`, [], () => tinhTongQuanV2(homNay, pb), `${homNay}|${pb.khoa}`, KHOA_CHUNG2, false),
+    userHasPermission(req, QUYEN_VIEW[3])
+  ]);
+  const y = coTH ? x : boTieuHaoV2(x);
+  return coGia ? y : boGiaV2(y);
+});
+var cacheMa2 = createCache(200);
+var tinhLichSuMa = async (ma, homNay, chay3 = chayVt) => {
+  const veNam = `b.tt = 'du' AND b.ngay_thuc_te_ve >= $3::date AND b.ngay_thuc_te_ve <= $1::date`;
+  const r = await chay3(
+    `WITH b AS (${sqlNguon("$1::date", "v0.ma_vat_tu_sap = $2::float8")})
+     SELECT COUNT(*)::int AS c, (ARRAY_AGG(b.ten_vat_tu ORDER BY b.ngay_pr DESC NULLS LAST, b.id DESC))[1] AS ten,
+            COUNT(*) FILTER (WHERE b.tt = 'du')::int AS du, COUNT(*) FILTER (WHERE ${veNam})::int AS nam,
+            COUNT(*) FILTER (WHERE ${veNam} AND b.ngay_thuc_te_ve <= b.ngay_can_vat_tu)::int AS kip
+     FROM b WHERE b.tt <> 'huy'`,
+    [homNay, ma, `${homNay.slice(0, 4)}-01-01`]
+  );
+  const x = r.rows[0];
+  return { ma, ten: x.ten ? String(x.ten) : null, soDong: so7(x.c), veDu: so7(x.du), veNam: so7(x.nam), kip: so7(x.kip) };
+};
+dangKyVt("v2/ma", [2], async ({ query, homNay, pb }) => {
+  const ds2 = docThamSoMa(query.ma, 1);
+  if (!ds2 || ds2.length !== 1) throw new LoiThamSo("M\xE3 v\u1EADt t\u01B0 kh\xF4ng h\u1EE3p l\u1EC7");
+  const [ma] = ds2;
+  if (!/^\d{1,15}$/.test(ma)) return { ma, ten: null, soDong: 0, veDu: 0, veNam: 0, kip: 0 };
+  return cachedByVersions(cacheMa2, `${PB}${ma}`, [], () => tinhLichSuMa(ma, homNay), `${homNay}|${pb.capNhat.vat_tu}`, "", false);
+});
+var NHOM_CHI_SO = ["101", "102", "105", "106", "111", "115"];
+var SO_QUY = 8;
+var dayQuy = (ngay4, n = SO_QUY) => {
+  const y = Number(ngay4.slice(0, 4)), q = Math.floor((Number(ngay4.slice(5, 7)) - 1) / 3);
+  const quy = Array.from({ length: n }, (_, i) => {
+    const k = y * 4 + q - (n - 1 - i);
+    return `${Math.floor(k / 4)}-Q${k % 4 + 1}`;
+  });
+  const k0 = y * 4 + q - (n - 1);
+  return { quy, tu: `${Math.floor(k0 / 4)}-${String(k0 % 4 * 3 + 1).padStart(2, "0")}-01` };
+};
+var sqlMua = () => `
+WITH b AS (${sqlNguonMotLan("WHERE v.so_po IS NOT NULL AND (v.ngay_pr >= LEAST($2::date, $3::date) OR v.ngay_thuc_te_ve >= $2::date)")}),
+l AS MATERIALIZED (
+  SELECT b.ma_nhom AS n, b.ma, b.so_po_txt AS po, b.ngay_pr AS d, btrim(b.ten_vat_tu) AS ten, COALESCE(upper(btrim(b.dvt)), '') AS dvt,
+         NULLIF(btrim(b.trackingno), '') AS ct, NULLIF(btrim(split_part(btrim(b.nha_cung_cap), ' - ', 1)), '') AS k, btrim(b.nha_cung_cap) AS ncc_ten,
+         COALESCE(b.thanh_tien_dc, 0) AS tien, COALESCE(b.so_luong_yeu_cau, 0) AS sl,
+         LEAST(GREATEST(COALESCE(b.so_luong_da_nhan_sap, 0), 0), GREATEST(COALESCE(b.so_luong_yeu_cau, 0), 0)) * COALESCE(b.don_gia_dc, 0) AS da_nhan,
+         b.tt, b.han, b.ngay_can_vat_tu AS can, b.ngay_thuc_te_ve AS ve, b.id
+  FROM b WHERE b.tt <> 'huy'
+),
+m AS MATERIALIZED (SELECT * FROM l WHERE d >= $2::date AND d <= $1::date),
+p AS MATERIALIZED (
+  SELECT ma, po, MIN(n) AS n, MIN(d) AS d, SUM(tien) AS t, SUM(sl) AS s, MIN(k) AS k
+  FROM l WHERE ma IS NOT NULL AND d >= $3::date AND d <= $1::date GROUP BY ma, po
+),
+pm AS (SELECT * FROM p WHERE d >= $2::date AND s > 0 AND t > 0),
+nh AS (
+  SELECT COALESCE(n, '*') AS n, SUM(tien) AS tien, COUNT(DISTINCT po)::int AS so_po, COUNT(DISTINCT ma)::int AS so_ma, COUNT(*)::int AS so_dong,
+         SUM(da_nhan) AS da_nhan, COUNT(DISTINCT k)::int AS so_ncc,
+         COUNT(*) FILTER (WHERE ma IS NULL)::int AS km_dong, COALESCE(SUM(tien) FILTER (WHERE ma IS NULL), 0) AS km_tien
+  FROM m GROUP BY GROUPING SETS ((n), ())
+),
+th AS (
+  SELECT COALESCE(n, '*') AS n, to_char(d, 'YYYY-MM') AS t, SUM(tien) AS tien, COUNT(DISTINCT po)::int AS so_po
+  FROM m GROUP BY GROUPING SETS ((n, 2), (2))
+),
+gm AS (
+  SELECT ma, (ARRAY_AGG(ten ORDER BY d DESC, po DESC, id DESC))[1] AS ten, (ARRAY_AGG(n ORDER BY d DESC, po DESC, id DESC))[1] AS n,
+         (ARRAY_AGG(dvt ORDER BY d DESC, po DESC, id DESC))[1] AS dvt, COUNT(DISTINCT po)::int AS so_po, COUNT(*)::int AS so_dong,
+         COUNT(DISTINCT ct)::int AS so_ct, COUNT(DISTINCT k)::int AS so_ncc, SUM(tien) AS tien, SUM(sl) AS sl
+  FROM m WHERE ma IS NOT NULL GROUP BY ma
+),
+cuoi AS (SELECT DISTINCT ON (ma) ma, t / s AS gia FROM pm ORDER BY ma, d DESC, po DESC),
+mk AS (SELECT ma, k, COUNT(DISTINCT po)::int AS so_po, SUM(tien) AS tien FROM m WHERE ma IS NOT NULL AND k IS NOT NULL GROUP BY ma, k),
+mkc AS (SELECT DISTINCT ON (ma) ma, k FROM mk ORDER BY ma, tien DESC, k),
+nk AS (SELECT k, MIN(ncc_ten) AS ten, SUM(tien) AS tien, COUNT(DISTINCT po)::int AS so_po, COUNT(DISTINCT ma)::int AS so_ma FROM m WHERE k IS NOT NULL GROUP BY k),
+nn AS (SELECT DISTINCT ON (k) k, n FROM (SELECT k, n, SUM(tien) AS t FROM m WHERE k IS NOT NULL GROUP BY k, n) x ORDER BY k, t DESC, n),
+gv AS (
+  SELECT k, MIN(ncc_ten) AS ten, COUNT(*)::int AS c, COUNT(*) FILTER (WHERE han IS NOT NULL)::int AS co_han,
+         COUNT(*) FILTER (WHERE ve <= han)::int AS dung, COUNT(*) FILTER (WHERE ve <= can)::int AS kip,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY ve - han) FILTER (WHERE ve > han) AS tre
+  FROM l WHERE tt = 'du' AND ve >= $2::date AND ve <= $1::date AND k IS NOT NULL GROUP BY k
+),
+gd AS (
+  SELECT ma, COUNT(*)::int AS so_dot, COUNT(DISTINCT k)::int AS so_ncc,
+         (ARRAY_AGG(t / s ORDER BY d, po))[1] AS dau, (ARRAY_AGG(t / s ORDER BY d DESC, po DESC))[1] AS cuoi,
+         MIN(d) AS d_dau, MAX(d) AS d_cuoi,
+         (ARRAY_AGG(COALESCE(k, '') ORDER BY d, po))[1] <> (ARRAY_AGG(COALESCE(k, '') ORDER BY d DESC, po DESC))[1] AS doi_ncc,
+         MIN(t / s) AS lo, MAX(t / s) AS hi
+  FROM pm GROUP BY ma HAVING COUNT(*) >= 3
+),
+tt AS (
+  SELECT ma, COUNT(*)::int AS so_po, MIN(t / s) AS lo, MAX(t / s) AS hi, SUM(t) AS t, SUM(s) AS s
+  FROM pm GROUP BY ma HAVING COUNT(*) >= 2
+),
+md AS (
+  SELECT ma, percentile_cont(0.5) WITHIN GROUP (ORDER BY t / s) AS med
+  FROM p WHERE s > 0 AND t > 0 AND n IN (${NHOM_CHI_SO.map((n) => `'${n}'`).join(",")}) GROUP BY ma HAVING COUNT(*) >= 2
+),
+cs AS (
+  SELECT p.n, to_char(p.d, 'YYYY') || '-Q' || EXTRACT(QUARTER FROM p.d)::int AS q,
+         SUM(p.t * (p.t / p.s / md.med)) / SUM(p.t) * 100 AS v, COUNT(*)::int AS c, COUNT(DISTINCT p.ma)::int AS so_ma
+  FROM p JOIN md ON md.ma = p.ma
+  WHERE p.s > 0 AND p.t > 0 AND md.med > 0 AND p.t / p.s / md.med BETWEEN 1.0 / 3 AND 3
+  GROUP BY 1, 2
+)
+SELECT json_build_object(
+  'nhom', (SELECT json_agg(json_build_array(n, round((tien / 1e6)::numeric, 2), so_po, so_ma, so_dong, round((da_nhan / 1e6)::numeric, 2), so_ncc, km_dong, round((km_tien / 1e6)::numeric, 2)) ORDER BY tien DESC) FROM nh),
+  'thang', (SELECT json_agg(json_build_array(n, t, round((tien / 1e6)::numeric, 2), so_po)) FROM th),
+  'ma', (SELECT json_agg(json_build_array(gm.ma, gm.ten, gm.n, gm.dvt, gm.so_po, gm.so_dong, gm.so_ct, gm.so_ncc, round((gm.tien / 1e6)::numeric, 3),
+           round(gm.sl::numeric, 3), round(cuoi.gia::numeric, 0), mkc.k) ORDER BY gm.tien DESC, gm.ma)
+         FROM gm LEFT JOIN cuoi ON cuoi.ma = gm.ma LEFT JOIN mkc ON mkc.ma = gm.ma),
+  'ncc', (SELECT json_agg(json_build_array(COALESCE(nk.k, gv.k), COALESCE(nk.ten, gv.ten), round((COALESCE(nk.tien, 0) / 1e6)::numeric, 2), COALESCE(nk.so_po, 0),
+           COALESCE(nk.so_ma, 0), nn.n, COALESCE(gv.c, 0), COALESCE(gv.co_han, 0), COALESCE(gv.dung, 0), COALESCE(gv.kip, 0), gv.tre)
+           ORDER BY COALESCE(nk.tien, 0) DESC, COALESCE(gv.c, 0) DESC)
+          FROM nk FULL JOIN gv ON gv.k = nk.k LEFT JOIN nn ON nn.k = nk.k),
+  'nccMa', (SELECT json_agg(json_build_array(k, ma, so_po, round((tien / 1e6)::numeric, 3))) FROM mk),
+  'gia', (SELECT json_agg(json_build_array(ma, so_dot, round(dau::numeric, 0), round(cuoi::numeric, 0), to_char(d_dau, 'YYYY-MM-DD'), to_char(d_cuoi, 'YYYY-MM-DD'),
+           so_ncc, doi_ncc, round(lo::numeric, 0), round(hi::numeric, 0))) FROM gd),
+  'traThem', (SELECT json_agg(json_build_array(ma, so_po, round(lo::numeric, 0), round(hi::numeric, 0), round(s::numeric, 3), round(((t - lo * s) / 1e6)::numeric, 3)) ORDER BY t - lo * s DESC, ma)
+           FROM (SELECT * FROM tt WHERE hi >= lo * ${TRA_THEM_TU} AND hi <= lo * 3 ORDER BY t - lo * s DESC, ma LIMIT ${TRA_THEM_TOI_DA}) x),
+  'chiSo', (SELECT json_agg(json_build_array(n, q, round(v::numeric, 1), c, so_ma)) FROM cs)
+) AS kq`;
+var NGAY_MS2 = 864e5;
+var sangNgay = (s) => Date.parse(`${s}T00:00:00Z`);
+var raNgay = (t) => new Date(t).toISOString().slice(0, 10);
+var soNgayKy = (tu, den) => Math.round((sangNgay(den) - sangNgay(tu)) / NGAY_MS2) + 1;
+var buocKy = (tu, den) => {
+  const n = soNgayKy(tu, den);
+  return { buoc: n <= 31 ? "d" : n <= 92 ? "w" : "m", buocGiao: n <= 92 ? "w" : "m" };
+};
+var dayCot = (tu, den, buoc) => {
+  if (buoc === "m") {
+    const ra2 = [];
+    let y = Number(tu.slice(0, 4)), m = Number(tu.slice(5, 7));
+    const k = den.slice(0, 7);
+    for (let s = tu.slice(0, 7); s <= k; s = `${y}-${String(m).padStart(2, "0")}`) {
+      ra2.push(s);
+      m += 1;
+      if (m > 12) {
+        m = 1;
+        y += 1;
+      }
+    }
+    return ra2;
+  }
+  const ra = [];
+  const a = sangNgay(tu), b = sangNgay(den);
+  if (buoc === "d") {
+    for (let t = a; t <= b; t += NGAY_MS2) ra.push(raNgay(t));
+    return ra;
+  }
+  ra.push(tu);
+  const thu3 = new Date(a).getUTCDay();
+  for (let t = a + ((8 - thu3) % 7 || 7) * NGAY_MS2; t <= b; t += 7 * NGAY_MS2) ra.push(raNgay(t));
+  return ra;
+};
+var sqlCot = (c, pTu, pBuoc) => `CASE ${pBuoc}::text WHEN 'd' THEN to_char(${c}, 'YYYY-MM-DD') WHEN 'w' THEN to_char(GREATEST(date_trunc('week', ${c})::date, ${pTu}::date), 'YYYY-MM-DD') ELSE to_char(${c}, 'YYYY-MM') END`;
+var sqlMuaKy = () => `
+WITH b AS (${sqlNguonMotLan(`WHERE v.so_po IS NOT NULL
+  AND ((v.ngay_pr >= LEAST($4::date, $6::date) AND v.ngay_pr <= $3::date) OR (v.ngay_thuc_te_ve >= $4::date AND v.ngay_thuc_te_ve <= $3::date))`)}),
+l AS MATERIALIZED (
+  SELECT b.ma_nhom AS n, b.ma, b.so_po_txt AS po, b.ngay_pr AS d, btrim(b.ten_vat_tu) AS ten, COALESCE(upper(btrim(b.dvt)), '') AS dvt,
+         NULLIF(btrim(b.trackingno), '') AS ct, NULLIF(btrim(split_part(btrim(b.nha_cung_cap), ' - ', 1)), '') AS k, btrim(b.nha_cung_cap) AS ncc_ten,
+         COALESCE(b.thanh_tien_dc, 0) AS tien, COALESCE(b.so_luong_yeu_cau, 0) AS sl,
+         LEAST(GREATEST(COALESCE(b.so_luong_da_nhan_sap, 0), 0), GREATEST(COALESCE(b.so_luong_yeu_cau, 0), 0)) * COALESCE(b.don_gia_dc, 0) AS da_nhan,
+         b.tt, b.han, b.ngay_can_vat_tu AS can, b.ngay_thuc_te_ve AS ve, b.id
+  FROM b WHERE b.tt <> 'huy'
+),
+mm AS MATERIALIZED (
+  SELECT l.*, CASE WHEN d >= $2::date THEN 0 ELSE 1 END AS q FROM l
+  WHERE (d >= $2::date AND d <= $3::date) OR (d >= $4::date AND d <= $5::date)
+),
+m AS (SELECT * FROM mm WHERE q = 0),
+pq AS MATERIALIZED (
+  SELECT ma, po, q, MIN(d) AS d, SUM(tien) AS t, SUM(sl) AS s, MIN(k) AS k FROM mm WHERE ma IS NOT NULL GROUP BY ma, po, q
+),
+p AS MATERIALIZED (
+  SELECT ma, po, MIN(n) AS n, MIN(d) AS d, SUM(tien) AS t, SUM(sl) AS s
+  FROM l WHERE ma IS NOT NULL AND d >= $6::date AND d <= $3::date GROUP BY ma, po
+),
+nh AS (
+  SELECT q, COALESCE(n, '*') AS n, SUM(tien) AS tien, COUNT(DISTINCT po)::int AS so_po, COUNT(DISTINCT ma)::int AS so_ma, COUNT(*)::int AS so_dong,
+         SUM(da_nhan) AS da_nhan, COUNT(DISTINCT k)::int AS so_ncc,
+         COUNT(*) FILTER (WHERE ma IS NULL)::int AS km_dong, COALESCE(SUM(tien) FILTER (WHERE ma IS NULL), 0) AS km_tien
+  FROM mm GROUP BY GROUPING SETS ((q, n), (q))
+),
+th AS (
+  SELECT COALESCE(n, '*') AS n, ${sqlCot("d", "$2", "$7")} AS t, SUM(tien) AS tien, COUNT(DISTINCT po)::int AS so_po
+  FROM m GROUP BY GROUPING SETS ((n, 2), (2))
+),
+gm AS (
+  SELECT ma, (ARRAY_AGG(ten ORDER BY d DESC, po DESC, id DESC))[1] AS ten, (ARRAY_AGG(n ORDER BY d DESC, po DESC, id DESC))[1] AS n,
+         (ARRAY_AGG(dvt ORDER BY d DESC, po DESC, id DESC))[1] AS dvt, COUNT(DISTINCT po)::int AS so_po, COUNT(*)::int AS so_dong,
+         COUNT(DISTINCT ct)::int AS so_ct, COUNT(DISTINCT k)::int AS so_ncc, SUM(tien) AS tien, SUM(sl) AS sl
+  FROM m WHERE ma IS NOT NULL GROUP BY ma
+),
+cuoi AS (SELECT DISTINCT ON (ma) ma, t / s AS gia FROM pq WHERE q = 0 AND s > 0 AND t > 0 ORDER BY ma, d DESC, po DESC),
+mt AS (SELECT ma, MIN(n) AS n, COUNT(DISTINCT po)::int AS so_po, SUM(tien) AS tien FROM mm WHERE q = 1 AND ma IS NOT NULL GROUP BY ma),
+mk AS (SELECT ma, k, COUNT(DISTINCT po)::int AS so_po, SUM(tien) AS tien FROM m WHERE ma IS NOT NULL AND k IS NOT NULL GROUP BY ma, k),
+mkc AS (SELECT DISTINCT ON (ma) ma, k FROM mk ORDER BY ma, tien DESC, k),
+nk AS (SELECT k, MIN(ncc_ten) AS ten, SUM(tien) AS tien, COUNT(DISTINCT po)::int AS so_po, COUNT(DISTINCT ma)::int AS so_ma FROM m WHERE k IS NOT NULL GROUP BY k),
+nkt AS (SELECT k, SUM(tien) AS tien FROM mm WHERE q = 1 AND k IS NOT NULL GROUP BY k),
+nn AS (SELECT DISTINCT ON (k) k, n FROM (SELECT k, n, SUM(tien) AS t FROM m WHERE k IS NOT NULL GROUP BY k, n) x ORDER BY k, t DESC, n),
+vd AS MATERIALIZED (
+  SELECT n, k, ncc_ten, han, can, ve, CASE WHEN ve >= $2::date THEN 0 ELSE 1 END AS q FROM l
+  WHERE tt = 'du' AND ((ve >= $2::date AND ve <= $3::date) OR (ve >= $4::date AND ve <= $5::date))
+),
+gt AS (
+  SELECT q, COALESCE(n, '*') AS n, COUNT(*)::int AS c, COUNT(*) FILTER (WHERE ve <= can)::int AS kip,
+         COUNT(*) FILTER (WHERE han IS NOT NULL)::int AS co_han, COUNT(*) FILTER (WHERE ve <= han)::int AS dung
+  FROM vd GROUP BY GROUPING SETS ((q, n), (q))
+),
+gc AS (
+  SELECT COALESCE(n, '*') AS n, ${sqlCot("ve", "$2", "$8")} AS t, COUNT(*)::int AS c, COUNT(*) FILTER (WHERE ve <= can)::int AS kip,
+         COUNT(*) FILTER (WHERE han IS NOT NULL)::int AS co_han, COUNT(*) FILTER (WHERE ve <= han)::int AS dung
+  FROM vd WHERE q = 0 GROUP BY GROUPING SETS ((n, 2), (2))
+),
+gv AS (
+  SELECT k, MIN(ncc_ten) AS ten, COUNT(*) FILTER (WHERE q = 0)::int AS c, COUNT(*) FILTER (WHERE q = 0 AND han IS NOT NULL)::int AS co_han,
+         COUNT(*) FILTER (WHERE q = 0 AND ve <= han)::int AS dung, COUNT(*) FILTER (WHERE q = 0 AND ve <= can)::int AS kip,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY ve - han) FILTER (WHERE q = 0 AND ve > han) AS tre,
+         COUNT(*) FILTER (WHERE q = 1)::int AS c_t, COUNT(*) FILTER (WHERE q = 1 AND han IS NOT NULL)::int AS co_han_t,
+         COUNT(*) FILTER (WHERE q = 1 AND ve <= han)::int AS dung_t
+  FROM vd WHERE k IS NOT NULL GROUP BY k
+),
+gvt AS (SELECT * FROM gv WHERE c > 0),
+gd AS (
+  SELECT ma, COUNT(*) FILTER (WHERE q = 0)::int AS so_dot, COUNT(DISTINCT k)::int AS so_ncc,
+         SUM(t) FILTER (WHERE q = 1) / SUM(s) FILTER (WHERE q = 1) AS dau, SUM(t) FILTER (WHERE q = 0) / SUM(s) FILTER (WHERE q = 0) AS cuoi,
+         MIN(d) FILTER (WHERE q = 1) AS d_dau, MAX(d) FILTER (WHERE q = 0) AS d_cuoi,
+         (ARRAY_AGG(COALESCE(k, '') ORDER BY t DESC, po) FILTER (WHERE q = 1))[1] <> (ARRAY_AGG(COALESCE(k, '') ORDER BY t DESC, po) FILTER (WHERE q = 0))[1] AS doi_ncc,
+         MIN(t / s) AS lo, MAX(t / s) AS hi
+  FROM pq WHERE s > 0 AND t > 0 GROUP BY ma HAVING COUNT(*) FILTER (WHERE q = 0) >= 1 AND COUNT(*) FILTER (WHERE q = 1) >= 1
+),
+tt AS (
+  SELECT ma, COUNT(*)::int AS so_po, MIN(t / s) AS lo, MAX(t / s) AS hi, SUM(t) AS t, SUM(s) AS s
+  FROM (SELECT * FROM pq WHERE q = 0 AND s > 0 AND t > 0) y GROUP BY ma HAVING COUNT(*) >= 2
+),
+md AS (
+  SELECT ma, percentile_cont(0.5) WITHIN GROUP (ORDER BY t / s) AS med
+  FROM p WHERE s > 0 AND t > 0 AND n IN (${NHOM_CHI_SO.map((n) => `'${n}'`).join(",")}) GROUP BY ma HAVING COUNT(*) >= 2
+),
+cs AS (
+  SELECT p.n, to_char(p.d, 'YYYY') || '-Q' || EXTRACT(QUARTER FROM p.d)::int AS q,
+         SUM(p.t * (p.t / p.s / md.med)) / SUM(p.t) * 100 AS v, COUNT(*)::int AS c, COUNT(DISTINCT p.ma)::int AS so_ma
+  FROM p JOIN md ON md.ma = p.ma
+  WHERE p.s > 0 AND p.t > 0 AND md.med > 0 AND p.t / p.s / md.med BETWEEN 1.0 / 3 AND 3
+  GROUP BY 1, 2
+)
+SELECT json_build_object(
+  'nhom', (SELECT json_agg(json_build_array(n, round((tien / 1e6)::numeric, 2), so_po, so_ma, so_dong, round((da_nhan / 1e6)::numeric, 2), so_ncc, km_dong, round((km_tien / 1e6)::numeric, 2)) ORDER BY tien DESC) FROM nh WHERE q = 0),
+  'nhomTruoc', (SELECT json_agg(json_build_array(n, round((tien / 1e6)::numeric, 2), so_po, so_ma, so_dong, round((da_nhan / 1e6)::numeric, 2), so_ncc, km_dong, round((km_tien / 1e6)::numeric, 2)) ORDER BY tien DESC) FROM nh WHERE q = 1),
+  'thang', (SELECT json_agg(json_build_array(n, t, round((tien / 1e6)::numeric, 2), so_po)) FROM th),
+  'ma', (SELECT json_agg(json_build_array(gm.ma, gm.ten, gm.n, gm.dvt, gm.so_po, gm.so_dong, gm.so_ct, gm.so_ncc, round((gm.tien / 1e6)::numeric, 3),
+           round(gm.sl::numeric, 3), round(cuoi.gia::numeric, 0), mkc.k) ORDER BY gm.tien DESC, gm.ma)
+         FROM gm LEFT JOIN cuoi ON cuoi.ma = gm.ma LEFT JOIN mkc ON mkc.ma = gm.ma),
+  'maTruoc', (SELECT json_agg(json_build_array(ma, n, so_po, round((tien / 1e6)::numeric, 3))) FROM mt),
+  'ncc', (SELECT json_agg(json_build_array(COALESCE(nk.k, gvt.k), COALESCE(nk.ten, gvt.ten), round((COALESCE(nk.tien, 0) / 1e6)::numeric, 2), COALESCE(nk.so_po, 0),
+           COALESCE(nk.so_ma, 0), nn.n, COALESCE(gvt.c, 0), COALESCE(gvt.co_han, 0), COALESCE(gvt.dung, 0), COALESCE(gvt.kip, 0), gvt.tre,
+           round((COALESCE(nkt.tien, 0) / 1e6)::numeric, 2), COALESCE(gvt.c_t, 0), COALESCE(gvt.co_han_t, 0), COALESCE(gvt.dung_t, 0))
+           ORDER BY COALESCE(nk.tien, 0) DESC, COALESCE(gvt.c, 0) DESC)
+          FROM nk FULL JOIN gvt ON gvt.k = nk.k LEFT JOIN nn ON nn.k = nk.k LEFT JOIN nkt ON nkt.k = COALESCE(nk.k, gvt.k)),
+  'nccMa', (SELECT json_agg(json_build_array(k, ma, so_po, round((tien / 1e6)::numeric, 3))) FROM mk),
+  'gia', (SELECT json_agg(json_build_array(ma, so_dot, round(dau::numeric, 0), round(cuoi::numeric, 0), to_char(d_dau, 'YYYY-MM-DD'), to_char(d_cuoi, 'YYYY-MM-DD'),
+           so_ncc, doi_ncc, round(lo::numeric, 0), round(hi::numeric, 0))) FROM gd),
+  'traThem', (SELECT json_agg(json_build_array(ma, so_po, round(lo::numeric, 0), round(hi::numeric, 0), round(s::numeric, 3), round(((t - lo * s) / 1e6)::numeric, 3)) ORDER BY t - lo * s DESC, ma)
+           FROM (SELECT * FROM tt WHERE hi >= lo * ${TRA_THEM_TU} AND hi <= lo * 3 ORDER BY t - lo * s DESC, ma LIMIT ${TRA_THEM_TOI_DA}) x),
+  'chiSo', (SELECT json_agg(json_build_array(n, q, round(v::numeric, 1), c, so_ma)) FROM cs),
+  'giaoTong', (SELECT json_agg(json_build_array(n, q, c, kip, co_han, dung)) FROM gt),
+  'giao', (SELECT json_agg(json_build_array(n, t, c, kip, co_han, dung)) FROM gc)
+) AS kq`;
+var TRA_THEM_TU = 1.2;
+var TRA_THEM_TOI_DA = 500;
+var docNhom2 = (tho) => {
+  const nhomTho = tho.map((x) => [String(x[0]), soN(x[1]), so7(x[2]), so7(x[3]), so7(x[4]), soN(x[5]), soN(x[6]), so7(x[7]), soN(x[8])]);
+  const tat = nhomTho.find((x) => x[0] === "*");
+  const nhom = nhomTho.filter((x) => x[0] !== "*").map((x) => [x[0], x[1], x[2], x[3], x[4]]);
+  const tong3 = {
+    tien: tat?.[1] ?? 0,
+    daNhan: tat?.[5] ?? 0,
+    soPo: tat?.[2] ?? 0,
+    soDong: tat?.[4] ?? 0,
+    soMa: tat?.[3] ?? 0,
+    soNcc: tat?.[6] ?? 0,
+    khongMaDong: tat?.[7] ?? 0,
+    khongMaTien: tat?.[8] ?? 0
+  };
+  return { nhom, tong: tong3 };
+};
+var ghepMua = (homNay, capNhat, kq, ky = null) => {
+  const ds2 = (k) => kq[k] ?? [];
+  const bk = ky ? buocKy(ky.tu, ky.den) : null;
+  const thang2 = ky && bk ? dayCot(ky.tu, ky.den, bk.buoc) : daySoThang(homNay.slice(0, 7), 12), { quy } = dayQuy(ky ? ky.den : homNay);
+  const { nhom, tong: tong3 } = docNhom2(ds2("nhom"));
+  const thangNhom = {};
+  for (const x2 of ds2("thang")) (thangNhom[String(x2[0])] ??= {})[String(x2[1])] = [soN(x2[2]), so7(x2[3])];
+  const ncc = ds2("ncc").map((x2) => [
+    String(x2[0]),
+    String(x2[1] ?? x2[0]),
+    so7(x2[2]),
+    so7(x2[3]),
+    so7(x2[4]),
+    x2[5] === null ? null : String(x2[5]),
+    so7(x2[6]),
+    so7(x2[7]),
+    so7(x2[8]),
+    so7(x2[9]),
+    tron(soN(x2[10]), 1),
+    ...ky ? [so7(x2[11]), so7(x2[12]), so7(x2[13]), so7(x2[14])] : []
+  ]);
+  const iNcc = new Map(ncc.map((x2, i) => [x2[0], i]));
+  const ma = ds2("ma").map((x2) => [
+    String(x2[0]),
+    String(x2[1] ?? ""),
+    String(x2[2] ?? KHOA_TRONG),
+    String(x2[3] ?? ""),
+    so7(x2[4]),
+    so7(x2[5]),
+    so7(x2[6]),
+    so7(x2[7]),
+    soN(x2[8]),
+    so7(x2[9]),
+    soN(x2[10]),
+    x2[11] === null ? null : iNcc.get(String(x2[11])) ?? null
+  ]);
+  const iMa = new Map(ma.map((x2, i) => [x2[0], i]));
+  const nccMa = ds2("nccMa").flatMap((x2) => {
+    const a = iNcc.get(String(x2[0])), b = iMa.get(String(x2[1]));
+    return a === void 0 || b === void 0 ? [] : [[a, b, so7(x2[2]), so7(x2[3])]];
+  });
+  const gia = ds2("gia").flatMap((x2) => {
+    const i = iMa.get(String(x2[0]));
+    return i === void 0 ? [] : [[i, so7(x2[1]), so7(x2[2]), so7(x2[3]), String(x2[4]), String(x2[5]), so7(x2[6]), x2[7] ? 1 : 0, so7(x2[8]), so7(x2[9])]];
+  });
+  const traThem = ds2("traThem").flatMap((x2) => {
+    const i = iMa.get(String(x2[0]));
+    return i === void 0 ? [] : [[i, so7(x2[1]), so7(x2[2]), so7(x2[3]), so7(x2[4]), so7(x2[5])]];
+  });
+  const csNhom = {};
+  for (const n of NHOM_CHI_SO) csNhom[n] = quy.map(() => null);
+  for (const x2 of ds2("chiSo")) {
+    const a = csNhom[String(x2[0])], j = quy.indexOf(String(x2[1]));
+    if (a && j >= 0) a[j] = [so7(x2[2]), so7(x2[3]), so7(x2[4])];
+  }
+  const x = {
+    capNhat,
+    homNay,
+    coGia: true,
+    tu: ky ? ky.tu : `${thang2[0]}-01`,
+    thang: thang2,
+    tong: tong3,
+    nhom,
+    thangNhom,
+    ma,
+    ncc,
+    nccMa,
+    gia,
+    traThem,
+    chiSo: { quy, nhom: csNhom }
+  };
+  if (!ky || !bk) return x;
+  const truoc = docNhom2(ds2("nhomTruoc"));
+  const g4 = (y, i) => [so7(y[i]), so7(y[i + 1]), so7(y[i + 2]), so7(y[i + 3])];
+  const giaoTong = {}, giao = {};
+  for (const y of ds2("giaoTong")) {
+    const a = giaoTong[String(y[0])] ??= [[0, 0, 0, 0], [0, 0, 0, 0]];
+    a[so7(y[1]) === 1 ? 1 : 0] = g4(y, 2);
+  }
+  for (const y of ds2("giao")) (giao[String(y[0])] ??= {})[String(y[1])] = g4(y, 2);
+  return {
+    ...x,
+    ky: {
+      tu: ky.tu,
+      den: ky.den,
+      truocTu: ky.truocTu,
+      truocDen: ky.truocDen,
+      ...bk,
+      cotGiao: dayCot(ky.tu, ky.den, bk.buocGiao),
+      tongTruoc: truoc.tong,
+      nhomTruoc: truoc.nhom,
+      maTruoc: ds2("maTruoc").map((y) => [String(y[0]), String(y[1] ?? KHOA_TRONG), so7(y[2]), soN(y[3])]),
+      giaoTong,
+      giao
+    }
+  };
+};
+var tinhMuaV2 = async (homNay, capNhat, chay3 = chayVt) => {
+  const thang2 = daySoThang(homNay.slice(0, 7), 12);
+  const r = await chay3(sqlMua(), [homNay, `${thang2[0]}-01`, dayQuy(homNay).tu]);
+  return ghepMua(homNay, capNhat, r.rows[0].kq ?? {});
+};
+var thamSoMuaKy = (homNay, ky) => {
+  const bk = buocKy(ky.tu, ky.den);
+  return [homNay, ky.tu, ky.den, ky.truocTu, ky.truocDen, dayQuy(ky.den).tu, bk.buoc, bk.buocGiao];
+};
+var tinhMuaKy = async (homNay, capNhat, ky, chay3 = chayVt) => {
+  const r = await chay3(sqlMuaKy(), thamSoMuaKy(homNay, ky));
+  return ghepMua(homNay, capNhat, r.rows[0].kq ?? {}, ky);
+};
+var boGiaMua = (x) => ({
+  ...x,
+  coGia: false,
+  tong: { ...x.tong, tien: null, daNhan: null, soNcc: null, khongMaTien: null },
+  nhom: x.nhom.map((r) => [r[0], null, r[2], r[3], r[4]]),
+  thangNhom: Object.fromEntries(Object.entries(x.thangNhom).map(([n, o]) => [n, Object.fromEntries(Object.entries(o).map(([t, v]) => [t, [null, v[1]]]))])),
+  ma: x.ma.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], null, null, r[9], null, null]),
+  ncc: [],
+  nccMa: [],
+  gia: [],
+  traThem: [],
+  chiSo: null,
+  ...x.ky ? {
+    ky: {
+      ...x.ky,
+      tongTruoc: { ...x.ky.tongTruoc, tien: null, daNhan: null, soNcc: null, khongMaTien: null },
+      nhomTruoc: x.ky.nhomTruoc.map((r) => [r[0], null, r[2], r[3], r[4]]),
+      maTruoc: x.ky.maTruoc.map((r) => [r[0], r[1], r[2], null])
+    }
+  } : {}
+});
+var cacheMua = createCache(1);
+var KHOA_CHUNG_MUA = "vat-tu/v2/mua/4";
+var cacheMuaKy = createCache(12);
+dangKyVt("v2/mua", [2], async ({ query, homNay, coGia, pb }) => {
+  const ky = docKyApi(query);
+  const x = ky ? await cachedByVersions(cacheMuaKy, `${PB}v2${khoaKy(ky)}`, [], () => tinhMuaKy(homNay, pb.capNhat.vat_tu, ky), `${homNay}|${pb.capNhat.vat_tu}`, "", false) : await cachedByVersions(cacheMua, `${PB}v2`, [], () => tinhMuaV2(homNay, pb.capNhat.vat_tu), `${homNay}|${pb.capNhat.vat_tu}`, KHOA_CHUNG_MUA, false);
+  return coGia ? x : boGiaMua(x);
+});
+var sqlMaPo = (coDen = false) => `
+WITH b AS (${sqlNguon("$1::date", `v0.ma_vat_tu_sap = $2::float8 AND v0.so_po IS NOT NULL AND v0.ngay_pr >= $3::date AND v0.ngay_pr <= ${coDen ? "$4" : "$1"}::date`)})
+SELECT b.so_po_txt AS po, to_char(MIN(b.ngay_pr), 'YYYY-MM-DD') AS d, MIN(btrim(b.nha_cung_cap)) AS ncc,
+       SUM(COALESCE(b.so_luong_yeu_cau, 0)) AS s, SUM(COALESCE(b.thanh_tien_dc, 0)) AS t,
+       to_char(MAX(b.ngay_thuc_te_ve) FILTER (WHERE b.tt = 'du'), 'YYYY-MM-DD') AS ve, to_char(MIN(b.han), 'YYYY-MM-DD') AS han, COUNT(*)::int AS c,
+       COALESCE(string_agg(DISTINCT NULLIF(btrim(b.trackingno), ''), ', '), '') AS ct,
+       MAX(upper(btrim(b.dvt))) AS dvt, (ARRAY_AGG(btrim(b.ten_vat_tu) ORDER BY b.ngay_pr DESC, b.id DESC))[1] AS ten
+FROM b WHERE b.tt <> 'huy'
+GROUP BY b.so_po_txt ORDER BY MIN(b.ngay_pr), b.so_po_txt`;
+var doanMaPoKy = (ky) => {
+  const q = dayQuy(ky.den).tu;
+  return { tu: ky.truocTu < q ? ky.truocTu : q, den: ky.den };
+};
+var tinhMaPo = async (ma, homNay, chay3 = chayVt, ky = null) => {
+  const doan = ky ? doanMaPoKy(ky) : null, tu = doan ? doan.tu : dayQuy(homNay).tu;
+  const r = await chay3(sqlMaPo(!!doan), doan ? [homNay, ma, tu, doan.den] : [homNay, ma, tu]);
+  const rows = r.rows;
+  const last = rows[rows.length - 1];
+  return {
+    ma,
+    ten: last?.ten ? String(last.ten) : null,
+    dvt: last?.dvt ? String(last.dvt) : "",
+    tu,
+    coGia: true,
+    ...ky && doan ? { den: doan.den, ky: { tu: ky.tu, den: ky.den, truocTu: ky.truocTu, truocDen: ky.truocDen } } : {},
+    po: rows.map((x) => {
+      const s = so7(x.s), t = so7(x.t);
+      return [
+        String(x.d),
+        String(x.po),
+        x.ncc ? String(x.ncc) : null,
+        s,
+        s > 0 && t > 0 ? Math.round(t / s) : null,
+        x.ve ? String(x.ve) : null,
+        x.han ? String(x.han) : null,
+        so7(x.c),
+        String(x.ct ?? "")
+      ];
+    })
+  };
+};
+var boGiaMaPo = (x) => ({ ...x, coGia: false, po: x.po.map((p) => [p[0], p[1], null, p[3], null, p[5], p[6], p[7], p[8]]) });
+var cacheMaPo = createCache(200);
+dangKyVt("v2/ma-po", [2], async ({ query, homNay, coGia, pb }) => {
+  const ds2 = docThamSoMa(query.ma, 1);
+  if (!ds2 || ds2.length !== 1) throw new LoiThamSo("M\xE3 v\u1EADt t\u01B0 kh\xF4ng h\u1EE3p l\u1EC7");
+  const [ma] = ds2;
+  const ky = docKyApi(query);
+  const x = /^\d{1,15}$/.test(ma) ? await cachedByVersions(cacheMaPo, `${PB}${ma}${khoaKy(ky)}`, [], () => tinhMaPo(ma, homNay, chayVt, ky), `${homNay}|${pb.capNhat.vat_tu}`, "", false) : ky ? { ma, ten: null, dvt: "", tu: doanMaPoKy(ky).tu, coGia: true, po: [], den: ky.den, ky } : { ma, ten: null, dvt: "", tu: dayQuy(homNay).tu, coGia: true, po: [] };
+  return coGia ? x : boGiaMaPo(x);
+});
+
+// src/routes/vtTieuHaoSp.ts
+var NHOM_SP = ["da", "van", "go", "kim_loai", "phu_kien", "vai_da_mouss"];
+var TEN_NHOM_SP = {
+  da: "\u0110\xE1",
+  van: "V\xE1n",
+  go: "G\u1ED7",
+  kim_loai: "Kim lo\u1EA1i",
+  phu_kien: "Ph\u1EE5 ki\u1EC7n",
+  vai_da_mouss: "V\u1EA3i - Da - Mouss"
+};
+var MO_TA_NHOM_SP = {
+  da: "\u0110\xE1 = t\xEAn v\u1EADt t\u01B0 b\u1EAFt \u0111\u1EA7u b\u1EB1ng \u0110\xC1 (c\xF3 d\u1EA5u ho\u1EB7c kh\xF4ng d\u1EA5u, kh\xF4ng l\u1EA5y DA- / DA_ l\xE0 da) v\xE0 2 m\xE3 \u0111\xE1 ghi t\xEAn kh\xF4ng d\u1EA5u, ch\u1EC9 d\xF2ng \u0110VT M2. G\u1ED3m 1 m\xE3 800 \u0111\u1EC3 kh\u1EDBp file m\u1EABu.",
+  van: "V\xE1n = 65 m\xE3 trong danh s\xE1ch t\u1EA5m v\xE1n (ID_TAM_VAN), gi\u1EEF m\u1ECDi \u0110VT (t\u1EA5m, m\xB2, m).",
+  go: "G\u1ED7 = nh\xF3m SAP 101. G\u1ED7 x\u1EBB SAP ghi dm\xB3, \u0111\u1ED5i sang m\xB3.",
+  kim_loai: "Kim lo\u1EA1i = nh\xF3m SAP 105.",
+  phu_kien: "Ph\u1EE5 ki\u1EC7n = nh\xF3m SAP 115.",
+  vai_da_mouss: "V\u1EA3i - Da - Mouss = nh\xF3m SAP 106 V\u1EA3i, 107 Da, 108 NVL ph\u1EE5 may, b\u1ECDc sofa."
+};
+var MA_DA_THEM = ["100000471763", "800000000122"];
+var MA_TAM_VAN = [
+  "100000000226",
+  "100000000228",
+  "100000000230",
+  "100000000232",
+  "100000000234",
+  "100000000259",
+  "100000000288",
+  "100000000293",
+  "100000000336",
+  "100000000340",
+  "100000002347",
+  "100000004687",
+  "100000004800",
+  "100000006139",
+  "100000010538",
+  "100000294553",
+  "100000295307",
+  "100000295309",
+  "100000317125",
+  "100000351592",
+  "100000357099",
+  "100000392841",
+  "100000419736",
+  "100000427225",
+  "100000429466",
+  "100000429809",
+  "100000431513",
+  "100000433058",
+  "100000439737",
+  "100000439744",
+  "100000439745",
+  "100000439746",
+  "100000439747",
+  "100000439754",
+  "100000439757",
+  "100000439758",
+  "100000439762",
+  "100000439763",
+  "100000439768",
+  "100000439769",
+  "100000439770",
+  "100000439771",
+  "100000439793",
+  "100000439813",
+  "100000441368",
+  "100000441370",
+  "100000441463",
+  "100000441465",
+  "100000442104",
+  "100000442105",
+  "100000442106",
+  "100000443879",
+  "100000444365",
+  "100000444384",
+  "100000444385",
+  "100000444386",
+  "100000444387",
+  "100000461063",
+  "100000465468",
+  "100000465835",
+  "100000469086",
+  "100000470088",
+  "100000472466",
+  "100000472467",
+  "100000472468"
+];
+var NAM_DAU_SP = "2025";
+var DVT_CHU_DAO = 0.95;
+var TIEN = "tien";
+var SO_TOP_SP = 3;
+var SO_CXD_TOI_DA = 300;
+var DS_LOAI_SP = [
+  "01. B\xC0N",
+  "02. GH\u1EBE",
+  "03. T\u1EE6",
+  "04. GI\u01AF\u1EDCNG",
+  "05. KHUNG G\u01AF\u01A0NG",
+  "06. T\u1EE6 \xC1O",
+  "07. TR\u1EA6N",
+  "08. T\u01AF\u1EDCNG",
+  "09. S\xC0N",
+  "10. C\u1EECA",
+  "11. KH\xC1C"
+];
+var KHOI_SP = ["BUILT", "FITOUT", "LOOSE"];
+var khoiCua = (l) => {
+  const m = /^\s*(\d{1,2})\s*\./.exec(l);
+  if (!m) return null;
+  const n = Number(m[1]);
+  return n >= 1 && n <= 4 ? "LOOSE" : n >= 7 && n <= 9 ? "FITOUT" : [5, 6, 10, 11].includes(n) ? "BUILT" : null;
+};
+var doiDvt = (d) => d === "CD3" ? ["M3", 1 / 1e3] : [d, 1];
+var thangDoan = (a, b) => {
+  const ra = [];
+  for (let y = +a.slice(0, 4), m = +a.slice(5, 7); `${y}-${String(m).padStart(2, "0")}` <= b.slice(0, 7); m = m === 12 ? 1 : m + 1, y += m === 1 ? 1 : 0) {
+    ra.push(`${y}-${String(m).padStart(2, "0")}`);
+  }
+  return ra;
+};
+var sqlNgayKySp = (ky) => {
+  const t = [.../* @__PURE__ */ new Set([...thangDoan(ky.truocTu, ky.truocDen), ...thangDoan(ky.tu, ky.den)])].map((x) => `'${x}'`).join(", ");
+  return `x.thang IN (${t}) AND ((x.ngay >= '${ky.truocTu}'::date AND x.ngay <= '${ky.truocDen}'::date) OR (x.ngay >= '${ky.tu}'::date AND x.ngay <= '${ky.den}'::date))`;
+};
+var THANG_MOT_MANH_SP = 3;
+var chiaManhSp = (ky) => {
+  const ra = [];
+  for (const [a, b] of [[ky.truocTu, ky.truocDen], [ky.tu, ky.den]]) {
+    const t = thangDoan(a, b);
+    for (let i = 0; i < t.length; i += THANG_MOT_MANH_SP) {
+      const dau = `${t[i]}-01`, cuoiT = t[Math.min(i + THANG_MOT_MANH_SP, t.length) - 1];
+      const [y, m] = cuoiT.split("-").map(Number), cuoi = `${cuoiT}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}`;
+      ra.push([dau < a ? a : dau, cuoi > b ? b : cuoi]);
+    }
+  }
+  return ra;
+};
+var SO_O_CHUNG_KY = 4;
+var oChungKy = (kk) => {
+  if (!kk) return "";
+  let h = 0;
+  for (let i = 0; i < kk.length; i++) h = h * 31 + kk.charCodeAt(i) >>> 0;
+  return `|o${h % SO_O_CHUNG_KY}`;
+};
+var LA_DA = String.raw`'^\s*[ĐÐ][ÁA]([^A-ZÀ-Ỹ]|$)'`;
+var DS = (a) => a.map((x) => `'${x}'`).join(",");
+var K_NHOM_SP = `(CASE WHEN r.d = 'M2' AND (r.m IN (${DS(MA_DA_THEM)}) OR upper(r.ten) ~ ${LA_DA}) THEN 'da'
+  WHEN r.m IN (${DS(MA_TAM_VAN)}) THEN 'van' WHEN r.n = '101' THEN 'go' WHEN r.n = '105' THEN 'kim_loai'
+  WHEN r.n = '115' THEN 'phu_kien' WHEN r.n IN ('106','107','108') THEN 'vai_da_mouss' END)`;
+var LOC_SOM_GOP_SP = `(u.d = 'M2' OR u.m IN (${DS(MA_TAM_VAN)}) OR u.n IN ('101','105','115','106','107','108'))`;
+var sqlTheoSp = (homNay, coGia, ky = null, manh) => {
+  const pl = `COALESCE(NULLIF(btrim(g.pl), ''), '${KHOA_TRONG}')`;
+  const nam = ky ? `CASE WHEN x.ngay >= '${ky.tu}'::date THEN '${ky.tu}' ELSE '${ky.truocTu}' END` : "left(x.thang, 4)";
+  return `WITH g AS (
+    SELECT x.ma_vat_tu AS ma, x.nhom_sap AS ns, x.dvt AS dv, ${nam} AS nam, x.mvt::text AS mvt, x.phan_loai_nhom_sp AS pl,
+           COALESCE(btrim(x.hex) <> '', false) AS co_hex,
+           CASE WHEN x.phan_loai_nhom_sp IS NULL OR btrim(x.phan_loai_nhom_sp) IN ('', '${KHOA_TRONG}') THEN x.order_sx::text END AS o,
+           MAX(x.ten_vat_tu) AS ten, SUM(-COALESCE(x.so_luong, 0)) AS sl, ${coGia ? "SUM(-COALESCE(x.gia_tri, 0)) AS gt," : ""}
+           COUNT(*) AS sd, MAX(x.ngay) FILTER (WHERE x.ngay <= '${homNay}'::date) AS toi
+      FROM ${BANG_TIEU_HAO} x
+     WHERE ${!ky ? `x.thang >= '${NAM_DAU_SP}-01'` : manh ? `x.thang IN (${thangDoan(manh[0], manh[1]).map((x) => `'${x}'`).join(", ")}) AND x.ngay >= '${manh[0]}'::date AND x.ngay <= '${manh[1]}'::date` : sqlNgayKySp(ky)} AND (x.mvt IN ('261','262','Z14','Z15') OR upper(btrim(x.mvt::text)) IN ('261','262','Z14','Z15'))
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
+  ), r AS MATERIALIZED (
+    SELECT ${sqlKhoaMa("g.ma")} AS m, left(${sqlMaNhom("g.ns")}, 3) AS n, upper(btrim(g.dv)) AS d, g.nam,
+           upper(btrim(g.mvt)) IN ('261','262') AS th, ${pl} AS l, g.co_hex,
+           CASE WHEN ${pl} = '${KHOA_TRONG}' THEN COALESCE(btrim(g.o), '') END AS o,
+           MAX(g.ten) AS ten, SUM(g.sl)::float8 AS sl, ${coGia ? "SUM(g.gt)::float8 AS gt," : ""}
+           SUM(g.sd)::int AS sd, to_char(MAX(g.toi), 'YYYY-MM-DD') AS toi
+      FROM g
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8)
+  SELECT ${K_NHOM_SP} AS k, r.m, r.ten, r.d, r.nam, r.th, r.l, r.co_hex, r.o, r.sl, ${coGia ? "r.gt," : ""} r.sd, r.toi
+    FROM r WHERE ${K_NHOM_SP} IS NOT NULL`;
+};
+var BANG_GOP_SP = "xuat_tieu_hao_vt_sp";
+var MVT_SP = `(x.mvt IN ('261','262','Z14','Z15') OR upper(btrim(x.mvt::text)) IN ('261','262','Z14','Z15'))`;
+var sqlChonGopSp = (dk, coGia, toi) => {
+  const pl = `COALESCE(NULLIF(btrim(g.pl), ''), '${KHOA_TRONG}')`;
+  return `WITH g AS (
+    SELECT x.thang, x.ma_vat_tu AS ma, x.nhom_sap AS ns, x.dvt AS dv, x.mvt::text AS mvt, x.phan_loai_nhom_sp AS pl,
+           COALESCE(btrim(x.hex) <> '', false) AS co_hex,
+           CASE WHEN x.phan_loai_nhom_sp IS NULL OR btrim(x.phan_loai_nhom_sp) IN ('', '${KHOA_TRONG}') THEN x.order_sx::text END AS o,
+           MAX(x.ten_vat_tu) AS ten, SUM(-COALESCE(x.so_luong, 0)::numeric) AS sl, ${coGia ? "SUM(-COALESCE(x.gia_tri, 0)::numeric)" : "NULL::numeric"} AS gt,
+           COUNT(*) AS sd, ${toi} AS ngay_max,
+           COUNT(*) FILTER (WHERE x.ngay IS NULL OR to_char(x.ngay, 'YYYY-MM') <> x.thang) AS so_lech
+      FROM ${BANG_TIEU_HAO} x
+     WHERE ${dk} AND ${MVT_SP}
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8)
+  SELECT g.thang, ${sqlKhoaMa("g.ma")} AS m, left(${sqlMaNhom("g.ns")}, 3) AS n, upper(btrim(g.dv)) AS d,
+         upper(btrim(g.mvt)) IN ('261','262') AS th, ${pl} AS l, g.co_hex,
+         CASE WHEN ${pl} = '${KHOA_TRONG}' THEN COALESCE(btrim(g.o), '') END AS o,
+         MAX(g.ten) AS ten, SUM(g.sl) AS sl, SUM(g.gt) AS gt, SUM(g.sd)::int AS sd, MAX(g.ngay_max) AS ngay_max, SUM(g.so_lech)::int AS so_lech
+    FROM g
+   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`;
+};
+var SQL_GOP_TIEU_HAO_SP = `INSERT INTO ${BANG_GOP_SP} (thang, m, n, d, th, l, co_hex, o, ten, sl, gt, sd, ngay_max, so_lech)
+${sqlChonGopSp("x.thang = ANY($1::text[])", true, "MAX(x.ngay)")}`;
+var SQL_XOA_TIEU_HAO_SP = `DELETE FROM ${BANG_GOP_SP} WHERE thang = ANY($1::text[])`;
+var SQL_DAU_TIEU_HAO_SP = `INSERT INTO table_versions (table_name, last_updated)
+SELECT '${BANG_GOP_SP}', v.last_updated FROM table_versions v WHERE v.table_name = '${BANG_TIEU_HAO}'
+ON CONFLICT (table_name) DO UPDATE SET last_updated = EXCLUDED.last_updated`;
+var DAU_KHOP_SP = `EXISTS (
+  SELECT 1 FROM table_versions g JOIN table_versions n ON n.last_updated = g.last_updated
+   WHERE g.table_name = '${BANG_GOP_SP}' AND n.table_name = '${BANG_TIEU_HAO}')`;
+var sqlKhopTieuHaoSp = (homNay) => `SELECT to_regclass('${BANG_GOP_SP}') IS NOT NULL AND ${DAU_KHOP_SP} AS khop,
+  COALESCE(t.tl, '{}') AS tl, COALESCE(t.le, '{}') AS le
+  FROM (SELECT array_agg(a.thang ORDER BY a.thang) FILTER (WHERE a.mx > '${homNay}'::date) AS tl,
+               array_agg(a.thang ORDER BY a.thang) FILTER (WHERE a.sl > 0) AS le
+          FROM (SELECT s.thang, MAX(s.ngay_max) AS mx, SUM(s.so_lech) AS sl FROM ${BANG_GOP_SP} s
+                 WHERE ${DAU_KHOP_SP} GROUP BY s.thang) a) t`;
+var DS_THANG = (a) => a.map((x) => `'${x}'`).join(", ");
+var thangDu = (a, b) => thangDoan(a, b).filter((t) => {
+  const [y, m] = t.split("-").map(Number);
+  return `${t}-01` >= a && `${t}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, "0")}` <= b;
+});
+var sqlTheoSpGop = (homNay, coGia, goc2, ky = null, manh) => {
+  if (ky && !manh) throw new Error("sqlTheoSpGop: k\u1EF3 ph\u1EA3i theo m\u1EA3nh");
+  const ve = ky && manh ? thangDoan(manh[0], manh[1]) : null;
+  const dkGoc2 = ky && manh ? `x.ngay >= '${manh[0]}'::date AND x.ngay <= '${manh[1]}'::date` : "";
+  const boGoc = /* @__PURE__ */ new Set([...goc2.tl, ...ky ? goc2.le : []]);
+  const du = ky && manh ? thangDu(manh[0], manh[1]).filter((t) => !boGoc.has(t)) : null;
+  const tuGoc = ve ? ve.filter((t) => !du.includes(t)) : goc2.tl.filter((t) => t >= `${NAM_DAU_SP}-01`);
+  const phan = [];
+  const cotGt = coGia ? "s.gt" : "NULL::numeric AS gt";
+  if (!du) {
+    phan.push(`SELECT s.thang, s.m, s.n, s.d, s.th, s.l, s.co_hex, s.o, s.ten, s.sl, ${cotGt}, s.sd, s.ngay_max
+      FROM ${BANG_GOP_SP} s WHERE s.thang >= '${NAM_DAU_SP}-01'${tuGoc.length ? ` AND s.thang NOT IN (${DS_THANG(tuGoc)})` : ""}`);
+  } else if (du.length) {
+    phan.push(`SELECT s.thang, s.m, s.n, s.d, s.th, s.l, s.co_hex, s.o, s.ten, s.sl, ${cotGt}, s.sd, s.ngay_max
+      FROM ${BANG_GOP_SP} s WHERE s.thang IN (${DS_THANG(du)})`);
+  }
+  if (tuGoc.length) {
+    phan.push(`SELECT b.thang, b.m, b.n, b.d, b.th, b.l, b.co_hex, b.o, b.ten, b.sl, b.gt, b.sd, b.ngay_max FROM (${sqlChonGopSp(
+      `x.thang IN (${DS_THANG(tuGoc)})${dkGoc2 ? ` AND ${dkGoc2}` : ""}`,
+      coGia,
+      `MAX(x.ngay) FILTER (WHERE x.ngay <= '${homNay}'::date)`
+    )}) b`);
+  }
+  const nam = ky && manh ? `'${manh[0] >= ky.tu ? ky.tu : ky.truocTu}'::text` : "left(u.thang, 4)";
+  return `WITH u AS (
+    ${phan.join("\n    UNION ALL\n    ")}
+  ), r AS MATERIALIZED (
+    SELECT u.m, u.n, u.d, ${nam} AS nam, u.th, u.l, u.co_hex, u.o,
+           MAX(u.ten) AS ten, SUM(u.sl)::float8 AS sl, ${coGia ? "SUM(u.gt)::float8 AS gt," : ""}
+           SUM(u.sd)::int AS sd, to_char(MAX(u.ngay_max) FILTER (WHERE u.ngay_max <= '${homNay}'::date), 'YYYY-MM-DD') AS toi
+      FROM u
+     WHERE ${LOC_SOM_GOP_SP}
+     GROUP BY 1, 2, 3, 4, 5, 6, 7, 8)
+  SELECT ${K_NHOM_SP} AS k, r.m, r.ten, r.d, r.nam, r.th, r.l, r.co_hex, r.o, r.sl, ${coGia ? "r.gt," : ""} r.sd, r.toi
+    FROM r WHERE ${K_NHOM_SP} IS NOT NULL`;
+};
+var soHuu = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var chu3 = (v) => v === null || v === void 0 ? "" : String(v);
+var lam3 = (v, le = 1) => {
+  const p = 10 ** le, n = Math.round(v * p) / p;
+  return n === 0 ? 0 : n;
+};
+var soChu = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+var tenMoiHon = (nam, ten, m) => !m.ten || nam > m.tenNam || nam === m.tenNam && ten > m.ten;
+var docThoSp = (rows, coGia) => {
+  let toi = null;
+  const dong2 = rows.map((x) => {
+    if (x.toi && (!toi || String(x.toi) > toi)) toi = String(x.toi);
+    const [d, h] = doiDvt(chu3(x.d));
+    return [
+      chu3(x.k),
+      chu3(x.m),
+      chu3(x.ten),
+      d,
+      chu3(x.nam),
+      x.th === true ? 1 : 0,
+      chu3(x.l) || KHOA_TRONG,
+      x.co_hex === true ? 1 : 0,
+      x.o === null || x.o === void 0 ? null : String(x.o),
+      soHuu(x.sl) * h,
+      coGia ? soHuu(x.gt) : null,
+      soHuu(x.sd)
+    ];
+  });
+  return { toi, dong: dong2 };
+};
+var LY_DO_CXD = {
+  khongOrder: "Kh\xF4ng c\xF3 order",
+  khongHex: "Order ch\u01B0a n\u1ED1i \u0111\u01B0\u1EE3c HEX",
+  khongPl: "HEX ch\u01B0a c\xF3 ph\xE2n lo\u1EA1i \u1EDF Production Status"
+};
+var lyDo = (o, coHex) => !o ? LY_DO_CXD.khongOrder : coHex ? LY_DO_CXD.khongPl : LY_DO_CXD.khongHex;
+var dvtMacDinh = (dvts, coGia) => {
+  const tong3 = dvts.reduce((a, x) => a + x[2], 0);
+  if (!dvts.length) return TIEN;
+  return dvts[0][2] >= tong3 * DVT_CHU_DAO || !coGia ? dvts[0][0] : TIEN;
+};
+var dungTheoSp = (tho, o) => {
+  const cua = tho.dong.filter((x) => x[0] === o.nhom);
+  const nams = [...new Set(cua.map((x) => x[4]))].sort();
+  const nam = o.nam.length ? o.nam.filter((y) => nams.includes(y)) : nams;
+  const cNam = new Set(nam);
+  const trongNam = cua.filter((x) => cNam.has(x[4]));
+  const mD = /* @__PURE__ */ new Map();
+  for (const x of trongNam) {
+    const e = mD.get(x[3]) ?? [x[3], 0, 0, o.coGia ? 0 : null];
+    e[1] += x[9];
+    e[2] += x[11];
+    if (e[3] !== null) e[3] += x[10] ?? 0;
+    mD.set(x[3], e);
+  }
+  const dvts = [...mD.values()].sort((a, b) => b[2] - a[2] || (a[0] < b[0] ? -1 : 1)).map((e) => [e[0], lam3(e[1], 2), e[2], e[3] === null ? null : lam3(e[3], 1)]);
+  const coDvt = (d) => d === TIEN ? o.coGia : mD.has(d);
+  const dvt = o.dvt && coDvt(o.dvt) ? o.dvt : dvtMacDinh(dvts, o.coGia);
+  const laTien = dvt === TIEN;
+  const lay = (x) => laTien ? x[10] ?? 0 : x[9];
+  const dvtCua = laTien ? cua : cua.filter((x) => x[3] === dvt);
+  const dsLoaiThem = [...new Set(dvtCua.map((x) => x[6]))].filter((l) => l !== KHOA_TRONG && !DS_LOAI_SP.includes(l)).sort();
+  const dsLoai = [...DS_LOAI_SP, ...dsLoaiThem, KHOA_TRONG];
+  const iLoai2 = new Map(dsLoai.map((l, i) => [l, i]));
+  const iNam = new Map(nams.map((y, i) => [y, i]));
+  const le = laTien ? 1 : 3;
+  const khac0 = (v) => lam3(v, le) !== 0;
+  const L = /* @__PURE__ */ new Map();
+  const M = /* @__PURE__ */ new Map();
+  const C = /* @__PURE__ */ new Map();
+  const tong3 = { v: 0, th: 0, hh: 0, gt: 0, sd: 0, nam: nams.map(() => 0) };
+  let vKhongHex = 0, vHexKhongPl = 0, vKhongOrder = 0;
+  for (const x of dvtCua) {
+    const v = lay(x), j = iNam.get(x[4]) ?? 0, tr = cNam.has(x[4]);
+    const g = L.get(x[6]) ?? { nam: nams.map(() => 0), v: 0, th: 0, hh: 0, gt: 0, sd: 0, ma: /* @__PURE__ */ new Map() };
+    L.set(x[6], g);
+    g.nam[j] += v;
+    tong3.nam[j] += v;
+    const m = M.get(x[1]) ?? { ten: "", tenNam: "", dvt: /* @__PURE__ */ new Set(), nam: nams.map(() => 0), v: 0, hh: 0, loai: dsLoai.map(() => 0) };
+    M.set(x[1], m);
+    if (x[2] && tenMoiHon(x[4], x[2], m)) {
+      m.ten = x[2];
+      m.tenNam = x[4];
+    }
+    m.dvt.add(x[3]);
+    m.nam[j] += v;
+    if (!tr) continue;
+    g.v += v;
+    g.sd += x[11];
+    g.gt += x[10] ?? 0;
+    if (x[5]) g.th += v;
+    else g.hh += v;
+    g.ma.set(x[1], (g.ma.get(x[1]) ?? 0) + v);
+    tong3.v += v;
+    tong3.sd += x[11];
+    tong3.gt += x[10] ?? 0;
+    if (x[5]) tong3.th += v;
+    else tong3.hh += v;
+    m.v += v;
+    if (!x[5]) m.hh += v;
+    m.loai[iLoai2.get(x[6]) ?? dsLoai.length - 1] += v;
+    if (x[6] === KHOA_TRONG) {
+      const ly = lyDo(x[8], x[7]);
+      if (ly === LY_DO_CXD.khongOrder) vKhongOrder += v;
+      else if (ly === LY_DO_CXD.khongHex) vKhongHex += v;
+      else vHexKhongPl += v;
+      const k = `${x[8] ?? ""}|${x[1]}|${x[3]}|${ly}`;
+      const c = C.get(k) ?? { o: x[8] ?? "", m: x[1], d: x[3], v: 0, sd: 0, ly };
+      C.set(k, c);
+      c.v += v;
+      c.sd += x[11];
+    }
+  }
+  const tenMa = (m) => M.get(m)?.ten ?? "";
+  const loai = [...L.entries()].filter(([, g]) => khac0(g.v) || g.nam.some(khac0)).map(([l, g]) => ({
+    l,
+    khoi: khoiCua(l),
+    nam: g.nam.map((v) => lam3(v, le)),
+    v: lam3(g.v, le),
+    th: lam3(g.th, le),
+    hh: lam3(g.hh, le),
+    gt: o.coGia ? lam3(g.gt, 1) : null,
+    sd: g.sd,
+    top: l === KHOA_TRONG ? [] : [...g.ma.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, SO_TOP_SP).map(([m, v]) => [m, tenMa(m), lam3(v, le)])
+  })).sort((a, b) => (a.l === KHOA_TRONG ? 1 : 0) - (b.l === KHOA_TRONG ? 1 : 0) || b.v - a.v || soChu(a.l, b.l));
+  const iKhoi = (l) => {
+    const k = khoiCua(l);
+    return k ? KHOI_SP.indexOf(k) : 3;
+  };
+  const ma = [...M.entries()].filter(([, m]) => khac0(m.v)).map(([k, m]) => {
+    const xep = m.loai.map((v, i) => [i, v]).filter(([i, v]) => v > 0 && dsLoai[i] !== KHOA_TRONG).sort((a, b) => b[1] - a[1]);
+    const duong = m.loai.reduce((a, v) => a + Math.max(v, 0), 0);
+    const p = (v) => duong > 0 ? lam3(v / duong, 3) : 0;
+    const khoi = [0, 0, 0, 0];
+    m.loai.forEach((v, i) => {
+      khoi[iKhoi(dsLoai[i])] += v;
+    });
+    return [
+      k,
+      m.ten,
+      [...m.dvt].sort().join(", "),
+      m.nam.map((v) => lam3(v, le)),
+      lam3(m.v, le),
+      xep[0] ? dsLoai[xep[0][0]] : KHOA_TRONG,
+      xep[0] ? p(xep[0][1]) : 0,
+      xep[1] ? dsLoai[xep[1][0]] : null,
+      xep[1] ? p(xep[1][1]) : null,
+      khoi.map((v) => lam3(v, le)),
+      m.loai.map((v) => lam3(v, le)),
+      lam3(m.hh, le)
+    ];
+  }).sort((a, b) => b[4] - a[4] || (a[0] < b[0] ? -1 : 1));
+  const cxdDu = [...C.values()].filter((c) => khac0(c.v)).sort((a, b) => b.v - a.v || soChu(a.o, b.o) || soChu(a.m, b.m) || soChu(a.d, b.d) || soChu(a.ly, b.ly));
+  const cxd = cxdDu.slice(0, SO_CXD_TOI_DA).map((c) => [c.o, c.m, tenMa(c.m), c.d, lam3(c.v, le), c.sd, c.ly]);
+  const vPl = tong3.v - (L.get(KHOA_TRONG)?.v ?? 0);
+  return {
+    chuaCo: false,
+    coGia: o.coGia,
+    homNay: o.homNay,
+    toi: tho.toi,
+    nhom: o.nhom,
+    ten: TEN_NHOM_SP[o.nhom],
+    moTa: MO_TA_NHOM_SP[o.nhom],
+    nams,
+    nam,
+    dvts,
+    dvt,
+    donVi: laTien ? "tri\u1EC7u \u0111\u1ED3ng" : dvt,
+    sdDvt: dvtCua.filter((x) => cNam.has(x[4])).reduce((a, x) => a + x[11], 0),
+    sdNhom: trongNam.reduce((a, x) => a + x[11], 0),
+    tong: { v: lam3(tong3.v, le), th: lam3(tong3.th, le), hh: lam3(tong3.hh, le), gt: o.coGia ? lam3(tong3.gt, 1) : null, sd: tong3.sd, soMa: ma.length, nam: tong3.nam.map((v) => lam3(v, le)) },
+    dsLoai,
+    loai,
+    ma,
+    cxd,
+    soCxd: cxdDu.length,
+    doiSoat: { vKhongHex: lam3(vKhongHex, le), vHexKhongPl: lam3(vHexKhongPl, le), vKhongOrder: lam3(vKhongOrder, le), tyPl: tong3.v > 0 ? lam3(vPl / tong3.v, 4) : 0 }
+  };
+};
+var docThamSoSp = (q) => {
+  const nhom = q.nhom === void 0 || q.nhom === "" ? "da" : q.nhom;
+  if (typeof nhom !== "string" || !NHOM_SP.includes(nhom)) throw new LoiThamSo("Nh\xF3m v\u1EADt t\u01B0 kh\xF4ng h\u1EE3p l\u1EC7");
+  const namS = q.nam === void 0 ? "" : q.nam;
+  if (typeof namS !== "string" || namS.length > 40) throw new LoiThamSo("N\u0103m kh\xF4ng h\u1EE3p l\u1EC7");
+  const nam = namS ? [...new Set(namS.split(",").map((s) => s.trim()))].sort() : [];
+  if (nam.some((y) => !/^20\d\d$/.test(y))) throw new LoiThamSo("N\u0103m kh\xF4ng h\u1EE3p l\u1EC7");
+  const dvt = q.dvt === void 0 ? "" : q.dvt;
+  if (typeof dvt !== "string" || dvt && dvt !== TIEN && !/^[A-Z0-9]{1,8}$/.test(dvt)) throw new LoiThamSo("\u0110\u01A1n v\u1ECB t\xEDnh kh\xF4ng h\u1EE3p l\u1EC7");
+  return { nhom, nam, dvt };
+};
+var LOI_BANG_GOP_SP = /* @__PURE__ */ Symbol("loiBangGopSp");
+var laLoiBangGopSp = (e) => {
+  if (!e || typeof e !== "object" || !e[LOI_BANG_GOP_SP]) return false;
+  const code = e.code;
+  return typeof code === "string" && code.startsWith("42");
+};
+var KHOP_SP_MS = 6e4;
+var khopSp = null;
+var docKhopSp = (homNay, chay3, khoa = "") => {
+  const k = khoa ? `${khoa}|${homNay}` : "";
+  if (k && khopSp && khopSp.khoa === k && Date.now() - khopSp.luc < KHOP_SP_MS) return khopSp.p;
+  const o = { khoa: k, luc: Date.now(), p: Promise.resolve(null) };
+  o.p = chay3(sqlKhopTieuHaoSp(homNay), []).then((kq) => {
+    const r = kq.rows[0];
+    if (r?.khop !== true) return null;
+    const ds2 = (v) => Array.isArray(v) ? v.map(String) : [];
+    return { tl: ds2(r.tl), le: ds2(r.le) };
+  }, (e) => {
+    if (khopSp === o) khopSp = null;
+    const code = e && typeof e === "object" ? e.code : void 0;
+    if (typeof code === "string" && code.startsWith("42")) return null;
+    throw e;
+  });
+  if (k) khopSp = o;
+  return o.p;
+};
+var tinhThoSp = async (homNay, coGia, chay3, ky = null, khop) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(homNay)) throw new Error("Ng\xE0y h\xF4m nay kh\xF4ng h\u1EE3p l\u1EC7");
+  const goc2 = await docKhopSp(homNay, khop?.chay ?? chay3, khop?.khoa);
+  if (goc2) {
+    try {
+      return await tinh((m) => sqlTheoSpGop(homNay, coGia, goc2, ky, m), true);
+    } catch (e) {
+      if (!laLoiBangGopSp(e)) throw e;
+      console.error("vat-tu/v3/theo-sp: \u0111\u1ECDc b\u1EA3ng g\u1ED9p xuat_tieu_hao_vt_sp l\u1ED7i, quay v\u1EC1 b\u1EA3ng g\u1ED1c:", e);
+    }
+  }
+  return tinh((m) => sqlTheoSp(homNay, coGia, ky, m), false);
+  async function tinh(cau, gop2) {
+    const doc4 = async (m) => {
+      try {
+        return (await chay3(cau(m), [])).rows;
+      } catch (e) {
+        if (gop2 && e && typeof e === "object") e[LOI_BANG_GOP_SP] = true;
+        throw e;
+      }
+    };
+    if (!ky) return docThoSp(await doc4(), coGia);
+    const phan = await chayTungDot(chiaManhSp(ky).map((m) => () => doc4(m)));
+    return docThoSp(phan.flat(), coGia);
+  }
+};
+var TIMEOUT_SP_MS = 4e4;
+var chaySpNang = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_SP_MS, workMemMb: 32 });
+var cacheTho = createCache(2);
+var cacheThoKy = createCache(4);
+var cacheKq = createCache(60);
+var layTho = (pb, homNay, coGia, ky) => cachedByVersions(
+  ky ? cacheThoKy : cacheTho,
+  `${coGia ? "gia" : "dong"}${khoaKy(ky)}`,
+  [],
+  async () => pb.coTieuHao ? tinhThoSp(homNay, coGia, ky ? chayVt : chaySpNang, ky, { khoa: pb.khoa, chay: chayVt }) : null,
+  `${pb.khoa}|${homNay}`,
+  "",
+  false
+);
+dangKyVt("v3/theo-sp", [3], async ({ query, homNay, coGia, pb }) => {
+  const ky = docKyApi(query);
+  const t = ky ? { ...docThamSoSp({ ...query, nam: void 0 }), nam: [ky.tu] } : docThamSoSp(query);
+  const kk = khoaKy(ky), khoa = `${coGia ? "gia" : "dong"}|${t.nhom}|${t.nam.join(",")}|${t.dvt}${kk}`;
+  const chung = ky ? `vt-v3-theo-sp:6:${coGia ? "gia" : "dong"}|${t.nhom}|${t.dvt}${oChungKy(kk)}` : `vt-v3-theo-sp:6:${khoa}`;
+  return cachedByVersions(cacheKq, khoa, [], async () => {
+    const tho = await layTho(pb, homNay, coGia, ky);
+    if (!tho || !tho.dong.length) return { chuaCo: true, homNay };
+    return dungTheoSp(tho, { ...t, coGia, homNay });
+  }, `${pb.khoa}|${homNay}${kk}`, chung, false);
+});
+
+// src/routes/vtTieuHaoXuat.ts
+var SO_THANG_XUAT_TOI_DA = 24;
+var CHI_TIET_TOI_DA = 15e4;
+var CO_TRANG_XUAT = 15e3;
+var SO_NHOM_TOI_DA = 100;
+var K_MVT = "upper(btrim(x.mvt::text))";
+var LA_TH = `${K_MVT} IN ('261','262')`;
+var K_NHOM_X = `(CASE WHEN btrim(x.nguon_nhom) IN ('BTP','TP') THEN btrim(x.nguon_nhom) ELSE ${sqlMaNhom("x.nhom_sap")} END)`;
+var NHOM_BTP_SQL = DS_SQL(NHOM_BTP);
+var HIEN_B = `(b.k_nhom NOT IN (${NHOM_BTP_SQL}))`;
+var HIEN_X = `(${K_MVT} IN ('261','262','Z14','Z15') AND ${K_NHOM_X} NOT IN (${NHOM_BTP_SQL}))`;
+var soHuu2 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var lam4 = (v, le = 3) => {
+  const p = 10 ** le, n = Math.round(soHuu2(v) * p) / p;
+  return n === 0 ? 0 : n;
+};
+var chu4 = (v) => v === null || v === void 0 ? "" : String(v);
+var chuHoacNull = (v) => {
+  const s = chu4(v).trim();
+  return s ? s : null;
+};
+var doc = async (chay3, sql, params = []) => (await chay3(sql, params)).rows;
+var soThang = (tu, den) => (Number(den.slice(0, 4)) - Number(tu.slice(0, 4))) * 12 + Number(den.slice(5, 7)) - Number(tu.slice(5, 7)) + 1;
+var docNhomAn = (q) => {
+  const v = q.nhom === void 0 ? "" : q.nhom;
+  if (typeof v !== "string" || v.length > 800) throw new LoiThamSo("Danh s\xE1ch nh\xF3m kh\xF4ng h\u1EE3p l\u1EC7");
+  const nhom = [...new Set(v.split(",").map((x) => x.trim().toUpperCase()).filter(Boolean))].sort();
+  if (nhom.length > SO_NHOM_TOI_DA || nhom.some((n) => n !== KHOA_TRONG && !NHOM_BTP.includes(n) && !/^\d{3}$/.test(n))) {
+    throw new LoiThamSo("Danh s\xE1ch nh\xF3m kh\xF4ng h\u1EE3p l\u1EC7 (m\xE3 nh\xF3m SAP 3 s\u1ED1, c\xE1ch d\u1EA5u ph\u1EA9y)");
+  }
+  const an = q.an === void 0 || q.an === "" ? "0" : q.an;
+  if (an !== "0" && an !== "1") throw new LoiThamSo("Tham s\u1ED1 an ch\u1EC9 nh\u1EADn 0 ho\u1EB7c 1");
+  return { nhom, an: an === "1" };
+};
+var docThamSoKhoang = (q, toiDa = SO_THANG_XUAT_TOI_DA) => {
+  const x = docNhomAn(q);
+  const { tu, den } = q;
+  if (!laThang(tu) || !laThang(den)) throw new LoiThamSo("Th\xE1ng ph\u1EA3i c\xF3 d\u1EA1ng YYYY-MM");
+  if (tu > den) throw new LoiThamSo('Th\xE1ng "t\u1EEB" sau th\xE1ng "\u0111\u1EBFn"');
+  if (soThang(tu, den) > toiDa) throw new LoiThamSo(`Kho\u1EA3ng th\xE1ng t\u1ED1i \u0111a ${toiDa} th\xE1ng`);
+  return { ...x, tu, den };
+};
+var docThamSoTrang = (q) => {
+  const x = docNhomAn(q);
+  if (!laThang(q.thang)) throw new LoiThamSo("Th\xE1ng ph\u1EA3i c\xF3 d\u1EA1ng YYYY-MM");
+  const t = typeof q.trang === "string" && /^\d{1,3}$/.test(q.trang) ? Number(q.trang) : q.trang === void 0 ? 1 : NaN;
+  if (!Number.isInteger(t) || t < 1 || t > 100) throw new LoiThamSo("Trang kh\xF4ng h\u1EE3p l\u1EC7");
+  return { ...x, thang: q.thang, trang: t };
+};
+var dkGop = (x) => [
+  `b.thang >= '${x.tu}' AND b.thang <= '${x.den}'`,
+  ...x.nhom.length ? [`b.k_nhom IN (${DS_SQL(x.nhom)})`] : [],
+  ...x.an ? [] : [HIEN_B]
+].join(" AND ");
+var dkGoc = (x) => [
+  x.tu === x.den ? `x.thang = '${x.tu}'` : `x.thang >= '${x.tu}' AND x.thang <= '${x.den}'`,
+  `${K_MVT} IN ('261','262','Z14','Z15')`,
+  ...x.nhom.length ? [`${K_NHOM_X} IN (${DS_SQL(x.nhom)})`] : [],
+  ...x.an ? [] : [HIEN_X]
+].join(" AND ");
+var nguonGop2 = (coGop, tu, den) => coGop ? `(SELECT g.* FROM ${BANG_GOP_TIEU_HAO} g WHERE g.thang >= '${tu}' AND g.thang <= '${den}')` : `(${sqlGopTieuHao({ where: `x.thang >= '${tu}' AND x.thang <= '${den}'` })})`;
+var sqlNtXuat = (x, coGop, coGia) => `
+  SELECT b.thang, b.k_nhom AS n, ${coGia ? "SUM(b.th_gt)::float8 AS th, SUM(b.hh_gt)::float8 AS hh," : ""}
+         SUM(b.sd_th)::int AS sd_th, SUM(b.sd - b.sd_th)::int AS sd_hh, COUNT(DISTINCT b.k_ma)::int AS so_ma
+    FROM ${nguonGop2(coGop, x.tu, x.den)} b WHERE ${dkGop(x)} GROUP BY 1, 2`;
+var sqlMaXuat = (x, coGop, coGia) => `
+  SELECT b.k_ma AS ma, b.k_dvt AS dvt, (ARRAY_AGG(b.k_nhom ORDER BY b.thang DESC, b.k_nhom DESC))[1] AS n,
+         ${coGop ? "(ARRAY_AGG(b.ten_vat_tu ORDER BY b.ngay_ten DESC NULLS LAST, b.ten_vat_tu DESC NULLS LAST))[1]" : "NULL::text"} AS ten,
+         SUM(b.th_sl)::float8 AS sl_th, SUM(b.hh_sl)::float8 AS sl_hh, ${coGia ? "SUM(b.th_gt)::float8 AS th, SUM(b.hh_gt)::float8 AS hh," : ""}
+         (COUNT(DISTINCT b.thang) FILTER (WHERE b.k_loai = 'TH'))::int AS so_thang, SUM(b.sd)::int AS sd
+    FROM ${nguonGop2(coGop, x.tu, x.den)} b WHERE ${dkGop(x)} GROUP BY 1, 2`;
+var cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+var tenNhomXuat = (ten) => {
+  const ra = { [KHOA_TRONG]: "Ch\u01B0a g\u1EAFn nh\xF3m", BTP: "B\xE1n th\xE0nh ph\u1EA9m xu\u1EA5t l\u1EA1i v\xE0o l\u1EC7nh", TP: "Th\xE0nh ph\u1EA9m xu\u1EA5t l\u1EA1i v\xE0o l\u1EC7nh" };
+  for (const [m, t] of Object.entries(ten)) if (/^\d{3}$/.test(m)) ra[m] = boMaNhom(m, t);
+  return ra;
+};
+var dungTongHop = (x, r, o) => {
+  const g = (v) => o.coGia ? lam4(v) : null;
+  const nt = r.nt.map((y) => [chu4(y.thang), chu4(y.n), g(y.th), g(y.hh), soHuu2(y.sd_th), soHuu2(y.sd_hh), soHuu2(y.so_ma)]).sort((a, b) => cmp(a[1], b[1]) || cmp(a[0], b[0]));
+  const ma = r.ma.map((y) => {
+    const m = chu4(y.ma);
+    return [m, (chu4(y.ten) || r.tenMa?.get(m) || "").trim(), chu4(y.n), chu4(y.dvt), lam4(y.sl_th), lam4(y.sl_hh), g(y.th), g(y.hh), soHuu2(y.so_thang), soHuu2(y.sd)];
+  }).sort((a, b) => (b[6] ?? 0) - (a[6] ?? 0) || b[9] - a[9] || cmp(a[0], b[0]) || cmp(a[3], b[3]));
+  return {
+    chuaCo: false,
+    coGia: o.coGia,
+    homNay: o.homNay,
+    pb: o.pb,
+    tu: x.tu,
+    den: x.den,
+    nhom: x.nhom,
+    an: x.an,
+    tenNhom: tenNhomXuat(r.ten),
+    nt,
+    ma,
+    sd: nt.reduce((a, y) => a + y[4] + y[5], 0)
+  };
+};
+var tinhTongHop2 = async (x, coGop, coGia, o, chay3) => {
+  const [nt, ma, tenD] = await chayTungDot([
+    () => doc(chay3, sqlNtXuat(x, coGop, coGia)),
+    () => doc(chay3, sqlMaXuat(x, coGop, coGia)),
+    async () => Object.entries(await docTenNhom(chay3)).map(([m, ten]) => ({ m, ten }))
+  ]);
+  let tenMa;
+  if (!coGop) {
+    tenMa = new Map((await doc(chay3, `SELECT ${sqlKhoaMa("x.ma_vat_tu")} AS ma, MAX(x.ten_vat_tu) AS ten
+      FROM ${BANG_TIEU_HAO} x WHERE x.thang >= '${x.tu}' AND x.thang <= '${x.den}' GROUP BY 1`)).map((y) => [chu4(y.ma), chu4(y.ten)]));
+  }
+  return dungTongHop(x, { nt, ma, ten: Object.fromEntries(tenD.map((y) => [chu4(y.m), chu4(y.ten)])), tenMa }, { coGia, ...o });
+};
+var SO_THANG_LSP_TOI_DA = 3;
+var sqlLspXuat = (x, coGia) => `WITH r AS MATERIALIZED (
+    SELECT x.phan_loai_nhom_sp, x.nguon_nhom, x.nhom_sap, x.ma_vat_tu, ${K_MVT} AS mvt, NULLIF(upper(btrim(x.dvt)), '') AS dvt,
+           SUM(-COALESCE(x.so_luong, 0))::float8 AS sl, ${coGia ? "SUM(-COALESCE(x.gia_tri, 0))::float8 AS gt," : ""} COUNT(*)::int AS sd
+      FROM ${BANG_TIEU_HAO} x WHERE ${dkGoc(x)}
+     GROUP BY 1, 2, 3, 4, 5, 6)
+  SELECT COALESCE(NULLIF(btrim(x.phan_loai_nhom_sp), ''), '${KHOA_TRONG}') AS l, ${K_NHOM_X} AS n, ${sqlKhoaMa("x.ma_vat_tu")} AS m, x.dvt AS d,
+         COALESCE(SUM(x.sl) FILTER (WHERE ${LA_TH}), 0)::float8 AS sl_th, COALESCE(SUM(x.sl) FILTER (WHERE NOT ${LA_TH}), 0)::float8 AS sl_hh,
+         ${coGia ? `COALESCE(SUM(x.gt) FILTER (WHERE ${LA_TH}), 0)::float8 AS th, COALESCE(SUM(x.gt) FILTER (WHERE NOT ${LA_TH}), 0)::float8 AS hh,` : ""}
+         SUM(x.sd)::int AS sd
+    FROM r x GROUP BY 1, 2, 3, 4`;
+var dungLoaiSp = (x, rows, coGia, pb) => ({
+  chuaCo: false,
+  pb,
+  tu: x.tu,
+  den: x.den,
+  dong: rows.map((y) => [
+    chu4(y.l) || KHOA_TRONG,
+    chu4(y.n),
+    chu4(y.m),
+    chu4(y.d),
+    lam4(y.sl_th, 6),
+    lam4(y.sl_hh, 6),
+    coGia ? lam4(y.th, 6) : null,
+    coGia ? lam4(y.hh, 6) : null,
+    soHuu2(y.sd)
+  ])
+});
+var sqlDem = (x, coGop) => coGop ? `SELECT b.thang, SUM(b.sd)::int AS sd FROM ${nguonGop2(true, x.tu, x.den)} b WHERE ${dkGop(x)} GROUP BY 1 ORDER BY 1` : `SELECT x.thang, COUNT(*)::int AS sd FROM ${BANG_TIEU_HAO} x WHERE ${dkGoc(x)} GROUP BY 1 ORDER BY 1`;
+var dungDem = (x, rows, pb) => {
+  const thang2 = rows.map((y) => [chu4(y.thang), soHuu2(y.sd)]).filter((y) => y[1] > 0).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  return { chuaCo: false, pb, tu: x.tu, den: x.den, thang: thang2, tong: thang2.reduce((a, y) => a + y[1], 0), toiDa: CHI_TIET_TOI_DA, co: CO_TRANG_XUAT };
+};
+var sqlTrang = (x, coGia) => `
+  SELECT to_char(x.ngay, 'YYYY-MM-DD') AS ngay, x.so_ct, x.dong, ${sqlKhoaMa("x.ma_vat_tu")} AS ma, x.ten_vat_tu AS ten, ${K_MVT} AS mvt,
+         (-COALESCE(x.so_luong, 0))::float8 AS sl, NULLIF(upper(btrim(x.dvt)), '') AS dvt, ${coGia ? "(-COALESCE(x.gia_tri, 0))::float8 AS gt," : ""}
+         x.plant::text AS plant, x.xuong, x.order_sx::text AS order_sx, x.hex, x.ma_ct, x.phan_loai_nhom_sp AS pl, ${K_NHOM_X} AS n, x.nguon_nhom AS nn
+    FROM ${BANG_TIEU_HAO} x
+   WHERE ${dkGoc({ ...x, tu: x.thang, den: x.thang })}
+   ORDER BY x.ngay, x.so_ct, x.dong, x.nam
+   OFFSET ${(x.trang - 1) * CO_TRANG_XUAT} LIMIT ${CO_TRANG_XUAT}`;
+var dungTrang = (x, rows, coGia, pb) => {
+  const ten = {};
+  const dong2 = rows.map((y) => {
+    const ma = chuHoacNull(y.ma), t = chuHoacNull(y.ten);
+    if (ma && t && !ten[ma]) ten[ma] = t;
+    const so15 = y.dong === null || y.dong === void 0 ? null : soHuu2(y.dong);
+    return [
+      chuHoacNull(y.ngay),
+      chuHoacNull(y.so_ct),
+      so15,
+      ma,
+      chu4(y.mvt),
+      lam4(y.sl, 6),
+      chuHoacNull(y.dvt),
+      coGia ? lam4(y.gt, 6) : null,
+      chuHoacNull(y.plant),
+      chuHoacNull(y.xuong),
+      chuHoacNull(y.order_sx),
+      chuHoacNull(y.hex),
+      chuHoacNull(y.ma_ct),
+      chuHoacNull(y.pl),
+      chu4(y.n),
+      chuHoacNull(y.nn)
+    ];
+  });
+  return { chuaCo: false, pb, thang: x.thang, trang: x.trang, co: CO_TRANG_XUAT, dong: dong2, ten };
+};
+var cacheTongHop2 = createCache(6);
+var cacheDem = createCache(20);
+var khoaThamSo = (coGia, x) => `${coGia ? "gia" : "dong"}|${x.tu ?? ""}|${x.den ?? ""}|${x.an ? 1 : 0}|${x.nhom.join(",")}`;
+var bamPb = (khoa) => hashKey(khoa).slice(0, 12);
+var CHUA_CO = (homNay) => ({ chuaCo: true, homNay });
+dangKyVt("v3/xuat/tong-hop", [3], async ({ query, homNay, coGia, pb }) => {
+  const x = docThamSoKhoang(query);
+  if (!pb.coTieuHao) return CHUA_CO(homNay);
+  return cachedByVersions(
+    cacheTongHop2,
+    khoaThamSo(coGia, x),
+    [],
+    () => tinhTongHop2(x, pb.coGop, coGia, { homNay, pb: bamPb(pb.khoa) }, chayVt),
+    pb.khoa,
+    "",
+    false
+  );
+});
+dangKyVt("v3/xuat/dem", [3], async ({ query, homNay, pb }) => {
+  const x = docThamSoKhoang(query);
+  if (!pb.coTieuHao) return CHUA_CO(homNay);
+  return cachedByVersions(
+    cacheDem,
+    khoaThamSo(false, x),
+    [],
+    async () => dungDem(x, await doc(chayVt, sqlDem(x, pb.coGop)), bamPb(pb.khoa)),
+    pb.khoa,
+    "",
+    false
+  );
+});
+var cacheLsp = createCache(24);
+dangKyVt("v3/xuat/loai-sp", [3], async ({ query, homNay, coGia, pb }) => {
+  const x = docThamSoKhoang(query, SO_THANG_LSP_TOI_DA);
+  if (!pb.coTieuHao) return CHUA_CO(homNay);
+  return cachedByVersions(
+    cacheLsp,
+    khoaThamSo(coGia, x),
+    [],
+    async () => dungLoaiSp(x, await doc(chayVt, sqlLspXuat(x, coGia)), coGia, bamPb(pb.khoa)),
+    pb.khoa,
+    "",
+    false
+  );
+});
+dangKyVt("v3/xuat/dong", [3], async ({ query, homNay, coGia, pb }) => {
+  const x = docThamSoTrang(query);
+  if (!pb.coTieuHao) return CHUA_CO(homNay);
+  return dungTrang(x, await doc(chayVt, sqlTrang(x, coGia)), coGia, bamPb(pb.khoa));
+});
+
+// src/routes/vtTieuHao.ts
+var SO_THANG_TOI_DA = 24;
+var SO_THANG_VE = 13;
+var SO_THANG_LENH = 3;
+var SO_MA_MAC_DINH = 300;
+var SO_MA_TOI_DA2 = 6e3;
+var SO_LENH_MAC_DINH = 400;
+var TUOI_LENH_MOI = 60;
+var SO_LENH_TOI_DA = 1e4;
+var K_NHOM = `(CASE WHEN btrim(x.nguon_nhom) IN ('BTP','TP') THEN btrim(x.nguon_nhom) ELSE ${sqlMaNhom("x.nhom_sap")} END)`;
+var K_MVT2 = "upper(btrim(x.mvt::text))";
+var LA_TH2 = `${K_MVT2} IN ('261','262')`;
+var CHUA_GHEP = `NULLIF(btrim(x.ma_ct), '') IS NULL AND NULLIF(btrim(x.hex), '') IS NULL`;
+var NHOM_BTP_SQL2 = DS_SQL(NHOM_BTP);
+var HIEN_GOP = `(b.k_nhom NOT IN (${NHOM_BTP_SQL2}))`;
+var HIEN_GOC = `(${K_MVT2} IN ('261','262','Z14','Z15') AND ${K_NHOM} NOT IN (${NHOM_BTP_SQL2}))`;
+var soDo = (coGia) => coGia ? { th: "b.th_gt", hh: "b.hh_gt", goc: "-COALESCE(x.gia_tri, 0)" } : { th: "b.sd_th", hh: "(b.sd - b.sd_th)", goc: "1" };
+var soHuu3 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var lam5 = (v, le = 1) => {
+  const p = 10 ** le, n = Math.round(soHuu3(v) * p) / p;
+  return n === 0 ? 0 : n;
+};
+var chu5 = (v) => v === null || v === void 0 ? "" : String(v);
+var khong = (n) => new Array(n).fill(0);
+var tongKhuc = (a, i, j) => a.slice(i, j).reduce((x, y) => x + y, 0);
+var doc2 = async (chay3, sql) => (await chay3(sql, [])).rows;
+var nguonTu = (coGop, tu, den) => coGop ? `(SELECT g.* FROM ${BANG_GOP_TIEU_HAO} g WHERE g.thang >= '${tu}' AND g.thang <= '${den}')` : `(${sqlGopTieuHao({ where: `x.thang >= '${tu}' AND x.thang <= '${den}'`, coTen: false })})`;
+var dungMoc = (toi, dau, ton) => {
+  const moi = toi.slice(0, 7);
+  const ds2 = daySoThang(moi, SO_THANG_TOI_DA).filter((t) => t >= dau);
+  return { toi, ton, thang: ds2.length >= SO_THANG_VE ? ds2 : daySoThang(moi, SO_THANG_VE), dauBang: dau };
+};
+var docMoc = async (homNay, chay3) => {
+  const tim = async (sau) => (await chay3(
+    `SELECT to_char(MAX(x.ngay), 'YYYY-MM-DD') AS toi, (SELECT MIN(thang) FROM ${BANG_TIEU_HAO}) AS dau FROM ${BANG_TIEU_HAO} x
+      WHERE x.thang = (SELECT MAX(thang) FROM ${BANG_TIEU_HAO} WHERE thang ${sau} left($1::text, 7)) AND x.ngay <= $1::date`,
+    [homNay]
+  )).rows[0];
+  const docTon2 = async () => {
+    try {
+      return chu5((await doc2(chay3, `SELECT to_char(MAX(t."date"), 'YYYY-MM-DD') AS d FROM ton_kho_vt t`))[0]?.d) || null;
+    } catch (e) {
+      if (!laThieuBangHoacCot2(e)) throw e;
+      return null;
+    }
+  };
+  const [r0, ton] = await Promise.all([tim("<="), docTon2()]);
+  const r = r0?.toi ? r0 : await tim("<");
+  if (!r?.toi || !r.dau) return null;
+  return dungMoc(String(r.toi), String(r.dau), ton);
+};
+var xepHang = (chay3, n = 2) => {
+  let dang2 = 0;
+  const cho = [];
+  const xong = () => {
+    dang2 -= 1;
+    cho.shift()?.();
+  };
+  return (sql, params) => new Promise((ok, loi) => {
+    const di = () => {
+      dang2 += 1;
+      chay3(sql, params).then(ok, loi).finally(xong);
+    };
+    if (dang2 < n) di();
+    else cho.push(di);
+  });
+};
+var hangVt = xepHang(chayVt);
+var tinhPo = async (homNay, tu, den, coGia, chay3) => {
+  const gt = (sl) => coGia ? `COALESCE(SUM(${sl} * COALESCE(b.gia, 0)), 0) / 1e6` : "NULL::float8";
+  const r = await chay3(
+    `WITH b AS MATERIALIZED (
+       SELECT (v.ma_vat_tu_sap::bigint)::text AS ma, ${sqlMaNhom("v.nhom_vt")} AS n, ${sqlTrangThai("$1::date")} AS tt,
+              ${coGia ? `v.don_gia / ${sqlHeSoGia()} AS gia,` : ""}
+              COALESCE(v.so_luong_da_nhan_sap, 0) AS nhan, GREATEST(COALESCE(v.so_luong_con_lai, 0), 0) AS con,
+              COALESCE(v.ngay_thuc_te_ve >= $2::date AND v.ngay_thuc_te_ve < $3::date, FALSE) AS trong
+       FROM ${sqlVatTuQuyDoi("v", coGia)}
+       WHERE v.so_po IS NOT NULL OR (v.ngay_thuc_te_ve >= $2::date AND v.ngay_thuc_te_ve < $3::date))
+     SELECT 'po' AS loai, b.ma AS khoa, COUNT(*)::int AS sd, ${gt("b.con")} AS gt,
+            (COUNT(*) FILTER (WHERE b.tt IN ('tre','theoNhuCau')))::int AS qua, (COUNT(*) FILTER (WHERE b.tt = 'tre'))::int AS tre, 0 AS so_ma, 0 AS khong_ma
+       FROM b WHERE b.ma IS NOT NULL AND b.tt IN (${DS_SQL(TT_DANG_VE)}) GROUP BY b.ma
+     UNION ALL
+     SELECT 've', b.n, COUNT(*)::int, ${gt("b.nhan")}, 0, 0, COUNT(DISTINCT b.ma)::int, (COUNT(*) FILTER (WHERE b.ma IS NULL))::int
+       FROM b WHERE b.trong AND b.nhan > 0 AND b.tt <> 'huy' GROUP BY b.n`,
+    [homNay, tu, den]
+  );
+  const ra = { po: /* @__PURE__ */ new Map(), ve: /* @__PURE__ */ new Map() };
+  for (const x of r.rows) {
+    if (x.loai === "po") ra.po.set(String(x.khoa), { sd: soHuu3(x.sd), gt: coGia ? lam5(x.gt) : null, qua: soHuu3(x.qua), tre: soHuu3(x.tre) });
+    else ra.ve.set(String(x.khoa), { gt: soHuu3(x.gt), soMa: soHuu3(x.so_ma), khongMa: soHuu3(x.khong_ma) });
+  }
+  return ra;
+};
+var ghepMa = (xuat, ton, rong, po, coGia) => {
+  const mTon = new Map(ton.map((x) => [String(x.ma), x])), mRong = new Map(rong.map((x) => [String(x.ma), x]));
+  const ma = [], kt = {};
+  const le = coGia ? 1 : 0;
+  for (const x of xuat) {
+    const k = String(x.ma), t = mTon.get(k), r = mRong.get(k), p = po.get(k), nhom = String(x.nhom);
+    const th = x.th.map(soHuu3), hh = x.hh.map(soHuu3);
+    const sl = t ? soHuu3(t.sl) : 0, sl3 = r ? soHuu3(r.sl3) : 0;
+    const bac = t ? bacTon(sl, sl3, r ? soHuu3(r.sl12) : 0) : null;
+    if (sl3 > SL_GAN_0 && !(sl > 0)) {
+      const o = kt[nhom] ??= [0, 0];
+      o[0] += 1;
+      o[1] += tongKhuc(th, 9, 12) / 3;
+    }
+    ma.push([
+      k,
+      chu5(x.ten).slice(0, 90),
+      nhom,
+      chu5(x.dvt),
+      th.map((v) => lam5(v, le)),
+      lam5(tongKhuc(hh, 0, 12), 2),
+      lam5(tongKhuc(hh, 6, 12), 2),
+      lam5(soHuu3(x.sl_tb) / 3, 2),
+      t ? lam5(sl, 2) : null,
+      t ? chu5(t.dvt) || null : null,
+      bac,
+      bac && bac !== "B1" && bac !== "B2" ? lam5(sl / (sl3 / 3), 2) : null,
+      p ? [p.sd, p.gt, p.qua, p.tre] : null,
+      t && t.chung === true ? 1 : 0
+    ]);
+  }
+  for (const n of Object.keys(kt)) kt[n][1] = lam5(kt[n][1], 2);
+  ma.sort((a, b) => tongKhuc(b[4], 6, 12) - tongKhuc(a[4], 6, 12) || (a[0] < b[0] ? -1 : 1));
+  return { ma, kt };
+};
+var docMaTho = async (moc2, coGop, coGia, chay3) => {
+  const t13 = moc2.thang.slice(-SO_THANG_VE), d = soDo(coGia), tb = t13.slice(9, 12);
+  const mang2 = (bt) => `ARRAY[${t13.map((t) => `COALESCE(SUM(${bt}) FILTER (WHERE b.thang = '${t}'), 0)::float8`).join(", ")}]`;
+  const tonThu = async (sql) => {
+    try {
+      return await doc2(chay3, sql);
+    } catch (e) {
+      if (laThieuBangHoacCot2(e)) return [];
+      throw e;
+    }
+  };
+  const [xuat, rong, ton, ten] = await Promise.all([
+    doc2(chay3, `SELECT b.k_ma AS ma, (ARRAY_AGG(b.k_nhom ORDER BY b.thang DESC, b.k_nhom DESC))[1] AS nhom,
+        ${coGop ? "(ARRAY_AGG(b.ten_vat_tu ORDER BY b.ngay_ten DESC NULLS LAST, b.ten_vat_tu DESC NULLS LAST))[1]" : "NULL::text"} AS ten, MAX(b.k_dvt) AS dvt,
+        ${mang2(d.th)} AS th, ${mang2(d.hh)} AS hh, COALESCE(SUM(b.th_sl) FILTER (WHERE b.thang IN (${DS_SQL(tb)})), 0)::float8 AS sl_tb
+      FROM ${nguonTu(coGop, t13[0], t13[12])} b WHERE ${HIEN_GOP} AND b.k_ma IS NOT NULL GROUP BY b.k_ma`),
+    // Xuất ròng 3 / 12 tháng tới ngày chốt — chỉ lấy số lượng (không lấy cột tiền gt3 / gt12)
+    moc2.ton ? doc2(chay3, `SELECT z.ma, z.sl3, z.sl12 FROM (${sqlXuatRong(moc2.ton, coGop)}) z`) : Promise.resolve([]),
+    moc2.ton ? tonThu(`SELECT ${sqlKhoaMa("t.ma_vat_tu")} AS ma, SUM(t.so_luong)::float8 AS sl, MAX(NULLIF(upper(btrim(t.dvt)), '')) AS dvt,
+        bool_or(NULLIF(btrim(t.ten_cong_trinh), '') IS NULL OR t.ten_cong_trinh ILIKE '%CHUNG%') AS chung
+      FROM ton_kho_vt t WHERE t."date" = '${moc2.ton}'::date GROUP BY 1`) : Promise.resolve([]),
+    // Đường dự phòng (chưa có bảng gộp): sắp xếp tên theo ngày trên mọi dòng gốc thì quá hạn => lấy tên riêng, 1 tên mỗi mã
+    coGop ? Promise.resolve([]) : doc2(chay3, `SELECT ${sqlKhoaMa("x.ma_vat_tu")} AS ma, MAX(x.ten_vat_tu) AS ten
+      FROM ${BANG_TIEU_HAO} x WHERE x.thang IN (${DS_SQL(t13)}) GROUP BY 1`)
+  ]);
+  if (!coGop) {
+    const m = new Map(ten.map((x) => [String(x.ma), x.ten]));
+    for (const x of xuat) x.ten = m.get(String(x.ma)) ?? "";
+  }
+  return { xuat, ton, rong };
+};
+var gomLenh = (tu, rows, coGia) => {
+  const lenhN = {}, co4 = /* @__PURE__ */ new Set();
+  for (const x of rows) {
+    const o = lenhN[String(x.n)] ??= [0, 0, 0, 0], sd = soHuu3(x.sd), so15 = chu5(x.o);
+    if (so15) {
+      co4.add(so15);
+      o[0] += 1;
+    } else o[3] += sd;
+    o[1] += sd;
+    o[2] += soHuu3(x.v);
+  }
+  for (const n of Object.keys(lenhN)) lenhN[n][2] = lam5(lenhN[n][2]);
+  const lenh = rows.slice().sort((a, b) => soHuu3(b.v) - soHuu3(a.v)).map((x) => [chu5(x.o), String(x.n), chu5(x.xuong), soHuu3(x.sd), coGia ? lam5(x.v) : null, chu5(x.tu), chu5(x.den), chu5(x.o) ? chu5(x.tu_lenh) || chu5(x.tu) : ""]);
+  return { tu, lenh, lenhN, soLenh: co4.size };
+};
+var gopTheoLenh = (ds2) => {
+  const M = /* @__PURE__ */ new Map();
+  for (const x of ds2) {
+    const e = M.get(x[0]), v = x[4] ?? x[3];
+    if (!e) {
+      M.set(x[0], { r: [x[0], x[1], x[2], x[3], x[4], x[5], x[6], x[7], 1], dinh: v });
+      continue;
+    }
+    const r = e.r;
+    if (v > e.dinh) {
+      r[1] = x[1];
+      r[2] = x[2];
+      e.dinh = v;
+    }
+    r[3] += x[3];
+    r[4] = r[4] === null || x[4] === null ? null : lam5(r[4] + x[4]);
+    if (x[5] && (!r[5] || x[5] < r[5])) r[5] = x[5];
+    if (x[6] > r[6]) r[6] = x[6];
+    if (x[7] && (!r[7] || x[7] < r[7])) r[7] = x[7];
+    r[8] = (r[8] ?? 1) + 1;
+  }
+  return [...M.values()].map((e) => e.r).sort((a, b) => (b[4] ?? b[3]) - (a[4] ?? a[3]) || b[3] - a[3]);
+};
+var sqlChuaGhep13 = (moc2, goc2) => {
+  const t = moc2.thang, n = t.length - 1, dau13 = t[n - SO_THANG_VE + 1], tuL = t[n - SO_THANG_LENH + 1], den = t[n];
+  const anN = (c) => `${c} NOT IN (${NHOM_BTP_SQL2})`;
+  return `
+  WITH c AS MATERIALIZED (
+    SELECT x.thang, ${K_NHOM} AS n, COALESCE(btrim(x.order_sx::text), '') AS o,
+      MAX(COALESCE(NULLIF(btrim(x.xuong), ''), btrim(x.plant::text))) AS xuong, COUNT(*)::int AS sd, SUM(${goc2}) AS v,
+      MIN(x.ngay) AS tu, MAX(x.ngay) AS den
+    FROM ${BANG_TIEU_HAO} x
+   WHERE x.thang >= '${dau13}' AND x.thang <= '${den}' AND ${CHUA_GHEP} AND ${K_MVT2} IN ('261','262','Z14','Z15')
+   GROUP BY 1, 2, 3),
+  lo AS MATERIALIZED (SELECT DISTINCT o FROM c WHERE o <> ''),
+  d AS MATERIALIZED (
+    SELECT lo.o, (SELECT MIN(x.ngay) FROM ${BANG_TIEU_HAO} x WHERE btrim(x.order_sx::text) = lo.o AND x.thang >= '${dau13}') AS n0 FROM lo),
+  l AS MATERIALIZED (
+    SELECT o, n, MAX(xuong) AS xuong, SUM(sd)::int AS sd, SUM(v)::float8 AS v, to_char(MIN(tu), 'YYYY-MM-DD') AS tu, to_char(MAX(den), 'YYYY-MM-DD') AS den
+      FROM c WHERE thang >= '${tuL}' AND ${anN("n")} GROUP BY 1, 2),
+  dl AS MATERIALIZED (SELECT z.o, z.n0 FROM (SELECT o, n0, la, bool_or(la) OVER (PARTITION BY o) AS co
+      FROM (SELECT o, NULL::date AS n0, TRUE AS la FROM l UNION ALL SELECT o, n0, FALSE FROM d) y) z WHERE NOT z.la AND z.co),
+  ul AS ((SELECT o, n, xuong, sd, v, tu, den, NULL::date AS n0, TRUE AS la FROM l ORDER BY o, n)
+         UNION ALL (SELECT o, NULL, NULL, 0, 0, NULL, NULL, n0, FALSE FROM dl ORDER BY o)),
+  wl AS (SELECT ul.*, MIN(ul.n0) OVER (PARTITION BY ul.o) AS m0 FROM ul),
+  uc AS (SELECT o, thang, n, v::float8 AS v, NULL::date AS n0 FROM c WHERE o <> '' UNION ALL SELECT o, NULL, NULL, 0, n0 FROM d),
+  wc AS (SELECT uc.thang, uc.n, uc.v, MIN(uc.n0) OVER (PARTITION BY uc.o) AS m0 FROM uc)
+  SELECT 'l' AS k, wl.o, wl.n, wl.xuong, wl.sd, wl.v, wl.tu, wl.den, to_char(wl.m0, 'YYYY-MM-DD') AS tu_lenh, NULL::text AS thang FROM wl WHERE wl.la
+  UNION ALL
+  SELECT 'c', NULL, wc.n, NULL, NULL, SUM(wc.v)::float8, NULL, NULL, NULL, wc.thang FROM wc
+   WHERE wc.thang IS NOT NULL AND wc.m0 >= '${moc2.toi}'::date - ${TUOI_LENH_MOI} AND ${anN("wc.n")} GROUP BY wc.thang, wc.n`;
+};
+var tachChuaGhep13 = (rows) => {
+  const ra = { lenh: [], cgm: [] };
+  for (const x of rows) {
+    if (x.k === "l") ra.lenh.push({ o: x.o, n: x.n, xuong: x.xuong, sd: x.sd, v: x.v, tu: x.tu, den: x.den, tu_lenh: x.tu_lenh });
+    else if (x.k === "c") ra.cgm.push({ thang: x.thang, n: x.n, v: x.v });
+  }
+  return ra;
+};
+var tinhKhoa = async (bt, ms2, tu7, coGop, coGia, chay3, nguon = nguonTu(coGop, ms2[0], ms2[ms2.length - 1]), params = []) => {
+  const d = soDo(coGia), le = coGia ? 1 : 0;
+  const tong3 = (c) => `ARRAY[${ms2.map((_, i) => `COALESCE(SUM(${c}${i}), 0)::float8`).join(", ")}]`;
+  const cot = (c, b) => ms2.map((t, i) => `SUM(${b}) FILTER (WHERE b.thang = '${t}') AS ${c}${i}`).join(", ");
+  const r = (await chay3(`SELECT k, n, ${tong3("t")} AS th, ${tong3("h")} AS hh, (COUNT(m) FILTER (WHERE gan))::int AS so FROM (
+      SELECT ${bt} AS k, b.k_nhom AS n, b.k_ma AS m, ${cot("t", d.th)}, ${cot("h", d.hh)}, bool_or(b.thang >= '${tu7}') AS gan
+      FROM ${nguon} b WHERE ${HIEN_GOP} GROUP BY 1, 2, 3) z GROUP BY 1, 2`, params)).rows;
+  return r.map((x) => [String(x.k), String(x.n), x.th.map((v) => lam5(v, le)), x.hh.map((v) => lam5(v, le)), soHuu3(x.so)]);
+};
+var tinhHex = (ct, t7, coGia, chay3) => tinhKhoa(
+  `COALESCE(b.k_hex, '${KHOA_TRONG}')`,
+  t7,
+  t7[0],
+  false,
+  coGia,
+  chay3,
+  `(${sqlGopTieuHao({
+    where: `x.thang >= '${t7[0]}' AND x.thang <= '${t7[t7.length - 1]}' AND COALESCE(upper(NULLIF(btrim(x.ma_ct), '')), '${KHOA_TRONG}') = $1`,
+    theoHex: true,
+    coTen: false
+  })})`,
+  [ct]
+);
+var CO_CHUNG_TU_TOI_DA = 4e3;
+var CO_CHUNG_TU_CACHE = 500;
+var laNgayCt = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && chuNgay(utcNgay(v)) === v;
+var docThamSoChungTu = (query) => {
+  const kq = docBoLocTieuHao(query);
+  if (!kq.hopLe) throw new LoiThamSo("loi" in kq ? kq.loi : "");
+  const t = docThamSoChiTietTH(query);
+  if (!t || t.co > CO_CHUNG_TU_TOI_DA) throw new LoiThamSo("Tham s\u1ED1 ch\u1EE9ng t\u1EEB kh\xF4ng h\u1EE3p l\u1EC7");
+  const { lenh, ngayTu, ngayDen } = query;
+  if (lenh !== void 0 && (typeof lenh !== "string" || !lenh || lenh.length > 50)) throw new LoiThamSo("L\u1EC7nh s\u1EA3n xu\u1EA5t kh\xF4ng h\u1EE3p l\u1EC7");
+  const x = { loc: kq.loc, t, lenh: lenh === void 0 ? null : String(lenh), g0: query.g0 === "1" };
+  if (ngayTu !== void 0 || ngayDen !== void 0) {
+    if (!laNgayCt(ngayTu) || !laNgayCt(ngayDen) || ngayTu > ngayDen) throw new LoiThamSo("\u0110o\u1EA1n ng\xE0y kh\xF4ng h\u1EE3p l\u1EC7 (YYYY-MM-DD)");
+    x.ngay = [ngayTu, ngayDen];
+  }
+  return x;
+};
+var dkChungTu = ({ lenh, g0, ngay: ngay4 }) => (p) => [
+  HIEN_GOP,
+  ...lenh === null ? [] : [`COALESCE(btrim(b.order_sx::text), '') = ${p(lenh === KHOA_TRONG ? "" : lenh)}`],
+  ...g0 ? ["COALESCE(b.gia_tri, 0) = 0"] : [],
+  ...ngay4 ? [`b.ngay >= ${p(ngay4[0])}::date AND b.ngay <= ${p(ngay4[1])}::date`] : []
+];
+var tinhChungTu = async (x, homNay, chay3) => {
+  const them = dkChungTu(x), params = [];
+  const where2 = sqlDieuKienChiTietTH(x.loc, x.t, params, them);
+  const lay = () => tinhChiTietTieuHao(x.loc, x.t, homNay, null, chay3, them);
+  const tim = x.loc.so.length + x.loc.chu.length > 0, truoc = tim ? await lay() : null;
+  if (truoc && x.t.trang === 1 && truoc.tong === truoc.dong.length) {
+    const cong3 = (k) => truoc.dong.reduce((a, d) => a + (d[k] ?? 0), 0);
+    return { tong: truoc.tong, tongGt: lam5(cong3("giaTri"), 2), tongSl: x.t.ma ? lam5(cong3("sl"), 3) : null, dong: truoc.dong };
+  }
+  const [ds2, tg] = await Promise.all([
+    truoc ?? lay(),
+    x.t.trang > 1 ? Promise.resolve(null) : chay3(`WITH b AS (${sqlNguonTieuHao()})
+      SELECT SUM(b.th_gt + b.hh_gt)::float8 AS gt, SUM(b.th_sl + b.hh_sl)::float8 AS sl FROM b ${where2}`, params)
+  ]);
+  const r = tg?.rows[0];
+  return { tong: ds2.tong, tongGt: r ? lam5(r.gt, 2) : null, tongSl: r && x.t.ma ? lam5(r.sl, 3) : null, dong: ds2.dong };
+};
+var dungTongQuan = (g, r, o) => {
+  const { moc: moc2 } = g, nT = moc2.thang.length, n = nT - 1, le = o.coGia ? 2 : 0;
+  const vt = new Map(moc2.thang.map((t, i) => [t, i]));
+  const ds2 = {};
+  const lay = (m) => ds2[m] ??= {
+    ten: m === KHOA_TRONG ? "Ch\u01B0a ph\xE2n nh\xF3m" : r.ten[m] ? boMaNhom(m, r.ten[m]) : "(kh\xF4ng c\xF3 t\xEAn)",
+    th: khong(nT),
+    hh: khong(nT),
+    cg: khong(nT),
+    cgm: khong(nT),
+    z: khong(nT),
+    n22: khong(4),
+    ma: 0,
+    ve: 0,
+    ma3: 0,
+    g0: [0, 0],
+    b6: [0, 0],
+    kt: [0, 0]
+  };
+  const an = /* @__PURE__ */ new Map(), coDongAn = /* @__PURE__ */ new Set();
+  let dau262 = null;
+  for (const x of r.th) {
+    const t = String(x.thang), m = String(x.n), i = vt.get(t);
+    if (i === void 0) continue;
+    if (x.hien === true) {
+      if (soHuu3(x.sd262) > 0 && (!dau262 || t < dau262)) dau262 = t;
+      const e = lay(m);
+      e.th[i] = lam5(x.th, le);
+      e.hh[i] = lam5(x.hh, le);
+      e.cg[i] = lam5(x.cg, le);
+      e.z[i] = soHuu3(x.z);
+    } else {
+      coDongAn.add(m);
+      if (i >= n - 3 && i < n) {
+        const e = an.get(m) ?? [0, 0];
+        e[0] += soHuu3(x.th);
+        e[1] += soHuu3(x.hh);
+        an.set(m, e);
+      }
+    }
+  }
+  const t4 = moc2.thang.slice(-4);
+  let tlDong = 0, tlGt = 0;
+  for (const x of r.n22) {
+    const j = t4.indexOf(String(x.thang));
+    if (j >= 0 && ds2[String(x.n)]) ds2[String(x.n)].n22[j] = lam5(x.th, le);
+    if (j === 3) {
+      tlDong += soHuu3(x.tl);
+      tlGt += soHuu3(x.tlv);
+    }
+  }
+  for (const x of r.cgm ?? []) {
+    const e = ds2[String(x.n)], i = vt.get(String(x.thang));
+    if (e && i !== void 0) e.cgm[i] = Math.min(lam5(x.v, le), e.cg[i]);
+  }
+  for (const x of r.maN) {
+    const e = ds2[String(x.n)];
+    if (e) {
+      e.ma = soHuu3(x.m7);
+      e.ma3 = soHuu3(x.m3);
+    }
+  }
+  for (const x of r.g0) {
+    const e = ds2[String(x.n)];
+    if (e) e.g0 = [soHuu3(x.sd), soHuu3(x.m)];
+  }
+  const veNgoai = [];
+  for (const [m, v] of g.po.ve) {
+    if (m === KHOA_TRONG) continue;
+    const so15 = o.coGia ? lam5(v.gt) : v.soMa > 0 || v.khongMa === 0 ? v.soMa : null;
+    if (ds2[m]) ds2[m].ve = so15;
+    else veNgoai.push([m, so15]);
+  }
+  for (const m of Object.keys(g.ma.kt)) if (ds2[m]) ds2[m].kt = g.ma.kt[m];
+  const b6 = g.ma.ma.filter((x) => x[10] === BAC_TON[5]);
+  for (const x of b6) {
+    const e = ds2[x[2]];
+    if (e && x[13] === 1) {
+      e.b6[0] += 1;
+      e.b6[1] += tongKhuc(x[4], 9, 12) / 3;
+    }
+  }
+  for (const m of Object.keys(ds2)) ds2[m].b6[1] = lam5(ds2[m].b6[1], 2);
+  return {
+    chuaCo: false,
+    coGia: o.coGia,
+    homNay: o.homNay,
+    capNhat: o.capNhat,
+    toi: moc2.toi,
+    ton: moc2.ton,
+    thang: moc2.thang,
+    dauBang: moc2.dauBang,
+    n: ds2,
+    xu: r.xu,
+    b6,
+    tuoiLenh: TUOI_LENH_MOI,
+    lenhTu: g.lenh.tu,
+    lenhN: g.lenh.lenhN,
+    soLenh: g.lenh.soLenh,
+    an: [...an].map(([m, v]) => [m, lam5(v[0]), lam5(v[1])]).sort((a, b) => b[1] - a[1]),
+    nhomAn: [...coDongAn].filter((m) => !ds2[m]).sort(),
+    veNgoai: veNgoai.sort((a, b) => a[0] < b[0] ? -1 : 1),
+    tuongLai: [tlDong, o.coGia ? lam5(tlGt) : null],
+    dau262
+  };
+};
+var docTongQuan = async (moc2, coGop, coGia, chay3) => {
+  const t = moc2.thang, n = t.length - 1, d = soDo(coGia), ngay4 = Number(moc2.toi.slice(8)), tu7 = t[n - 6];
+  const t13 = t.slice(-SO_THANG_VE);
+  const [n22, th, xu, g0, ten, maN] = await Promise.all([
+    doc2(chay3, `SELECT x.thang, ${K_NHOM} AS n,
+        COALESCE(SUM(${d.goc}) FILTER (WHERE ${LA_TH2} AND extract(day FROM x.ngay) <= ${ngay4}), 0)::float8 AS th,
+        (COUNT(*) FILTER (WHERE x.ngay > '${moc2.toi}'::date))::int AS tl, COALESCE(SUM(${d.goc}) FILTER (WHERE x.ngay > '${moc2.toi}'::date), 0)::float8 AS tlv
+      FROM ${BANG_TIEU_HAO} x WHERE x.thang IN (${DS_SQL(t.slice(-4))}) AND ${HIEN_GOC} GROUP BY 1, 2`),
+    doc2(chay3, `SELECT b.thang, b.k_nhom AS n, ${HIEN_GOP} AS hien,
+        SUM(${d.th})::float8 AS th, SUM(${d.hh})::float8 AS hh,
+        COALESCE(SUM(${d.th} + ${d.hh}) FILTER (WHERE b.chua_ghep), 0)::float8 AS cg, (COALESCE(SUM(b.sd) FILTER (WHERE b.k_loai = 'HH'), 0))::int AS z,
+        SUM(b.sd_262)::int AS sd262
+      FROM ${nguonTu(coGop, t[0], t[n])} b GROUP BY 1, 2, 3`),
+    tinhKhoa("b.k_xuong", t13, tu7, coGop, coGia, chay3),
+    doc2(chay3, `SELECT ${K_NHOM} AS n, COUNT(*)::int AS sd, COUNT(DISTINCT x.ma_vat_tu)::int AS m
+      FROM ${BANG_TIEU_HAO} x WHERE x.thang >= '${t13[0]}' AND x.thang <= '${t[n]}' AND COALESCE(x.gia_tri, 0) = 0 AND ${HIEN_GOC} GROUP BY 1`),
+    docTenNhom(chay3),
+    doc2(chay3, `SELECT n, COUNT(*)::int AS m7, (COUNT(*) FILTER (WHERE m3))::int AS m3 FROM (
+        SELECT b.k_nhom AS n, b.k_ma AS m, bool_or(b.k_loai = 'TH' AND b.thang BETWEEN '${t[n - 3]}' AND '${t[n - 1]}') AS m3
+        FROM ${nguonTu(coGop, tu7, t[n])} b WHERE ${HIEN_GOP} AND b.k_ma IS NOT NULL GROUP BY 1, 2) z GROUP BY 1`)
+  ]);
+  return { n22, th, xu, g0, ten, maN };
+};
+var SO_THANG_PT = 12;
+var NGUONG_MA_PT = { gia: 200, dong: 60 };
+var SO_THANG_CO_XUAT = 9;
+var SO_THANG_Z14 = 3;
+var PT_HH_NGHI = 50;
+var SO_MA_LOAI = 10;
+var SO_MA_NHOM_PT = 30;
+var CHIA_NGUONG_NHOM = 10;
+var tongMang = (a) => a.reduce((x, y) => x + y, 0);
+var laMaDu = (x, nguong) => x[4].filter((v) => v > 0).length >= SO_THANG_CO_XUAT && tongMang(x[4]) >= nguong;
+var ptHhMa = (x) => {
+  const t = tongMang(x[4]) + x[5];
+  return t > 0 ? x[5] / t * 100 : null;
+};
+var laMaHh = (x, nguong) => x[5] > 0 && tongMang(x[4]) + x[5] >= nguong && (x[10] >= SO_THANG_Z14 || (ptHhMa(x) ?? 0) > PT_HH_NGHI);
+var sqlMaPT = (t12, coGop, coGia) => {
+  const d = soDo(coGia), h2 = t12[6];
+  return `SELECT b.k_ma AS ma, (ARRAY_AGG(b.k_nhom ORDER BY b.thang DESC, b.k_nhom DESC))[1] AS nhom,
+      ${coGop ? "(ARRAY_AGG(b.ten_vat_tu ORDER BY b.ngay_ten DESC NULLS LAST, b.ten_vat_tu DESC NULLS LAST))[1]" : "NULL::text"} AS ten, MAX(b.k_dvt) AS dvt,
+      ARRAY[${t12.map((t) => `COALESCE(SUM(${d.th}) FILTER (WHERE b.thang = '${t}'), 0)::float8`).join(", ")}] AS th,
+      COALESCE(SUM(${d.hh}), 0)::float8 AS hh, COALESCE(SUM(${d.hh}) FILTER (WHERE b.thang < '${h2}'), 0)::float8 AS hh1,
+      COALESCE(SUM(b.th_sl) FILTER (WHERE b.thang < '${h2}'), 0)::float8 AS sl1, COALESCE(SUM(b.th_sl) FILTER (WHERE b.thang >= '${h2}'), 0)::float8 AS sl2,
+      (COUNT(DISTINCT b.thang) FILTER (WHERE b.k_loai = 'HH'))::int AS z
+    FROM ${nguonTu(coGop, t12[0], t12[11])} b WHERE ${HIEN_GOP} AND b.k_ma IS NOT NULL GROUP BY b.k_ma`;
+};
+var sqlCtMaPT = (t12, coGop) => `
+  SELECT z.m AS ma, MAX(z.sl) FILTER (WHERE z.ct IS NOT NULL)::float8 AS lon, SUM(z.sl)::float8 AS tong,
+         (ARRAY_AGG(z.ct ORDER BY z.sl DESC) FILTER (WHERE z.ct IS NOT NULL))[1] AS ct
+    FROM (SELECT b.k_ma AS m, b.k_ct AS ct, SUM(b.th_sl) AS sl FROM ${nguonTu(coGop, t12[0], t12[11])} b
+           WHERE ${HIEN_GOP} AND b.k_loai = 'TH' AND b.k_ma IS NOT NULL GROUP BY 1, 2) z
+   GROUP BY 1`;
+var sqlLoaiSP = (t12, coGia, coLsp = false) => {
+  const goc2 = soDo(coGia).goc, h2 = t12[6];
+  if (coLsp) {
+    const so15 = coGia ? "x.gt" : "x.sd";
+    return `WITH r AS MATERIALIZED (
+    SELECT x.phan_loai_nhom_sp, x.nguon_nhom, x.nhom_sap, x.ma_vat_tu, x.mvt,
+           SUM(${so15}) AS v, COALESCE(SUM(${so15}) FILTER (WHERE x.thang < '${h2}'), 0) AS v1, SUM(x.sl) AS sl, MAX(x.dvt) AS dvt
+      FROM ${BANG_LSP} x WHERE x.thang >= '${t12[0]}' AND x.thang <= '${t12[11]}'
+     GROUP BY 1, 2, 3, 4, 5),${G_LSP}
+  ${CUOI_LSP}`;
+  }
+  return `WITH r AS MATERIALIZED (
+    SELECT x.phan_loai_nhom_sp, x.nguon_nhom, x.nhom_sap, x.ma_vat_tu, ${K_MVT2} AS mvt,
+           SUM(${goc2})::float8 AS v, COALESCE(SUM(${goc2}) FILTER (WHERE x.thang < '${h2}'), 0)::float8 AS v1,
+           SUM(-COALESCE(x.so_luong, 0))::float8 AS sl, MAX(NULLIF(upper(btrim(x.dvt)), '')) AS dvt
+      FROM ${BANG_TIEU_HAO} x WHERE x.thang >= '${t12[0]}' AND x.thang <= '${t12[11]}' AND ${K_MVT2} IN ('261','262','Z14','Z15')
+     GROUP BY 1, 2, 3, 4, 5),${G_LSP}
+  ${CUOI_LSP}`;
+};
+var G_LSP = `
+  g AS MATERIALIZED (
+    SELECT COALESCE(NULLIF(btrim(x.phan_loai_nhom_sp), ''), '${KHOA_TRONG}') AS l, ${K_NHOM} AS n, ${sqlKhoaMa("x.ma_vat_tu")} AS m,
+           COALESCE(SUM(x.v) FILTER (WHERE ${LA_TH2}), 0)::float8 AS th, COALESCE(SUM(x.v) FILTER (WHERE NOT ${LA_TH2}), 0)::float8 AS hh,
+           COALESCE(SUM(x.v1) FILTER (WHERE ${LA_TH2}), 0)::float8 AS th1, COALESCE(SUM(x.sl) FILTER (WHERE ${LA_TH2}), 0)::float8 AS sl, MAX(x.dvt) AS dvt
+      FROM r x WHERE ${HIEN_GOC} GROUP BY 1, 2, 3)`;
+var CUOI_LSP = `SELECT 'n' AS k, l, n, NULL::text AS m, NULL::text AS dvt, SUM(th)::float8 AS th, SUM(hh)::float8 AS hh, SUM(th1)::float8 AS th1, NULL::float8 AS sl
+    FROM g GROUP BY l, n
+  UNION ALL
+  SELECT 'm', l, n, m, dvt, th, hh, th1, sl
+    FROM (SELECT g.*, row_number() OVER (PARTITION BY g.l, g.n ORDER BY g.th DESC, g.m) AS r FROM g WHERE g.m IS NOT NULL AND g.th > 0) z WHERE z.r <= ${SO_MA_LOAI}`;
+var BANG_LSP = "xuat_tieu_hao_vt_lsp";
+var GT_LSP = "SUM((-COALESCE(x.gia_tri, 0))::numeric)";
+var SQL_GOP_LSP = `INSERT INTO xuat_tieu_hao_vt_lsp (thang, phan_loai_nhom_sp, nguon_nhom, nhom_sap, ma_vat_tu, mvt, gt, sd, sl, dvt)
+SELECT x.thang, x.phan_loai_nhom_sp, x.nguon_nhom, x.nhom_sap, x.ma_vat_tu, upper(btrim(x.mvt::text)) AS mvt,
+       ${GT_LSP} AS gt, COUNT(*)::int AS sd,
+       SUM((-COALESCE(x.so_luong, 0))::numeric) AS sl, MAX(NULLIF(upper(btrim(x.dvt)), '')) AS dvt
+  FROM xuat_tieu_hao_vt x
+ WHERE upper(btrim(x.mvt::text)) IN ('261','262','Z14','Z15')
+GROUP BY 1, 2, 3, 4, 5, 6`;
+var SQL_KHOP_LSP = `SELECT to_regclass('xuat_tieu_hao_vt_lsp') IS NOT NULL AND EXISTS (
+  SELECT 1 FROM table_versions g JOIN table_versions n ON n.last_updated = g.last_updated
+   WHERE g.table_name = 'xuat_tieu_hao_vt_lsp' AND n.table_name = 'xuat_tieu_hao_vt') AS khop`;
+var chonLspGoc = (dk, coGia) => {
+  const s = SQL_GOP_LSP.slice(SQL_GOP_LSP.indexOf("\nSELECT") + 1).replace("\nGROUP BY", ` AND (${dk})
+GROUP BY`);
+  return coGia ? s : s.replace(GT_LSP, "NULL::numeric");
+};
+var KHOP_LSP_MS = 6e4;
+var khopLsp = null;
+var coBangLsp = (khoa, chay3) => {
+  if (khopLsp && khopLsp.khoa === khoa && Date.now() - khopLsp.luc < KHOP_LSP_MS) return khopLsp.p;
+  const o = { khoa, luc: Date.now(), p: Promise.resolve(false) };
+  o.p = chay3(SQL_KHOP_LSP, []).then((r) => r.rows[0]?.khop === true, () => {
+    if (khopLsp === o) khopLsp = null;
+    return false;
+  });
+  khopLsp = o;
+  return o.p;
+};
+var laLoiBangLsp = (e) => {
+  const code = e && typeof e === "object" ? e.code : void 0;
+  return typeof code === "string" && code.startsWith("42");
+};
+var docLsp = async (chay3, coLsp, moi, cu) => {
+  if (coLsp && moi !== cu) {
+    try {
+      return await doc2(chay3, moi);
+    } catch (e) {
+      if (!laLoiBangLsp(e)) throw e;
+      console.error("vat-tu/v3: \u0111\u1ECDc b\u1EA3ng g\u1ED9p xuat_tieu_hao_vt_lsp l\u1ED7i, quay v\u1EC1 b\u1EA3ng g\u1ED1c:", e);
+    }
+  }
+  return doc2(chay3, cu);
+};
+var dungPhanTich = (t12, r, coGia) => {
+  const nguong = coGia ? NGUONG_MA_PT.gia : NGUONG_MA_PT.dong, le = coGia ? 1 : 0, nguongNhom = nguong / CHIA_NGUONG_NHOM;
+  const mCt = new Map(r.ct.map((x) => [String(x.ma), x])), mTen = new Map(r.ma.map((x) => [String(x.ma), chu5(x.ten)]));
+  let soMa = 0;
+  const ma = [];
+  const theoNhom = /* @__PURE__ */ new Map();
+  for (const x of r.ma) {
+    const th = x.th.map(soHuu3);
+    if (tongMang(th) > 0) soMa += 1;
+    const c = mCt.get(String(x.ma)), tg = c ? soHuu3(c.tong) : 0, lon = c ? soHuu3(c.lon) : 0;
+    const hh = soHuu3(x.hh), hh1 = soHuu3(x.hh1);
+    const dong2 = [
+      String(x.ma),
+      chu5(x.ten).slice(0, 90),
+      chu5(x.nhom),
+      chu5(x.dvt),
+      th.map((v) => lam5(v, le)),
+      lam5(hh, 2),
+      lam5(hh1, 2),
+      lam5(hh - hh1, 2),
+      lam5(x.sl1, 2),
+      lam5(x.sl2, 2),
+      soHuu3(x.z),
+      tg > 0 && lon > 0 ? lam5(Math.min(1, lon / tg), 3) : null,
+      c && lon > 0 ? chu5(c.ct) || null : null
+    ];
+    const lay2 = laMaDu(dong2, nguong) || laMaHh(dong2, nguong);
+    if (lay2) ma.push(dong2);
+    if (tongMang(th) >= nguongNhom) {
+      const ds2 = theoNhom.get(dong2[2]) ?? [];
+      ds2.push([dong2, lay2]);
+      theoNhom.set(dong2[2], ds2);
+    }
+  }
+  for (const ds2 of theoNhom.values()) {
+    ds2.sort((a, b) => tongMang(b[0][4]) - tongMang(a[0][4]) || (a[0][0] < b[0][0] ? -1 : 1));
+    for (const [dong2, lay2] of ds2.slice(0, SO_MA_NHOM_PT)) if (!lay2) ma.push(dong2);
+  }
+  ma.sort((a, b) => tongMang(b[4]) - tongMang(a[4]) || (a[0] < b[0] ? -1 : 1));
+  const L = /* @__PURE__ */ new Map();
+  const lay = (k) => {
+    let o = L.get(k);
+    if (!o) {
+      o = { k, th: 0, hh: 0, th1: 0, th2: 0, nhom: [], ma: [] };
+      L.set(k, o);
+    }
+    return o;
+  };
+  for (const x of r.lsp) {
+    const o = lay(chu5(x.l) || KHOA_TRONG), th = soHuu3(x.th);
+    if (x.k === "n") {
+      const hh = soHuu3(x.hh), th1 = soHuu3(x.th1);
+      o.th += th;
+      o.hh += hh;
+      o.th1 += th1;
+      o.nhom.push([chu5(x.n), lam5(th, le), lam5(hh, le), lam5(th1, le)]);
+    } else o.ma.push([chu5(x.m), (chu5(x.ten) || mTen.get(chu5(x.m)) || "").slice(0, 90), chu5(x.n), chu5(x.dvt), lam5(th, le), lam5(x.sl, 2)]);
+  }
+  const lsp = [...L.values()].map((o) => ({
+    ...o,
+    th: lam5(o.th, le),
+    hh: lam5(o.hh, le),
+    th1: lam5(o.th1, le),
+    th2: lam5(o.th - o.th1, le),
+    nhom: o.nhom.filter((n) => n[1] > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    ma: o.ma.sort((a, b) => b[4] - a[4] || (a[0] < b[0] ? -1 : 1))
+  })).filter((o) => o.th > 0).sort((a, b) => b.th - a.th || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+  return { t12, soMa, nguong, nguongNhom, ma, lsp };
+};
+var tinhPhanTich2 = async (moc2, coGop, coGia, chay3, coLsp = false) => {
+  const t12 = moc2.thang.slice(-SO_THANG_PT - 1, -1);
+  const [lsp, ma, ct, tenGoc] = await Promise.all([
+    docLsp(chay3, coLsp, sqlLoaiSP(t12, coGia, true), sqlLoaiSP(t12, coGia)),
+    doc2(chay3, sqlMaPT(t12, coGop, coGia)),
+    doc2(chay3, sqlCtMaPT(t12, coGop)),
+    // Đường dự phòng (chưa có bảng gộp): tên riêng, 1 tên mỗi mã
+    coGop ? Promise.resolve([]) : doc2(chay3, `SELECT ${sqlKhoaMa("x.ma_vat_tu")} AS ma, MAX(x.ten_vat_tu) AS ten
+      FROM ${BANG_TIEU_HAO} x WHERE x.thang IN (${DS_SQL(t12)}) GROUP BY 1`)
+  ]);
+  if (!coGop) {
+    const ten = new Map(tenGoc.map((x) => [String(x.ma), x.ten]));
+    for (const x of ma) x.ten = ten.get(String(x.ma)) ?? "";
+  }
+  return dungPhanTich(t12, { ma, ct, lsp }, coGia);
+};
+var NGAY_O_NGAY = 31;
+var NGAY_O_TUAN = 62;
+var BUOC_NGAY = { ngay: 1, tuan: 7 };
+var NGAY_MS3 = 864e5;
+var utcNgay = (s) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10));
+var chuNgay = (t) => new Date(t).toISOString().slice(0, 10);
+var soNgayKy2 = (a, b) => Math.round((utcNgay(b) - utcNgay(a)) / NGAY_MS3) + 1;
+var congNgayKy = (s, n) => chuNgay(utcNgay(s) + n * NGAY_MS3);
+var cuoiThangKy = (t) => chuNgay(Date.UTC(+t.slice(0, 4), +t.slice(5, 7), 0));
+var thangKy = (a, b) => {
+  const ra = [];
+  for (let t = a.slice(0, 7); t <= b.slice(0, 7); t = congThangTH(t, 1)) ra.push(t);
+  return ra;
+};
+var congThangTH = (t, k) => {
+  const m = +t.slice(5, 7) - 1 + k, y = +t.slice(0, 4) + Math.floor(m / 12);
+  return `${y}-${String((m % 12 + 12) % 12 + 1).padStart(2, "0")}`;
+};
+var chonBuoc = (k) => {
+  const n = soNgayKy2(k.tu, k.den);
+  return n <= NGAY_O_NGAY ? "ngay" : n <= NGAY_O_TUAN ? "tuan" : "thang";
+};
+var oDoan = (a, b, buoc) => {
+  if (buoc === "thang") return thangKy(a, b).map((t) => [t, `${t}-01` < a ? a : `${t}-01`, cuoiThangKy(t) > b ? b : cuoiThangKy(t)]);
+  const buocN = BUOC_NGAY[buoc];
+  return Array.from({ length: Math.ceil(soNgayKy2(a, b) / buocN) }, (_, i) => {
+    const tu = congNgayKy(a, i * buocN), den = congNgayKy(tu, buocN - 1);
+    return [String(i), tu, den > b ? b : den];
+  });
+};
+var dungKhung = (ky) => {
+  const buoc = chonBuoc(ky), truoc = oDoan(ky.truocTu, ky.truocDen, buoc), nay = oDoan(ky.tu, ky.den, buoc);
+  const khoa = {};
+  truoc.forEach(([k], i) => {
+    khoa[`0|${k}`] = i;
+  });
+  nay.forEach(([k], i) => {
+    khoa[`1|${k}`] = truoc.length + i;
+  });
+  return { ky, buoc, o: [...truoc, ...nay].map(([, a, b]) => [a, b]), chia: truoc.length, khoa };
+};
+var haiDoan = (ky) => [[false, ky.truocTu, ky.truocDen], [true, ky.tu, ky.den]];
+var sqlMotDoan = (a, b) => `x.thang IN (${DS_SQL(thangKy(a, b))}) AND x.ngay >= '${a}'::date AND x.ngay <= '${b}'::date`;
+var sqlGocKy = (laKy, a, b, o, coGia) => `SELECT ${laKy} AS ky, ${o} AS o, ${K_NHOM} AS k_nhom,
+      CASE WHEN ${LA_TH2} THEN 'TH' ELSE 'HH' END AS k_loai, upper(NULLIF(btrim(x.ma_ct), '')) AS k_ct, ${sqlKhoaMa("x.ma_vat_tu")} AS k_ma,
+      NULLIF(upper(btrim(x.dvt)), '') AS k_dvt, (${CHUA_GHEP}) AS chua_ghep,
+      ${coGia ? `SUM(CASE WHEN ${LA_TH2} THEN -COALESCE(x.gia_tri, 0) ELSE 0 END)::float8` : "NULL::float8"} AS th_gt,
+      ${coGia ? `SUM(CASE WHEN ${LA_TH2} THEN 0 ELSE -COALESCE(x.gia_tri, 0) END)::float8` : "NULL::float8"} AS hh_gt,
+      SUM(CASE WHEN ${LA_TH2} THEN -COALESCE(x.so_luong, 0) ELSE 0 END)::float8 AS th_sl, COUNT(*)::int AS sd, (COUNT(*) FILTER (WHERE ${LA_TH2}))::int AS sd_th
+    FROM ${BANG_TIEU_HAO} x
+   WHERE x.thang IN (${DS_SQL(thangKy(a, b))}) AND x.ngay >= '${a}'::date AND x.ngay <= '${b}'::date AND ${K_MVT2} IN ('261','262','Z14','Z15')
+   GROUP BY 1, 2, 3, 4, 5, 6, 7, 8`;
+var sqlGopKy = (laKy, thang2, coGia) => `SELECT ${laKy} AS ky, g.thang AS o, g.k_nhom, g.k_loai, g.k_ct, g.k_ma, g.k_dvt,
+      g.chua_ghep, ${coGia ? "g.th_gt::float8" : "NULL::float8"} AS th_gt, ${coGia ? "g.hh_gt::float8" : "NULL::float8"} AS hh_gt, g.th_sl::float8 AS th_sl,
+      g.sd::int AS sd, g.sd_th::int AS sd_th
+    FROM ${BANG_GOP_TIEU_HAO} g WHERE g.thang IN (${DS_SQL(thang2)})`;
+var nguonKy = (coGop, kh, coGia) => {
+  const phan = [];
+  for (const [laKy, a, b] of haiDoan(kh.ky)) {
+    if (kh.buoc !== "thang") {
+      phan.push(sqlGocKy(laKy, a, b, `((x.ngay - '${a}'::date) / ${BUOC_NGAY[kh.buoc]})::text`, coGia));
+      continue;
+    }
+    const tron5 = coGop ? thangKy(a, b).filter((t) => `${t}-01` >= a && cuoiThangKy(t) <= b) : [];
+    if (!tron5.length) {
+      phan.push(sqlGocKy(laKy, a, b, "x.thang", coGia));
+      continue;
+    }
+    phan.push(sqlGopKy(laKy, tron5, coGia));
+    const dau = `${tron5[0]}-01`, cuoi = cuoiThangKy(tron5[tron5.length - 1]);
+    if (a < dau) phan.push(sqlGocKy(laKy, a, congNgayKy(dau, -1), "x.thang", coGia));
+    if (b > cuoi) phan.push(sqlGocKy(laKy, congNgayKy(cuoi, 1), b, "x.thang", coGia));
+  }
+  return `(${phan.join("\n  UNION ALL ")})`;
+};
+var sqlSeriKy = (nguon, coGia) => {
+  const d = soDo(coGia);
+  return `SELECT b.ky, b.o, b.k_nhom AS n, SUM(${d.th})::float8 AS th, SUM(${d.hh})::float8 AS hh,
+      COALESCE(SUM(${d.th} + ${d.hh}) FILTER (WHERE b.chua_ghep), 0)::float8 AS cg
+    FROM ${nguon} b WHERE ${HIEN_GOP} GROUP BY 1, 2, 3`;
+};
+var cotHaiKy = (bt, ten) => `COALESCE(SUM(${bt}) FILTER (WHERE NOT b.ky), 0)::float8 AS ${ten}0, COALESCE(SUM(${bt}) FILTER (WHERE b.ky), 0)::float8 AS ${ten}1`;
+var sqlMaKy = (nguon, coGia) => {
+  const d = soDo(coGia);
+  return `SELECT b.k_ma AS ma, (ARRAY_AGG(b.k_nhom ORDER BY b.ky DESC, b.o DESC, b.k_nhom DESC))[1] AS nhom, MAX(b.k_dvt) AS dvt,
+      ${cotHaiKy(d.th, "th")}, ${cotHaiKy(d.hh, "hh")}, ${cotHaiKy("b.th_sl", "sl")},
+      (COUNT(DISTINCT b.o) FILTER (WHERE b.ky AND b.k_loai = 'HH'))::int AS z
+    FROM ${nguon} b WHERE ${HIEN_GOP} AND b.k_ma IS NOT NULL GROUP BY 1`;
+};
+var sqlCtMaKy = (nguon) => `
+  SELECT z.m AS ma, MAX(z.sl) FILTER (WHERE z.ct IS NOT NULL)::float8 AS lon, SUM(z.sl)::float8 AS tong,
+         (ARRAY_AGG(z.ct ORDER BY z.sl DESC) FILTER (WHERE z.ct IS NOT NULL))[1] AS ct
+    FROM (SELECT b.k_ma AS m, b.k_ct AS ct, SUM(b.th_sl) AS sl FROM ${nguon} b
+           WHERE ${HIEN_GOP} AND b.ky AND b.k_loai = 'TH' AND b.k_ma IS NOT NULL GROUP BY 1, 2) z
+   GROUP BY 1`;
+var sqlCtKy = (nguon, coGia) => {
+  const d = soDo(coGia);
+  return `SELECT COALESCE(b.k_ct, '${KHOA_TRONG}') AS k, b.k_nhom AS n, ${cotHaiKy(d.th, "th")}, ${cotHaiKy(d.hh, "hh")},
+      (COUNT(DISTINCT b.k_ma) FILTER (WHERE b.ky))::int AS so
+    FROM ${nguon} b WHERE ${HIEN_GOP} GROUP BY 1, 2`;
+};
+var sqlSeriMaKy = (nguon, coGia) => `SELECT b.ky, b.o, SUM(${soDo(coGia).th})::float8 AS th FROM ${nguon} b WHERE ${HIEN_GOP} AND b.k_ma = ANY($1::text[]) GROUP BY 1, 2`;
+var sqlTenKy = (coGop, ky) => {
+  const t = DS_SQL([.../* @__PURE__ */ new Set([...thangKy(ky.truocTu, ky.truocDen), ...thangKy(ky.tu, ky.den)])]);
+  return coGop ? `SELECT g.k_ma AS ma, (ARRAY_AGG(g.ten_vat_tu ORDER BY g.ngay_ten DESC NULLS LAST, g.ten_vat_tu DESC NULLS LAST))[1] AS ten
+         FROM ${BANG_GOP_TIEU_HAO} g WHERE g.thang IN (${t}) AND g.k_ma = ANY($1::text[]) GROUP BY 1` : `SELECT ${sqlKhoaMa("x.ma_vat_tu")} AS ma, MAX(x.ten_vat_tu) AS ten FROM ${BANG_TIEU_HAO} x
+        WHERE x.thang IN (${t}) AND ${sqlKhoaMa("x.ma_vat_tu")} = ANY($1::text[]) GROUP BY 1`;
+};
+var sqlLoaiSpKyManh = (ky, coGia, manh, coLsp = false) => {
+  const [a, b] = manh, tron5 = coLsp ? thangKy(a, b).filter((t) => `${t}-01` >= a && cuoiThangKy(t) <= b) : [];
+  if (!tron5.length) return `${sqlLspKyG(ky, coGia, sqlMotDoan(a, b))}
+  SELECT l, n, m, dvt, th, hh, th1, sl FROM g WHERE th <> 0 OR hh <> 0 OR th1 <> 0 OR sl <> 0`;
+  const so15 = coGia ? "gt" : "sd", laKy = a >= ky.tu, dau = `${tron5[0]}-01`, cuoi = cuoiThangKy(tron5[tron5.length - 1]);
+  const cot = "phan_loai_nhom_sp, nguon_nhom, nhom_sap, ma_vat_tu, mvt";
+  const phan = [`SELECT ${cot}, ${so15} AS so, sl, dvt FROM ${BANG_LSP} WHERE thang IN (${DS_SQL(tron5)})`];
+  const le = (u, v) => phan.push(`SELECT ${cot}, ${so15} AS so, sl, dvt FROM (${chonLspGoc(sqlMotDoan(u, v), coGia)}) z`);
+  if (a < dau) le(a, congNgayKy(dau, -1));
+  if (b > cuoi) le(congNgayKy(cuoi, 1), b);
+  const tong3 = "COALESCE(SUM(x.so), 0)";
+  return `WITH r AS MATERIALIZED (
+    SELECT x.phan_loai_nhom_sp, x.nguon_nhom, x.nhom_sap, x.ma_vat_tu, x.mvt,
+           ${laKy ? tong3 : "0"} AS v, ${laKy ? "0" : tong3} AS v1, ${laKy ? "COALESCE(SUM(x.sl), 0)" : "0"} AS sl, MAX(x.dvt) AS dvt
+      FROM (${phan.join("\n      UNION ALL ")}) x
+     GROUP BY 1, 2, 3, 4, 5),${G_LSP}
+  SELECT l, n, m, dvt, th, hh, th1, sl FROM g WHERE th <> 0 OR hh <> 0 OR th1 <> 0 OR sl <> 0`;
+};
+var gopLspManh = (phan) => {
+  const M = /* @__PURE__ */ new Map();
+  for (const x of phan.flat()) {
+    const m = x.m === null || x.m === void 0 ? null : chu5(x.m), k = `${chu5(x.l)}${chu5(x.n)}${m ?? ""}`;
+    const d = x.dvt === null || x.dvt === void 0 ? null : chu5(x.dvt);
+    const g = M.get(k);
+    if (!g) {
+      M.set(k, { l: x.l, n: x.n, m, dvt: d, th: soHuu3(x.th), hh: soHuu3(x.hh), th1: soHuu3(x.th1), sl: soHuu3(x.sl) });
+      continue;
+    }
+    g.th += soHuu3(x.th);
+    g.hh += soHuu3(x.hh);
+    g.th1 += soHuu3(x.th1);
+    g.sl += soHuu3(x.sl);
+    if (d !== null && (g.dvt === null || d > g.dvt)) g.dvt = d;
+  }
+  const N = /* @__PURE__ */ new Map(), top = /* @__PURE__ */ new Map();
+  for (const g of M.values()) {
+    const k = `${chu5(g.l)}${chu5(g.n)}`, n = N.get(k);
+    if (!n) N.set(k, { k: "n", l: g.l, n: g.n, m: null, dvt: null, th: g.th, hh: g.hh, th1: g.th1, sl: null });
+    else {
+      n.th = soHuu3(n.th) + g.th;
+      n.hh = soHuu3(n.hh) + g.hh;
+      n.th1 = soHuu3(n.th1) + g.th1;
+    }
+    if (g.m !== null && g.th > 0) {
+      const t = top.get(k) ?? [];
+      t.push(g);
+      top.set(k, t);
+    }
+  }
+  const ra = [...N.values()];
+  for (const t of top.values()) {
+    t.sort((a, b) => b.th - a.th || ((a.m ?? "") < (b.m ?? "") ? -1 : 1));
+    for (const g of t.slice(0, SO_MA_LOAI)) ra.push({ k: "m", l: g.l, n: g.n, m: g.m, dvt: g.dvt, th: g.th, hh: g.hh, th1: g.th1, sl: g.sl });
+  }
+  return ra;
+};
+var sqlLspKyG = (ky, coGia, dk) => {
+  const goc2 = soDo(coGia).goc, laKy = `x.ngay >= '${ky.tu}'::date`;
+  return `WITH r AS MATERIALIZED (
+    SELECT x.phan_loai_nhom_sp, x.nguon_nhom, x.nhom_sap, x.ma_vat_tu, ${K_MVT2} AS mvt,
+           COALESCE(SUM(${goc2}) FILTER (WHERE ${laKy}), 0)::float8 AS v, COALESCE(SUM(${goc2}) FILTER (WHERE NOT ${laKy}), 0)::float8 AS v1,
+           COALESCE(SUM(-COALESCE(x.so_luong, 0)) FILTER (WHERE ${laKy}), 0)::float8 AS sl, MAX(NULLIF(upper(btrim(x.dvt)), '')) AS dvt
+      FROM ${BANG_TIEU_HAO} x WHERE ${dk} AND ${K_MVT2} IN ('261','262','Z14','Z15')
+     GROUP BY 1, 2, 3, 4, 5),
+  g AS MATERIALIZED (
+    SELECT COALESCE(NULLIF(btrim(x.phan_loai_nhom_sp), ''), '${KHOA_TRONG}') AS l, ${K_NHOM} AS n, ${sqlKhoaMa("x.ma_vat_tu")} AS m,
+           COALESCE(SUM(x.v) FILTER (WHERE ${LA_TH2}), 0)::float8 AS th, COALESCE(SUM(x.v) FILTER (WHERE NOT ${LA_TH2}), 0)::float8 AS hh,
+           COALESCE(SUM(x.v1) FILTER (WHERE ${LA_TH2}), 0)::float8 AS th1, COALESCE(SUM(x.sl) FILTER (WHERE ${LA_TH2}), 0)::float8 AS sl, MAX(x.dvt) AS dvt
+      FROM r x WHERE ${HIEN_GOC} GROUP BY 1, 2, 3)`;
+};
+var dungGocKy = (kh, r, coGia) => {
+  const nO = kh.o.length, le = coGia ? 2 : 0, n = {};
+  for (const x of r.seri) {
+    const i = kh.khoa[`${x.ky === true ? 1 : 0}|${chu5(x.o)}`];
+    if (i === void 0) continue;
+    const e = n[chu5(x.n)] ??= { th: khong(nO), hh: khong(nO), cg: khong(nO) };
+    e.th[i] += soHuu3(x.th);
+    e.hh[i] += soHuu3(x.hh);
+    e.cg[i] += soHuu3(x.cg);
+  }
+  for (const e of Object.values(n)) for (const k of ["th", "hh", "cg"]) e[k] = e[k].map((v) => lam5(v, le));
+  const ct = {};
+  for (const x of r.ct) {
+    const tg = soHuu3(x.tong), lon = soHuu3(x.lon);
+    ct[chu5(x.ma)] = [lon > 0 ? chu5(x.ct) || null : null, tg > 0 && lon > 0 ? lam5(Math.min(1, lon / tg), 3) : null];
+  }
+  const ma = r.ma.map((x) => [
+    chu5(x.ma),
+    chu5(x.nhom),
+    chu5(x.dvt),
+    lam5(x.th0, le),
+    lam5(x.th1, le),
+    lam5(x.hh0, 2),
+    lam5(x.hh1, 2),
+    lam5(x.sl0, 2),
+    lam5(x.sl1, 2),
+    soHuu3(x.z)
+  ]).filter((m) => m[3] || m[4] || m[5] || m[6]);
+  ma.sort((a, b) => b[4] - a[4] || b[3] - a[3] || (a[0] < b[0] ? -1 : 1));
+  return { kh, n, ma, ct };
+};
+var tinhGocKy = async (kh, coGop, coGia, chay3) => {
+  const nguon = nguonKy(coGop, kh, coGia);
+  const [ma, seri, ct] = await Promise.all([doc2(chay3, sqlMaKy(nguon, coGia)), doc2(chay3, sqlSeriKy(nguon, coGia)), doc2(chay3, sqlCtMaKy(nguon))]);
+  return dungGocKy(kh, { seri, ma, ct }, coGia);
+};
+var docTenMa = async (ds2, coGop, ky, chay3) => {
+  if (!ds2.length) return /* @__PURE__ */ new Map();
+  const r = (await chay3(sqlTenKy(coGop, ky), [ds2])).rows;
+  return new Map(r.map((x) => [chu5(x.ma), chu5(x.ten)]));
+};
+var nguongTheoNgay = (nguong12, soNgay4) => lam5(Math.max(nguong12 / 30, nguong12 * soNgay4 / 365), 2);
+var zCanKy = (soOKy) => Math.max(1, Math.min(SO_THANG_Z14, Math.ceil(soOKy / 2)));
+var TY_DOAN_MA_DU = 0.05;
+var laMaDuKy = (x, nguong) => Math.min(x[4][0], x[4][1]) >= nguong * TY_DOAN_MA_DU && x[4][0] > 0 && x[4][0] + x[4][1] >= nguong;
+var ptHhMaKy = (x) => {
+  const t = x[4][1] + x[5];
+  return t > 0 ? x[5] / t * 100 : null;
+};
+var laMaHhKy = (x, nguongHh, zCan) => x[5] > 0 && x[4][1] + x[5] >= nguongHh && (x[10] >= zCan || (ptHhMaKy(x) ?? 0) > PT_HH_NGHI);
+var dungPhanTichKy = (g, ten, o) => {
+  const { kh } = g, n12 = o.coGia ? NGUONG_MA_PT.gia : NGUONG_MA_PT.dong;
+  const nTr = soNgayKy2(kh.ky.truocTu, kh.ky.truocDen), nKy = soNgayKy2(kh.ky.tu, kh.ky.den);
+  const nguong = nguongTheoNgay(n12, nTr + nKy), nguongNhom = lam5(nguong / CHIA_NGUONG_NHOM, 2), nguongHh = nguongTheoNgay(n12, nKy);
+  const zCan = zCanKy(kh.o.length - kh.chia);
+  const soN3 = {};
+  let soMa = 0;
+  const lay = [], theoNhom = /* @__PURE__ */ new Map();
+  for (const x of g.ma) {
+    if (x[4] > 0) {
+      soMa += 1;
+      soN3[x[1]] = (soN3[x[1]] ?? 0) + 1;
+    }
+    const c = g.ct[x[0]];
+    const dong2 = [x[0], (ten.get(x[0]) ?? "").slice(0, 90), x[1], x[2], [x[3], x[4]], x[6], x[5], x[6], x[7], x[8], x[9], c?.[1] ?? null, c?.[0] ?? null];
+    const co4 = laMaDuKy(dong2, nguong) || laMaHhKy(dong2, nguongHh, zCan);
+    if (co4) lay.push(dong2);
+    if (x[3] + x[4] >= nguongNhom) {
+      const ds2 = theoNhom.get(x[1]) ?? [];
+      ds2.push([dong2, co4]);
+      theoNhom.set(x[1], ds2);
+    }
+  }
+  for (const ds2 of theoNhom.values()) {
+    ds2.sort((a, b) => tongMang(b[0][4]) - tongMang(a[0][4]) || (a[0][0] < b[0][0] ? -1 : 1));
+    for (const [dong2, co4] of ds2.slice(0, SO_MA_NHOM_PT)) if (!co4) lay.push(dong2);
+  }
+  lay.sort((a, b) => tongMang(b[4]) - tongMang(a[4]) || (a[0] < b[0] ? -1 : 1));
+  const nhom = {};
+  for (const [m, e] of Object.entries(g.n)) nhom[m] = { ...e, so: soN3[m] ?? 0 };
+  return { ky: kh.ky, buoc: kh.buoc, o: kh.o, chia: kh.chia, n: nhom, soMa, nguong, nguongNhom, nguongHh, zCan, ma: lay };
+};
+var maCanTen = (g, o) => dungPhanTichKy(g, /* @__PURE__ */ new Map(), o).ma.map((x) => x[0]);
+var dungLspKy = (rows, ten, coGia) => {
+  const le = coGia ? 1 : 0, L = /* @__PURE__ */ new Map();
+  const lay = (k) => {
+    let o = L.get(k);
+    if (!o) {
+      o = { k, th: 0, hh: 0, th1: 0, th2: 0, nhom: [], ma: [] };
+      L.set(k, o);
+    }
+    return o;
+  };
+  for (const x of rows) {
+    const o = lay(chu5(x.l) || KHOA_TRONG), th = soHuu3(x.th);
+    if (x.k === "n") {
+      const hh = soHuu3(x.hh), th1 = soHuu3(x.th1);
+      o.th += th;
+      o.hh += hh;
+      o.th1 += th1;
+      o.nhom.push([chu5(x.n), lam5(th, le), lam5(hh, le), lam5(th1, le)]);
+    } else o.ma.push([chu5(x.m), (ten.get(chu5(x.m)) ?? "").slice(0, 90), chu5(x.n), chu5(x.dvt), lam5(th, le), lam5(x.sl, 2)]);
+  }
+  return [...L.values()].map((o) => ({
+    ...o,
+    th: lam5(o.th, le),
+    hh: lam5(o.hh, le),
+    th1: lam5(o.th1, le),
+    th2: lam5(o.th, le),
+    nhom: o.nhom.filter((n) => n[1] > 0 || n[3] > 0).sort((a, b) => b[1] - a[1] || b[3] - a[3] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    ma: o.ma.sort((a, b) => b[4] - a[4] || (a[0] < b[0] ? -1 : 1))
+  })).filter((o) => o.th > 0).sort((a, b) => b.th - a.th || (a.k < b.k ? -1 : a.k > b.k ? 1 : 0));
+};
+var locMaKy = (ds2, nhom, ma, xep, co4) => {
+  const cn = new Set(nhom), cm = new Set(ma);
+  let a = ds2.filter((x) => (!cn.size || cn.has(x[1])) && (!cm.size || cm.has(x[0])));
+  if (xep === "hh") a = a.filter((x) => x[6] > 0).sort((x, y) => y[6] - x[6]);
+  else if (!cm.size) a = a.filter((x) => x[4] !== 0 || x[6] !== 0);
+  const cong3 = (i) => lam5(a.reduce((s, x) => s + x[i], 0));
+  return { chon: a.slice(0, co4), tong: a.length, th: [cong3(3), cong3(4)], hh: [cong3(5), cong3(6)] };
+};
+var ghepMaKy = (x, ten, t) => [
+  x[0],
+  ten.slice(0, 90),
+  x[1],
+  x[2],
+  x[3],
+  x[4],
+  x[5],
+  x[6],
+  x[7],
+  x[8],
+  t ? t[8] : null,
+  t ? t[9] : null,
+  t ? t[10] : null,
+  t ? t[11] : null,
+  t ? t[12] : null,
+  t ? t[13] : 0
+];
+var cacheMoc = createCache(2);
+var cacheGoc = createCache(2);
+var cacheTong2 = createCache(2);
+var cacheCt = createCache(2);
+var cacheHex = createCache(20);
+var cacheChungTu = createCache(30);
+var cachePt = createCache(2);
+var cacheGocKy = createCache(6);
+var cacheKy = createCache(6);
+var cacheLspKy = createCache(6);
+var cacheCtKy = createCache(6);
+var giu = (c, coGia, pb, homNay, tinh, chung = "") => cachedByVersions(c, coGia ? "gia" : "dong", [], tinh, `${pb.khoa}|${homNay}`, chung && `${chung}:${coGia ? "gia" : "dong"}`, false);
+var layMoc = (pb, homNay) => !pb.coTieuHao ? Promise.resolve(null) : cachedByVersions(cacheMoc, "moc", [], () => docMoc(homNay, hangVt), `${pb.khoa}|${homNay}`, "", false);
+var layGoc = (pb, homNay, coGia, chay3 = hangVt) => !pb.coTieuHao ? Promise.resolve(null) : giu(cacheGoc, coGia, pb, homNay, async () => {
+  const moc2 = await layMoc(pb, homNay);
+  if (!moc2) return null;
+  const n = moc2.thang.length - 1;
+  const [q, po, ma] = await Promise.all([
+    doc2(chay3, sqlChuaGhep13(moc2, soDo(coGia).goc)),
+    tinhPo(homNay, `${moc2.thang[n - 3]}-01`, `${moc2.thang[n]}-01`, coGia, chay3),
+    docMaTho(moc2, pb.coGop, coGia, chay3)
+  ]);
+  const cg = tachChuaGhep13(q);
+  return {
+    moc: moc2,
+    po,
+    cgm: cg.cgm,
+    lenh: gomLenh(moc2.thang[n - SO_THANG_LENH + 1], cg.lenh, coGia),
+    ma: ghepMa(ma.xuat, ma.ton, ma.rong, po.po, coGia)
+  };
+});
+var layGocKy = (pb, homNay, coGia, ky) => cachedByVersions(
+  cacheGocKy,
+  `${coGia ? "gia" : "dong"}${khoaKy(ky)}`,
+  [],
+  () => tinhGocKy(dungKhung(ky), pb.coGop, coGia, hangVt),
+  `${pb.khoa}|${homNay}`,
+  "",
+  false
+);
+var canKy = (query) => {
+  const ky = docKyApi(query);
+  if (!ky) throw new LoiThamSo("K\u1EF3 kh\xF4ng h\u1EE3p l\u1EC7 (kyTu, kyDen, truocTu, truocDen)");
+  return ky;
+};
+var nhomTu = (v) => {
+  const x = docThamSoNhom(v);
+  if (!x) throw new LoiThamSo("Nh\xF3m SAP kh\xF4ng h\u1EE3p l\u1EC7");
+  return x;
+};
+dangKyVt("v3/tong-quan", [3], ({ homNay, coGia, pb }) => giu(cacheTong2, coGia, pb, homNay, async () => {
+  const moc2 = await layMoc(pb, homNay);
+  if (!moc2) return { chuaCo: true, homNay };
+  const [g, r] = await Promise.all([layGoc(pb, homNay, coGia), docTongQuan(moc2, pb.coGop, coGia, hangVt)]);
+  if (!g) return { chuaCo: true, homNay };
+  const capNhat = { vat_tu: pb.capNhat.vat_tu, xuat_tieu_hao_vt: pb.capNhat.xuat_tieu_hao_vt, ton_kho_vt: pb.capNhat.ton_kho_vt };
+  return dungTongQuan(g, { ...r, cgm: g.cgm }, { coGia, homNay, capNhat });
+}, "vt-v3-tong-quan:7"));
+dangKyVt("v3/phan-tich", [3], ({ homNay, coGia, pb }) => giu(cachePt, coGia, pb, homNay, async () => {
+  const [moc2, coLsp] = await Promise.all([layMoc(pb, homNay), pb.coTieuHao ? coBangLsp(pb.khoa, hangVt) : Promise.resolve(false)]);
+  if (!moc2) return { chuaCo: true, homNay };
+  return { chuaCo: false, coGia, homNay, ...await tinhPhanTich2(moc2, pb.coGop, coGia, hangVt, coLsp) };
+}, "vt-v3-phan-tich:6"));
+dangKyVt("v3/ky", [3], ({ query, homNay, coGia, pb }) => {
+  const ky = canKy(query), kk = khoaKy(ky);
+  return cachedByVersions(cacheKy, `${coGia ? "gia" : "dong"}${kk}`, [], async () => {
+    if (!pb.coTieuHao) return { chuaCo: true, homNay };
+    const g = await layGocKy(pb, homNay, coGia, ky), o = { coGia, homNay };
+    const ten = await docTenMa(maCanTen(g, o), pb.coGop, ky, hangVt);
+    return { chuaCo: false, coGia, homNay, ...dungPhanTichKy(g, ten, o) };
+  }, `${pb.khoa}|${homNay}${kk}`, `vt-v3-ky:4:${coGia ? "gia" : "dong"}${oChungKy(kk)}`, false);
+});
+dangKyVt("v3/ky-lsp", [3], ({ query, homNay, coGia, pb }) => {
+  const ky = canKy(query), kk = khoaKy(ky);
+  return cachedByVersions(cacheLspKy, `${coGia ? "gia" : "dong"}${kk}`, [], async () => {
+    if (!pb.coTieuHao) return { chuaCo: true, homNay };
+    const coLsp = await coBangLsp(pb.khoa, hangVt);
+    const rows = gopLspManh(await Promise.all(chiaManhSp(ky).map((m) => docLsp(hangVt, coLsp, sqlLoaiSpKyManh(ky, coGia, m, true), sqlLoaiSpKyManh(ky, coGia, m)))));
+    const ten = await docTenMa([...new Set(rows.filter((x) => x.k === "m").map((x) => chu5(x.m)))], pb.coGop, ky, hangVt);
+    return { chuaCo: false, coGia, ky, lsp: dungLspKy(rows, ten, coGia) };
+  }, `${pb.khoa}|${homNay}${kk}`, `vt-v3-ky-lsp:5:${coGia ? "gia" : "dong"}${oChungKy(kk)}`, false);
+});
+var locMa = (ds2, nhom, ma, xep, co4) => {
+  const cn = new Set(nhom), cm = new Set(ma);
+  let a = ds2.filter((x) => (!cn.size || cn.has(x[2])) && (!cm.size || cm.has(x[0])));
+  if (xep === "hh") a = a.filter((x) => x[5] > 0).sort((x, y) => y[5] - x[5]);
+  else if (!cm.size) a = a.filter((x) => tongKhuc(x[4], 6, 12) !== 0 || x[4][12] !== 0 || x[6] !== 0);
+  const th = khong(SO_THANG_VE);
+  let hh12 = 0, hh6 = 0;
+  for (const x of a) {
+    x[4].forEach((v, i) => {
+      th[i] += v;
+    });
+    hh12 += x[5];
+    hh6 += x[6];
+  }
+  return { dong: a.slice(0, co4), tong: a.length, th: th.map((v) => lam5(v)), hh12: lam5(hh12), hh6: lam5(hh6) };
+};
+dangKyVt("v3/ma", [3], async ({ query, homNay, coGia, pb }) => {
+  const nhom = nhomTu(query.nhom), ma = docThamSoMa(query.ma), xep = query.xep === "hh" ? "hh" : "th";
+  if (!ma) throw new LoiThamSo("Danh s\xE1ch m\xE3 v\u1EADt t\u01B0 kh\xF4ng h\u1EE3p l\u1EC7 (t\u1ED1i \u0111a 500 m\xE3)");
+  const co4 = Math.min(SO_MA_TOI_DA2, Math.max(1, Math.trunc(soHuu3(query.co)) || SO_MA_MAC_DINH));
+  const ky = docKyApi(query);
+  const [g, gk] = await Promise.all([layGoc(pb, homNay, coGia), ky && pb.coTieuHao ? layGocKy(pb, homNay, coGia, ky) : null]);
+  if (ky && g && gk) {
+    const l = locMaKy(gk.ma, nhom, ma, xep, co4), mTon = new Map(g.ma.ma.map((x) => [x[0], x]));
+    const [ten, rSeri] = await Promise.all([
+      docTenMa(l.chon.map((x) => x[0]), pb.coGop, ky, hangVt),
+      ma.length ? hangVt(sqlSeriMaKy(nguonKy(pb.coGop, gk.kh, coGia), coGia), [ma]) : null
+    ]);
+    let seri = null;
+    if (rSeri) {
+      seri = khong(gk.kh.o.length);
+      for (const x of rSeri.rows) {
+        const i = gk.kh.khoa[`${x.ky === true ? 1 : 0}|${chu5(x.o)}`];
+        if (i !== void 0) seri[i] = lam5(seri[i] + soHuu3(x.th), coGia ? 2 : 0);
+      }
+    }
+    const kq = {
+      chuaCo: false,
+      coGia,
+      ky,
+      buoc: gk.kh.buoc,
+      o: gk.kh.o,
+      chia: gk.kh.chia,
+      tong: l.tong,
+      th: l.th,
+      hh: l.hh,
+      seri,
+      dong: l.chon.map((x) => ghepMaKy(x, ten.get(x[0]) ?? mTon.get(x[0])?.[1] ?? "", mTon.get(x[0])))
+    };
+    return kq;
+  }
+  return g ? { chuaCo: false, coGia, soMa13: g.ma.ma.length, ...locMa(g.ma.ma, nhom, ma, xep, co4) } : { chuaCo: true, homNay };
+});
+dangKyVt("v3/ct", [3], async ({ query, homNay, coGia, pb }) => {
+  const nhom = new Set(nhomTu(query.nhom));
+  const moc2 = await layMoc(pb, homNay);
+  if (!moc2) return { chuaCo: true, homNay };
+  const ky = docKyApi(query);
+  if (ky) {
+    const ct2 = await cachedByVersions(cacheCtKy, `${coGia ? "gia" : "dong"}${khoaKy(ky)}`, [], async () => {
+      const le = coGia ? 1 : 0;
+      return (await doc2(hangVt, sqlCtKy(nguonKy(pb.coGop, { ky, buoc: "thang" }, coGia), coGia))).map((x) => [chu5(x.k), chu5(x.n), [lam5(x.th0, le), lam5(x.th1, le)], [lam5(x.hh0, le), lam5(x.hh1, le)], soHuu3(x.so)]);
+    }, `${pb.khoa}|${homNay}`, "", false);
+    return { chuaCo: false, coGia, ky, ct: nhom.size ? ct2.filter((x) => nhom.has(x[1])) : ct2 };
+  }
+  const t7 = moc2.thang.slice(-7);
+  const ct = await giu(cacheCt, coGia, pb, homNay, () => tinhKhoa(`COALESCE(b.k_ct, '${KHOA_TRONG}')`, t7, t7[0], pb.coGop, coGia, hangVt));
+  return { chuaCo: false, coGia, ct: nhom.size ? ct.filter((x) => nhom.has(x[1])) : ct };
+});
+dangKyVt("v3/lenh", [3], async ({ query, homNay, coGia, pb }) => {
+  const nhom = new Set(nhomTu(query.nhom));
+  const g = await layGoc(pb, homNay, coGia);
+  if (!g) return { chuaCo: true, homNay };
+  const loc = nhom.size ? g.lenh.lenh.filter((x) => nhom.has(x[1])) : g.lenh.lenh;
+  const ds2 = query.theo === "lenh" ? gopTheoLenh(loc) : loc;
+  const co4 = Math.min(SO_LENH_TOI_DA, Math.max(1, Math.trunc(soHuu3(query.co)) || SO_LENH_MAC_DINH));
+  return { chuaCo: false, coGia, tong: ds2.length, dong: ds2.slice(0, co4) };
+});
+dangKyVt("v3/hex", [3], async ({ query, homNay, coGia, pb }) => {
+  const nhom = new Set(nhomTu(query.nhom)), ct = typeof query.ct === "string" ? query.ct.trim().toUpperCase() : "";
+  if (!ct || ct.length > 100) throw new LoiThamSo("C\xF4ng tr\xECnh kh\xF4ng h\u1EE3p l\u1EC7");
+  const moc2 = await layMoc(pb, homNay);
+  if (!moc2) return { chuaCo: true, homNay };
+  const hex3 = await cachedByVersions(
+    cacheHex,
+    `${coGia ? "gia" : "dong"}|${ct}`,
+    [],
+    () => tinhHex(ct, moc2.thang.slice(-7), coGia, hangVt),
+    `${pb.khoa}|${homNay}`,
+    "",
+    false
+  );
+  return { chuaCo: false, coGia, hex: nhom.size ? hex3.filter((x) => nhom.has(x[1])) : hex3 };
+});
+dangKyVt("v3/chung-tu", [3], async ({ query, homNay, coGia, pb }) => {
+  const x = docThamSoChungTu(query);
+  if (!pb.coTieuHao) return { chuaCo: true, homNay };
+  const tho = x.t.co > CO_CHUNG_TU_CACHE ? await tinhChungTu(x, homNay, hangVt) : await cachedByVersions(cacheChungTu, hashKey(x), [], () => tinhChungTu(x, homNay, hangVt), pb.khoa, "", false);
+  const chung = { chuaCo: false, coGia, homNay };
+  return coGia ? { ...chung, ...tho } : { ...chung, ...tho, tongGt: null, dong: tho.dong.map((d) => ({ ...d, giaTri: null })) };
+});
+
+// src/routes/vtTonKho.ts
+var NGAY_SANG_SAP = "2024-09-30";
+var NHOM_DU_LON = 5;
+var nhomDuocXem = (dem2) => {
+  const xep = [...dem2].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
+  let i = 0, giau = 0;
+  while (i < xep.length && (xep[i][1] < NHOM_DU_LON || giau > 0 && giau < NHOM_DU_LON)) giau += xep[i++][1];
+  return new Set(xep.slice(i).map((x) => x[0]));
+};
+var TT_PR_MO = TT_CON_CHO;
+var lam6 = (v, le = 1) => {
+  const k = 10 ** le;
+  return Math.round(v * k) / k;
+};
+var so8 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var chu6 = (v) => {
+  const s = v === null || v === void 0 ? "" : String(v).trim();
+  return s || null;
+};
+var boDau = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase().replace(/\s+/g, " ").trim();
+var mocKy = (ngay4) => {
+  const chot = ngay4[ngay4.length - 1], truoc = ngay4.slice(0, -1);
+  const cuoiTruoc = (dau) => truoc.filter((d) => d < dau).pop() ?? ngay4[0];
+  return {
+    tuan: truoc[truoc.length - 1] ?? chot,
+    thang: cuoiTruoc(`${chot.slice(0, 7)}-01`),
+    nam: cuoiTruoc(`${chot.slice(0, 4)}-01-01`)
+  };
+};
+var chotThieu = (ngay4) => {
+  const ra = [];
+  for (let i = 1; i < ngay4.length; i++) {
+    const a = Date.parse(`${ngay4[i - 1]}T00:00:00Z`), b = Date.parse(`${ngay4[i]}T00:00:00Z`);
+    for (let t = a + 7 * 864e5; b - t > 3 * 864e5; t += 7 * 864e5) ra.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return ra;
+};
+var ctGiu = (maCt, tenCt) => {
+  const ds2 = [...new Set((maCt ?? "").toUpperCase().match(/[A-Z]{2}\d{2}-\d{3}/g) ?? [])];
+  if (ds2.length === 1) return { k: ds2[0], nhieu: [] };
+  if (ds2.length > 1) return { k: "NHI\u1EC0U M\xC3", nhieu: ds2 };
+  return { k: /^dung chung(\b|$)/.test(boDau(tenCt ?? "")) ? "D\xD9NG CHUNG" : "KH\xD4NG M\xC3", nhieu: [] };
+};
+var laDungChung = (tenCt) => {
+  const n = (tenCt ?? "").normalize("NFC").trim();
+  return /^D[ÙU]NG\s+CHUNG/i.test(n) && !/[+\n]|NHIỀU CT/.test(n);
+};
+var loaiBienDong = (truoc, nay) => nay === null ? truoc === null ? 0 : 4 : truoc === null ? 1 : nay > truoc ? 2 : nay < truoc ? 3 : 0;
+var tuoiNhap = (nhap, chot) => !nhap || nhap <= NGAY_SANG_SAP ? 4 : nhap > luiThang(chot, 3) ? 0 : nhap > luiThang(chot, 6) ? 1 : nhap > luiThang(chot, 12) ? 2 : 3;
+var CO2 = { kd: 1, coX: 2, khongX: 4, moiNhap: 8, chung: 16, trongCT: 32, gt0: 64 };
+var DS_CO = Object.keys(CO2);
+var gop = () => {
+  const m = /* @__PURE__ */ new Map();
+  return {
+    cong: (k, v) => {
+      const a = m.get(k);
+      if (a) v.forEach((x, i) => {
+        a[i] += x;
+      });
+      else m.set(k, [...v]);
+    },
+    hang: (f) => [...m].map(([k, v]) => {
+      const i = k.lastIndexOf("|");
+      return f(k.slice(0, i), k.slice(i + 1), v);
+    })
+  };
+};
+var tonTheoChot = (g, coGia) => {
+  const ds2 = Object.entries(g.tonNgay);
+  const tong3 = (i) => ds2.reduce((s, [, v]) => s + (v[i] ?? 0), 0);
+  if (coGia) return { tonTong: g.ngay.map((_, i) => lam6(tong3(i))), tonNgay: Object.fromEntries(ds2.map(([n, v]) => [n, v.map((x) => lam6(x))])) };
+  const o = Object.fromEntries(ds2.map(([n]) => [n, g.ngay.map(() => null)]));
+  const tonTong = g.ngay.map((_, i) => {
+    const dem2 = new Map(ds2.map(([n]) => [n, g.demNgay[n]?.[i] ?? 0])), xem = nhomDuocXem(dem2);
+    let giau = 0, duoc = 0;
+    for (const [n, v] of ds2) if (xem.has(n)) {
+      o[n][i] = lam6(v[i]);
+      duoc += v[i];
+    } else giau += dem2.get(n) ?? 0;
+    return lam6(giau === 0 || giau >= NHOM_DU_LON ? tong3(i) : duoc);
+  });
+  return { tonTong, tonNgay: Object.fromEntries(Object.entries(o).filter(([, v]) => v.some((x) => x !== null))) };
+};
+var dungTongQuan2 = (g, coGia) => {
+  const t = (v) => coGia ? lam6(v) : null;
+  const h = gop(), ht = gop(), kho = /* @__PURE__ */ new Map();
+  const cy = Object.fromEntries(DS_CO.map((k) => [k, gop()]));
+  for (const x of g.ma) {
+    if (!x.bac) continue;
+    const k = `${x.nhom}|${x.bac}`;
+    h.cong(k, [x.gt ?? 0, 1, x.gt3]);
+    ht.cong(`${x.nhom}|${x.bac}#${x.tuoi}`, [x.gt ?? 0, 1]);
+    const kk = kho.get(x.kho) ?? [0, 0, 0];
+    kk[0]++;
+    kk[1] += x.gt ?? 0;
+    if (x.gt) kk[2]++;
+    kho.set(x.kho, kk);
+    for (const c of DS_CO) if (x.co & CO2[c]) cy[c].cong(k, [1, c === "chung" ? x.gtChung : x.gt ?? 0]);
+  }
+  const xemKho = nhomDuocXem(new Map([...kho].map(([k, v]) => [k, v[2]])));
+  const ton = tonTheoChot(g, coGia);
+  const xemK = (k) => coGia || xemKho.has(k);
+  const dsKho = [...kho].sort((a, b) => Number(!xemK(a[0])) - Number(!xemK(b[0])) || (xemK(a[0]) ? b[1][1] - a[1][1] : 0) || (a[0] < b[0] ? -1 : 1));
+  return {
+    coGia,
+    chot: g.chot,
+    ngay: g.ngay,
+    moc: g.moc,
+    prTu: g.prTu,
+    coTieuHao: g.coTieuHao,
+    ...ton,
+    h: h.hang((n, b, v) => [n, b, t(v[0]), v[1], t(v[2])]),
+    ht: ht.hang((n, bt, v) => {
+      const [b, tu] = bt.split("#");
+      return [n, b, Number(tu), t(v[0]), v[1]];
+    }),
+    // Tồn theo kho là số gộp như nhóm: không có quyền giá vẫn xem được kho đủ nhiều mã (cùng luật nhomDuocXem)
+    kho: dsKho.map(([k, v]) => [k, v[0], xemK(k) ? lam6(v[1]) : null]),
+    cy: Object.fromEntries(DS_CO.map((c) => [c, c === "gt0" && !coGia ? [] : cy[c].hang((n, b, v) => [n, b, v[0], t(v[1])])])),
+    thieuChot: chotThieu(g.ngay),
+    khongCo: g.khongCo,
+    thTuongLai: g.thTuongLai
+  };
+};
+var dungDsMa = (g, coGia) => {
+  const chiSo = (ds2) => {
+    const m = new Map(ds2.map((x, i) => [x, i]));
+    return (x) => m.get(x) ?? -1;
+  };
+  const nhom = [...new Set(g.ma.map((x) => x.nhom))].sort();
+  const ct = [...new Set(g.ma.flatMap((x) => x.bac ? [x.ct, ...x.nhieuCt] : []))].sort();
+  const kho = [...new Set(g.ma.filter((x) => x.bac).map((x) => x.kho))].sort();
+  const iN = chiSo(nhom), iC = chiSo(ct), iK = chiSo(kho), ctTen = {};
+  const xep = [...g.ma].sort((a, b) => Number(!a.bac) - Number(!b.bac) || (b.gt ?? 0) - (a.gt ?? 0) || Math.max(0, ...b.gtTruoc.map(so8)) - Math.max(0, ...a.gtTruoc.map(so8)) || (a.ma < b.ma ? -1 : 1));
+  for (const x of xep) if (x.bac && /\d$/.test(x.ct) && x.tenCt && !ctTen[x.ct]) ctTen[x.ct] = x.tenCt;
+  if (!coGia) xep.sort((a, b) => a.ma < b.ma ? -1 : 1);
+  const n3 = (v) => v === null ? null : lam6(v, 3), t = (v) => coGia ? n3(v) : null;
+  return {
+    coGia,
+    chot: g.chot,
+    muaTu: g.muaTu,
+    nhom,
+    ct,
+    kho,
+    ctTen: Object.fromEntries(Object.entries(ctTen).sort(([a], [b]) => a < b ? -1 : 1)),
+    dong: xep.map((x) => [
+      x.ma,
+      x.ten,
+      iN(x.nhom),
+      x.dvt,
+      n3(x.sl),
+      t(x.gt),
+      x.bac ? BAC_TON.indexOf(x.bac) + 1 : 0,
+      x.tuoi,
+      x.bac ? iC(x.ct) : -1,
+      x.nhieuCt.length ? x.nhieuCt.map(iC) : 0,
+      x.tenCt,
+      x.nhap,
+      n3(x.duDung),
+      n3(x.tb3),
+      coGia ? x.co : x.co & ~CO2.gt0,
+      t(x.prCho),
+      t(x.prMoi),
+      x.prDong,
+      x.daMua ? 1 : 0,
+      x.slTruoc.map(n3),
+      coGia ? x.gtTruoc.map(n3) : 0,
+      x.gtTruoc.map((a) => loaiBienDong(a, x.gt)),
+      x.co & CO2.chung ? t(x.gtChung) : null,
+      x.bac ? iK(x.kho) : -1
+    ])
+  };
+};
+var K_TON = sqlKhoaMa("t.ma_vat_tu");
+var CHAM = `UPPER(TRIM(t.cham_luan_chuyen_tren_3_thang)) = 'X'`;
+var ghepGoc = (m, rNay, rLs, rPr) => {
+  const nay = /* @__PURE__ */ new Map();
+  const lon = (a, b) => {
+    const s = chu6(b) ?? "";
+    return s > a ? s : a;
+  };
+  for (const r of rNay) {
+    const k = String(r.ma);
+    const a = nay.get(k) ?? { ten: "", dvt: "", kho: "", sl: 0, gt: 0, x: false, nhap: "", maCt: "", maCt2: "", tenCt: "", chung: null };
+    a.ten = lon(a.ten, r.ten);
+    a.kho = lon(a.kho, r.kho);
+    a.dvt = lon(a.dvt, r.dvt);
+    a.maCt = lon(a.maCt, r.ma_ct);
+    a.maCt2 = lon(a.maCt2, r.ma_ct_2);
+    a.tenCt = lon(a.tenCt, r.ten_ct);
+    a.nhap = lon(a.nhap, r.nhap);
+    a.sl += so8(r.sl);
+    a.gt += so8(r.gt);
+    a.x = a.x || r.x === true;
+    if (laDungChung(chu6(r.ten_ct))) a.chung = (a.chung ?? 0) + so8(r.gt);
+    nay.set(k, a);
+  }
+  const pr = new Map(rPr.map((r) => [String(r.ma), r]));
+  const tu3 = luiThang(m.chot, 3);
+  const ra = [];
+  const baMoc = (r, c) => [0, 1, 2].map((i) => {
+    const v = r[`${c}${i}`];
+    return v === null || v === void 0 ? null : so8(v);
+  });
+  for (const r of rLs) {
+    const ma = String(r.ma), nhom = String(r.nhom), x = nay.get(ma);
+    const sl3 = so8(r.sl3), sl12 = so8(r.sl12), gt3 = so8(r.gt3), dung2 = sl3 > SL_GAN_0;
+    const slTruoc = baMoc(r, "sl"), gtTruoc = baMoc(r, "gt");
+    if (!x && gtTruoc.every((v) => v === null)) continue;
+    const p = pr.get(ma);
+    const chung = {
+      ma,
+      nhom,
+      slTruoc,
+      gtTruoc,
+      prCho: so8(p?.cho),
+      prMoi: so8(p?.moi),
+      prDong: so8(p?.dong),
+      prChuaMua: so8(p?.chua),
+      daMua: p?.mua === true,
+      tb3: dung2 ? sl3 / 3 : null
+    };
+    if (!x) {
+      ra.push({
+        ...chung,
+        ten: chu6(r.ten) ?? "",
+        dvt: chu6(r.dvt) ?? "",
+        kho: "",
+        sl: null,
+        gt: null,
+        bac: null,
+        tuoi: 1,
+        ct: "",
+        nhieuCt: [],
+        tenCt: "",
+        nhap: null,
+        duDung: null,
+        gt3: 0,
+        co: 0,
+        gtChung: 0
+      });
+      continue;
+    }
+    const bac = bacTon(x.sl, sl3, sl12), cham = bac === "B1" || bac === "B2", ct = ctGiu(x.maCt || x.maCt2, x.tenCt);
+    let co4 = 0;
+    if (so8(r.n) === m.soChot && r.deu === true) co4 |= CO2.kd;
+    if (x.x && dung2) co4 |= CO2.coX;
+    if (!x.x && !dung2) co4 |= CO2.khongX;
+    if (bac === "B1" && x.nhap > tu3) co4 |= CO2.moiNhap;
+    if (cham && x.chung !== null) co4 |= CO2.chung;
+    if (ct.k === "KH\xD4NG M\xC3") co4 |= CO2.trongCT;
+    if (x.gt === 0) co4 |= CO2.gt0;
+    ra.push({
+      ...chung,
+      ten: x.ten,
+      dvt: x.dvt,
+      kho: x.kho || "(tr\u1ED1ng)",
+      sl: x.sl,
+      gt: x.gt,
+      bac,
+      tuoi: tuoiNhap(x.nhap || null, m.chot),
+      ct: ct.k,
+      nhieuCt: ct.nhieu,
+      tenCt: x.tenCt.replace(/\s+/g, " "),
+      nhap: x.nhap || null,
+      duDung: dung2 ? x.sl / (sl3 / 3) : null,
+      gt3,
+      co: co4,
+      gtChung: x.chung ?? 0
+    });
+  }
+  return { ma: ra };
+};
+var DK_13_THANG = `t."date" >= (SELECT date_trunc('month', MAX(y."date")) - interval '12 months' FROM ton_kho_vt y)`;
+var BANG_GOP_TON = "ton_kho_vt_ma";
+var SQL_KHOP_TON_KHO_MA = `SELECT to_regclass('ton_kho_vt_ma') IS NOT NULL AND EXISTS (
+  SELECT 1 FROM table_versions g JOIN table_versions n ON n.last_updated = g.last_updated
+   WHERE g.table_name = 'ton_kho_vt_ma' AND n.table_name = 'ton_kho_vt') AS khop`;
+var DK_13_THANG_GOP = `t."date" >= (SELECT date_trunc('month', MAX(y."date")) - interval '12 months' FROM ton_kho_vt_ma y)`;
+var coBangGopTon = async (chay3) => {
+  try {
+    return (await chay3(SQL_KHOP_TON_KHO_MA, [])).rows[0]?.khop === true;
+  } catch {
+    return false;
+  }
+};
+var LOI_BANG_GOP = /* @__PURE__ */ Symbol("loiBangGop");
+var laLoiBangGop = (e) => {
+  if (!e || typeof e !== "object" || !e[LOI_BANG_GOP]) return false;
+  const code = e.code;
+  return typeof code === "string" && code.startsWith("42");
+};
+var TIMEOUT_GOC_MS = 4e4;
+var chayGocNang = (text, params) => timedQuery(text, params, { timeoutMs: TIMEOUT_GOC_MS, workMemMb: 32 });
+var docGoc = async (homNay, o, chay3 = chayVt, chayNang = chay3 === chayVt ? chayGocNang : chay3) => {
+  if (!laNgayHopLe(homNay)) throw new Error("Ng\xE0y h\xF4m nay kh\xF4ng h\u1EE3p l\u1EC7");
+  const doc4 = async (s, p, ch = chay3) => (await ch(s, p)).rows;
+  const thangNay = homNay.slice(0, 7), prTu = `${congThang(thangNay, -3)}-01`;
+  const pPr = doc4(
+    `WITH b AS MATERIALIZED (${sqlNguon("$1::date")}),
+     c AS (SELECT b.ma, b.tt, b.ngay_pr, GREATEST(COALESCE(b.so_luong_con_lai, 0), 0) * COALESCE(b.don_gia_dc, 0) / 1e6 AS cho,
+                  b.tt IN (${DS_SQL(TT_PR_MO)}) AS mo,
+                  b.tt <> 'huy' AND (b.so_po IS NOT NULL OR COALESCE(b.so_luong_da_nhan_sap, 0) > 0) AS mua
+             FROM b WHERE b.ma IS NOT NULL)
+     SELECT c.ma, COALESCE(SUM(c.cho) FILTER (WHERE c.mo), 0)::float8 AS cho,
+            COALESCE(SUM(c.cho) FILTER (WHERE c.mo AND c.ngay_pr >= $2::date), 0)::float8 AS moi,
+            (COUNT(*) FILTER (WHERE c.mo AND c.ngay_pr >= $2::date))::int AS dong,
+            (COUNT(*) FILTER (WHERE c.mo AND c.tt = 'chuaMua' AND c.ngay_pr >= $2::date))::int AS chua,
+            BOOL_OR(c.mua) AS mua, to_char(MIN(c.ngay_pr) FILTER (WHERE c.mua), 'YYYY-MM-DD') AS tu
+       FROM c GROUP BY c.ma`,
+    [homNay, prTu]
+  );
+  pPr.catch(() => {
+  });
+  if (await coBangGopTon(chay3)) {
+    try {
+      return await docTon2(true);
+    } catch (e) {
+      if (!laLoiBangGop(e)) throw e;
+      console.error("vat-tu/v4: \u0111\u1ECDc b\u1EA3ng g\u1ED9p ton_kho_vt_ma l\u1ED7i, quay v\u1EC1 ton_kho_vt:", e);
+    }
+  }
+  return docTon2(false);
+  async function docTon2(gop2) {
+    const docG = gop2 ? async (s, p, ch = chay3) => {
+      try {
+        return await doc4(s, p, ch);
+      } catch (e) {
+        if (e && typeof e === "object") e[LOI_BANG_GOP] = true;
+        throw e;
+      }
+    } : doc4;
+    const pTn = gop2 ? docG(
+      `WITH t0 AS (SELECT t.ma, t."date" AS d, t.gt, t.co_gt FROM ${BANG_GOP_TON} t WHERE ${DK_13_THANG_GOP}),
+     l AS (SELECT t0.*, COALESCE(n.nhom, '${KHOA_TRONG}') AS nhom FROM t0 LEFT JOIN (${sqlNhomTheoMa(o.coGop)}) n ON n.ma = t0.ma WHERE t0.ma IS NOT NULL)
+     SELECT to_char(l.d, 'YYYY-MM-DD') AS d, l.nhom AS n, SUM(l.gt)::float8 AS gt, (COUNT(*) FILTER (WHERE l.co_gt))::int AS m
+       FROM l GROUP BY l.d, l.nhom ORDER BY l.d, l.nhom`,
+      []
+    ) : doc4(
+      `WITH t0 AS (
+       SELECT ${K_TON} AS ma, t."date" AS d, SUM(COALESCE(t.gia_tri, 0)) AS gt, BOOL_OR(COALESCE(t.gia_tri, 0) <> 0) AS co_gt
+         FROM ton_kho_vt t WHERE ${DK_13_THANG} GROUP BY 1, 2),
+     l AS (SELECT t0.*, COALESCE(n.nhom, '${KHOA_TRONG}') AS nhom FROM t0 LEFT JOIN (${sqlNhomTheoMa(o.coGop)}) n ON n.ma = t0.ma WHERE t0.ma IS NOT NULL)
+     SELECT to_char(l.d, 'YYYY-MM-DD') AS d, l.nhom AS n, SUM(l.gt)::float8 AS gt, (COUNT(*) FILTER (WHERE l.co_gt))::int AS m
+       FROM l GROUP BY l.d, l.nhom ORDER BY l.d, l.nhom`,
+      []
+    );
+    pTn.catch(() => {
+    });
+    const tl = o.coTieuHao ? `, (SELECT COUNT(*) FROM ${BANG_TIEU_HAO} WHERE thang >= '${thangNay}' AND ngay > '${homNay}'::date)::int AS tl` : "";
+    const rNgay = await docG(gop2 ? `SELECT to_char(t."date", 'YYYY-MM-DD') AS d, SUM(t.so_x)::int AS x${tl}
+         FROM ${BANG_GOP_TON} t WHERE ${DK_13_THANG_GOP} GROUP BY t."date" ORDER BY t."date"` : `SELECT to_char(t."date", 'YYYY-MM-DD') AS d, (COUNT(*) FILTER (WHERE ${CHAM}))::int AS x${tl}
+       FROM ton_kho_vt t WHERE ${DK_13_THANG} GROUP BY t."date" ORDER BY t."date"`, []);
+    if (!rNgay.length) {
+      await Promise.all([pPr.catch(() => {
+      }), pTn.catch(() => {
+      })]);
+      return null;
+    }
+    const ngay4 = rNgay.map((r) => String(r.d)), chot = ngay4[ngay4.length - 1], moc2 = mocKy(ngay4);
+    const [rLs, rNay, rPr, rTn] = await Promise.all([
+      // Mỗi mã từng có: nhóm SAP, xuất ròng 3 / 12 tháng, tồn ở 3 mốc, số lần chốt + SL có đều không (văn bản câu như cũ, xem trên)
+      docG(
+        `WITH t0 AS (${gop2 ? `SELECT t.ma, t."date" AS d, t.sl, t.gt, t.ten, t.dvt FROM ${BANG_GOP_TON} t WHERE t."date" = ANY($1::date[])` : `
+         SELECT ${K_TON} AS ma, t."date" AS d, SUM(COALESCE(t.so_luong, 0)) AS sl, SUM(COALESCE(t.gia_tri, 0)) AS gt, MAX(t.ten_vat_tu) AS ten, MAX(btrim(t.dvt)) AS dvt
+           FROM ton_kho_vt t WHERE t."date" = ANY($1::date[]) GROUP BY 1, 2`}),
+       g AS (
+         SELECT ma, COUNT(*)::int AS n, MIN(sl) = MAX(sl) AS deu, MAX(ten) AS ten, MAX(dvt) AS dvt,
+                ${[2, 3, 4].map((p, i) => `(SUM(sl) FILTER (WHERE d = $${p}::date))::float8 AS sl${i}, (SUM(gt) FILTER (WHERE d = $${p}::date))::float8 AS gt${i}`).join(", ")}
+           FROM t0 WHERE ma IS NOT NULL GROUP BY ma)
+       SELECT g.*, COALESCE(n.nhom, '${KHOA_TRONG}') AS nhom, ${o.coTieuHao ? "x.sl3, x.sl12, x.gt3" : "0 AS sl3, 0 AS sl12, 0 AS gt3"}
+         FROM g LEFT JOIN (${sqlNhomTheoMa(o.coGop)}) n ON n.ma = g.ma${o.coTieuHao ? ` LEFT JOIN (${sqlXuatRong(chot, o.coGop)}) x ON x.ma = g.ma` : ""}`,
+        [ngay4, moc2.tuan, moc2.thang, moc2.nam],
+        chayNang
+      ),
+      // Dòng của lần chốt mới nhất (mã CT trống thì lấy ở ban_vt_ton)
+      doc4(
+        `WITH v AS (SELECT DISTINCT ON (1) ${sqlKhoaMa("b.ma_vat_tu")} AS ma, NULLIF(btrim(b.ma_cong_trinh), '') AS ct
+                    FROM ban_vt_ton b ORDER BY 1, b.gia_tri DESC NULLS LAST)
+       SELECT ${K_TON} AS ma, t.ten_vat_tu AS ten, btrim(t.dvt) AS dvt, btrim(t.nhom_vat_tu) AS kho, COALESCE(t.so_luong, 0)::float8 AS sl, COALESCE(t.gia_tri, 0)::float8 AS gt,
+              COALESCE(${CHAM}, FALSE) AS x, to_char(t.ngay_nhap_kho_gan_nhat, 'YYYY-MM-DD') AS nhap, t.ma_cong_trinh AS ma_ct, v.ct AS ma_ct_2, t.ten_cong_trinh AS ten_ct
+         FROM ton_kho_vt t LEFT JOIN v ON v.ma = ${K_TON} WHERE t."date" = $1::date AND ${K_TON} IS NOT NULL`,
+        [chot]
+      ),
+      pPr,
+      pTn
+    ]);
+    const nhomCua = new Map(rLs.map((r) => [String(r.ma), String(r.nhom)]));
+    const { tonNgay, demNgay } = tonNhomTheoChot(ngay4, rTn);
+    return {
+      ...ghepGoc({ chot, soChot: ngay4.length }, rNay, rLs, rPr),
+      chot,
+      ngay: ngay4,
+      moc: moc2,
+      prTu,
+      nhomCua,
+      tonNgay,
+      demNgay,
+      coTieuHao: o.coTieuHao,
+      thTuongLai: so8(rNgay[0]?.tl),
+      muaTu: rPr.reduce((m, r) => r.tu && (!m || String(r.tu) < m) ? String(r.tu) : m, null),
+      khongCo: rNgay.filter((r) => !so8(r.x)).map((r) => String(r.d))
+    };
+  }
+};
+var tonNhomTheoChot = (ngay4, rTn) => {
+  const iNgay = new Map(ngay4.map((d, i) => [d, i]));
+  const tonNgay = {}, demNgay = {};
+  for (const r of rTn) {
+    const n = String(r.n), i = iNgay.get(String(r.d)) ?? 0;
+    (tonNgay[n] ??= ngay4.map(() => 0))[i] = so8(r.gt);
+    (demNgay[n] ??= ngay4.map(() => 0))[i] = so8(r.m);
+  }
+  return { tonNgay, demNgay };
+};
+var docNhomNhe = async (coGop, chay3 = chayVt) => {
+  const [rNgay, rNhom] = await Promise.all([
+    chay3(`SELECT DISTINCT to_char(t."date", 'YYYY-MM-DD') AS d FROM ton_kho_vt t WHERE ${DK_13_THANG} ORDER BY 1`, []),
+    chay3(`SELECT m.ma, COALESCE(n.nhom, '${KHOA_TRONG}') AS nhom
+            FROM (SELECT DISTINCT ${K_TON} AS ma FROM ton_kho_vt t WHERE ${DK_13_THANG}) m
+            LEFT JOIN (${sqlNhomTheoMa(coGop)}) n ON n.ma = m.ma WHERE m.ma IS NOT NULL`, [])
+  ]);
+  if (!rNgay.rows.length) return null;
+  return {
+    ngay: rNgay.rows.map((r) => String(r.d)),
+    nhom: Object.fromEntries(rNhom.rows.map((r) => [String(r.ma), String(r.nhom)]))
+  };
+};
+var cacheGoc2 = createCache(1);
+var cacheTq = createCache(2);
+var cacheMa3 = createCache(2);
+var cacheNhom2 = createCache(1);
+var khoaChung2 = (ten, coGia) => `vat-tu/v4/${ten}/9:${coGia ? "gia" : "ma"}`;
+var khoaPb2 = (c) => `${c.pb.khoa}|${c.homNay}`;
+var gocGan = null;
+var layGoc2 = (c) => cachedByVersions(cacheGoc2, "goc", [], async () => {
+  const g = await docGoc(c.homNay, c.pb);
+  gocGan = { khoa: khoaPb2(c), g };
+  return g;
+}, khoaPb2(c), "", false);
+var layNhom = (c) => cachedByVersions(cacheNhom2, "nhom", [], async () => {
+  if (gocGan?.khoa === khoaPb2(c)) {
+    const g = gocGan.g;
+    return g && { ngay: g.ngay, nhom: Object.fromEntries(g.nhomCua) };
+  }
+  return docNhomNhe(c.pb.coGop);
+}, khoaPb2(c), "vat-tu/v4/nhom/1", false);
+var kem = (c, kq) => ({ capNhat: c.pb.capNhat.ton_kho_vt, homNay: c.homNay, ...kq });
+var gocRong = (c) => ({
+  chot: "",
+  ngay: [],
+  moc: { tuan: "", thang: "", nam: "" },
+  prTu: "",
+  muaTu: null,
+  thTuongLai: 0,
+  khongCo: [],
+  coTieuHao: c.pb.coTieuHao,
+  ma: [],
+  nhomCua: /* @__PURE__ */ new Map(),
+  tonNgay: {},
+  demNgay: {}
+});
+dangKyVt("v4/tong-quan", [4], async (c) => kem(c, await cachedByVersions(
+  cacheTq,
+  `tq|${c.coGia ? 1 : 0}`,
+  [],
+  async () => {
+    const g = await layGoc2(c);
+    return g ? dungTongQuan2(g, c.coGia) : { ...dungTongQuan2(gocRong(c), c.coGia), chot: null, moc: null };
+  },
+  khoaPb2(c),
+  khoaChung2("tq", c.coGia),
+  false
+)));
+dangKyVt("v4/ma", [4], async (c) => kem(c, await cachedByVersions(
+  cacheMa3,
+  `ma|${c.coGia ? 1 : 0}`,
+  [],
+  async () => {
+    const g = await layGoc2(c);
+    return g ? dungDsMa(g, c.coGia) : { ...dungDsMa(gocRong(c), c.coGia), chot: null };
+  },
+  khoaPb2(c),
+  khoaChung2("ds-ma", c.coGia),
+  false
+)));
+var cacheBd = createCache(4);
+var PB_BD = 2;
+var boGiaBienDong = (b) => ({
+  ...b,
+  dong: b.dong.map((d) => ({ ...d, gt: null, gtTruoc: null })).sort((x, y) => x.ma < y.ma ? -1 : 1)
+});
+dangKyVt("v4/bien-dong", [4], async (c) => {
+  const { ngay: ngay4, truoc } = c.query;
+  if (!laNgayHopLe(ngay4) || !laNgayHopLe(truoc) || truoc >= ngay4) throw new LoiThamSo("L\u1EA7n ch\u1ED1t kh\xF4ng h\u1EE3p l\u1EC7");
+  const g = await layNhom(c);
+  if (!g || !g.ngay.includes(ngay4) || !g.ngay.includes(truoc)) throw new LoiThamSo("Kh\xF4ng c\xF3 l\u1EA7n ch\u1ED1t t\u1ED3n n\xE0y");
+  const kq = await cachedByVersions(cacheBd, `${PB_BD}|${ngay4}|${truoc}`, [], async () => {
+    const chiTiet = await tinhChiTiet(ngay4, "", true, truoc);
+    const dong2 = [];
+    for (const d of chiTiet.dong) {
+      const ma = d.ma.trim().replace(/^0+/, ""), nhom = g.nhom[ma] ?? KHOA_TRONG, loai = loaiBienDong(d.giaTriTruoc, d.giaTri);
+      if (!ma || !loai) continue;
+      dong2.push({
+        ma,
+        ten: d.ten ?? "",
+        nhom,
+        dvt: d.dvt ?? "",
+        sl: d.soLuong,
+        slTruoc: d.soLuongTruoc,
+        gt: d.giaTri,
+        gtTruoc: d.giaTriTruoc,
+        loai,
+        ct: (d.congTrinh ?? "").replace(/\s+/g, " ")
+      });
+    }
+    return { ngay: ngay4, truoc, dong: dong2 };
+  }, khoaPb2(c), "", false);
+  return kem(c, { coGia: c.coGia, ...c.coGia ? kq : boGiaBienDong(kq) });
+});
+
+// src/routes/vtDuLieu.ts
+var TT_GOM = {
+  ...Object.fromEntries(TRANG_THAI.map((t) => [t, [t]])),
+  // trạng thái gốc; khoá gom bên dưới đè lên (dungHen = gồm cả motPhan)
+  chuaMua: ["chuaMua"],
+  choNhuCau: ["choNhuCau"],
+  dungHen: ["dungHen", "motPhan"],
+  tre: ["tre"],
+  nhuCau: ["theoNhuCau"],
+  ccld: ["ccld"],
+  giaCong: ["giaCong"],
+  khac: ["tamDung"],
+  veDu: ["du"],
+  dongThieu: ["dongThieu"],
+  dongKhongPo: ["dongKhongPo"],
+  huy: ["huy"],
+  dangVe: TT_DANG_VE,
+  dongThieu5: ["dongThieu"]
+};
+var NHOM_KHONG_MA = ["499", "117"];
+var NGUONG_VUOT = 1.05;
+var LOI = {
+  thieuMa: { bit: 1, sql: `b.ma IS NULL AND b.ma_nhom NOT IN (${DS_SQL(NHOM_KHONG_MA)})` },
+  khongMa: { bit: 2048, sql: `b.ma IS NULL AND b.ma_nhom IN (${DS_SQL(NHOM_KHONG_MA)})` },
+  nhanVuot: { bit: 2, sql: `b.so_luong_da_nhan_sap > b.so_luong_yeu_cau * ${NGUONG_VUOT}` },
+  /** Dòng đã QUY ĐỔI đơn vị (TẠM, server/heSoGiaVatTu.ts), 2 cờ tách theo quyền xem (02/12/2026):
+   *  - betong117: bê tông 117 / 499 chia ĐƠN GIÁ 1.000 — lộ mức giá => chỉ người có quyền giá (BIT_GIA).
+   *  - sayDm3: sấy gỗ 806 ghi SL theo dm³, chia SL + thành tiền 1.000 (cột he_so_sl của sqlNguon) — SL đã chia thì người KHÔNG có
+   *    quyền giá cũng thấy => cờ này ai cũng xem / lọc được.
+   *  Nhãn hiển thị ở frontend VatTu/DuLieu/xuLy.ts. */
+  betong117: { bit: 8, sql: `${sqlHeSoGia("b")} <> 1` },
+  sayDm3: { bit: 32768, sql: `b.he_so_sl <> 1` },
+  thieuTracking: { bit: 16, sql: `NULLIF(btrim(b.trackingno), '') IS NULL` },
+  poTrong: { bit: 32, sql: `b.so_po IS NOT NULL AND NULLIF(btrim(b.tinh_trang_po), '') IS NULL AND b.tt IN (${DS_SQL(TT_DANG_VE)})` },
+  thieuGia: { bit: 1024, sql: `b.so_po IS NOT NULL AND b.tt NOT IN ('chuaMua','choNhuCau') AND COALESCE(b.don_gia, 0) = 0` },
+  /** Về đủ mà không ghi ngày thực tế về: mục Đặt – Mua không tính được % kịp ngày cần (= du_khong_ngay của vtDatMua) — 27/11/2026 */
+  khongNgayVe: { bit: 16384, sql: `b.tt = 'du' AND b.ngay_thuc_te_ve IS NULL` }
+};
+var BAC_TUOI = [14, 30, 90, 180];
+var SO_NGAY_BAC = `(CASE WHEN b.tt IN ('chuaMua','choNhuCau') THEN $1::date - b.ngay_pr WHEN b.tt IN ('tre','theoNhuCau') THEN $1::date - b.han END)`;
+var SQL_BAC = `(CASE WHEN ${SO_NGAY_BAC} IS NULL THEN -1 ${BAC_TUOI.map((n, i) => `WHEN ${SO_NGAY_BAC} <= ${n} THEN ${i}`).join(" ")} ELSE ${BAC_TUOI.length} END)`;
+var BIT_KHONG_GIA = 256;
+var NGUONG_THIEU = 0.95;
+var CO_DONG_THIEU = {
+  thieuNho: { bit: 4096, sql: `b.tt = 'dongThieu' AND b.so_luong_yeu_cau > 0 AND COALESCE(b.so_luong_da_nhan_sap, 0) >= b.so_luong_yeu_cau * ${NGUONG_THIEU}` },
+  chuaNhan: { bit: 8192, sql: `b.tt = 'dongThieu' AND COALESCE(b.so_luong_da_nhan_sap, 0) <= 0` }
+};
+var SQL_MASK = [
+  ...Object.values(LOI).map((x) => `CASE WHEN ${x.sql} THEN ${x.bit} ELSE 0 END`),
+  `CASE WHEN COALESCE(b.don_gia, 0) = 0 THEN ${BIT_KHONG_GIA} ELSE 0 END`,
+  ...Object.values(CO_DONG_THIEU).map((x) => `CASE WHEN ${x.sql} THEN ${x.bit} ELSE 0 END`)
+].join(" + ");
+var BIT_GIA = LOI.betong117.bit;
+var HIEN = ["huy"];
+var HIEN_CU = ["806", "4xx", "800", "401"];
+var DVT_TRONG = "~";
+var docDvt = (v) => {
+  if (v === void 0) return void 0;
+  const ds2 = Array.isArray(v) ? v : [v];
+  const ra = /* @__PURE__ */ new Set();
+  for (const x of ds2) {
+    if (typeof x !== "string" || x.length > 420) return null;
+    for (const p of x.split(",")) {
+      const t = p.trim();
+      if (t.length > 20) return null;
+      ra.add(t === DVT_TRONG ? "" : t);
+    }
+  }
+  return ra.size > 20 ? null : [...ra].sort();
+};
+var laNgay2 = (v) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
+var SO_TU = 800;
+var tachTim = (q) => {
+  const so15 = /* @__PURE__ */ new Set(), chu7 = /* @__PURE__ */ new Set();
+  const tu = q.split(/[\s,;]+/).filter(Boolean);
+  if (tu.length > SO_TU) return null;
+  for (const t of tu) {
+    const m = /^0*(\d{10,15})(?:\.0+)?$/.exec(t);
+    if (m) so15.add(m[1]);
+    else chu7.add(t.normalize("NFC"));
+  }
+  return chu7.size > 12 ? null : { so: [...so15].sort(), chu: [...chu7].sort() };
+};
+var docLocNen = (q) => {
+  const nhom = docThamSoNhom(q.nhom), ma = docThamSoMa(q.ma), ct = docDanhSach(q.ct, 100, 100), hien = docDanhSach(q.hien, 4, 5);
+  if (!nhom) throw new LoiThamSo("Nh\xF3m SAP kh\xF4ng h\u1EE3p l\u1EC7");
+  if (!ma) throw new LoiThamSo("Danh s\xE1ch m\xE3 SAP kh\xF4ng h\u1EE3p l\u1EC7 (t\u1ED1i \u0111a 500 m\xE3)");
+  if (!ct) throw new LoiThamSo("Danh s\xE1ch c\xF4ng tr\xECnh kh\xF4ng h\u1EE3p l\u1EC7");
+  if (!hien || hien.some((h) => !HIEN.includes(h) && !HIEN_CU.includes(h))) throw new LoiThamSo("Ph\u1EA7n hi\u1EC7n th\xEAm kh\xF4ng h\u1EE3p l\u1EC7");
+  let tim = { so: [], chu: [] };
+  if (q.q !== void 0 && q.q !== "") {
+    tim = typeof q.q === "string" && q.q.length <= 12e3 ? tachTim(q.q) : null;
+    if (!tim) throw new LoiThamSo(`\xD4 t\xECm qu\xE1 d\xE0i (t\u1ED1i \u0111a ${SO_TU} s\u1ED1 PR / PO / m\xE3, 12 t\u1EEB ch\u1EEF)`);
+  }
+  const ngay4 = (v, ten) => {
+    if (v === void 0 || v === "") return null;
+    if (!laNgay2(v)) throw new LoiThamSo(`Ng\xE0y ${ten} kh\xF4ng h\u1EE3p l\u1EC7`);
+    return v;
+  };
+  const tu = ngay4(q.tu, "t\u1EEB"), den = ngay4(q.den, "\u0111\u1EBFn");
+  if (tu && den && tu > den) throw new LoiThamSo('Ng\xE0y "t\u1EEB" sau ng\xE0y "\u0111\u1EBFn"');
+  return { nhom, ma, ct, hien: hien.filter((h) => !HIEN_CU.includes(h)), ...tim, tu, den };
+};
+var docLocDong = (q, coGia) => {
+  const khoa = docDanhSach(q.tt, 20, 20);
+  if (!khoa || khoa.some((k) => !Object.hasOwn(TT_GOM, k))) throw new LoiThamSo("Tr\u1EA1ng th\xE1i kh\xF4ng h\u1EE3p l\u1EC7");
+  const loi = docDanhSach(q.loi, 20, 20);
+  if (!loi || loi.some((k) => !Object.hasOwn(LOI, k))) throw new LoiThamSo("L\u1ED7i d\u1EEF li\u1EC7u kh\xF4ng h\u1EE3p l\u1EC7");
+  if (loi.includes("betong117") && !coGia) throw new LoiThamSo("B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem gi\xE1 \u0111\u1EC3 l\u1ECDc l\u1ED7i n\xE0y");
+  const dvt = docDvt(q.dvt);
+  if (dvt === null) throw new LoiThamSo("\u0110VT kh\xF4ng h\u1EE3p l\u1EC7");
+  const bacChu = docDanhSach(q.bac, 10, 5), bac = (bacChu ?? []).map(Number);
+  if (!bacChu || bac.some((b) => !(Number.isInteger(b) && b >= 0 && b <= BAC_TUOI.length))) throw new LoiThamSo("B\u1EADc tu\u1ED5i kh\xF4ng h\u1EE3p l\u1EC7");
+  const thieuLon = khoa.includes("dongThieu5") && !khoa.filter((k) => k !== "dongThieu5").some((k) => TT_GOM[k].includes("dongThieu"));
+  return {
+    ...docLocNen(q),
+    tt: [...new Set(khoa.flatMap((k) => TT_GOM[k]))].sort(),
+    loi: [...loi].sort(),
+    dvt: dvt ?? null,
+    bac: [...new Set(bac)].sort((a, b) => a - b),
+    ...thieuLon ? { thieuLon: true } : {}
+  };
+};
+var thoatRe = (s) => s.replace(/[\\^$.|?*+()[\]{}]/g, (m) => `\\${m}`);
+var dieuKienTach = (l, params) => {
+  const p = (v) => `$${params.push(v)}`;
+  const dk = [], sau = [];
+  if (l.nhom.length) dk.push(`b.ma_nhom = ANY(${p(l.nhom)}::text[])`);
+  if (l.ma.length) dk.push(`b.ma = ANY(${p(l.ma)}::text[])`);
+  if (l.ct.length) dk.push(`COALESCE(NULLIF(btrim(b.trackingno), ''), '-') = ANY(${p(l.ct)}::text[])`);
+  if (l.tu) dk.push(`b.ngay_pr >= ${p(l.tu)}::date`);
+  if (l.den) dk.push(`b.ngay_pr <= ${p(l.den)}::date`);
+  const tim = [];
+  if (l.so.length) {
+    const x = p(l.so);
+    tim.push(`b.so_pr_txt = ANY(${x}::text[]) OR b.so_po_txt = ANY(${x}::text[]) OR b.ma = ANY(${x}::text[])
+      OR (b.ma_nha_may IS NOT NULL AND regexp_split_to_array(b.ma_nha_may, '[^0-9]+') && ${x}::text[])`);
+  }
+  if (l.chu.length) {
+    tim.push(l.chu.map((c) => {
+      const x = p(khongPhanBietHoa(thoatRe(c)));
+      const cot = ["normalize(b.ten_vat_tu, NFC)", "b.code_vat_lieu", .../^\d{1,4}$/.test(c) ? [] : ["b.ma_nha_may", "b.so_pr_txt", "b.so_po_txt", "b.ma"]];
+      return `(${cot.map((k) => `${k} ~ ${x}`).join(" OR ")})`;
+    }).join(" AND "));
+  }
+  if (tim.length) dk.push(`(${tim.map((t) => `(${t})`).join(" OR ")})`);
+  if (l.dvt) dk.push(`COALESCE(btrim(b.dvt), '') = ANY(${p(l.dvt)}::text[])`);
+  if (!l.hien.includes("huy") && !l.tt?.includes("huy")) sau.push(`b.tt <> 'huy'`);
+  if (l.tt?.length) sau.push(`b.tt = ANY(${p(l.tt)}::text[])`);
+  if (l.thieuLon) sau.push(`NOT COALESCE(${CO_DONG_THIEU.thieuNho.sql}, false)`);
+  if (l.loi?.length) sau.push(`(${l.loi.map((k) => `(${LOI[k].sql})`).join(" OR ")})`);
+  if (l.bac?.length) sau.push(`${SQL_BAC} = ANY(${p(l.bac)}::int[])`);
+  return { truoc: dk, sau };
+};
+var where = (dk) => dk.length ? `WHERE ${dk.join(" AND ")}` : "";
+var sqlNguonTinh = (l, params) => {
+  const { truoc, sau } = dieuKienTach(l, params);
+  return `SELECT * FROM (SELECT * FROM (${sqlNguon("$1::date")}) b ${where(truoc)} OFFSET 0) b ${where(sau)}`;
+};
+var SO_COT_KHONG_TIEN = 9;
+var so9 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var tron2 = (v, le) => Math.round(so9(v) * 10 ** le) / 10 ** le;
+var sqlKhoi = (l, params) => {
+  const conLai = "GREATEST(COALESCE(b.so_luong_con_lai, 0), 0)";
+  return `WITH f AS MATERIALIZED (SELECT b.*, ${SQL_MASK} AS co, ${SQL_BAC} AS bac, ${conLai} * b.don_gia_dc / 1e6 AS gt_con FROM (${sqlNguonTinh(l, params)}) b)
+     SELECT b.ma_nhom, COALESCE(btrim(b.dvt), '') AS dvt, b.tt, b.co, b.bac, COUNT(*) AS n, SUM(b.so_luong_yeu_cau) AS yc,
+            SUM(b.so_luong_da_nhan_sap) AS nhan, SUM(${conLai}) AS con, SUM(b.thanh_tien_dc) / 1e6 AS tien,
+            SUM(b.so_luong_da_nhan_sap * b.don_gia_dc) / 1e6 AS tien_nhan, SUM(b.gt_con) AS tien_con,
+            (SELECT SUM(gt_con) FROM (SELECT gt_con FROM f WHERE tt IN (${DS_SQL(TT_DANG_VE)}) AND gt_con > 0 ORDER BY gt_con DESC LIMIT 10) t) AS top10
+     FROM f b GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 2, 3, 4, 5`;
+};
+var tinhKhoi = async (l, homNay, chay3 = chayVt) => {
+  const params = [homNay];
+  const r = await chay3(sqlKhoi(l, params), params);
+  const ra = { nhom: [], dvt: [], tt: [...TRANG_THAI], dong: [], top10: null };
+  const cho = (ds2, bd2, v) => {
+    let i = bd2.get(v);
+    if (i === void 0) {
+      i = ds2.push(v) - 1;
+      bd2.set(v, i);
+    }
+    return i;
+  };
+  const bn = /* @__PURE__ */ new Map(), bd = /* @__PURE__ */ new Map();
+  for (const x of r.rows) {
+    if (ra.top10 === null && x.top10 !== null && x.top10 !== void 0) ra.top10 = tron2(x.top10, 3);
+    ra.dong.push([
+      cho(ra.nhom, bn, String(x.ma_nhom)),
+      cho(ra.dvt, bd, String(x.dvt)),
+      ra.tt.indexOf(String(x.tt)),
+      so9(x.co),
+      so9(x.bac),
+      so9(x.n),
+      tron2(x.yc, 3),
+      tron2(x.nhan, 3),
+      tron2(x.con, 3),
+      tron2(x.tien, 3),
+      tron2(x.tien_nhan, 3),
+      tron2(x.tien_con, 3)
+    ]);
+  }
+  return ra;
+};
+var boTienKhoi = (k) => ({
+  ...k,
+  top10: null,
+  dong: k.dong.map((d) => d.slice(0, SO_COT_KHONG_TIEN).map((v, i) => i === 3 ? v & ~BIT_GIA : v))
+});
+var SQL_TOAN_BANG = () => `WITH b AS (SELECT * FROM (${sqlNguon("$1::date")}) b OFFSET 0)
+     SELECT COUNT(*) AS tong, COUNT(*) FILTER (WHERE b.tt = 'huy') AS huy,
+            COUNT(*) FILTER (WHERE b.ngay_pr IS NULL AND b.ma IS NULL AND NULLIF(btrim(b.dvt), '') IS NULL) AS rac,
+            COUNT(*) FILTER (WHERE b.so_po IS NOT NULL AND b.tt IN (${DS_SQL(TT_DANG_VE)})) AS dang_ve,
+            COUNT(*) FILTER (WHERE ${LOI.poTrong.sql}) AS po_trong,
+            to_char(MIN(b.ngay_pr), 'YYYY-MM-DD') AS tu, to_char(MAX(b.ngay_pr), 'YYYY-MM-DD') AS den
+     FROM b`;
+var tinhToanBang = async (homNay, chay3 = chayVt) => {
+  const r = await chay3(SQL_TOAN_BANG(), [homNay]);
+  const x = r.rows[0] ?? {};
+  return {
+    tong: so9(x.tong),
+    huy: so9(x.huy),
+    dongRac: so9(x.rac),
+    dangVe: so9(x.dang_ve),
+    poTrong: so9(x.po_trong),
+    prTu: x.tu ?? null,
+    prDen: x.den ?? null
+  };
+};
+var chuTrong = (c) => `NULLIF(btrim(b.${c}), '')`;
+var ngay2 = (c) => `to_char(${c}, 'YYYY-MM-DD')`;
+var TUOI2 = `CASE WHEN b.tt IN (${DS_SQL(TT_CON_CHO)}) THEN $1::date - b.ngay_pr END`;
+var TRE = `CASE WHEN b.tt IN ('tre','theoNhuCau') THEN $1::date - b.han END`;
+var TIEN_CON = "GREATEST(COALESCE(b.so_luong_con_lai, 0), 0) * b.don_gia_dc / 1e6";
+var COT = {
+  id: { sql: "b.id" },
+  ma: { sql: "b.ma" },
+  ten: { sql: "b.ten_vat_tu" },
+  tt: { sql: "b.tt" },
+  nhom: { sql: "b.ma_nhom" },
+  ct: { sql: chuTrong("trackingno") },
+  tenCt: { sql: chuTrong("ten_cong_trinh") },
+  pr: { sql: "b.so_pr_txt", xep: "b.so_pr" },
+  line: { sql: "b.pr_line" },
+  po: { sql: "b.so_po_txt", xep: "b.so_po" },
+  ncc: { sql: chuTrong("nha_cung_cap"), gia: true },
+  ngayPr: { sql: ngay2("b.ngay_pr"), xep: "b.ngay_pr" },
+  ngayCan: { sql: ngay2("b.ngay_can_vat_tu"), xep: "b.ngay_can_vat_tu" },
+  han: { sql: ngay2("b.han"), xep: "b.han" },
+  ngayDk: { sql: ngay2("b.ngay_du_kien_giao_hang_pmh_nhap"), xep: "b.ngay_du_kien_giao_hang_pmh_nhap" },
+  ngayVe: { sql: ngay2("b.ngay_thuc_te_ve"), xep: "b.ngay_thuc_te_ve" },
+  ngayVeKho: { sql: ngay2("b.ngay_ve"), xep: "b.ngay_ve" },
+  tuoi: { sql: TUOI2 },
+  tre: { sql: TRE },
+  dvt: { sql: "COALESCE(btrim(b.dvt), '')" },
+  yc: { sql: "b.so_luong_yeu_cau" },
+  nhan: { sql: "b.so_luong_da_nhan_sap" },
+  conLai: { sql: "b.so_luong_con_lai" },
+  khoBao: { sql: chuTrong("sl_hang_ve_thuc_te") },
+  donGia: { sql: "b.don_gia_dc / 1e6", gia: true },
+  thanhTien: { sql: "b.thanh_tien_dc / 1e6", gia: true },
+  tienCon: { sql: TIEN_CON, gia: true },
+  trangThai: { sql: chuTrong("trang_thai") },
+  trangThaiSap: { sql: chuTrong("trang_thai_sap") },
+  ttPo: { sql: chuTrong("tinh_trang_po") },
+  ghiChuPo: { sql: chuTrong("ghi_chu_tinh_trang_po") },
+  itemNote: { sql: chuTrong("item_note_pr") },
+  teamNote: { sql: chuTrong("team_pr_note") },
+  nguoiYc: { sql: chuTrong("nguoi_yeu_cau") },
+  nguoiTao: { sql: chuTrong("nguoi_tao") },
+  maNm: { sql: chuTrong("ma_nha_may") },
+  codeVl: { sql: chuTrong("code_vat_lieu") },
+  co: { sql: SQL_MASK },
+  /** Cột "Lỗi" để hiện / xuất: cùng mặt nạ cờ, giao diện đổi ra nhãn chữ */
+  loi: { sql: SQL_MASK }
+};
+var DS_COT = Object.keys(COT);
+var CO_TRANG_CACHE = 200;
+var CO_TRANG_MAX = 5e3;
+var docThamSoDong2 = (q, coGia) => {
+  const sap = q.sap === void 0 || q.sap === "" ? coGia ? "tienCon" : "tre" : String(q.sap);
+  if (!Object.hasOwn(COT, sap) || sap === "co" || sap === "loi" || sap === "id" || COT[sap].gia && !coGia) throw new LoiThamSo("C\u1ED9t s\u1EAFp x\u1EBFp kh\xF4ng h\u1EE3p l\u1EC7");
+  const trang = q.trang === void 0 ? 1 : Number(q.trang), co4 = q.co === void 0 ? 100 : Number(q.co);
+  if (!Number.isInteger(trang) || trang < 1 || trang > 1e5) throw new LoiThamSo("S\u1ED1 trang kh\xF4ng h\u1EE3p l\u1EC7");
+  if (!Number.isInteger(co4) || co4 < 1 || co4 > CO_TRANG_MAX) throw new LoiThamSo("C\u1EE1 trang kh\xF4ng h\u1EE3p l\u1EC7");
+  const xin = docDanhSach(q.cot, 60, 20);
+  if (!xin || xin.some((c) => !Object.hasOwn(COT, c))) throw new LoiThamSo("C\u1ED9t kh\xF4ng h\u1EE3p l\u1EC7");
+  return { sap, giam: q.chieu !== "tang", trang, co: co4, cot: xin.length ? xin : DS_COT };
+};
+var sqlDong = (l, t, params) => {
+  const nguon = sqlNguonTinh(l, params);
+  const x = COT[t.sap].xep ?? COT[t.sap].sql;
+  return `WITH f AS MATERIALIZED (${nguon})
+    SELECT (SELECT COUNT(*) FROM f) AS tong, (SELECT COUNT(DISTINCT ma) FROM f) AS so_ma,
+           COALESCE((SELECT json_agg(d) FROM (
+             SELECT json_build_array(${t.cot.map((c) => COT[c].sql).join(", ")}) AS d FROM f b
+             ORDER BY ${x} ${t.giam ? "DESC" : "ASC"} NULLS LAST,${t.sap === "tre" ? ` ${TUOI2} DESC NULLS LAST,` : ""} b.ngay_pr DESC NULLS LAST, b.id DESC
+             LIMIT $${params.push(t.co)} OFFSET $${params.push((t.trang - 1) * t.co)}) p), '[]'::json) AS dong`;
+};
+var tinhDong2 = async (l, t, homNay, chay3 = chayVt) => {
+  const params = [homNay];
+  const r = await chay3(sqlDong(l, t, params), params);
+  const x = r.rows[0];
+  return { tong: so9(x.tong), soMa: so9(x.so_ma), cot: t.cot, dong: x.dong };
+};
+var boGiaDong = (k) => {
+  const giu2 = k.cot.map((c, i) => COT[c].gia ? -1 : i).filter((i) => i >= 0);
+  const co4 = new Set([k.cot.indexOf("co"), k.cot.indexOf("loi")].filter((i) => i >= 0));
+  return { ...k, cot: giu2.map((i) => k.cot[i]), dong: k.dong.map((d) => giu2.map((i) => co4.has(i) ? so9(d[i]) & ~BIT_GIA : d[i])) };
+};
+var cacheKhoi = createCache(30);
+var cacheToanBang = createCache(1);
+var cacheDong2 = createCache(60);
+var cacheCt2 = createCache(1);
+var pbVatTu = (pb) => pb.capNhat.vat_tu ?? "";
+var KHOA_CHUNG3 = "vat-tu/du-lieu/4";
+var NEN_MAC_DINH = JSON.stringify(docLocNen({}));
+var CO_TRANG_GIAO_DIEN = 100;
+dangKyVt("du-lieu/khoi", [5], async ({ query, homNay, coGia, pb }) => {
+  const l = docLocNen(query), v = `${pbVatTu(pb)}|${homNay}`, khoa = JSON.stringify(l);
+  const [khoi, toanBang] = await Promise.all([
+    cachedByVersions(cacheKhoi, khoa, [], () => tinhKhoi(l, homNay), v, khoa === NEN_MAC_DINH ? `${KHOA_CHUNG3}/khoi` : "", false),
+    cachedByVersions(cacheToanBang, "tb", [], () => tinhToanBang(homNay), v, `${KHOA_CHUNG3}/toan-bang`, false)
+  ]);
+  return { capNhat: pb.capNhat.vat_tu, homNay, coGia, toanBang, khoi: coGia ? khoi : boTienKhoi(khoi) };
+});
+dangKyVt("du-lieu/dong", [5], async ({ query, homNay, coGia, pb }) => {
+  const l = docLocDong(query, coGia), t = docThamSoDong2(query, coGia);
+  const tinh = () => tinhDong2(l, t, homNay);
+  const macDinh = t.trang === 1 && t.co === CO_TRANG_GIAO_DIEN && t.cot === DS_COT && JSON.stringify(l) === JSON.stringify(docLocDong({}, coGia));
+  const kq = t.co > CO_TRANG_CACHE ? await tinh() : await cachedByVersions(
+    cacheDong2,
+    JSON.stringify([l, t]),
+    [],
+    tinh,
+    `${pbVatTu(pb)}|${homNay}`,
+    macDinh ? `${KHOA_CHUNG3}/dong/${t.sap}/${t.giam ? "giam" : "tang"}` : "",
+    false
+  );
+  return { capNhat: pb.capNhat.vat_tu, homNay, coGia, trang: t.trang, co: t.co, ...coGia ? kq : boGiaDong(kq) };
+});
+var tinhCongTrinh = async (chay3 = chayVt) => {
+  const r = await chay3(
+    `SELECT COALESCE(NULLIF(btrim(trackingno), ''), '-') AS ct, MAX(btrim(ten_cong_trinh)) AS ten, COUNT(*) AS n FROM vat_tu GROUP BY 1 ORDER BY 1`,
+    []
+  );
+  return r.rows.map((x) => ({ ct: String(x.ct), ten: x.ten || null, n: so9(x.n) }));
+};
+dangKyVt("du-lieu/cong-trinh", [5], async ({ pb }) => ({
+  ct: await cachedByVersions(cacheCt2, "ct", [], () => tinhCongTrinh(), pbVatTu(pb), `${KHOA_CHUNG3}/cong-trinh`, false)
+}));
+
+// src/routes/vtGiaCong.ts
+var NHOM_GC = "806";
+var DS_LOAI = LOAI_GC.map((l) => [l.k, l.ten]);
+var iLoai = new Map(LOAI_GC.map((l, i) => [l.k, i]));
+var chiSoLoai = (k) => iLoai.get(String(k)) ?? LOAI_GC.length - 1;
+var LOAI_CO_GIA = ["say", "da"];
+var SO_THANG_GIA = 24;
+var SO_THANG_TH = 24;
+var DA_TRON_GOI = 5e7;
+var so10 = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : 0;
+};
+var soN2 = (v) => v === null || v === void 0 || !Number.isFinite(Number(v)) ? null : Number(v);
+var tron3 = (v, le) => v === null ? null : Math.round(v * 10 ** le) / 10 ** le;
+var tuDien2 = () => {
+  const ds2 = [], m = /* @__PURE__ */ new Map();
+  return { ds: ds2, so: (s) => {
+    let i = m.get(s);
+    if (i === void 0) {
+      i = ds2.push(s) - 1;
+      m.set(s, i);
+    }
+    return i;
+  } };
+};
+var dauThang = (t) => `${t}-01`;
+var dayThang = (tu, den) => {
+  const ra = [];
+  for (let t = tu.slice(0, 7); t <= den.slice(0, 7) && ra.length < 120; t = congThang(t, 1)) ra.push(t);
+  return ra;
+};
+var thuocTinhGia = (loai, ten) => {
+  if (loai === "say") {
+    const c = chuanTenGc(ten);
+    const thermo = /(^|[^A-Z])THERMO([^A-Z]|$)/.test(c) ? "THERMO" : "";
+    const hang2 = /(^|[^A-Z])(AA|AB|AC|BC)([^A-Z]|$)/.exec(c)?.[2] ?? "";
+    return [loaiGoSay(ten) ?? "?", thermo, hang2, quyCachSay(ten) ?? ""].filter(Boolean).join(" ");
+  }
+  if (loai !== "da") return "";
+  const t = chuanTenGc(ten).replace(/^((CC ?[&+] ?GC|CUNG CAP ?[&+]? ?GC|GIA CONG|GC)[ _.:+-]*)?/, "").replace(/^(SAN DA|DA)[ _.:-]*/, "");
+  const dau = t.split("_")[0].replace(/[A-Z]{2}\d{2}-\d{3}.*$/, "").trim();
+  return dau.slice(0, 30) || "?";
+};
+var cteGc = () => `b AS (${sqlNguonMotLan(`WHERE split_part(btrim(v.nhom_vt), ' - ', 1) = '${NHOM_GC}'`)}),
+l0 AS MATERIALIZED (
+  SELECT b.ngay_pr, b.nha_cung_cap, b.thanh_tien_dc, b.so_po, b.so_po_txt, b.tt, b.han, b.so_luong_con_lai, b.don_gia_dc, b.he_so_sl,
+         b.so_luong_yeu_cau, b.dvt, b.ten_vat_tu, b.trackingno, b.ma, b.so_pr_txt, b.pr_line, b.ngay_can_vat_tu, ${sqlChuanTenGc("b.ten_vat_tu")} AS cten, ${sqlChuanTenGc("b.trackingno")} AS ctk
+  FROM b WHERE b.tt <> 'huy'
+),
+l AS MATERIALIZED (
+  SELECT ${sqlLoaiTuChuan("b.cten", "b.nha_cung_cap")} AS lo, b.ngay_pr AS d, to_char(b.ngay_pr, 'YYYY-MM') AS t,
+         NULLIF(btrim(split_part(btrim(b.nha_cung_cap), ' - ', 1)), '') AS k, btrim(b.nha_cung_cap) AS ncc_ten,
+         COALESCE(${sqlTachMaCtTuChuan("b.ctk", "b.cten")}, NULLIF(btrim(b.trackingno), ''), '${KHOA_TRONG}') AS ct,
+         COALESCE(btrim(b.trackingno), '') AS tk,
+         COALESCE(b.thanh_tien_dc, 0) AS tien, b.so_po IS NOT NULL AS co_po, b.so_po_txt AS po, b.tt, b.han,
+         GREATEST(COALESCE(b.so_luong_con_lai, 0), 0) * COALESCE(b.don_gia_dc, 0) AS con,
+         COALESCE(b.so_luong_yeu_cau, 0) AS sl, COALESCE(upper(btrim(b.dvt)), '') AS dvt, btrim(b.ten_vat_tu) AS ten,
+         b.he_so_sl <> 1 AS dm3, b.ma, b.so_pr_txt AS pr, b.pr_line AS dong_pr, b.ngay_can_vat_tu AS can,
+         GREATEST(COALESCE(b.so_luong_con_lai, 0), 0) AS sl_con
+  FROM l0 b
+)`;
+var sqlMuaGc = () => `
+WITH ${cteGc()},
+o AS (
+  SELECT lo, t, k, ct, COUNT(*)::int AS n, COALESCE(SUM(tien) FILTER (WHERE co_po), 0) AS tien_po
+  FROM l WHERE d >= $2::date AND d <= $3::date GROUP BY 1, 2, 3, 4
+),
+tr AS (
+  SELECT lo, COUNT(*)::int AS n, COALESCE(SUM(tien) FILTER (WHERE co_po), 0) AS tien_po
+  FROM l WHERE d >= $4::date AND d <= $5::date GROUP BY 1
+),
+c AS (
+  SELECT lo, k, ct, COUNT(*)::int AS n, SUM(con) AS con,
+         COUNT(*) FILTER (WHERE co_po AND han < $1::date)::int AS tre, COALESCE(SUM(con) FILTER (WHERE co_po AND han < $1::date), 0) AS con_tre,
+         COUNT(*) FILTER (WHERE NOT co_po)::int AS chua_po, to_char(MIN(d), 'YYYY-MM-DD') AS d0
+  FROM l WHERE tt IN (${DS_SQL(TT_CON_CHO)}) GROUP BY 1, 2, 3
+)
+SELECT json_build_object(
+  'o', (SELECT json_agg(json_build_array(lo, t, k, ct, n, round((tien_po / 1e6)::numeric, 3))) FROM o),
+  'truoc', (SELECT json_agg(json_build_array(lo, n, round((tien_po / 1e6)::numeric, 3))) FROM tr),
+  'ctTk', (SELECT json_agg(json_build_array(ct, tks)) FROM (
+             SELECT ct, array_agg(DISTINCT tk ORDER BY tk) AS tks FROM l
+             WHERE (d >= $2::date AND d <= $3::date) OR tt IN (${DS_SQL(TT_CON_CHO)}) GROUP BY ct) x),
+  'cho', (SELECT json_agg(json_build_array(lo, k, ct, n, round((con / 1e6)::numeric, 3), tre, round((con_tre / 1e6)::numeric, 3), chua_po, d0)) FROM c),
+  'ncc', (SELECT json_agg(json_build_array(k, ten) ORDER BY k) FROM (SELECT k, MIN(ncc_ten) AS ten FROM l WHERE k IS NOT NULL GROUP BY k) x),
+  'gia', (SELECT json_agg(json_build_array(lo, ten, dvt, k, to_char(d, 'YYYY-MM-DD'), po, sl, round(tien::numeric, 0)) ORDER BY d, po)
+          FROM l WHERE lo IN (${DS_SQL(LOAI_CO_GIA)}) AND co_po AND sl > 0 AND tien > 0 AND d >= $6::date AND d <= $3::date),
+  'quyDoiDm3', (SELECT json_build_array(COUNT(*)::int, round((COALESCE(SUM(tien) FILTER (WHERE co_po), 0) / 1e6)::numeric, 3))
+                FROM l WHERE dm3 AND d >= $2::date AND d <= $3::date)
+) AS kq`;
+var doanMua = (homNay, ky) => {
+  if (ky) return { tu: ky.tu, den: ky.den, truocTu: ky.truocTu, truocDen: ky.truocDen };
+  const tu = dauThang(daySoThang(homNay.slice(0, 7), 12)[0]);
+  return { tu, den: homNay, truocTu: luiThang(tu, 12), truocDen: new Date(Date.parse(`${tu}T00:00:00Z`) - 864e5).toISOString().slice(0, 10) };
+};
+var ghepMuaGc = (homNay, capNhat, kq, ky) => {
+  const ds2 = (k) => kq[k] ?? [];
+  const d = doanMua(homNay, ky);
+  const thang2 = dayThang(d.tu, d.den), iThang = new Map(thang2.map((t, i) => [t, i]));
+  const thangGia = daySoThang(d.den.slice(0, 7), SO_THANG_GIA);
+  const ncc = [["", ""]];
+  const iNcc = /* @__PURE__ */ new Map();
+  for (const x of ds2("ncc")) {
+    iNcc.set(String(x[0]), ncc.length);
+    ncc.push([String(x[0]), String(x[1] ?? x[0])]);
+  }
+  const chiNcc = (k) => k === null || k === void 0 ? 0 : iNcc.get(String(k)) ?? 0;
+  const ct = tuDien2();
+  const o = ds2("o").flatMap((x) => {
+    const t = iThang.get(String(x[1]));
+    return t === void 0 ? [] : [[chiSoLoai(x[0]), t, chiNcc(x[2]), ct.so(String(x[3] ?? KHOA_TRONG)), so10(x[4]), soN2(x[5])]];
+  });
+  const truoc = ds2("truoc").map((x) => [chiSoLoai(x[0]), so10(x[1]), soN2(x[2])]);
+  const cho = ds2("cho").map((x) => [chiSoLoai(x[0]), chiNcc(x[1]), ct.so(String(x[2] ?? KHOA_TRONG)), so10(x[3]), soN2(x[4]), so10(x[5]), soN2(x[6]), so10(x[7]), String(x[8] ?? "")]);
+  const g = /* @__PURE__ */ new Map();
+  const poCua = /* @__PURE__ */ new Map();
+  for (const x of ds2("gia")) {
+    const lo = String(x[0]), ten = String(x[1] ?? ""), thangPr = String(x[4]).slice(0, 7);
+    const tronGoi = lo === "da" && so10(x[6]) <= 1 && so10(x[7]) >= DA_TRON_GOI;
+    const row = [chiSoLoai(lo), `${thuocTinhGia(lo, ten)}${tronGoi ? " (tr\u1ECDn g\xF3i)" : ""}`, String(x[2] ?? ""), chiNcc(x[3]), thangPr, 0, 0, 0, 0];
+    const khoa = `${row[0]}|${row[1]}|${row[2]}|${row[3]}|${row[4]}`;
+    const a = g.get(khoa) ?? row;
+    a[5] += so10(x[6]);
+    a[6] += so10(x[7]);
+    a[7] += 1;
+    const ps = poCua.get(khoa) ?? /* @__PURE__ */ new Set();
+    if (x[5] !== null && x[5] !== void 0) ps.add(String(x[5]));
+    poCua.set(khoa, ps);
+    g.set(khoa, a);
+  }
+  const gia = [...g.entries()].map(([khoa, a]) => [a[0], a[1], a[2], a[3], a[4], tron3(a[5], 3) ?? 0, Math.round(a[6]), a[7], poCua.get(khoa)?.size ?? 0]);
+  gia.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0) || (a[4] < b[4] ? -1 : a[4] > b[4] ? 1 : 0) || a[3] - b[3]);
+  const qd = kq.quyDoiDm3 ?? [0, 0];
+  const tkCua = new Map(ds2("ctTk").map((x) => [String(x[0] ?? KHOA_TRONG), Array.isArray(x[1]) ? x[1].map((v) => String(v ?? "")) : []]));
+  const ctTk = ct.ds.map((c) => tkCua.get(c) ?? []);
+  return {
+    capNhat,
+    homNay,
+    coGia: true,
+    loai: DS_LOAI,
+    ...d,
+    thang: thang2,
+    ncc,
+    ct: ct.ds,
+    ctTk,
+    o,
+    truoc,
+    cho,
+    thangGia,
+    gia,
+    quyDoiDm3: [so10(qd[0]), soN2(qd[1])],
+    ky
+  };
+};
+var tinhMuaGc = async (homNay, capNhat, ky, chay3 = chayVt) => {
+  const d = doanMua(homNay, ky);
+  const giaTu = dauThang(daySoThang(d.den.slice(0, 7), SO_THANG_GIA)[0]);
+  const r = await chay3(sqlMuaGc(), [homNay, d.tu, d.den, d.truocTu, d.truocDen, giaTu]);
+  return ghepMuaGc(homNay, capNhat, r.rows[0]?.kq ?? {}, ky);
+};
+var boGiaMuaGc = (x) => {
+  const o = /* @__PURE__ */ new Map();
+  for (const r of x.o) {
+    const k = `${r[0]}|${r[1]}|${r[3]}`, a = o.get(k);
+    if (a) a[4] += r[4];
+    else o.set(k, [r[0], r[1], 0, r[3], r[4], null]);
+  }
+  const cho = /* @__PURE__ */ new Map();
+  for (const r of x.cho) {
+    const k = `${r[0]}|${r[2]}`, a = cho.get(k);
+    if (a) {
+      a[3] += r[3];
+      a[5] += r[5];
+      a[7] += r[7];
+      if (r[8] && (!a[8] || r[8] < a[8])) a[8] = r[8];
+    } else cho.set(k, [r[0], 0, r[2], r[3], null, r[5], null, r[7], r[8]]);
+  }
+  return {
+    ...x,
+    coGia: false,
+    ncc: [["", ""]],
+    gia: [],
+    quyDoiDm3: [x.quyDoiDm3[0], null],
+    o: [...o.values()],
+    truoc: x.truoc.map((r) => [r[0], r[1], null]),
+    cho: [...cho.values()]
+  };
+};
+var PB2 = "g3|";
+var cacheMua2 = createCache(1);
+var cacheMuaKy2 = createCache(6);
+var KHOA_CHUNG_MUA2 = "vat-tu/gc/mua/3";
+dangKyVt("gc/mua", [2], async ({ query, homNay, coGia, pb }) => {
+  const ky = docKyApi(query);
+  const x = ky ? await cachedByVersions(cacheMuaKy2, `${PB2}${khoaKy(ky)}`, [], () => tinhMuaGc(homNay, pb.capNhat.vat_tu, ky), `${homNay}|${pb.capNhat.vat_tu}`, "", false) : await cachedByVersions(cacheMua2, `${PB2}mua`, [], () => tinhMuaGc(homNay, pb.capNhat.vat_tu, null), `${homNay}|${pb.capNhat.vat_tu}`, KHOA_CHUNG_MUA2, false);
+  return coGia ? x : boGiaMuaGc(x);
+});
+var MON_TOI_DA = 400;
+var DONG_TOI_DA = 1500;
+var MOI_LOAI = "*";
+var sqlLoaiGc = () => `
+WITH ${cteGc()},
+x AS MATERIALIZED (SELECT * FROM l WHERE $4::text = '${MOI_LOAI}' OR lo = $4::text),
+xk AS MATERIALIZED (SELECT x.*, COALESCE(ma, 'T:' || ten) AS km FROM x WHERE d >= $2::date AND d <= $3::date),
+-- M\xF3n = m\xE3 \xD7 lo\u1EA1i (1 m\xE3 c\xF3 th\u1EC3 r\u01A1i 2 lo\u1EA1i v\xEC lu\u1EADt theo NCC) => c\u1ED9ng theo lo\u1EA1i \u0111\xFAng b\u1EB1ng \xF4 b\u1EA3ng nhi\u1EC7t
+m AS (
+  SELECT km, lo, MAX(ma) AS ma, (ARRAY_AGG(ten ORDER BY d DESC))[1] AS ten, MAX(dvt) AS dvt,
+         COUNT(*)::int AS n, SUM(sl)::float8 AS sl, COALESCE(SUM(tien) FILTER (WHERE co_po), 0) AS tien,
+         COUNT(DISTINCT k)::int AS so_ncc, COUNT(DISTINCT ct)::int AS so_ct, to_char(MAX(d), 'YYYY-MM-DD') AS d1
+  FROM xk GROUP BY 1, 2
+),
+-- NCC ch\xEDnh = NCC nhi\u1EC1u T\u1ED4NG ti\u1EC1n nh\u1EA5t c\u1EE7a m\xF3n (kh\xF4ng ph\u1EA3i NCC c\u1EE7a d\xF2ng \u0111\u1EAFt nh\u1EA5t)
+kc AS (
+  SELECT DISTINCT ON (km, lo) km, lo, k FROM (
+    SELECT km, lo, k, SUM(tien) AS s FROM xk WHERE co_po AND k IS NOT NULL GROUP BY 1, 2, 3) z
+  WHERE s > 0 ORDER BY km, lo, s DESC, k
+),
+c AS (
+  SELECT pr, dong_pr, po, to_char(d, 'YYYY-MM-DD') AS d, ma, ten, ct, k, sl_con, dvt, con, to_char(han, 'YYYY-MM-DD') AS han,
+         to_char(can, 'YYYY-MM-DD') AS can, co_po, COALESCE(co_po AND han < $1::date, false) AS tre, lo
+  FROM x WHERE tt IN (${DS_SQL(TT_CON_CHO)}) AND ($7::text IS NULL OR (d >= $2::date AND d <= $3::date))
+)
+SELECT json_build_object(
+  'mon', (SELECT json_agg(json_build_array(ma, ten, dvt, n, sl, round((tien / 1e6)::numeric, 3), k_chinh, so_ncc, so_ct, d1, lo) ORDER BY r) FROM (
+            SELECT m.*, kc.k AS k_chinh, row_number() OVER (ORDER BY CASE WHEN $8::boolean THEN m.tien ELSE 0 END DESC, m.n DESC, m.sl DESC, m.ten, m.km, m.lo) AS r
+            FROM m LEFT JOIN kc ON kc.km = m.km AND kc.lo = m.lo
+            ORDER BY r LIMIT $5) y),
+  'soMon', (SELECT COUNT(*)::int FROM m),
+  'cho', (SELECT json_agg(json_build_array(pr, dong_pr, po, d, ma, ten, ct, k, sl_con, dvt, round((con / 1e6)::numeric, 4), han, can, co_po, lo) ORDER BY r) FROM (
+            SELECT c.*, row_number() OVER (ORDER BY tre DESC, han NULLS LAST, d, pr, dong_pr) AS r FROM c ORDER BY r LIMIT $6) y),
+  'soCho', (SELECT COUNT(*)::int FROM c),
+  'ncc', (SELECT json_agg(json_build_array(k, ten) ORDER BY k) FROM (SELECT k, MIN(ncc_ten) AS ten FROM x WHERE k IS NOT NULL GROUP BY k) z)
+) AS kq`;
+var docLoaiGc = (v) => {
+  const k = String(v ?? "");
+  if (k !== MOI_LOAI && !iLoai.has(k)) throw new LoiThamSo("Tham s\u1ED1 loai kh\xF4ng h\u1EE3p l\u1EC7");
+  return k;
+};
+var docThangGc = (v) => {
+  if (v === void 0 || v === null || v === "") return null;
+  const t = String(v);
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(t)) throw new LoiThamSo("Tham s\u1ED1 thang ph\u1EA3i d\u1EA1ng YYYY-MM");
+  return t;
+};
+var doanLoaiGc = (homNay, ky, thang2) => {
+  const d = doanMua(homNay, ky);
+  if (!thang2) return { tu: d.tu, den: d.den };
+  const cuoi = new Date(Date.UTC(Number(thang2.slice(0, 4)), Number(thang2.slice(5, 7)), 0)).toISOString().slice(0, 10);
+  const tu = `${thang2}-01` > d.tu ? `${thang2}-01` : d.tu, den = cuoi < d.den ? cuoi : d.den;
+  return { tu, den };
+};
+var ghepLoaiGc = (homNay, capNhat, loai, tu, den, kq, thang2 = null) => {
+  const ds2 = (k) => kq[k] ?? [];
+  const ncc = [["", ""]];
+  const iNcc = /* @__PURE__ */ new Map();
+  for (const x of ds2("ncc")) {
+    iNcc.set(String(x[0]), ncc.length);
+    ncc.push([String(x[0]), String(x[1] ?? x[0])]);
+  }
+  const chiNcc = (k) => k === null || k === void 0 ? 0 : iNcc.get(String(k)) ?? 0;
+  const chu7 = (v) => v === null || v === void 0 ? "" : String(v);
+  const mon = ds2("mon").map((x) => [
+    chu7(x[0]),
+    chu7(x[1]),
+    chu7(x[2]),
+    so10(x[3]),
+    tron3(so10(x[4]), 3) ?? 0,
+    soN2(x[5]),
+    chiNcc(x[6]),
+    so10(x[7]),
+    so10(x[8]),
+    chu7(x[9]),
+    chiSoLoai(x[10])
+  ]);
+  const cho = ds2("cho").map((x) => [
+    chu7(x[0]),
+    chu7(x[1]),
+    x[13] ? chu7(x[2]) : "",
+    chu7(x[3]),
+    chu7(x[4]),
+    chu7(x[5]),
+    chu7(x[6]) || KHOA_TRONG,
+    chiNcc(x[7]),
+    tron3(so10(x[8]), 3) ?? 0,
+    chu7(x[9]),
+    soN2(x[10]),
+    chu7(x[11]),
+    chu7(x[12]),
+    chiSoLoai(x[14])
+  ]);
+  return { capNhat, homNay, coGia: true, loai, tu, den, thang: thang2, ncc, mon, soMon: so10(kq.soMon), cho, soCho: so10(kq.soCho) };
+};
+var tinhLoaiGc = async (homNay, capNhat, loai, ky, thang2 = null, coGia = true, chay3 = chayVt) => {
+  const d = doanLoaiGc(homNay, ky, thang2);
+  const r = await chay3(sqlLoaiGc(), [homNay, d.tu, d.den, loai, MON_TOI_DA, DONG_TOI_DA, thang2, coGia]);
+  return ghepLoaiGc(homNay, capNhat, loai, d.tu, d.den, r.rows[0]?.kq ?? {}, thang2);
+};
+var boGiaLoaiGc = (x) => ({
+  ...x,
+  coGia: false,
+  ncc: [["", ""]],
+  mon: x.mon.map((m) => [m[0], m[1], m[2], m[3], m[4], null, 0, 0, m[8], m[9], m[10]]),
+  cho: x.cho.map((r) => [r[0], r[1], r[2], r[3], r[4], r[5], r[6], 0, r[8], r[9], null, r[11], r[12], r[13]])
+});
+var cacheLoai = createCache(32);
+dangKyVt("gc/loai", [2], async ({ query, homNay, coGia, pb }) => {
+  const loai = docLoaiGc(query.loai);
+  const thang2 = docThangGc(query.thang);
+  const ky = docKyApi(query);
+  const d = doanLoaiGc(homNay, ky, thang2);
+  const x = await cachedByVersions(
+    cacheLoai,
+    `${PB2}loai3|${loai}|${thang2 ?? "ky"}|${d.tu}~${d.den}|${coGia ? "g" : "d"}`,
+    [],
+    () => tinhLoaiGc(homNay, pb.capNhat.vat_tu, loai, ky, thang2, coGia),
+    `${homNay}|${pb.capNhat.vat_tu}`,
+    "",
+    false
+  );
+  return coGia ? x : boGiaLoaiGc(x);
+});
+var sqlTonGc = (coGop) => `
+WITH c AS (SELECT MAX(t."date") AS d FROM ton_kho_vt t),
+t AS MATERIALIZED (
+  SELECT ${sqlKhoaMa("t.ma_vat_tu")} AS ma, t.ten_vat_tu, btrim(t.dvt) AS dvt, COALESCE(t.so_luong, 0) AS sl, COALESCE(t.gia_tri, 0) AS gt,
+         NULLIF(btrim(t.ma_cong_trinh), '') AS ma_ct, NULLIF(btrim(t.ten_cong_trinh), '') AS ten_ct, t.ngay_nhap_kho_gan_nhat AS nhap
+  FROM ton_kho_vt t WHERE t."date" = (SELECT d FROM c)
+),
+n AS MATERIALIZED (${sqlNhomTheoMa(coGop)}),
+m AS (
+  SELECT t.ma, MAX(t.ten_vat_tu) AS ten, MAX(t.dvt) AS dvt, SUM(t.sl)::float8 AS sl, SUM(t.gt)::float8 AS gt,
+         string_agg(DISTINCT t.ma_ct, ' ') AS ma_ct, MAX(t.ten_ct) AS ten_ct, to_char(MAX(t.nhap), 'YYYY-MM-DD') AS nhap
+  FROM t JOIN n ON n.ma = t.ma WHERE n.nhom = '${NHOM_GC}' GROUP BY t.ma
+)
+SELECT json_build_object(
+  'chot', (SELECT to_char(d, 'YYYY-MM-DD') FROM c),
+  'ma', (SELECT json_agg(json_build_array(ma, ten, dvt, sl, gt, ma_ct, ten_ct, nhap) ORDER BY gt DESC, ma) FROM m)
+) AS kq`;
+var sqlTieuHaoGc = (coGop) => `
+WITH g AS (
+  SELECT b.k_ma, b.thang, b.k_ct, b.k_dvt, b.ten_vat_tu, b.ngay_ten, b.th_gt, b.th_sl, b.sd_th
+  FROM ${coGop ? BANG_GOP_TIEU_HAO : `(${sqlGopTieuHao({ where: `x.thang >= $1 AND x.thang <= $2 AND split_part(btrim(x.nhom_sap), ' - ', 1) = '${NHOM_GC}'` })})`} b
+  WHERE b.k_nhom = '${NHOM_GC}' AND b.k_loai = 'TH' AND b.thang >= $1 AND b.thang <= $2
+)
+SELECT json_build_object(
+  'ten', (SELECT json_agg(json_build_array(k_ma, ten, dvt)) FROM (
+            SELECT k_ma, (ARRAY_AGG(ten_vat_tu ORDER BY ngay_ten DESC NULLS LAST, ten_vat_tu DESC NULLS LAST))[1] AS ten, MAX(k_dvt) AS dvt
+            FROM g GROUP BY k_ma) x),
+  'o', (SELECT json_agg(json_build_array(k_ma, thang, k_ct, gt, sl, n)) FROM (
+          SELECT k_ma, thang, k_ct, SUM(th_gt)::float8 AS gt, SUM(th_sl)::float8 AS sl, SUM(sd_th)::int AS n FROM g GROUP BY 1, 2, 3) x)
+) AS kq`;
+var ghepKhoGc = (homNay, pb, ton, th, thangTh) => {
+  const ct = tuDien2();
+  const dsTon = ton?.ma ?? [];
+  const tonMa = dsTon.map((x) => {
+    const ten = String(x[1] ?? "");
+    return [
+      String(x[0]),
+      ten,
+      chiSoLoai(loaiGiaCong(ten)),
+      String(x[2] ?? ""),
+      so10(x[3]),
+      tron3(soN2(x[4]), 3),
+      ct.so(ctGiu(x[5] === null ? null : String(x[5]), x[6] === null ? null : String(x[6])).k),
+      x[7] ? String(x[7]) : null
+    ];
+  });
+  let thKq = null;
+  if (th) {
+    const iThang = new Map(thangTh.map((t, i) => [t, i]));
+    const ma = (th.ten ?? []).map((x) => {
+      const ten = String(x[1] ?? "");
+      return [x[0] === null ? "" : String(x[0]), ten, chiSoLoai(loaiGiaCong(ten)), String(x[2] ?? "")];
+    });
+    const iMa = new Map(ma.map((m, i) => [m[0], i]));
+    const o = (th.o ?? []).flatMap((x) => {
+      const i = iMa.get(x[0] === null ? "" : String(x[0])), t = iThang.get(String(x[1]));
+      return i === void 0 || t === void 0 ? [] : [[i, t, ct.so(String(x[2] ?? KHOA_TRONG)), tron3(soN2(x[3]), 4), tron3(so10(x[4]), 3) ?? 0, so10(x[5])]];
+    });
+    thKq = { thang: thangTh, ma, o };
+  }
+  return {
+    capNhat: { ton_kho_vt: pb.capNhat.ton_kho_vt, xuat_tieu_hao_vt: pb.capNhat.xuat_tieu_hao_vt },
+    homNay,
+    coGia: true,
+    loai: DS_LOAI,
+    ct: ct.ds,
+    ton: ton === void 0 ? null : ton ? { chot: ton.chot ? String(ton.chot) : null, ma: tonMa } : { chot: null, ma: [] },
+    th: thKq
+  };
+};
+var thu2 = async (f) => {
+  try {
+    return await f();
+  } catch (e) {
+    if (laThieuBangHoacCot2(e)) return null;
+    throw e;
+  }
+};
+var docPhanKhoGc = (v) => {
+  if (v === "ton" || v === "th") return v;
+  throw new LoiThamSo("Tham s\u1ED1 phan ph\u1EA3i l\xE0 ton ho\u1EB7c th");
+};
+var tinhKhoGc = async (homNay, pb, phan, chay3 = chayVt) => {
+  const thangTh = daySoThang(homNay.slice(0, 7), SO_THANG_TH);
+  const kq = (r) => r.rows[0]?.kq ?? {};
+  if (phan === "ton") return ghepKhoGc(homNay, pb, await thu2(async () => kq(await chay3(sqlTonGc(pb.coGop), []))), void 0, thangTh);
+  const th = pb.coTieuHao ? await thu2(async () => kq(await chay3(sqlTieuHaoGc(pb.coGop), [thangTh[0], thangTh[thangTh.length - 1]]))) : null;
+  return ghepKhoGc(homNay, pb, void 0, th, thangTh);
+};
+var boGiaKhoGc = (x) => ({
+  ...x,
+  coGia: false,
+  ton: x.ton && { ...x.ton, ma: x.ton.ma.map((m) => [m[0], m[1], m[2], m[3], m[4], null, m[6], m[7]]) },
+  th: x.th && { ...x.th, o: x.th.o.map((r) => [r[0], r[1], r[2], null, r[4], r[5]]) }
+});
+var catQuyenKhoGc = (x, coTon, coTh) => ({ ...x, ton: coTon ? x.ton : null, th: coTh ? x.th : null });
+var cacheKho = createCache(2);
+var KHOA_CHUNG_KHO = "vat-tu/gc/kho/2";
+dangKyVt("gc/kho", [3, 4], async ({ req, query, homNay, coGia, pb }) => {
+  const phan = docPhanKhoGc(query.phan);
+  const [x, coTh, coTon] = await Promise.all([
+    cachedByVersions(cacheKho, `${PB2}kho|${phan}`, [], () => tinhKhoGc(homNay, pb, phan), `${homNay}|${pb.khoa}`, `${KHOA_CHUNG_KHO}/${phan}`, false),
+    userHasPermission(req, QUYEN_VIEW[3]),
+    userHasPermission(req, QUYEN_VIEW[4])
+  ]);
+  const y = catQuyenKhoGc(x, coTon, coTh);
+  return coGia ? y : boGiaKhoGc(y);
 });
 
 // src/routes/bopM2.ts
@@ -85755,7 +90522,9 @@ var PR_COT = `trang_thai, so_pr, pr_line, ma_vat_tu_sap, ten_vat_tu, nhom_vt, dv
                          to_char(ngay_pr, 'YYYY-MM-DD') AS ngay_pr, to_char(ngay_can_vat_tu, 'YYYY-MM-DD') AS ngay_can,
                          to_char(ngay_du_kien_giao_hang_pmh_nhap, 'YYYY-MM-DD') AS ngay_du_kien, to_char(ngay_thuc_te_ve, 'YYYY-MM-DD') AS ngay_ve,
                          code_vat_lieu, team_pr_note, thanh_tien`;
-var PR_TOP = `SELECT ${PR_COT} FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 ORDER BY trang_thai, ngay_pr DESC NULLS LAST, so_pr, pr_line LIMIT 500`;
+var VT_CT = `(SELECT q.*, q.thanh_tien / ${sqlHeSoGia("q")} AS thanh_tien_qd
+                 FROM ${sqlVatTuQuyDoi("q", true, "UPPER(TRIM(v0.trackingno)) = $1")}) vat_tu`;
+var PR_TOP = `SELECT ${PR_COT.replace(/thanh_tien$/, "thanh_tien_qd AS thanh_tien")} FROM ${VT_CT} ORDER BY trang_thai, ngay_pr DESC NULLS LAST, so_pr, pr_line LIMIT 500`;
 var TL_DIEU_KIEN = `ma_ct = $1 AND (duong_dan = '' OR NOT la_thu_muc OR array_length(string_to_array(duong_dan, '/'), 1) <= 3)`;
 var TL_NHOM = [
   ["concept", "01_H\u1ED2 S\u01A0 \u0110\u1EA6U V\xC0O/02_CONCEPT"],
@@ -85774,7 +90543,7 @@ var ghiPhu = (m, khoa, vkey, payload) => {
   m.set(khoa, { vkey, luc: Date.now(), payload });
   if (m.size > 30) m.delete(m.keys().next().value);
 };
-var doc = (text, params) => timedQuery(text, params, { gopThamSo: true });
+var doc3 = (text, params) => timedQuery(text, params, { gopThamSo: true });
 var neuCoBang = async (viec) => {
   try {
     return await viec();
@@ -85783,7 +90552,7 @@ var neuCoBang = async (viec) => {
     throw e;
   }
 };
-var so7 = (v) => v == null ? 0 : Number(v) || 0;
+var so11 = (v) => v == null ? 0 : Number(v) || 0;
 var cacheDs = createCache(1);
 var HS_TTL = 10 * 60 * 1e3;
 var hsCache = /* @__PURE__ */ new Map();
@@ -85805,7 +90574,7 @@ app.get("/api/ho-so-cong-trinh/danh-sach", async (_req, res) => {
         LEFT JOIN (SELECT UPPER(TRIM(ma_cong_trinh)) AS ma, string_agg(DISTINCT TRIM(ten_pc), '|') AS pcs
                      FROM production_status_app WHERE COALESCE(TRIM(ten_pc), '') <> '' GROUP BY 1) pc ON pc.ma = x.ma
        GROUP BY x.ma ORDER BY x.ma DESC`);
-      return { ds: r.rows.map((x) => ({ ma: x.ma, ten: x.ten, pm: x.pm, pcs: x.pcs ? String(x.pcs).split("|") : [], soHex: x.so_hex, giaTri: so7(x.gia_tri), bot: x.bot })) };
+      return { ds: r.rows.map((x) => ({ ma: x.ma, ten: x.ten, pm: x.pm, pcs: x.pcs ? String(x.pcs).split("|") : [], soHex: x.so_hex, giaTri: so11(x.gia_tri), bot: x.bot })) };
     }, "", "ho-so-ct/danh-sach", false));
   } catch (e) {
     console.error("[ho-so-cong-trinh/danh-sach]", e);
@@ -85820,12 +90589,12 @@ app.get("/api/ho-so-cong-trinh/:ma/ban-ve", async (req, res) => {
   }
   try {
     const [r, ml] = await Promise.all([
-      doc(`SELECT p.hex::text AS hex, ten_hang_muc AS ten, COALESCE(NULLIF(TRIM(tinh_trang_trien_khai_ban_ve), ''), '(tr\u1ED1ng)') AS tt,
+      doc3(`SELECT p.hex::text AS hex, ten_hang_muc AS ten, COALESCE(NULLIF(TRIM(tinh_trang_trien_khai_ban_ve), ''), '(tr\u1ED1ng)') AS tt,
              to_char(ngay_trien_khai_ban_ve, 'YYYY-MM-DD') AS ngay, NULLIF(TRIM(nguoi_trien_khai_ban_ve), '') AS nguoi, COALESCE(NULLIF(TRIM(c.tinh_trang_ipo), ''), p.tinh_trang_ipo) AS ipo,
              NULLIF(TRIM(xuong_chinh), '') AS xuong, NULLIF(TRIM(bop), '') AS bop, COALESCE(tri_gia_don_hang_tong, 0)::float8 AS tri_gia
         FROM ${TU_BAN_VE}
        ORDER BY tri_gia_don_hang_tong DESC NULLS LAST`, [ma]),
-      neuCoBang(() => doc(`SELECT drive_id AS "driveId", trang, hex, ma_mon AS ma FROM ban_ve_muc_luc WHERE ma_ct = $1 AND trang > 0 ORDER BY drive_id, trang`, [ma]))
+      neuCoBang(() => doc3(`SELECT drive_id AS "driveId", trang, hex, ma_mon AS ma FROM ban_ve_muc_luc WHERE ma_ct = $1 AND trang > 0 ORDER BY drive_id, trang`, [ma]))
     ]);
     res.json({ rows: r.rows, mucLuc: ml ? ml.rows : null });
   } catch (e) {
@@ -85848,8 +90617,8 @@ app.get("/api/ho-so-cong-trinh/:ma/pr", async (req, res) => {
       res.json(daNho);
       return;
     }
-    const r = await doc(PR_TOP, [ma]);
-    const payload = { prDong: r.rows.map((x) => ({ ...x, thanh_tien: coGia ? so7(x.thanh_tien) : null, nha_cung_cap: coGia ? x.nha_cung_cap : null })) };
+    const r = await doc3(PR_TOP, [ma]);
+    const payload = { prDong: r.rows.map((x) => ({ ...x, thanh_tien: coGia ? so11(x.thanh_tien) : null, nha_cung_cap: coGia ? x.nha_cung_cap : null })) };
     ghiPhu(prCache, khoa, vkey, payload);
     res.json(payload);
   } catch (e) {
@@ -85871,7 +90640,7 @@ app.get("/api/ho-so-cong-trinh/:ma/tai-lieu", async (req, res) => {
       res.json(daNho);
       return;
     }
-    const tl = await neuCoBang(() => doc(`SELECT thu_muc_ct, duong_dan, nhom, ten, la_thu_muc, drive_id, mime, kich_thuoc,
+    const tl = await neuCoBang(() => doc3(`SELECT thu_muc_ct, duong_dan, nhom, ten, la_thu_muc, drive_id, mime, kich_thuoc,
                                           to_char(sua_luc, 'YYYY-MM-DD') AS sua, to_char(quet_luc, 'YYYY-MM-DD HH24:MI') AS quet
                                      FROM cong_trinh_tai_lieu WHERE ${TL_DIEU_KIEN}
                                     ORDER BY duong_dan`, [ma]));
@@ -85961,7 +90730,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
     const W = `UPPER(TRIM(ma_cong_trinh)) = $1`;
     const [dau, nguoi, ipo, bop, kho, khsx, nhapThang, tkbv, botTh, botCd, khnk, pr, prTomR, tonVt, bopM2, nvl, vm, khsxDong, danhMucVl, bienBan, hm, tl] = await Promise.all([
       // 1. Thông tin chung (mode các cột lặp theo HEX)
-      doc(`SELECT
+      doc3(`SELECT
           (SELECT ten_cong_trinh FROM production_status_app WHERE ${W} GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) AS ten,
           (SELECT khach_hang FROM production_status_app WHERE ${W} AND COALESCE(TRIM(khach_hang), '') <> '' GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) AS khach_hang,
           (SELECT khu_vuc_du_an FROM production_status_app WHERE ${W} AND COALESCE(TRIM(khu_vuc_du_an), '') <> '' GROUP BY 1 ORDER BY count(*) DESC LIMIT 1) AS khu_vuc,
@@ -85976,21 +90745,21 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
              FROM production_status_app WHERE ${W})::float8 AS da_nhap_hm,
           (SELECT COALESCE(SUM(CASE WHEN ${HUY} THEN 0 ELSE thanh_tien_tinh_phieu END), 0) FROM production_status_app WHERE ${W})::float8 AS tinh_phieu`, [ma]),
       // PM / PC (mọi cách ghi + số hạng mục)
-      doc(`SELECT 'pm' AS vai, TRIM(ten_pm) AS ten, count(*)::int AS n FROM production_status_app WHERE ${W} AND COALESCE(TRIM(ten_pm), '') <> '' GROUP BY 2
+      doc3(`SELECT 'pm' AS vai, TRIM(ten_pm) AS ten, count(*)::int AS n FROM production_status_app WHERE ${W} AND COALESCE(TRIM(ten_pm), '') <> '' GROUP BY 2
                   UNION ALL
                   SELECT 'pc', TRIM(ten_pc), count(*)::int FROM production_status_app WHERE ${W} AND COALESCE(TRIM(ten_pc), '') <> '' GROUP BY 2
                   ORDER BY 1, 3 DESC`, [ma]),
       // Theo tình trạng IPO: số HEX, giá trị, số lượng (đơn vị khác nhau => chỉ để tham khảo theo ĐVT)
-      doc(`SELECT COALESCE(NULLIF(TRIM(tinh_trang_ipo), ''), '(tr\u1ED1ng)') AS ipo, count(*)::int AS so_hex,
+      doc3(`SELECT COALESCE(NULLIF(TRIM(tinh_trang_ipo), ''), '(tr\u1ED1ng)') AS ipo, count(*)::int AS so_hex,
                          COALESCE(SUM(tri_gia_don_hang_tong), 0)::float8 AS gia_tri
                     FROM production_status_app WHERE ${W} GROUP BY 1 ORDER BY 1`, [ma]),
       // 5. BOP: công đoạn hiện tại của hạng mục (bỏ HỦY), giá trị còn lại
-      doc(`SELECT COALESCE(NULLIF(TRIM(bop), ''), '(tr\u1ED1ng)') AS bop, count(*)::int AS so_hex,
+      doc3(`SELECT COALESCE(NULLIF(TRIM(bop), ''), '(tr\u1ED1ng)') AS bop, count(*)::int AS so_hex,
                          COALESCE(SUM(tri_gia_don_hang_tong), 0)::float8 AS gia_tri,
                          COALESCE(SUM(GREATEST(COALESCE(tri_gia_don_hang_tong, 0) - LEAST(GREATEST(COALESCE(thanh_tien_nhap_kho_luy_ke, 0), 0), GREATEST(COALESCE(tri_gia_don_hang_tong, 0), 0)), 0)), 0)::float8 AS con_lai
                     FROM production_status_app WHERE ${W} AND NOT ${HUY} GROUP BY 1 ORDER BY 1`, [ma]),
       // Nhập / xuất / tồn theo 3 bảng kho (như Bảng KHNK)
-      doc(`SELECT
+      doc3(`SELECT
           (SELECT COALESCE(SUM(thanh_tien_nhap_kho), 0) FROM nhap_kho WHERE ${W})::float8 AS nhap,
           (SELECT COALESCE(SUM(thanh_tien_xuat_kho), 0) FROM xuat_kho WHERE ${W})::float8 AS xuat,
           (SELECT COALESCE(SUM(gia_tri_num), 0) FROM ton_kho WHERE ${W} AND date_parsed = (SELECT max(date_parsed) FROM ton_kho))::float8 AS ton,
@@ -86008,60 +90777,60 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
              FROM nhap_kho WHERE ${W} AND COALESCE(${numericCol("nhap_kho", "so_luong_nhap_kho")}, 0) <> 0
               AND abs(COALESCE(${numericCol("nhap_kho", "thanh_tien_nhap_kho")}, 0)) < 0.0005) AS nhap_khong_gia`, [ma]),
       // 4. Masterplan: KH sản xuất tháng / tuần
-      doc(`SELECT UPPER(TRIM(phan_loai_kh)) AS loai, nam::int AS nam, thang::int AS thang, tuan::int AS tuan,
+      doc3(`SELECT UPPER(TRIM(phan_loai_kh)) AS loai, nam::int AS nam, thang::int AS thang, tuan::int AS tuan,
                          count(DISTINCT hex)::int AS so_hex, COALESCE(SUM(thanh_tien_ke_hoach_num), 0)::float8 AS gia_tri
                     FROM khsx k WHERE UPPER(TRIM(k.ma_cong_trinh)) = $1
                      AND NOT EXISTS (SELECT 1 FROM production_status_app p WHERE p.hex = k.hex AND ${HUY.replace(/tinh_trang_ipo/g, "p.tinh_trang_ipo")})
                    GROUP BY 1, 2, 3, 4 ORDER BY 2, 3, 4`, [ma]),
-      doc(`SELECT to_char(date_parsed, 'YYYY-MM') AS thang, COALESCE(SUM(thanh_tien_nhap_kho), 0)::float8 AS gia_tri, count(DISTINCT hex)::int AS so_hex
+      doc3(`SELECT to_char(date_parsed, 'YYYY-MM') AS thang, COALESCE(SUM(thanh_tien_nhap_kho), 0)::float8 AS gia_tri, count(DISTINCT hex)::int AS so_hex
                     FROM nhap_kho WHERE ${W} AND date_parsed IS NOT NULL GROUP BY 1 ORDER BY 1`, [ma]),
       // 2/4. Triển khai bản vẽ
-      doc(`SELECT COALESCE(NULLIF(TRIM(tinh_trang_trien_khai_ban_ve), ''), '(tr\u1ED1ng)') AS tt, count(*)::int AS so_hex,
+      doc3(`SELECT COALESCE(NULLIF(TRIM(tinh_trang_trien_khai_ban_ve), ''), '(tr\u1ED1ng)') AS tt, count(*)::int AS so_hex,
                          to_char(MIN(ngay_trien_khai_ban_ve), 'YYYY-MM-DD') AS tu, to_char(MAX(ngay_trien_khai_ban_ve), 'YYYY-MM-DD') AS den
                     FROM ${TU_BAN_VE} GROUP BY 1 ORDER BY 2 DESC`, [ma]),
       // 5. BOT: ngày cần giao (file tổng hợp BOT)
-      doc(`SELECT to_char(MIN(ngay_can_giao), 'YYYY-MM-DD') AS tu, to_char(MAX(ngay_can_giao), 'YYYY-MM-DD') AS den, count(*)::int AS so_hex,
+      doc3(`SELECT to_char(MIN(ngay_can_giao), 'YYYY-MM-DD') AS tu, to_char(MAX(ngay_can_giao), 'YYYY-MM-DD') AS den, count(*)::int AS so_hex,
                          COALESCE(SUM(tt_con_lai), 0)::float8 AS con_lai
                     FROM bot_tong_hop WHERE UPPER(TRIM(ma_ct)) = $1
                      AND UPPER(COALESCE(ipo, '')) NOT LIKE '%H\u1EE6Y%' AND UPPER(COALESCE(ipo, '')) NOT LIKE '%HU\u1EF6%'`, [ma]),
       // BOT công đoạn (BOT nhập theo công đoạn)
-      doc(`SELECT b.cong_doan, count(DISTINCT b.hex)::int AS so_hex, to_char(MIN(b.ngay), 'YYYY-MM-DD') AS tu, to_char(MAX(b.ngay), 'YYYY-MM-DD') AS den
+      doc3(`SELECT b.cong_doan, count(DISTINCT b.hex)::int AS so_hex, to_char(MIN(b.ngay), 'YYYY-MM-DD') AS tu, to_char(MAX(b.ngay), 'YYYY-MM-DD') AS den
                     FROM bot_cong_doan b JOIN (SELECT DISTINCT hex::text AS hex FROM production_status_app WHERE ${W} AND NOT ${HUY}) p ON p.hex = b.hex::text
                    GROUP BY 1 ORDER BY 1`, [ma]),
       // KHNK theo tháng (sheet năm của PRODUCTION STATUS.xlsx)
-      doc(`SELECT sheet, tieu_de, dong FROM khnk_sheet ORDER BY nap_luc DESC LIMIT 1`),
+      doc3(`SELECT sheet, tieu_de, dong FROM khnk_sheet ORDER BY nap_luc DESC LIMIT 1`),
       // 3. Danh mục vật liệu: PR / PO (vat_tu, khớp trackingno = mã CT)
-      doc(`SELECT COALESCE(NULLIF(TRIM(trang_thai), ''), '(tr\u1ED1ng)') AS tt, count(*)::int AS so_dong, count(DISTINCT so_pr)::int AS so_pr,
-                         COALESCE(SUM(thanh_tien), 0)::float8 AS thanh_tien, count(*) FILTER (WHERE COALESCE(thanh_tien, 0) > 0)::int AS co_gia
-                    FROM vat_tu WHERE UPPER(TRIM(trackingno)) = $1 GROUP BY 1 ORDER BY 1`, [ma]),
+      doc3(`SELECT COALESCE(NULLIF(TRIM(trang_thai), ''), '(tr\u1ED1ng)') AS tt, count(*)::int AS so_dong, count(DISTINCT so_pr)::int AS so_pr,
+                         COALESCE(SUM(thanh_tien_qd), 0)::float8 AS thanh_tien, count(*) FILTER (WHERE COALESCE(thanh_tien_qd, 0) > 0)::int AS co_gia
+                    FROM ${VT_CT} GROUP BY 1 ORDER BY 1`, [ma]),
       // Dòng PR đầy đủ tải sau ở GET /:ma/pr (28/11/2026: 499 dòng CT26-041 = 211 KB, đường DB chậm). Ở đây chỉ tóm tắt trên ĐÚNG
       // 500 dòng route /pr trả: số dòng, dòng còn lại > 0 theo trạng thái + ngày dự kiến về (giao diện tính "PR quá ngày về"), mã SAP (ảnh)
-      doc(`WITH d AS (${PR_TOP})
+      doc3(`WITH d AS (${PR_TOP})
            SELECT (SELECT count(*) FROM d)::int AS so,
                   (SELECT COALESCE(json_agg(json_build_object('tt', tt, 'ngay', ngay, 'n', n)), '[]'::json)
                      FROM (SELECT trang_thai AS tt, ngay_du_kien AS ngay, count(*)::int AS n FROM d
                             WHERE so_luong_con_lai > 0 AND so_luong_con_lai <> 'NaN'::float8 GROUP BY 1, 2) g) AS mo,
                   (SELECT COALESCE(json_agg(DISTINCT ma_vat_tu_sap), '[]'::json) FROM d WHERE ma_vat_tu_sap IS NOT NULL) AS ma`, [ma]),
-      doc(`SELECT to_char(date, 'YYYY-MM-DD') AS ngay, ma_vat_tu, ten_vat_tu, nhom_vat_tu, so_luong::float8 AS so_luong, dvt, gia_tri::float8 AS gia_tri
+      doc3(`SELECT to_char(date, 'YYYY-MM-DD') AS ngay, ma_vat_tu, ten_vat_tu, nhom_vat_tu, so_luong::float8 AS so_luong, dvt, gia_tri::float8 AS gia_tri
                     FROM ton_kho_vt WHERE ${W} AND date = (SELECT max(date) FROM ton_kho_vt)
                    ORDER BY ${coGia ? "gia_tri" : "so_luong"} DESC NULLS LAST LIMIT 300`, [ma]),
-      doc(`SELECT (SELECT count(*) FROM bop_m2_vat_lieu WHERE UPPER(TRIM(ma_ct)) = $1)::int AS vat_lieu,
+      doc3(`SELECT (SELECT count(*) FROM bop_m2_vat_lieu WHERE UPPER(TRIM(ma_ct)) = $1)::int AS vat_lieu,
                          (SELECT count(*) FROM bop_m2_hex WHERE UPPER(TRIM(ma_ct)) = $1)::int AS hex,
                          (SELECT to_char(max(nap_luc), 'YYYY-MM-DD') FROM bop_m2_file WHERE UPPER(TRIM(ma_ct)) = $1 AND loi IS NULL) AS nap_luc`, [ma]),
       // 7. Rủi ro: tình trạng NVL theo hạng mục (giao diện tách dòng bằng nvlParse)
-      doc(`SELECT hex::text AS hex, ten_hang_muc, bop, tinh_trang_nvl_khac_item_by_item, tinh_trang_nvl_kinh_da_item_by_item,
+      doc3(`SELECT hex::text AS hex, ten_hang_muc, bop, tinh_trang_nvl_khac_item_by_item, tinh_trang_nvl_kinh_da_item_by_item,
                          tinh_trang_nvl_sofa_item_by_item, tinh_trang_gcn_chua_ve
                     FROM production_status_app WHERE ${W} AND NOT ${HUY}
                      AND (COALESCE(tinh_trang_nvl_khac_item_by_item, '') <> '' OR COALESCE(tinh_trang_nvl_kinh_da_item_by_item, '') <> ''
                        OR COALESCE(tinh_trang_nvl_sofa_item_by_item, '') <> '' OR COALESCE(tinh_trang_gcn_chua_ve, '') <> '')`, [ma]),
-      doc(`SELECT v.id, v.hex, v.category, v.content, v.status, v.priority, v.stage, v.handler, v.bot, v.ten_hang_muc,
+      doc3(`SELECT v.id, v.hex, v.category, v.content, v.status, v.priority, v.stage, v.handler, v.bot, v.ten_hang_muc,
                          to_char(v.created_at, 'YYYY-MM-DD') AS ngay, v.is_resolved
                     FROM vuong_mac v
                    WHERE UPPER(TRIM(v.ma_cong_trinh)) = $1
                       OR v.hex IN (SELECT hex::text FROM production_status_app WHERE ${W})
                    ORDER BY v.is_resolved, v.created_at DESC LIMIT 200`, [ma]),
       // 4. Chi tiết KH sản xuất (tháng + tuần) — bấm số ở Masterplan
-      doc(`SELECT UPPER(TRIM(phan_loai_kh)) AS loai, nam::int AS nam, thang::int AS thang, tuan::int AS tuan, ngay::text AS ngay,
+      doc3(`SELECT UPPER(TRIM(phan_loai_kh)) AS loai, nam::int AS nam, thang::int AS thang, tuan::int AS tuan, ngay::text AS ngay,
                          hex::text AS hex, ten_hang_muc, NULLIF(TRIM(xuong_chinh), '') AS xuong, dvt, so_luong_kh::text AS sl,
                          COALESCE(thanh_tien_ke_hoach_num, 0)::float8 AS gia_tri
                     FROM khsx k WHERE UPPER(TRIM(k.ma_cong_trinh)) = $1
@@ -86070,22 +90839,22 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       // 3. Danh mục vật liệu (sheet 03_MATERIALS + ảnh mẫu — tool nap_danh_muc_vl.py). Chưa tạo bảng => null
       neuCoBang(async () => {
         const [vl, f] = await Promise.all([
-          doc(`SELECT v.dong, v.nhom, v.code, v.mo_ta, v.tt_mau, v.ngay_duyet, v.nhu_cau, v.vi_tri, v.dvt_qs, v.sl_qs, v.ma_sap, v.ten_vt,
+          doc3(`SELECT v.dong, v.nhom, v.code, v.mo_ta, v.tt_mau, v.ngay_duyet, v.nhu_cau, v.vi_tri, v.dvt_qs, v.sl_qs, v.ma_sap, v.ten_vt,
                              v.tt_pr, v.tt_vat_tu, v.bop_m2,
                              COALESCE((SELECT array_agg(a.hash ORDER BY a.thu_tu) FROM ct_vl_anh_dong a WHERE a.ma_ct = v.ma_ct AND a.dong = v.dong), '{}') AS anh
                         FROM ct_vl v WHERE v.ma_ct = $1 ORDER BY v.dong`, [ma]),
-          doc(`SELECT ten_file, to_char(mtime, 'YYYY-MM-DD HH24:MI') AS sua_luc, to_char(nap_luc, 'YYYY-MM-DD HH24:MI') AS nap_luc, loi
+          doc3(`SELECT ten_file, to_char(mtime, 'YYYY-MM-DD HH24:MI') AS sua_luc, to_char(nap_luc, 'YYYY-MM-DD HH24:MI') AS nap_luc, loi
                         FROM ct_vl_file WHERE ma_ct = $1`, [ma])
         ]);
         return { rows: vl.rows, file: f.rows[0] ?? null };
       }),
       // 6. Biên bản họp (bảng bien_ban_hop — tool nap_bien_ban_hop.py). Chưa tạo bảng => null
-      neuCoBang(async () => (await doc(`SELECT loai, to_char(ngay, 'YYYY-MM-DD') AS ngay, ten_file, drive_id, y_id, chu_de, noi_dung, de_xuat, nguoi, han, khop
+      neuCoBang(async () => (await doc3(`SELECT loai, to_char(ngay, 'YYYY-MM-DD') AS ngay, ten_file, drive_id, y_id, chu_de, noi_dung, de_xuat, nguoi, han, khop
                                      FROM bien_ban_hop WHERE ma_ct = $1 ORDER BY ngay DESC NULLS LAST, ten_file, y_id LIMIT 2000`, [ma])).rows),
       // 5. BOP-BOM-BOT dạng pivot như file PRODUCTION STATUS (người dùng 20/11/2026): mỗi HEX 1 dòng — IPO / BOP / phân loại /
       // ĐVT / BOP-M2 / ngày cần giao PC đề xuất lấy theo FILE công trình (cong_trinh_hang_muc, như trang Tổng quan công trình),
       // thiếu thì theo bảng sản xuất; tình trạng phiếu theo bảng sản xuất
-      doc(`
+      doc3(`
       SELECT p.hex::text AS hex,
              COALESCE(NULLIF(TRIM(c.tinh_trang_ipo), ''), NULLIF(TRIM(p.tinh_trang_ipo), ''), '(tr\u1ED1ng)') AS ipo,
              -- IPO theo b\u1EA3ng s\u1EA3n xu\u1EA5t (PRODUCTION STATUS) \u0111\u1EC3 b\xE1o l\u1EC7ch v\u1EDBi file c\xF4ng tr\xECnh (ng\u01B0\u1EDDi d\xF9ng ch\u1ECDn 27/11/2026)
@@ -86109,7 +90878,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
        WHERE UPPER(TRIM(p.ma_cong_trinh)) = $1`, [ma]),
       // Tài liệu thư mục dự án trên Drive (bảng cong_trinh_tai_lieu): chỉ gốc + số file từng nhóm mục hồ sơ; danh sách file tải sau
       // ở GET /:ma/tai-lieu (525 file CT26-041 = 202 KB). Chưa tạo bảng => null
-      neuCoBang(() => doc(`SELECT (SELECT thu_muc_ct FROM cong_trinh_tai_lieu WHERE ma_ct = $1 AND duong_dan = '' LIMIT 1) AS thu_muc_ct,
+      neuCoBang(() => doc3(`SELECT (SELECT thu_muc_ct FROM cong_trinh_tai_lieu WHERE ma_ct = $1 AND duong_dan = '' LIMIT 1) AS thu_muc_ct,
                                           (SELECT drive_id FROM cong_trinh_tai_lieu WHERE ma_ct = $1 AND duong_dan = '' LIMIT 1) AS drive_id,
                                           (SELECT to_char(quet_luc, 'YYYY-MM-DD HH24:MI') FROM cong_trinh_tai_lieu WHERE ${TL_DIEU_KIEN} ORDER BY duong_dan LIMIT 1) AS quet,
                                           count(*)::int AS so_dong,
@@ -86134,7 +90903,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
       coDongKhnk = !!row;
       if (row) {
         khnkBot = iBot >= 0 && typeof row.o[iBot] === "string" ? String(row.o[iBot]).slice(0, 10) : null;
-        khnkDong = td.map((t, i) => ({ t, i })).filter(({ t }) => !t.an && t.kieu === "so" && /^(KHNK\s*T\s*\d{1,2}|\d{2}-\d{2})$/i.test(String(t.nhan).trim())).map(({ t, i }) => ({ nhan: String(t.nhan).trim(), v: so7(row.o[i]) }));
+        khnkDong = td.map((t, i) => ({ t, i })).filter(({ t }) => !t.an && t.kieu === "so" && /^(KHNK\s*T\s*\d{1,2}|\d{2}-\d{2})$/i.test(String(t.nhan).trim())).map(({ t, i }) => ({ nhan: String(t.nhan).trim(), v: so11(row.o[i]) }));
       }
     }
     const k = kho.rows[0] ?? {};
@@ -86146,7 +90915,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
     const anhTheoMa = {}, anhTheoCode = {};
     try {
       const dsMa = [...new Set([...prTom.ma, ...tonVt.rows.map((x) => x.ma_vat_tu)].filter((x) => x != null && String(x).trim() !== "").map((x) => String(x).trim()))];
-      const an = await doc(`
+      const an = await doc3(`
         SELECT id::text AS id, ma_vat_tu, cong_trinh, code_vat_lieu, chac_chan, trang_thai, (UPPER(TRIM(cong_trinh)) = $1) AS cung_ct
           FROM ban_vt_anh
          WHERE trang_thai <> 'an' AND (ma_vat_tu = ANY($2::text[]) OR (UPPER(TRIM(cong_trinh)) = $1 AND COALESCE(TRIM(code_vat_lieu), '') <> ''))
@@ -86181,7 +90950,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
         thuMuc: tlx.thu_muc_ct ?? null,
         driveId: tlx.drive_id ?? null,
         quetLuc: tlx.quet ?? null,
-        soFile: Object.fromEntries(TL_NHOM.map(([k2], i) => [k2, so7(tlx[`n${i}`])]))
+        soFile: Object.fromEntries(TL_NHOM.map(([k2], i) => [k2, so11(tlx[`n${i}`])]))
       };
     }
     const payload = {
@@ -86197,25 +90966,25 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
         nhanTuPm: d.nhan_tu_pm,
         nhanTuPmCuoi: d.nhan_tu_pm_cuoi,
         soHex: d.so_hex,
-        giaTri: so7(d.gia_tri),
-        daNhapHm: so7(d.da_nhap_hm),
-        tinhPhieu: so7(d.tinh_phieu),
+        giaTri: so11(d.gia_tri),
+        daNhapHm: so11(d.da_nhap_hm),
+        tinhPhieu: so11(d.tinh_phieu),
         pm: nguoi.rows.filter((x) => x.vai === "pm").map((x) => ({ ten: x.ten, n: x.n })),
         pc: nguoi.rows.filter((x) => x.vai === "pc").map((x) => ({ ten: x.ten, n: x.n })),
-        ipo: ipo.rows.map((x) => ({ ipo: x.ipo, soHex: x.so_hex, giaTri: so7(x.gia_tri) })),
+        ipo: ipo.rows.map((x) => ({ ipo: x.ipo, soHex: x.so_hex, giaTri: so11(x.gia_tri) })),
         kho: {
-          nhap: so7(k.nhap),
-          xuat: so7(k.xuat),
-          ton: so7(k.ton),
+          nhap: so11(k.nhap),
+          xuat: so11(k.xuat),
+          ton: so11(k.ton),
           ngayTon: k.ngay_ton ?? null,
-          xuatKhongGia: so7(k.xuat_khong_gia),
-          nhapKhongGia: { so: so7(nkg.so), hex: Array.isArray(nkg.hex) ? nkg.hex.map(String) : [], uoc: so7(nkg.uoc) }
+          xuatKhongGia: so11(k.xuat_khong_gia),
+          nhapKhongGia: { so: so11(nkg.so), hex: Array.isArray(nkg.hex) ? nkg.hex.map(String) : [], uoc: so11(nkg.uoc) }
         }
       },
       masterplan: {
-        khsx: khsx.rows.map((x) => ({ loai: x.loai, nam: x.nam, thang: x.thang, tuan: x.tuan, soHex: x.so_hex, giaTri: so7(x.gia_tri) })),
-        khsxDong: khsxDong.rows.map((x) => ({ ...x, gia_tri: so7(x.gia_tri) })),
-        nhapTheoThang: nhapThang.rows.map((x) => ({ thang: x.thang, giaTri: so7(x.gia_tri), soHex: x.so_hex })),
+        khsx: khsx.rows.map((x) => ({ loai: x.loai, nam: x.nam, thang: x.thang, tuan: x.tuan, soHex: x.so_hex, giaTri: so11(x.gia_tri) })),
+        khsxDong: khsxDong.rows.map((x) => ({ ...x, gia_tri: so11(x.gia_tri) })),
+        nhapTheoThang: nhapThang.rows.map((x) => ({ thang: x.thang, giaTri: so11(x.gia_tri), soHex: x.so_hex })),
         khnk: khnkDong,
         // công trình có dòng trong sheet KHNK đang nạp không (không có => mọi tháng đều không có KHNK)
         coDongKhnk,
@@ -86223,19 +90992,19 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
         tkbv: tkbv.rows.map((x) => ({ tt: x.tt, soHex: x.so_hex, tu: x.tu, den: x.den }))
       },
       bopBomBot: {
-        bop: bop.rows.map((x) => ({ bop: x.bop, soHex: x.so_hex, giaTri: so7(x.gia_tri), conLai: so7(x.con_lai) })),
-        bom: { vatLieu: so7(bopM2.rows[0]?.vat_lieu), hex: so7(bopM2.rows[0]?.hex), napLuc: bopM2.rows[0]?.nap_luc ?? null },
-        bot: { canGiaoTu: botTh.rows[0]?.tu ?? null, canGiaoDen: botTh.rows[0]?.den ?? null, soHex: so7(botTh.rows[0]?.so_hex), conLai: so7(botTh.rows[0]?.con_lai) },
+        bop: bop.rows.map((x) => ({ bop: x.bop, soHex: x.so_hex, giaTri: so11(x.gia_tri), conLai: so11(x.con_lai) })),
+        bom: { vatLieu: so11(bopM2.rows[0]?.vat_lieu), hex: so11(bopM2.rows[0]?.hex), napLuc: bopM2.rows[0]?.nap_luc ?? null },
+        bot: { canGiaoTu: botTh.rows[0]?.tu ?? null, canGiaoDen: botTh.rows[0]?.den ?? null, soHex: so11(botTh.rows[0]?.so_hex), conLai: so11(botTh.rows[0]?.con_lai) },
         botCongDoan: botCd.rows.map((x) => ({ congDoan: x.cong_doan, soHex: x.so_hex, tu: x.tu, den: x.den }))
       },
       vatLieu: {
         coGia,
-        pr: pr.rows.map((x) => ({ tt: x.tt, soDong: x.so_dong, soPr: x.so_pr, coGia: x.co_gia, thanhTien: coGia ? so7(x.thanh_tien) : null })),
+        pr: pr.rows.map((x) => ({ tt: x.tt, soDong: x.so_dong, soPr: x.so_pr, coGia: x.co_gia, thanhTien: coGia ? so11(x.thanh_tien) : null })),
         prTong: pr.rows.reduce((s, x) => s + Number(x.so_dong || 0), 0),
         // số dòng PR route /pr trả (tối đa 500) + dòng còn lại > 0 gộp theo trạng thái / ngày dự kiến về (tính "PR quá ngày về")
-        prSoTai: so7(prTom.so),
+        prSoTai: so11(prTom.so),
         prMo: prTom.mo,
-        tonKhoVt: tonVt.rows.map((x) => ({ ...x, gia_tri: coGia ? so7(x.gia_tri) : null })),
+        tonKhoVt: tonVt.rows.map((x) => ({ ...x, gia_tri: coGia ? so11(x.gia_tri) : null })),
         anhTheoMa,
         anhTheoCode,
         danhMuc: danhMucVl
@@ -86334,7 +91103,7 @@ var chuanHex = (h) => /^\d{6,15}$/.test(h) ? BigInt(h).toString() : null;
 app.get("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
   try {
     const nguoi = await nguoiNhapNho(req);
-    const [setup, ngay3, boPhanDs, lan] = await Promise.all([
+    const [setup, ngay4, boPhanDs, lan] = await Promise.all([
       nguoi.admin ? setupNho.docMoi() : setupNho.lay(),
       timedQuery(`SELECT hex, cong_doan, dot, to_char(ngay, 'YYYY-MM-DD') AS ngay FROM bot_cong_doan`),
       nguoi.admin ? boPhanNho.docMoi() : boPhanNho.lay(),
@@ -86346,7 +91115,7 @@ app.get("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
        GROUP BY 1, 2, 3 HAVING count(*) FILTER (WHERE ngay_moi IS NOT NULL AND luc > COALESCE(xoa, '-infinity')) > 0`)
     ]);
     const m = {};
-    for (const x of ngay3.rows) (m[x.hex] ??= {})[x.dot === "dau" ? `${x.cong_doan}:dau` : x.cong_doan] = x.ngay;
+    for (const x of ngay4.rows) (m[x.hex] ??= {})[x.dot === "dau" ? `${x.cong_doan}:dau` : x.cong_doan] = x.ngay;
     const soLan = {};
     for (const x of lan.rows) (soLan[x.hex] ??= {})[x.dot === "dau" ? `${x.cong_doan}:dau` : x.cong_doan] = x.n;
     res.json({
@@ -86397,17 +91166,17 @@ app.post("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
         continue;
       }
       const x = { ...x0, hex: hex3 };
-      const ngay3 = docNgay(x.ngay);
-      if (ngay3 === void 0) {
+      const ngay4 = docNgay(x.ngay);
+      if (ngay4 === void 0) {
         bo.push({ hex: x.hex, congDoan: x.congDoan, lyDo: `Ng\xE0y sai: ${x.ngay}` });
         continue;
       }
-      const lyDo = lyDoCam(nguoi, setup, x.congDoan, canXuong ? xuongHex.get(x.hex) ?? null : null);
-      if (lyDo) {
-        bo.push({ hex: x.hex, congDoan: x.congDoan, lyDo });
+      const lyDo2 = lyDoCam(nguoi, setup, x.congDoan, canXuong ? xuongHex.get(x.hex) ?? null : null);
+      if (lyDo2) {
+        bo.push({ hex: x.hex, congDoan: x.congDoan, lyDo: lyDo2 });
         continue;
       }
-      ghi.set(`${x.hex}|${x.congDoan}|${x.dot}`, { hex: x.hex, congDoan: x.congDoan, dot: x.dot, ngay: ngay3 });
+      ghi.set(`${x.hex}|${x.congDoan}|${x.dot}`, { hex: x.hex, congDoan: x.congDoan, dot: x.dot, ngay: ngay4 });
     }
     const ds0 = [...ghi.values()];
     let soDoi = 0;
@@ -86429,9 +91198,9 @@ app.post("/api/bot-cong-doan", authenticateJWT, async (req, res) => {
         const ds2 = ds0.filter((x) => {
           const h = hienCua.get(`${x.hex}|${x.congDoan}|${x.dot}`) ?? { ngay: null, n: 0 };
           if ((h.ngay ?? null) === (x.ngay ?? null)) return false;
-          const lyDo = lyDoGioiHan(nguoi.admin, x.dot, h.n, !!h.ngay, x.ngay);
-          if (lyDo) {
-            bo.push({ hex: x.hex, congDoan: x.congDoan, lyDo });
+          const lyDo2 = lyDoGioiHan(nguoi.admin, x.dot, h.n, !!h.ngay, x.ngay);
+          if (lyDo2) {
+            bo.push({ hex: x.hex, congDoan: x.congDoan, lyDo: lyDo2 });
             return false;
           }
           return true;
@@ -86702,18 +91471,18 @@ app.get("/api/khsx-nam/plan", async (req, res) => {
     const dsXuong = docDanhSachHoa(req.query.xuong, 100).sort();
     const payload = await cachedByVersions(revenueCache, `plan|${fromKey}|${toKey}|${dsXuong.join(",")}`, ["yearlyPlan"], async () => {
       const params = [fromKey, toKey];
-      let where = `(nam::int * 100 + thang::int) BETWEEN $1 AND $2`;
-      if (dsXuong.length) where += ` AND ${workshopCondition("xuong_chinh", dsXuong, params)}`;
+      let where2 = `(nam::int * 100 + thang::int) BETWEEN $1 AND $2`;
+      if (dsXuong.length) where2 += ` AND ${workshopCondition("xuong_chinh", dsXuong, params)}`;
       const value = numericCol("khsx_nam", "thanh_tien_ke_hoach");
       const [byMonth, byXuong] = await Promise.all([
         timedQuery(
           `SELECT nam::int AS nam, thang::int AS thang, COALESCE(SUM(${value}), 0) AS value
-         FROM khsx_nam WHERE ${where} GROUP BY 1, 2 ORDER BY 1, 2`,
+         FROM khsx_nam WHERE ${where2} GROUP BY 1, 2 ORDER BY 1, 2`,
           params
         ),
         timedQuery(
           `SELECT ${workshopGroupSql("xuong_chinh")} AS xuong, COALESCE(SUM(${value}), 0) AS value
-         FROM khsx_nam WHERE ${where} GROUP BY 1 ORDER BY 1`,
+         FROM khsx_nam WHERE ${where2} GROUP BY 1 ORDER BY 1`,
           params
         )
       ]);
@@ -87384,15 +92153,15 @@ var khsxNhapKhoCache = createCache(50);
 var KHSX_NHAPKHO_VERSION_KEYS = ["khsx", "inventory", "production"];
 app.get("/api/khsx-nhapkho/summary", async (req, res) => {
   try {
-    const { nam, thang: thang2, mode = "month", tuan, ngay: ngay3, congTrinh, xuong } = req.query;
+    const { nam, thang: thang2, mode = "month", tuan, ngay: ngay4, congTrinh, xuong } = req.query;
     if (!nam) return res.status(400).json({ error: "Missing nam" });
-    const khsxCacheKey = JSON.stringify({ v: 6, nam, thang: thang2, mode, tuan, ngay: ngay3, congTrinh, xuong });
+    const khsxCacheKey = JSON.stringify({ v: 6, nam, thang: thang2, mode, tuan, ngay: ngay4, congTrinh, xuong });
     const khsxPayload = await cachedByVersions(khsxNhapKhoCache, khsxCacheKey, KHSX_NHAPKHO_VERSION_KEYS, async () => {
       const isWeek = mode === "week";
       const phanLoaiPattern = isWeek ? "%TU\u1EA6N%" : "%TH\xC1NG%";
       const normalize = (s) => s.trim().toUpperCase();
       const numList = (v) => String(v ?? "").split(",").map((x) => Number(x.trim())).filter((x) => Number.isFinite(x) && x > 0);
-      const thangList = numList(thang2), ngayList = numList(ngay3);
+      const thangList = numList(thang2), ngayList = numList(ngay4);
       let tuanList = numList(tuan);
       if (isWeek && thangList.length && !tuanList.length) {
         const kq = await timedQuery(
@@ -87686,17 +92455,17 @@ app.get("/api/khsx/ke-hoach-ngay", async (req, res) => {
     if (!NGAY_RE.test(tu ?? "") || !NGAY_RE.test(den ?? "")) return res.status(400).json({ error: "tu / den ph\u1EA3i d\u1EA1ng YYYY-MM-DD" });
     const payload = await cachedByVersions(cache2, JSON.stringify({ tu, den, xuong, congTrinh }), ["khsx", "production"], async () => {
       const params = [tu, den];
-      let where = `UPPER(TRIM(phan_loai_kh)) LIKE '%TU\u1EA6N%' AND ngay_khnk BETWEEN $1::date AND $2::date AND ${notCancelledHexCond("hex")}`;
+      let where2 = `UPPER(TRIM(phan_loai_kh)) LIKE '%TU\u1EA6N%' AND ngay_khnk BETWEEN $1::date AND $2::date AND ${notCancelledHexCond("hex")}`;
       const ctList = expandProjectNames(parseNameList(congTrinh));
       if (ctList.length) {
         params.push(ctList);
-        where += ` AND ${normNameSql("ten_cong_trinh")} = ANY($${params.length}::text[])`;
+        where2 += ` AND ${normNameSql("ten_cong_trinh")} = ANY($${params.length}::text[])`;
       }
       const xuongList = String(xuong ?? "").split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
-      if (xuongList.length) where += ` AND ${workshopCondition("xuong_chinh", xuongList, params)}`;
+      if (xuongList.length) where2 += ` AND ${workshopCondition("xuong_chinh", xuongList, params)}`;
       const r = await timedQuery(
         `SELECT to_char(ngay_khnk, 'YYYY-MM-DD') AS ngay, COALESCE(SUM(${numericCol("khsx", "thanh_tien_ke_hoach")}), 0) / ${TRIEU_TO_TY} AS kh
-         FROM khsx WHERE ${where} GROUP BY 1 ORDER BY 1`,
+         FROM khsx WHERE ${where2} GROUP BY 1 ORDER BY 1`,
         params,
         { workMemMb: 32 }
       );
@@ -88520,15 +93289,15 @@ var taoNhoTheoKhoa = (ttlMs, toiDa = 2e3, now = Date.now) => {
   const map2 = /* @__PURE__ */ new Map();
   return {
     tach(khoa) {
-      const co3 = /* @__PURE__ */ new Map();
+      const co4 = /* @__PURE__ */ new Map();
       const thieu = [];
       const t = now();
       for (const k of khoa) {
         const hit = map2.get(k);
-        if (hit && t - hit.at < ttlMs) co3.set(k, hit.v);
+        if (hit && t - hit.at < ttlMs) co4.set(k, hit.v);
         else thieu.push(k);
       }
-      return { co: co3, thieu };
+      return { co: co4, thieu };
     },
     ghi(khoa, v) {
       map2.delete(khoa);
@@ -88574,9 +93343,9 @@ var dkLoaiTien = (category, loaiTien, params) => {
   if (!category.includes("money") || !loaiTien.length) return null;
   const ve = [];
   if (loaiTien.includes("none")) ve.push(`(b.chi_tiet IS NULL OR b.chi_tiet->>'loai' IS NULL)`);
-  const co3 = loaiTien.filter((v) => v !== "none");
-  if (co3.length) {
-    params.push(co3);
+  const co4 = loaiTien.filter((v) => v !== "none");
+  if (co4.length) {
+    params.push(co4);
     ve.push(`b.chi_tiet->>'loai' = ANY($${params.length}::text[])`);
   }
   const dk = hoac(ve);
@@ -89886,8 +94655,8 @@ app.put(
         if (!kiem.ok) return res.status(400).json({ success: false, message: kiem.message });
         chiTietMoi = kiem.value;
         if (chiTietMoi?.anhSp) {
-          const co3 = await pool.query("SELECT 1 FROM vuong_mac_photo WHERE vuong_mac_id = $1 AND id = $2", [id, chiTietMoi.anhSp]);
-          if (!co3.rows.length) delete chiTietMoi.anhSp;
+          const co4 = await pool.query("SELECT 1 FROM vuong_mac_photo WHERE vuong_mac_id = $1 AND id = $2", [id, chiTietMoi.anhSp]);
+          if (!co4.rows.length) delete chiTietMoi.anhSp;
         }
       } else if (effCategory !== "money" && old.chi_tiet != null) {
         chiTietMoi = null;
@@ -90383,7 +95152,7 @@ app.get("/api/vuong-mac/tra-gia", authenticateJWT, requireActiveUser, async (req
     const theoHex = /* @__PURE__ */ new Map();
     for (const row of r.rows) theoHex.set(String(row.hex), row);
     const ketQua = {};
-    const chu2 = (v) => v == null || String(v).trim() === "" ? null : String(v).trim();
+    const chu7 = (v) => v == null || String(v).trim() === "" ? null : String(v).trim();
     for (const m of ma) {
       const h = hexOf.get(m);
       const row = theoHex.get(h);
@@ -90400,15 +95169,15 @@ app.get("/api/vuong-mac/tra-gia", authenticateJWT, requireActiveUser, async (req
         coGiaCongNgoai: coGiaCongNgoai(row.co_gia_cong_ngoai),
         tongVatTu: tong3 ? tong3[h] ?? null : null,
         // VNĐ
-        maNhaMay: chu2(row.ma_nha_may),
-        moTa: chu2(row.mo_ta_san_pham),
-        nhomSp: chu2(row.phan_loai_nhom_san_pham),
-        xuong: chu2(row.xuong_chinh),
-        bop: chu2(row.bop),
-        ipo: chu2(row.tinh_trang_ipo),
+        maNhaMay: chu7(row.ma_nha_may),
+        moTa: chu7(row.mo_ta_san_pham),
+        nhomSp: chu7(row.phan_loai_nhom_san_pham),
+        xuong: chu7(row.xuong_chinh),
+        bop: chu7(row.bop),
+        ipo: chu7(row.tinh_trang_ipo),
         soLuong: row.so_luong_don_hang_tong == null || !Number.isFinite(Number(row.so_luong_don_hang_tong)) ? null : Number(row.so_luong_don_hang_tong),
-        pm: chu2(row.ten_pm),
-        pc: chu2(row.ten_pc)
+        pm: chu7(row.ten_pm),
+        pc: chu7(row.ten_pc)
       };
     }
     res.json({ ketQua, coGiaVatTu });
@@ -90563,7 +95332,7 @@ app.get("/api/notifications", async (req, res) => {
   try {
     const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 30));
     const before = Number(req.query.before) || null;
-    const gop = await pool.query(
+    const gop2 = await pool.query(
       `SELECT u.n AS unread, l.*
        FROM (SELECT COUNT(*)::int AS n FROM notifications WHERE user_id = $1 AND read_at IS NULL AND ${DK_APP}4) u
        LEFT JOIN LATERAL (
@@ -90575,8 +95344,8 @@ app.get("/api/notifications", async (req, res) => {
        ORDER BY l.id DESC NULLS LAST`,
       [me(req), before, limit + 1, laXuong(req.query.app)]
     );
-    const list = { rows: gop.rows.filter((r) => r.id !== null && r.id !== void 0) };
-    const unread = { rows: [{ n: gop.rows[0]?.unread ?? 0 }] };
+    const list = { rows: gop2.rows.filter((r) => r.id !== null && r.id !== void 0) };
+    const unread = { rows: [{ n: gop2.rows[0]?.unread ?? 0 }] };
     const rows = list.rows.slice(0, limit);
     res.json({
       success: true,
@@ -90733,20 +95502,20 @@ app.post("/api/notifications/test", async (req, res) => {
 
 // src/routes/xuong.ts
 var import_express4 = __toESM(require_express2(), 1);
-import { createHash as createHash5 } from "node:crypto";
+import { createHash as createHash6 } from "node:crypto";
 
 // src/server/xuong/clock.ts
 var NGUONG_LECH_MS = 5 * 6e4;
 var DUNG_SAI_TUONG_LAI_MS = 2 * 6e4;
 function hieuChinhGio(deviceTs, lechMs, sauDoiGio, serverNow) {
-  const co3 = [];
+  const co4 = [];
   const lech = typeof lechMs === "number" && Number.isFinite(lechMs) ? Math.round(lechMs) : null;
-  if (lech === null) co3.push("chua_do_lech");
-  else if (Math.abs(lech) > NGUONG_LECH_MS) co3.push("lech_dong_ho_lon");
-  if (sauDoiGio) co3.push("doi_gio_may");
+  if (lech === null) co4.push("chua_do_lech");
+  else if (Math.abs(lech) > NGUONG_LECH_MS) co4.push("lech_dong_ho_lon");
+  if (sauDoiGio) co4.push("doi_gio_may");
   const ts = deviceTs + (lech ?? 0);
-  if (ts > serverNow + DUNG_SAI_TUONG_LAI_MS) co3.push("gio_tuong_lai");
-  return { ts, co: co3 };
+  if (ts > serverNow + DUNG_SAI_TUONG_LAI_MS) co4.push("gio_tuong_lai");
+  return { ts, co: co4 };
 }
 
 // src/server/xuong/mraLichSu.ts
@@ -90767,7 +95536,7 @@ function khungCaChinh(lich) {
   }
   return khung;
 }
-var dauNgayVN = (ngay3) => Date.parse(`${ngay3}T00:00:00Z`) - VN;
+var dauNgayVN = (ngay4) => Date.parse(`${ngay4}T00:00:00Z`) - VN;
 var ngayCuaTs = (ts) => new Date(ts + VN).toISOString().slice(0, 10);
 function gioTrongCaNgay(a, b, d, khung, tinhChuNhat = false) {
   if (b <= a || !tinhChuNhat && new Date(d + VN).getUTCDay() === 0) return 0;
@@ -90948,8 +95717,8 @@ var gomTheoNguoi = (ds2) => {
   for (const d of ds2) (m[d.mnv] ??= []).push(d);
   return m;
 };
-function tomTatDiemDanh(coMat, ngay3, lichCa) {
-  const moc2 = (hhmm) => Date.parse(`${ngay3}T${hhmm.slice(0, 5)}:00+07:00`);
+function tomTatDiemDanh(coMat, ngay4, lichCa) {
+  const moc2 = (hhmm) => Date.parse(`${ngay4}T${hhmm.slice(0, 5)}:00+07:00`);
   const chinh = lichCa.find((c) => c.loaiCa === "chinh");
   const bd = chinh ? moc2(chinh.gioBatDau) : null;
   const kt = chinh ? moc2(chinh.gioKetThuc) : null;
@@ -90978,9 +95747,9 @@ function tomTatDiemDanh(coMat, ngay3, lichCa) {
 // src/server/xuong/allocation.ts
 var VN_OFFSET = "+07:00";
 var GIO_MS = 36e5;
-var moc = (ngay3, hhmm) => Date.parse(`${ngay3}T${hhmm.slice(0, 5)}:00${VN_OFFSET}`);
+var moc = (ngay4, hhmm) => Date.parse(`${ngay4}T${hhmm.slice(0, 5)}:00${VN_OFFSET}`);
 var tyLeCoViecThap = (gioNguoi, gioCong) => gioNguoi >= 1 && gioCong / gioNguoi < 0.1;
-var thuTrongTuan = (ngay3) => (/* @__PURE__ */ new Date(`${ngay3}T12:00:00${VN_OFFSET}`)).getUTCDay();
+var thuTrongTuan = (ngay4) => (/* @__PURE__ */ new Date(`${ngay4}T12:00:00${VN_OFFSET}`)).getUTCDay();
 function truNghi(start, end, nghi) {
   let doan = [[start, end]];
   for (const [ns, ne] of nghi) {
@@ -90997,13 +95766,13 @@ function truNghi(start, end, nghi) {
   }
   return doan.filter(([s, e]) => e > s);
 }
-function cuaSoCuaCa(ngay3, ca) {
-  const start = moc(ngay3, ca.gioBatDau);
-  let end = moc(ngay3, ca.gioKetThuc);
+function cuaSoCuaCa(ngay4, ca) {
+  const start = moc(ngay4, ca.gioBatDau);
+  let end = moc(ngay4, ca.gioKetThuc);
   if (end <= start) end += 24 * GIO_MS;
   const nghi = (ca.nghi ?? []).map(([a, b]) => {
-    let ns = moc(ngay3, a);
-    let ne = moc(ngay3, b);
+    let ns = moc(ngay4, a);
+    let ne = moc(ngay4, b);
     if (ns < start) {
       ns += 24 * GIO_MS;
       ne += 24 * GIO_MS;
@@ -91013,15 +95782,15 @@ function cuaSoCuaCa(ngay3, ca) {
   });
   return truNghi(start, end, nghi).map(([s, e]) => ({ loaiCa: ca.loaiCa, start: s, end: e }));
 }
-function cuaSoTrongNgay(ngay3, lichCa, caTangCaDaKhai) {
+function cuaSoTrongNgay(ngay4, lichCa, caTangCaDaKhai) {
   const theoLoai = new Map(lichCa.map((c) => [c.loaiCa, c]));
   const out = [];
   const chinh = theoLoai.get("chinh");
-  if (chinh && thuTrongTuan(ngay3) !== 0) out.push(...cuaSoCuaCa(ngay3, chinh));
+  if (chinh && thuTrongTuan(ngay4) !== 0) out.push(...cuaSoCuaCa(ngay4, chinh));
   for (const loai of new Set(caTangCaDaKhai)) {
     if (!LOAI_CA_TANG_CA.includes(loai)) continue;
     const ca = theoLoai.get(loai);
-    if (ca) out.push(...cuaSoCuaCa(ngay3, ca));
+    if (ca) out.push(...cuaSoCuaCa(ngay4, ca));
   }
   return out.sort((a, b) => a.start - b.start);
 }
@@ -91095,8 +95864,8 @@ function phanBoGioCong(input2) {
     if (!out[k].co.includes(c)) out[k].co.push(c);
   };
   const gioChoLyDo = {};
-  const choVi = (lyDo, h) => {
-    if (h > 0) gioChoLyDo[lyDo] = (gioChoLyDo[lyDo] ?? 0) + h;
+  const choVi = (lyDo2, h) => {
+    if (h > 0) gioChoLyDo[lyDo2] = (gioChoLyDo[lyDo2] ?? 0) + h;
   };
   const doanNgung = input2.doanNgung ?? {};
   const lyDoCho = (t) => {
@@ -91247,14 +96016,14 @@ function phanBoGioCong(input2) {
     co: [...coTo].sort()
   };
 }
-function trangThaiXacNhan(ngay3, ngayHoatDongCuoi) {
-  if (ngayHoatDongCuoi >= ngay3) return "tinh";
+function trangThaiXacNhan(ngay4, ngayHoatDongCuoi) {
+  if (ngayHoatDongCuoi >= ngay4) return "tinh";
   let d = /* @__PURE__ */ new Date(`${ngayHoatDongCuoi}T12:00:00${VN_OFFSET}`);
   let boQua = 0;
   for (; ; ) {
     d = new Date(d.getTime() + 24 * GIO_MS);
     const key = d.toISOString().slice(0, 10);
-    if (key >= ngay3) break;
+    if (key >= ngay4) break;
     if (d.getUTCDay() !== 0) boQua++;
   }
   if (boQua === 0) return "tinh";
@@ -91416,11 +96185,11 @@ function cheDoTheoNgay(ds2) {
     if (!theoTo.has(m.toId)) theoTo.set(m.toId, []);
     theoTo.get(m.toId).push(m);
   }
-  return (toId, ngay3) => {
+  return (toId, ngay4) => {
     if (toId === null) return "cu";
     let v = "cu";
     for (const m of theoTo.get(toId) ?? []) {
-      if (m.tuNgay <= ngay3) v = m.cheDo;
+      if (m.tuNgay <= ngay4) v = m.cheDo;
       else break;
     }
     return v;
@@ -91524,12 +96293,12 @@ function boSungPhanCongTuGan(evts, now) {
   const vaoHang = out.filter((e) => e.loai === "nguoi_vao" && e.hex && e.congDoanId && mnvCua(e));
   const raCa = out.filter((e) => e.loai === "ra_ca" && mnvCua(e));
   for (const [k, p] of coMat) {
-    const [mnv, ngay3] = k.split("|");
+    const [mnv, ngay4] = k.split("|");
     if (now < p + TU_GAN_SAU_MS) continue;
-    if (vaoHang.some((e) => mnvCua(e) === mnv && ngayCa(e.ts) === ngay3 && e.ts <= p + TU_GAN_SAU_MS)) continue;
+    if (vaoHang.some((e) => mnvCua(e) === mnv && ngayCa(e.ts) === ngay4 && e.ts <= p + TU_GAN_SAU_MS)) continue;
     if (raCa.some((e) => mnvCua(e) === mnv && e.ts >= p && e.ts <= p + TU_GAN_SAU_MS)) continue;
-    if (out.some((e) => e.loai === "nguoi_ra" && e.duLieu?.tuChoiTuGan === true && mnvCua(e) === mnv && String(e.duLieu?.ngayCa ?? ngayCa(e.ts)) === ngay3)) continue;
-    const truoc = vaoHang.filter((e) => mnvCua(e) === mnv && e.ts < p && ngayCa(e.ts) < ngay3).sort(soSanhSuKien).pop();
+    if (out.some((e) => e.loai === "nguoi_ra" && e.duLieu?.tuChoiTuGan === true && mnvCua(e) === mnv && String(e.duLieu?.ngayCa ?? ngayCa(e.ts)) === ngay4)) continue;
+    const truoc = vaoHang.filter((e) => mnvCua(e) === mnv && e.ts < p && ngayCa(e.ts) < ngay4).sort(soSanhSuKien).pop();
     if (!truoc) continue;
     let nhan = 0, ht = 0;
     for (const e of out) {
@@ -91540,7 +96309,7 @@ function boSungPhanCongTuGan(evts, now) {
     if (nhan > 0 && ht >= nhan) continue;
     out.push({
       ...truoc,
-      id: `tugan:${mnv}:${ngay3}`,
+      id: `tugan:${mnv}:${ngay4}`,
       ts: p,
       serverTs: p,
       suaCho: null,
@@ -91552,7 +96321,7 @@ function boSungPhanCongTuGan(evts, now) {
 function chuyenDoiTram(evts, opts) {
   const cuaSoTo = opts.cuaSoTheoTo instanceof Map ? opts.cuaSoTheoTo : new Map(Object.entries(opts.cuaSoTheoTo ?? {}).map(([k, v]) => [Number(k), v]));
   const khoiTheoTo = /* @__PURE__ */ new Map();
-  const khoiCua = (toId) => {
+  const khoiCua2 = (toId) => {
     if (toId === null || !cuaSoTo.has(toId)) return null;
     if (!khoiTheoTo.has(toId)) khoiTheoTo.set(toId, khoiCa(cuaSoTo.get(toId)));
     return khoiTheoTo.get(toId);
@@ -91654,7 +96423,7 @@ function chuyenDoiTram(evts, opts) {
         nguon: nguonCua(e)
       };
       doanNguoi.push(d);
-      const td = mocTuDong(khoiCua(e.toId), e.ts);
+      const td = mocTuDong(khoiCua2(e.toId), e.ts);
       if (td.ngoaiCa) {
         d.end = e.ts;
         d.ketThuc = "ngoai_ca";
@@ -91684,14 +96453,14 @@ function chuyenDoiTram(evts, opts) {
 var TRONG_TOI_DA_MS = 30 * 6e4;
 var DOAN_TOI_DA_MS = 4 * GIO_MS2;
 function coSuaNgay(doan, coMat, now) {
-  const co3 = /* @__PURE__ */ new Set();
+  const co4 = /* @__PURE__ */ new Set();
   const ds2 = [...doan].sort((a, b) => a.start - b.start);
   for (const d of ds2) {
-    if (d.ketThuc === "tu_dong") co3.add("tu_dong");
-    if (d.ketThuc === "ngoai_ca") co3.add("ngoai_ca");
-    if ((d.end ?? now) - d.start > DOAN_TOI_DA_MS) co3.add("doan_dai");
+    if (d.ketThuc === "tu_dong") co4.add("tu_dong");
+    if (d.ketThuc === "ngoai_ca") co4.add("ngoai_ca");
+    if ((d.end ?? now) - d.start > DOAN_TOI_DA_MS) co4.add("doan_dai");
   }
-  if (coMat.length && !ds2.length) co3.add("khong_vao_hang");
+  if (coMat.length && !ds2.length) co4.add("khong_vao_hang");
   for (const c of coMat) {
     const cEnd = c.end ?? now;
     let t = c.start;
@@ -91699,12 +96468,12 @@ function coSuaNgay(doan, coMat, now) {
       const s = Math.max(d.start, c.start);
       const e = Math.min(d.end ?? now, cEnd);
       if (e <= s) continue;
-      if (s - t > TRONG_TOI_DA_MS) co3.add("khoang_trong");
+      if (s - t > TRONG_TOI_DA_MS) co4.add("khoang_trong");
       t = Math.max(t, e);
     }
-    if (ds2.length && cEnd - t > TRONG_TOI_DA_MS && c.end !== null) co3.add("khoang_trong");
+    if (ds2.length && cEnd - t > TRONG_TOI_DA_MS && c.end !== null) co4.add("khoang_trong");
   }
-  return [...co3].sort();
+  return [...co4].sort();
 }
 function nhomLanTruoc(doan, key) {
   const dong2 = doan.filter((d) => d.key === key && d.end !== null);
@@ -91810,7 +96579,7 @@ async function mocCheDoTo(toIds) {
 var sqlDaChotCa = (a, toSql, caSql) => `EXISTS (SELECT 1 FROM xuong_su_kien ${a} WHERE ${a}.to_id = ${toSql} AND ${a}.loai IN ('quan_so','vao_ca') AND ${a}.du_lieu->>'loaiCa' = ${caSql}
              AND (${a}.device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = $1::date
              AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h_${a} WHERE h_${a}.loai = 'huy' AND h_${a}.sua_cho = ${a}.id))`;
-var so8 = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+var so12 = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 async function baoHangChoNhan(ds2, actorId) {
   try {
     if (!ds2.length) return;
@@ -91829,7 +96598,7 @@ async function baoHangChoNhan(ds2, actorId) {
         kind: "xuong_cho_nhan",
         userIds: nguoi.get(Number(x.to_id)) ?? [],
         title: `C\xF3 h\xE0ng giao t\u1EDBi ${x.cd_chi_tiet}`,
-        body: cua.slice(0, 5).map((d) => `${d.hex}: ${so8(d.soLuong)} c\xE1i`).join(" \xB7 ") + (cua.length > 5 ? ` \xB7 v\xE0 ${cua.length - 5} h\u1EA1ng m\u1EE5c kh\xE1c` : ""),
+        body: cua.slice(0, 5).map((d) => `${d.hex}: ${so12(d.soLuong)} c\xE1i`).join(" \xB7 ") + (cua.length > 5 ? ` \xB7 v\xE0 ${cua.length - 5} h\u1EA1ng m\u1EE5c kh\xE1c` : ""),
         hex: cua.length === 1 ? cua[0].hex : null
       });
     }
@@ -91851,13 +96620,13 @@ async function baoXuongPhu(xuongChinh, items, actorId) {
     for (const it of items) {
       for (const t of it.thanhPhan) {
         if (t.xuong !== xuongChinh && !t.tuyen.length) {
-          them(t.xuong, `${it.hex} \xB7 ${so8(it.soLuong)} c\xE1i \u2014 ${t.ten.toLowerCase()}: c\u1EA7n khai C\u0110 chi ti\u1EBFt`);
+          them(t.xuong, `${it.hex} \xB7 ${so12(it.soLuong)} c\xE1i \u2014 ${t.ten.toLowerCase()}: c\u1EA7n khai C\u0110 chi ti\u1EBFt`);
           continue;
         }
         for (const id of t.tuyen) {
           const c = cdMap.get(id);
           if (!c || c.xuong === xuongChinh) continue;
-          them(c.xuong, `${it.hex} \xB7 ${so8(it.soLuong)} c\xE1i (${c.cd_chi_tiet})`);
+          them(c.xuong, `${it.hex} \xB7 ${so12(it.soLuong)} c\xE1i (${c.cd_chi_tiet})`);
         }
       }
     }
@@ -91873,21 +96642,21 @@ async function baoXuongPhu(xuongChinh, items, actorId) {
     console.error("[xuong-thong-bao] x\u01B0\u1EDFng ph\u1EE5", e);
   }
 }
-async function nhacSang(ngay3) {
+async function nhacSang(ngay4) {
   const tins = [];
-  const thu = (/* @__PURE__ */ new Date(`${ngay3}T12:00:00+07:00`)).getUTCDay();
-  if (thu !== 0) {
+  const thu3 = (/* @__PURE__ */ new Date(`${ngay4}T12:00:00+07:00`)).getUTCDay();
+  if (thu3 !== 0) {
     const r = await poolMra.query(
       `SELECT t.id, t.ten_to FROM xuong_to t
        WHERE t.active AND EXISTS (SELECT 1 FROM xuong_to_cong_doan tc JOIN xuong_trang_thai s ON s.cong_doan_id = tc.cong_doan_id
                                   WHERE tc.to_id = t.id AND (s.trang_thai IN ('dang_lam','tam_ngung','da_nhan') OR s.sl_giao_den > s.sl_nhan))
          AND NOT ${sqlDaChotCa("e", "t.id", "'chinh'")}`,
-      [ngay3]
+      [ngay4]
     );
     const toIds = r.rows.map((x) => Number(x.id));
     const [nguoi, cheDo] = await Promise.all([nguoiCuaTo(toIds), mocCheDoTo(toIds).then(cheDoTheoNgay)]);
     for (const x of r.rows) {
-      const tram = cheDo(Number(x.id), ngay3) === "tram";
+      const tram = cheDo(Number(x.id), ngay4) === "tram";
       tins.push({
         kind: "xuong_quan_so",
         userIds: nguoi.get(Number(x.id)) ?? [],
@@ -91924,12 +96693,12 @@ async function nhacSang(ngay3) {
       body: `${ds2.length} h\u1EA1ng m\u1EE5c: ${ds2.slice(0, 5).join(" \xB7 ")} \u2014 ki\u1EC3m tra: c\xF2n l\xE0m, t\u1EA1m ng\u01B0ng hay \u0111\xE3 xong?`
     });
   }
-  const co3 = await poolMra.query(
+  const co4 = await poolMra.query(
     `SELECT xuong, to_id, count(*)::int AS n FROM xuong_su_kien e WHERE ${sqlThaoTacCanXuLy("e", 24)} AND xuong IS NOT NULL
      GROUP BY xuong, to_id`
   );
   const theoXuongCo = /* @__PURE__ */ new Map();
-  for (const x of co3.rows) {
+  for (const x of co4.rows) {
     const k = String(x.xuong);
     if (!theoXuongCo.has(k)) theoXuongCo.set(k, []);
     theoXuongCo.get(k).push({ toId: x.to_id === null ? null : Number(x.to_id), n: Number(x.n) });
@@ -91984,7 +96753,7 @@ async function donAnhMoCoi() {
     if (!isMissingSchema(e)) console.error("[xuong] d\u1ECDn \u1EA3nh m\u1ED3 c\xF4i l\u1ED7i", e);
   }
 }
-async function nhacChieu(ngay3) {
+async function nhacChieu(ngay4) {
   const tins = [];
   const tc = await poolMra.query(
     `SELECT DISTINCT t.id, t.ten_to, e.du_lieu->>'loaiCa' AS ca,
@@ -91995,12 +96764,12 @@ async function nhacChieu(ngay3) {
      WHERE e.loai = 'tang_ca' AND (e.device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = $1::date
        AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h WHERE h.loai = 'huy' AND h.sua_cho = e.id)
        AND NOT ${sqlDaChotCa("q", "t.id", "e.du_lieu->>'loaiCa'")}`,
-    [ngay3]
+    [ngay4]
   );
   const toTc = [...new Set(tc.rows.map((x) => Number(x.id)))];
   const [nguoiTc, cheDoTc] = await Promise.all([nguoiCuaTo(toTc), mocCheDoTo(toTc).then(cheDoTheoNgay)]);
   for (const x of tc.rows) {
-    const tram = cheDoTc(Number(x.id), ngay3) === "tram";
+    const tram = cheDoTc(Number(x.id), ngay4) === "tram";
     if (tram && x.co_vao_ca) continue;
     tins.push({
       kind: "xuong_quan_so",
@@ -92016,7 +96785,7 @@ async function nhacChieu(ngay3) {
                                       AND (e.device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = $1::date
                                       AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h WHERE h.loai = 'huy' AND h.sua_cho = e.id))
      GROUP BY t.id, t.ten_to`,
-    [ngay3]
+    [ngay4]
   );
   const nguoiXn = await nguoiCuaTo(xn.rows.map((x) => Number(x.id)));
   for (const x of xn.rows) {
@@ -92033,11 +96802,11 @@ async function nhacChieu(ngay3) {
 app.get("/api/cron/xuong", cronAuth, async (req, res) => {
   try {
     const t0 = Date.now();
-    const ngay3 = vnDayKey(/* @__PURE__ */ new Date());
+    const ngay4 = vnDayKey(/* @__PURE__ */ new Date());
     const gio = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", hour12: false }).format(/* @__PURE__ */ new Date()));
     const dot = req.query.dot === "sang" || req.query.dot === "chieu" ? req.query.dot : gio < 12 ? "sang" : "chieu";
-    const daGui = dot === "sang" ? await nhacSang(ngay3) : await nhacChieu(ngay3);
-    res.json({ ok: true, dot, ngay: ngay3, daGui, ms: Date.now() - t0 });
+    const daGui = dot === "sang" ? await nhacSang(ngay4) : await nhacChieu(ngay4);
+    res.json({ ok: true, dot, ngay: ngay4, daGui, ms: Date.now() - t0 });
   } catch (e) {
     if (isMissingSchema(e)) return res.json({ ok: true, available: false });
     console.error("L\u1ED7i cron xuong:", e);
@@ -92064,9 +96833,9 @@ var HUY_TRONG_MS = 24 * 36e5;
 var HUY_TRAM_TRONG_MS = 7 * 24 * 36e5;
 var toTruongHuyDuoc = (d, laToTruong, now) => d.to_id !== null && d.to_id !== void 0 && laToTruong.has(Number(d.to_id)) && Array.isArray(d.co) && (d.co.includes("tram") || d.co.includes("to_truong_ghi_ho")) && now - new Date(String(d.server_ts)).getTime() <= HUY_TRAM_TRONG_MS;
 var HEX_RE = /^\d{9}$/;
-var fail = (res, e, where) => {
+var fail = (res, e, where2) => {
   if (isMissingSchema(e)) return res.json({ success: true, available: false });
-  console.error(`L\u1ED7i ${where}:`, e);
+  console.error(`L\u1ED7i ${where2}:`, e);
   return res.status(500).json({ success: false, message: "L\u1ED7i h\u1EC7 th\u1ED1ng" });
 };
 var coQuyenXuong = async (req) => await userHasPermission(req, PERM_XUONG) || await userHasPermission(req, PERM_QUAN_LY2);
@@ -92217,9 +96986,9 @@ async function cuaSoCacTo(db, toIds, tu, den) {
     if (!lich.length) continue;
     const cs = [];
     for (let d = Date.parse(`${tu}T12:00:00+07:00`); vnDayKey(new Date(d)) <= den; d += 864e5) {
-      const ngay3 = vnDayKey(new Date(d));
-      const ca = tc.rows.filter((r) => Number(r.to_id) === Number(x.id) && vnDayKey(new Date(r.ts)) === ngay3).map((r) => String(r.ca));
-      cs.push(...cuaSoTrongNgay(ngay3, lich, ca));
+      const ngay4 = vnDayKey(new Date(d));
+      const ca = tc.rows.filter((r) => Number(r.to_id) === Number(x.id) && vnDayKey(new Date(r.ts)) === ngay4).map((r) => String(r.ca));
+      cs.push(...cuaSoTrongNgay(ngay4, lich, ca));
     }
     out.set(Number(x.id), cs);
   }
@@ -92327,7 +97096,7 @@ async function luuTrangThai(client, pairs) {
     co: state.co,
     rong: state.slGiaoDen === 0 && state.slNhan === 0 && state.slHoanThanh === 0 && state.slGiao === 0 && state.dangChayTu === null
   }));
-  const giu = out.filter((x) => !x.rong);
+  const giu2 = out.filter((x) => !x.rong);
   const bo = out.filter((x) => x.rong);
   if (bo.length) {
     await client.query(
@@ -92336,7 +97105,7 @@ async function luuTrangThai(client, pairs) {
       [JSON.stringify(bo)]
     );
   }
-  if (giu.length) {
+  if (giu2.length) {
     await client.query(
       `INSERT INTO xuong_trang_thai (hex, cong_doan_id, xuong, trang_thai, sl_giao_den, sl_nhan, sl_hoan_thanh, sl_giao,
          so_nguoi, dang_chay_tu, su_kien_cuoi, co, cap_nhat)
@@ -92350,7 +97119,7 @@ async function luuTrangThai(client, pairs) {
          sl_nhan = EXCLUDED.sl_nhan, sl_hoan_thanh = EXCLUDED.sl_hoan_thanh, sl_giao = EXCLUDED.sl_giao,
          so_nguoi = EXCLUDED.so_nguoi, dang_chay_tu = EXCLUDED.dang_chay_tu, su_kien_cuoi = EXCLUDED.su_kien_cuoi,
          co = EXCLUDED.co, cap_nhat = now()`,
-      [JSON.stringify(giu)]
+      [JSON.stringify(giu2)]
     );
   }
 }
@@ -92494,8 +97263,8 @@ async function ghiVaTinhLai(client, ghi, dichDb = []) {
     const pb = /* @__PURE__ */ new Map();
     for (const x of ghi) {
       if (!x.to_id) continue;
-      const ngay3 = vnDayKey(new Date(x.device_ts_hieu_chinh));
-      pb.set(`${x.to_id}|${ngay3}`, { to_id: x.to_id, ngay: ngay3 });
+      const ngay4 = vnDayKey(new Date(x.device_ts_hieu_chinh));
+      pb.set(`${x.to_id}|${ngay4}`, { to_id: x.to_id, ngay: ngay4 });
       if (x.loai === "ra_ca" && new Date(new Date(x.device_ts_hieu_chinh).getTime() + 7 * 36e5).getUTCHours() < 12) {
         const truoc = vnDayKey(new Date(new Date(x.device_ts_hieu_chinh).getTime() - 24 * 36e5));
         pb.set(`${x.to_id}|${truoc}`, { to_id: x.to_id, ngay: truoc });
@@ -92581,7 +97350,7 @@ app.post("/api/xuong/events", async (req, res) => {
       const toCuaToi = await toCuaNguoi(client, sentBy, msnvToi);
       const SAI_SO2 = 5e-4;
       const capSl = hopLe.filter((e) => ["nhan", "hoan_thanh", "giao"].includes(e.loai) && e.hex && e.congDoanId).map((e) => [e.hex, e.congDoanId]);
-      const gioiHan = await gioiHanNhan(client, capSl.filter(([h, c]) => hopLe.some((e) => e.loai === "nhan" && e.hex === h && e.congDoanId === c)));
+      const gioiHan2 = await gioiHanNhan(client, capSl.filter(([h, c]) => hopLe.some((e) => e.loai === "nhan" && e.hex === h && e.congDoanId === c)));
       const soCap = /* @__PURE__ */ new Map();
       if (capSl.length) {
         const tt = await client.query(
@@ -92634,7 +97403,7 @@ app.post("/api/xuong/events", async (req, res) => {
             huyDaLuu: huyDaLuu.has(e.id)
           })) daTruCho.add(e.suaCho);
         }
-        const co3 = [];
+        const co4 = [];
         let duLieu = e.duLieu ?? null;
         if (e.loai === "nguoi_vao" || e.loai === "nguoi_ra" || (e.loai === "vao_ca" || e.loai === "ra_ca") && duLieu?.tram === true) {
           if (!(toId && (laToTruong.has(toId) || quanLyDuoc(quanLy, xuongTo.get(toId) ?? null)))) {
@@ -92642,7 +97411,7 @@ app.post("/api/xuong/events", async (req, res) => {
             continue;
           }
           duLieu = { ...duLieu ?? {}, tram: true, ...duLieu?.phanCong === true ? {} : { ghiHo: true } };
-          co3.push(duLieu.phanCong === true ? "phan_cong" : "to_truong_ghi_ho");
+          co4.push(duLieu.phanCong === true ? "phan_cong" : "to_truong_ghi_ho");
         }
         if (e.loai !== "huy") {
           if (toId) {
@@ -92651,7 +97420,7 @@ app.post("/api/xuong/events", async (req, res) => {
                 tuChoi.push({ id: e.id, reason: "T\xE0i kho\u1EA3n kh\xF4ng thu\u1ED9c t\u1ED5 n\xE0y" });
                 continue;
               }
-              co3.push("quan_ly_ghi_ho");
+              co4.push("quan_ly_ghi_ho");
             }
           } else if (!quanLyDuoc(quanLy, xuong)) {
             tuChoi.push({ id: e.id, reason: "Thao t\xE1c kh\xF4ng g\u1EAFn t\u1ED5 ch\u1EC9 qu\u1EA3n l\xFD x\u01B0\u1EDFng \u0111\u01B0\u1EE3c ghi" });
@@ -92663,10 +97432,10 @@ app.post("/api/xuong/events", async (req, res) => {
         if (e.userId && e.userId !== sentBy) {
           if (nguoiTrenMay.has(e.userId)) {
             userId = e.userId;
-            co3.push("gui_ho");
+            co4.push("gui_ho");
           } else {
             userIdKhai = e.userId;
-            co3.push("tac_gia_khong_xac_minh");
+            co4.push("tac_gia_khong_xac_minh");
           }
         }
         if (hex3 && congDoanId && (e.loai === "nhan" || e.loai === "hoan_thanh" || e.loai === "giao")) {
@@ -92674,7 +97443,7 @@ app.post("/api/xuong/events", async (req, res) => {
           const c = soCap.get(k) ?? { nhan: 0, ht: 0, giao: 0 };
           const sl = e.soLuong ?? 0;
           if (e.loai === "nhan") {
-            const gh = gioiHan.get(k);
+            const gh = gioiHan2.get(k);
             if (gh && gh.moc !== null && c.nhan + sl > gh.moc + SAI_SO2) {
               tuChoi.push({ id: e.id, reason: `Nh\u1EADn v\u01B0\u1EE3t s\u1ED1 ${gh.loai === "trien_khai" ? "\u0111\xE3 tri\u1EC3n khai" : "l\u01B0\u1EE3ng \u0111\u01A1n h\xE0ng"} ${hienSo(gh.moc)} \u2014 c\xF2n nh\u1EADn \u0111\u01B0\u1EE3c ${hienSo(gh.moc - c.nhan)}` });
               continue;
@@ -92695,10 +97464,10 @@ app.post("/api/xuong/events", async (req, res) => {
           }
           soCap.set(k, c);
         }
-        if ((e.loai === "bat_dau" || e.loai === "tiep_tuc") && !e.soNguoi) co3.push("thieu_so_nguoi");
+        if ((e.loai === "bat_dau" || e.loai === "tiep_tuc") && !e.soNguoi) co4.push("thieu_so_nguoi");
         const gio = hieuChinhGio(e.deviceTs, e.lechMs ?? null, e.sauDoiGio, serverNow);
-        co3.push(...gio.co);
-        if (e.duLieu && e.duLieu.khaiBu === true) co3.push("khai_bu");
+        co4.push(...gio.co);
+        if (e.duLieu && e.duLieu.khaiBu === true) co4.push("khai_bu");
         ghi.push({
           id: e.id,
           loai: e.loai,
@@ -92723,7 +97492,7 @@ app.post("/api/xuong/events", async (req, res) => {
           sent_by: sentBy,
           device_id: deviceId,
           sua_cho: e.suaCho ?? null,
-          co: co3
+          co: co4
         });
       }
       const moi = await ghiVaTinhLai(client, ghi, dichDb);
@@ -92912,14 +97681,14 @@ app.get("/api/xuong/cong-viec", async (req, res) => {
     const { st, toRow, evRows: evSt, info } = viec;
     const { ke: goiY, cuoi: cuoiTuyen } = viec.goiY;
     const xuongTo = toRow?.xuong ? String(toRow.xuong) : cdRows.rows[0]?.xuong ?? null;
-    const ngay3 = ngayCa(Date.now());
+    const ngay4 = ngayCa(Date.now());
     const [hom, truoc, tcTruoc, lichCa] = await Promise.all([
       poolMra.query(
         `SELECT loai, du_lieu, device_ts_hieu_chinh FROM xuong_su_kien e
          WHERE to_id = $1 AND loai IN ('quan_so','tang_ca','xac_nhan_cuoi_ngay') AND ${TRONG_NGAY_CA}
            AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h WHERE h.loai = 'huy' AND h.sua_cho = e.id)
          ORDER BY device_ts_hieu_chinh`,
-        [toId, ngay3]
+        [toId, ngay4]
       ),
       poolMra.query(
         `SELECT DISTINCT ON (du_lieu->>'loaiCa') du_lieu->>'loaiCa' AS ca, du_lieu->>'soNguoi' AS so
@@ -92927,7 +97696,7 @@ app.get("/api/xuong/cong-viec", async (req, res) => {
            AND device_ts_hieu_chinh < ($2::date + time '06:00') AT TIME ZONE 'Asia/Ho_Chi_Minh'
            AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h WHERE h.loai = 'huy' AND h.sua_cho = e.id)
          ORDER BY du_lieu->>'loaiCa', device_ts_hieu_chinh DESC`,
-        [toId, ngay3]
+        [toId, ngay4]
       ),
       poolMra.query(
         `SELECT so_nguoi FROM xuong_su_kien e WHERE to_id = $1 AND loai = 'tang_ca' AND so_nguoi IS NOT NULL
@@ -93057,14 +97826,14 @@ app.get("/api/xuong/cong-viec", async (req, res) => {
         `SELECT ${COT_SU_KIEN} FROM xuong_su_kien e
          WHERE to_id = $1 AND loai IN ('vao_ca','ra_ca')
            AND device_ts_hieu_chinh > ($2::date - 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'`,
-        [toId, ngay3]
+        [toId, ngay4]
       ) : Promise.resolve({ rows: [] })
     ]);
     let congNhan = [];
     const coMatHomNay = {};
     if (chamCong) {
       const dd = ddR.rows;
-      const evs = locTheoCheDo(suKienConHieuLuc(dd.map(toSuKien)), cheDoTo).filter((e) => ngayCa(e.ts) === ngay3 || e.loai === "ra_ca");
+      const evs = locTheoCheDo(suKienConHieuLuc(dd.map(toSuKien)), cheDoTo).filter((e) => ngayCa(e.ts) === ngay4 || e.loai === "ra_ca");
       for (const [ca, ds2] of Object.entries(doanCoMat(evs))) {
         coMatHomNay[ca] = (ds2 ?? []).map((d) => ({ mnv: d.mnv, vao: d.start, ra: d.end }));
       }
@@ -93081,7 +97850,7 @@ app.get("/api/xuong/cong-viec", async (req, res) => {
       success: true,
       available: true,
       serverNow: Date.now(),
-      ngay: ngay3,
+      ngay: ngay4,
       to: { id: toId, xuong: xuongTo, ten: toRow?.ten_to ?? null },
       congDoan: cdRows.rows.map((x) => ({ id: x.id, ten: x.cd_chi_tiet, xuong: x.xuong })),
       // Kèm số còn nhận được (đã triển khai / đơn hàng − đã nhận); đã nhận đủ thì không còn chờ nhận
@@ -93113,7 +97882,7 @@ app.get("/api/xuong/cong-viec", async (req, res) => {
 var dsTen = (v) => Array.isArray(v) ? [...new Set(v.map(chuanMnv).filter(Boolean))] : null;
 var gioCongCache = /* @__PURE__ */ new Map();
 var PHIEN_BAN_TINH2 = "pb9";
-var dauLichCa = (lichCa) => createHash5("sha1").update(PHIEN_BAN_TINH2 + JSON.stringify([...lichCa].sort((a, b) => a.loaiCa.localeCompare(b.loaiCa)))).digest("hex").slice(0, 12);
+var dauLichCa = (lichCa) => createHash6("sha1").update(PHIEN_BAN_TINH2 + JSON.stringify([...lichCa].sort((a, b) => a.loaiCa.localeCompare(b.loaiCa)))).digest("hex").slice(0, 12);
 var GIO_CONG_CACHE_MAX = 300;
 var xoaCacheGioCong = () => gioCongCache.clear();
 async function lichCaCuaXuong(xuong, db = poolMra) {
@@ -93124,23 +97893,23 @@ async function lichCaCuaXuong(xuong, db = poolMra) {
   );
   return r.rows.map((x) => ({ loaiCa: x.loai_ca, gioBatDau: x.bd, gioKetThuc: x.kt, nghi: Array.isArray(x.nghi) ? x.nghi : [] }));
 }
-async function gioCongToNgay(toId, ngay3, san = {}) {
+async function gioCongToNgay(toId, ngay4, san = {}) {
   const [vSo, xuong] = await Promise.all([
-    san.v !== void 0 ? san.v : poolMra.query("SELECT v FROM xuong_phien_ban WHERE to_id = $1 AND ngay = $2::date", [toId, ngay3]).then((r2) => r2.rows[0]?.v ?? null),
+    san.v !== void 0 ? san.v : poolMra.query("SELECT v FROM xuong_phien_ban WHERE to_id = $1 AND ngay = $2::date", [toId, ngay4]).then((r2) => r2.rows[0]?.v ?? null),
     san.xuong !== void 0 ? san.xuong : poolMra.query("SELECT xuong FROM xuong_to WHERE id = $1", [toId]).then((r2) => r2.rows[0]?.xuong ?? null)
   ]);
   if (!xuong) return null;
   const lichCa = san.lichCa ?? await lichCaCuaXuong(String(xuong));
   const bamLichCa = dauLichCa(lichCa);
   const v = `${vSo ?? 0}|${bamLichCa}`;
-  const key = `${toId}|${ngay3}`;
-  const today = vnDayKey(/* @__PURE__ */ new Date()) === ngay3;
+  const key = `${toId}|${ngay4}`;
+  const today = vnDayKey(/* @__PURE__ */ new Date()) === ngay4;
   const hit = gioCongCache.get(key);
   if (hit && hit.v === v && !today) return hit.payload;
   const r = await poolMra.query(
     `SELECT ${COT_SU_KIEN} FROM xuong_su_kien
      WHERE to_id = $1 AND (device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date BETWEEN ($2::date - 7) AND ($2::date + 1)`,
-    [toId, ngay3]
+    [toId, ngay4]
   );
   const capTrongCuaSo = new Set(r.rows.filter((x) => x.hex && x.cong_doan_id).map((x) => pairKey(x.hex, x.cong_doan_id)));
   const lichSu = (await suKienTheoHex(poolMra, [...new Set(r.rows.filter((x) => x.hex).map((x) => String(x.hex)))])).filter((x) => x.hex && x.cong_doan_id && capTrongCuaSo.has(pairKey(x.hex, x.cong_doan_id)));
@@ -93151,13 +97920,13 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
   const mocTo = await mocCheDo(poolMra, [toId]);
   const cheDo = cheDoTheoNgay(mocTo);
   const chinhThuc = await phanBoTheoCach(tatCa, "chinh_thuc");
-  const soKhop = cheDo(toId, ngay3) === "song_song" ? await phanBoTheoCach(tatCa, "so_khop") : null;
+  const soKhop = cheDo(toId, ngay4) === "song_song" ? await phanBoTheoCach(tatCa, "so_khop") : null;
   const payload = {
     ...chinhThuc.pb,
     bamLichCa,
-    diemDanh: tomTatDiemDanh(chinhThuc.coMat, ngay3, lichCa),
-    cheDo: cheDo(toId, ngay3),
-    ...soKhop ? { soKhopTram: { ...soKhop.pb, diemDanh: tomTatDiemDanh(soKhop.coMat, ngay3, lichCa) } } : {}
+    diemDanh: tomTatDiemDanh(chinhThuc.coMat, ngay4, lichCa),
+    cheDo: cheDo(toId, ngay4),
+    ...soKhop ? { soKhopTram: { ...soKhop.pb, diemDanh: tomTatDiemDanh(soKhop.coMat, ngay4, lichCa) } } : {}
   };
   gioCongCache.delete(key);
   gioCongCache.set(key, { v, payload });
@@ -93170,7 +97939,7 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
   async function phanBoTheoCach(tatCa2, cach) {
     const conHieuLuc = locTheoCheDo(suKienConHieuLuc(tatCa2), cheDo, cach);
     const tram = await soTram(poolMra, tatCa2, cach, now);
-    const trongNgay = (e) => vnDayKey(new Date(e.ts)) === ngay3;
+    const trongNgay = (e) => vnDayKey(new Date(e.ts)) === ngay4;
     const caTangCa = conHieuLuc.filter((e) => e.loai === "tang_ca" && trongNgay(e)).map((e) => String(e.duLieu?.loaiCa));
     const boChon = {};
     for (const e of conHieuLuc.filter((x) => x.loai === "tang_ca" && trongNgay(x))) {
@@ -93193,7 +97962,7 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
         capCuaTo.get(k).push(e);
         if (e.loai !== "tien_do") {
           const d = vnDayKey(new Date(e.ts));
-          if (d <= ngay3 && (!ngayCuoi.has(k) || ngayCuoi.get(k) < d)) ngayCuoi.set(k, d);
+          if (d <= ngay4 && (!ngayCuoi.has(k) || ngayCuoi.get(k) < d)) ngayCuoi.set(k, d);
         }
         if ((e.loai === "bat_dau" || e.loai === "tiep_tuc") && e.soNguoi !== null) {
           soNguoi.push({ key: k, at: e.ts, soNguoi: e.soNguoi, nguoi: dsTen(e.duLieu?.nguoi) });
@@ -93211,7 +97980,7 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
         for (const p of e.duLieu.hangMuc) {
           if (typeof p.hex === "string" && typeof p.congDoanId === "string" && p.trangThai === "van_lam") {
             const k = pairKey(p.hex, p.congDoanId);
-            if (d <= ngay3 && (!ngayCuoi.has(k) || ngayCuoi.get(k) < d)) ngayCuoi.set(k, d);
+            if (d <= ngay4 && (!ngayCuoi.has(k) || ngayCuoi.get(k) < d)) ngayCuoi.set(k, d);
           }
         }
       }
@@ -93228,8 +97997,8 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
     for (const [k, evts] of capCuaTo) {
       const st = tinhTrangThai(evts, []);
       if (st.doanChay.length) doanChay[k] = st.doanChay;
-      if (st.dangChayTu !== null && st.dangChayTu < Date.parse(`${ngay3}T00:00:00+07:00`)) {
-        const tt = trangThaiXacNhan(ngay3, ngayCuoi.get(k) ?? ngay3);
+      if (st.dangChayTu !== null && st.dangChayTu < Date.parse(`${ngay4}T00:00:00+07:00`)) {
+        const tt = trangThaiXacNhan(ngay4, ngayCuoi.get(k) ?? ngay4);
         if (tt === "ngung") ngungTinh.push(k);
         if (tt === "chua_xac_nhan") chuaXacNhan.push(k);
       }
@@ -93247,10 +98016,10 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
         }
       }
     }
-    const truaMai = Date.parse(`${ngay3}T12:00:00+07:00`) + 24 * 36e5;
-    const coMat = doanCoMat(conHieuLuc.filter((e) => e.loai === "vao_ca" && trongNgay(e) || e.loai === "ra_ca" && (trongNgay(e) || e.duLieu?.loaiCa !== "chinh" && e.ts > Date.parse(`${ngay3}T00:00:00+07:00`) && e.ts < truaMai)));
-    const cuaSo = cuaSoTrongNgay(ngay3, lichCa, caTangCa);
-    const dungTram = cach === "chinh_thuc" ? cheDo(toId, ngay3) === "tram" : cheDo(toId, ngay3) !== "cu";
+    const truaMai = Date.parse(`${ngay4}T12:00:00+07:00`) + 24 * 36e5;
+    const coMat = doanCoMat(conHieuLuc.filter((e) => e.loai === "vao_ca" && trongNgay(e) || e.loai === "ra_ca" && (trongNgay(e) || e.duLieu?.loaiCa !== "chinh" && e.ts > Date.parse(`${ngay4}T00:00:00+07:00`) && e.ts < truaMai)));
+    const cuaSo = cuaSoTrongNgay(ngay4, lichCa, caTangCa);
+    const dungTram = cach === "chinh_thuc" ? cheDo(toId, ngay4) === "tram" : cheDo(toId, ngay4) !== "cu";
     const coMatTinh = dungTram ? noiCoMatTangCa(coMat, cuaSo) : coMat;
     const pb = phanBoGioCong({
       cuaSo,
@@ -93264,7 +98033,7 @@ async function gioCongToNgay(toId, ngay3, san = {}) {
       chuaXacNhan,
       now,
       // Ngày ca 06:00 → 06:00 hôm sau: cờ "chạy ngoài giờ ca"
-      khungNgay: { start: Date.parse(`${ngay3}T06:00:00+07:00`), end: Date.parse(`${ngay3}T06:00:00+07:00`) + 24 * 36e5 }
+      khungNgay: { start: Date.parse(`${ngay4}T06:00:00+07:00`), end: Date.parse(`${ngay4}T06:00:00+07:00`) + 24 * 36e5 }
     });
     return { pb, coMat: coMatTinh };
   }
@@ -93273,12 +98042,12 @@ app.get("/api/xuong/to/:id/gio-cong", async (req, res) => {
   try {
     if (!await coQuyenXuong(req)) return res.status(403).json({ success: false, message: "T\xE0i kho\u1EA3n ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5p quy\u1EC1n m\u1EE5c X\u01B0\u1EDFng" });
     const toId = Number(req.params.id);
-    const ngay3 = typeof req.query.ngay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.ngay) ? req.query.ngay : vnDayKey(/* @__PURE__ */ new Date());
+    const ngay4 = typeof req.query.ngay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.ngay) ? req.query.ngay : vnDayKey(/* @__PURE__ */ new Date());
     if (!Number.isInteger(toId) || toId <= 0) return res.status(400).json({ success: false, message: "T\u1ED5 kh\xF4ng h\u1EE3p l\u1EC7" });
     if (!await duocXemTo(req.user.id, toId)) return res.status(403).json({ success: false, message: KHONG_XEM_TO });
-    const kq = await gioCongToNgay(toId, ngay3);
+    const kq = await gioCongToNgay(toId, ngay4);
     if (!kq) return res.status(404).json({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y t\u1ED5" });
-    res.json({ success: true, available: true, toId, ngay: ngay3, ...kq });
+    res.json({ success: true, available: true, toId, ngay: ngay4, ...kq });
   } catch (e) {
     fail(res, e, "/api/xuong/to/:id/gio-cong");
   }
@@ -93410,7 +98179,7 @@ app.get("/api/xuong/hex/:hex", async (req, res) => {
         if (kq) congGioCong(kq.theoHangMuc);
       }), 2);
     }
-    const lam5 = (n) => Math.round(n * 100) / 100;
+    const lam10 = (n) => Math.round(n * 100) / 100;
     const evtsMra = evts.filter((e) => laMra.has(e.id));
     const cdMra = [...new Set(evtsMra.map((e) => e.congDoanId).filter((x) => !!x))];
     const congDoanMra = cdMra.map((cdId) => {
@@ -93435,7 +98204,7 @@ app.get("/api/xuong/hex/:hex", async (req, res) => {
         ten: cdMap.get(cdId)?.cd_chi_tiet ?? null,
         xuong: cdMap.get(cdId)?.xuong ?? null,
         thuTu: cdMap.get(cdId)?.thu_tu ?? null,
-        gioChay: lam5(t.doanChay.reduce((a, d) => a + ((d.end ?? t.suKienCuoi ?? d.start) - d.start) / GIO2, 0)),
+        gioChay: lam10(t.doanChay.reduce((a, d) => a + ((d.end ?? t.suKienCuoi ?? d.start) - d.start) / GIO2, 0)),
         gioCong: 0,
         nhanCongMra: nc.length ? nc[nc.length - 1].soNguoi : null
       };
@@ -93466,9 +98235,9 @@ app.get("/api/xuong/hex/:hex", async (req, res) => {
         ten: cdMap.get(String(x.cong_doan_id))?.cd_chi_tiet ?? null,
         xuong: x.xuong ?? null,
         thuTu: cdMap.get(String(x.cong_doan_id))?.thu_tu ?? null,
-        gioChay: lam5(gioChay.get(String(x.cong_doan_id)) ?? 0),
-        gioCong: lam5(gioCong.get(String(x.cong_doan_id)) ?? 0),
-        gioChayCa: lam5(gioChayCa.get(String(x.cong_doan_id)) ?? 0),
+        gioChay: lam10(gioChay.get(String(x.cong_doan_id)) ?? 0),
+        gioCong: lam10(gioCong.get(String(x.cong_doan_id)) ?? 0),
+        gioChayCa: lam10(gioChayCa.get(String(x.cong_doan_id)) ?? 0),
         viTriTuyen: viTri.get(String(x.cong_doan_id)) ?? null,
         nguon: "app",
         nhanCongMra: null
@@ -93741,25 +98510,25 @@ var gomChoNhan = (cap, gh) => {
   }
   return { theoTo, tong: cacCap.size };
 };
-async function demChoNhan(db, xuong, toIds, gioiHan) {
+async function demChoNhan(db, xuong, toIds, gioiHan2) {
   const cap = (await db.query(
     `SELECT tc.to_id, s.hex, s.cong_doan_id FROM xuong_to t JOIN xuong_to_cong_doan tc ON tc.to_id = t.id
        JOIN xuong_trang_thai s ON s.cong_doan_id = tc.cong_doan_id AND s.trang_thai <> 'xong' AND s.sl_giao_den > s.sl_nhan
      WHERE t.xuong = $1 AND ($2::int[] IS NULL AND t.active OR t.id = ANY($2::int[]))`,
     [xuong, toIds]
   )).rows;
-  return gomChoNhan(cap, await gioiHan(db, cap.map((x) => [String(x.hex), String(x.cong_doan_id)])));
+  return gomChoNhan(cap, await gioiHan2(db, cap.map((x) => [String(x.hex), String(x.cong_doan_id)])));
 }
 
 // src/server/xuong/soKhopTram.ts
 var NGUONG_CHENH_PHAN_TRAM = 10;
 var NGUONG_CHENH_GIO = 0.5;
-var lam2 = (n) => Math.round(n * 100) / 100;
+var lam7 = (n) => Math.round(n * 100) / 100;
 function soSanh(chinhThuc, tram) {
   const chenh = tram - chinhThuc;
   const phanTram = chinhThuc > 0 ? Math.round(chenh / chinhThuc * 100) : null;
   const lon = Math.abs(chenh) >= NGUONG_CHENH_GIO && (phanTram === null || Math.abs(phanTram) >= NGUONG_CHENH_PHAN_TRAM);
-  return { chinhThuc: lam2(chinhThuc), tram: lam2(tram), chenh: lam2(chenh), phanTram, lon };
+  return { chinhThuc: lam7(chinhThuc), tram: lam7(tram), chenh: lam7(chenh), phanTram, lon };
 }
 var tongGio = (g) => g.thuong + g.tangCa;
 var gioSp = (pb) => Object.values(pb.theoHangMuc).reduce((a, h) => a + h.gioCongThuong + h.gioCongTangCa, 0);
@@ -93767,7 +98536,7 @@ var coSoTram = (pb) => tongGio(pb.gioNguoiTo) > 0 || gioSp(pb) > 0 || Object.key
 var doLech = (s) => Math.abs(s.chenh);
 function gomSoKhopTram(ds2, tenTo, tenNguoi2 = /* @__PURE__ */ new Map()) {
   const theoTo = /* @__PURE__ */ new Map();
-  for (const { toId, ngay: ngay3, kq } of ds2) {
+  for (const { toId, ngay: ngay4, kq } of ds2) {
     const tr = kq.soKhopTram;
     if (!tr) continue;
     const ct = kq;
@@ -93791,7 +98560,7 @@ function gomSoKhopTram(ds2, tenTo, tenNguoi2 = /* @__PURE__ */ new Map()) {
     }).sort((x, y) => Number(y.gioCong.lon || y.gioCongSp.lon) - Number(x.gioCong.lon || x.gioCongSp.lon) || Math.max(doLech(y.gioCong), doLech(y.gioCongSp)) - Math.max(doLech(x.gioCong), doLech(x.gioCongSp)) || (x.hoTen ?? x.mnv).localeCompare(y.hoTen ?? y.mnv));
     if (!theoTo.has(toId)) theoTo.set(toId, []);
     theoTo.get(toId).push({
-      ngay: ngay3,
+      ngay: ngay4,
       gioCong: soSanh(tongGio(ct.gioNguoiTo), tongGio(tr.gioNguoiTo)),
       gioCongSp: soSanh(gioSp(ct), gioSp(tr)),
       soNguoi: {
@@ -93847,7 +98616,7 @@ var cong2 = (a, b) => {
   a.thuong += b.thuong;
   a.tangCa += b.tangCa;
 };
-var lam3 = (n) => Math.round(n * 100) / 100;
+var lam8 = (n) => Math.round(n * 100) / 100;
 var minN = (a, b) => a > 0 && b > 0 ? Math.min(a, b) : a || b;
 async function tinhNgayTo(xuong, pbRows, toIds, tu, den, homNay, boHomNay) {
   let banLuu = true;
@@ -93895,8 +98664,8 @@ async function tinhNgayTo(xuong, pbRows, toIds, tu, den, homNay, boHomNay) {
 function khoangNgay(req, homNay) {
   const den = typeof req.query.den === "string" && NGAY_RE2.test(req.query.den) ? req.query.den : homNay;
   const tu = typeof req.query.tu === "string" && NGAY_RE2.test(req.query.tu) ? req.query.tu : den;
-  const soNgay2 = (Date.parse(den) - Date.parse(tu)) / 864e5;
-  return soNgay2 < 0 || soNgay2 > 185 ? null : { tu, den, soNgay: soNgay2 };
+  const soNgay4 = (Date.parse(den) - Date.parse(tu)) / 864e5;
+  return soNgay4 < 0 || soNgay4 > 185 ? null : { tu, den, soNgay: soNgay4 };
 }
 app.get("/api/xuong/bao-cao/tinh", async (req, res) => {
   try {
@@ -94049,14 +98818,14 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
     for (const x of nhanNgay.rows) {
       const k = `${x.to_id}|${x.ngay}`;
       if (!nhanCua.has(k)) nhanCua.set(k, []);
-      nhanCua.get(k).push({ hex: String(x.hex), congDoanId: String(x.cong_doan_id), soLuong: lam3(Number(x.sl)) });
+      nhanCua.get(k).push({ hex: String(x.hex), congDoanId: String(x.cong_doan_id), soLuong: lam8(Number(x.sl)) });
       tatCaHex.add(String(x.hex));
     }
     const xongCua = /* @__PURE__ */ new Map();
     for (const x of xongNgay.rows) {
       const k = `${x.to_id}|${x.ngay}`;
       if (!xongCua.has(k)) xongCua.set(k, []);
-      xongCua.get(k).push({ hex: String(x.hex), congDoanId: String(x.cong_doan_id), soLuong: lam3(Number(x.sl)) });
+      xongCua.get(k).push({ hex: String(x.hex), congDoanId: String(x.cong_doan_id), soLuong: lam8(Number(x.sl)) });
       tatCaHex.add(String(x.hex));
     }
     const dangChayNay = new Set(dangChayR.rows.map((x) => `${x.hex}|${x.cong_doan_id}`));
@@ -94136,7 +98905,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
               if (e.ts < t0 || e.ts >= t1 || !(e.sl > 0)) continue;
               const k = `${toId}|${ngayCuaTs(e.ts)}`;
               if (coApp.has(k)) continue;
-              layNgay(k)[dich].push({ hex: c.hex, congDoanId: c.cd, soLuong: lam3(e.sl) });
+              layNgay(k)[dich].push({ hex: c.hex, congDoanId: c.cd, soLuong: lam8(e.sl) });
             }
           }
         }
@@ -94217,11 +98986,11 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
             hmNgay.push({
               hex: k.split("|")[0],
               congDoanId: k.split("|")[1],
-              gioChay: lam3(h2.gioChay),
-              gioCongThuong: lam3(h2.gioCongThuong),
-              gioCongTangCa: lam3(h2.gioCongTangCa),
+              gioChay: lam8(h2.gioChay),
+              gioCongThuong: lam8(h2.gioCongThuong),
+              gioCongTangCa: lam8(h2.gioCongTangCa),
               dangChay: x.ngay === homNay && dangChayNay.has(k),
-              gioNguoiKhai: lam3(h2.gioNguoiKhai ?? 0),
+              gioNguoiKhai: lam8(h2.gioNguoiKhai ?? 0),
               soNguoiMax: h2.soNguoiMax ?? 0,
               soNguoiMin: h2.soNguoiMin ?? 0
             });
@@ -94247,26 +99016,26 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
         if (kq.co.includes("khai_vuot_quan_so")) khaiVuot++;
         theoNgay.push({
           ngay: x.ngay,
-          gioNguoi: lam3(kq.gioNguoiTo.thuong + kq.gioNguoiTo.tangCa),
-          gioCong: lam3(gcNgay),
-          gioCongTangCa: lam3(tcNgay),
-          gioCho: lam3(kq.gioCho.thuong + kq.gioCho.tangCa),
+          gioNguoi: lam8(kq.gioNguoiTo.thuong + kq.gioNguoiTo.tangCa),
+          gioCong: lam8(gcNgay),
+          gioCongTangCa: lam8(tcNgay),
+          gioCho: lam8(kq.gioCho.thuong + kq.gioCho.tangCa),
           // Hôm nay chưa hết ca: tỷ lệ còn thay đổi, chưa gắn cờ
           co: x.ngay < homNay && tyLeCoViecThap(kq.gioNguoiTo.thuong + kq.gioNguoiTo.tangCa, gcNgay) ? [...kq.co, "ty_le_co_viec_thap"] : kq.co,
           quanSo: quanSoCua.get(`${toId}|${x.ngay}`) ?? {},
           hangMuc: hmNgay.sort((a, b) => b.gioCongThuong + b.gioCongTangCa - (a.gioCongThuong + a.gioCongTangCa)),
           nhan: nhanCua.get(`${toId}|${x.ngay}`) ?? [],
           xong: xongCua.get(`${toId}|${x.ngay}`) ?? [],
-          gioChoLyDo: Object.fromEntries(Object.entries(kq.gioChoLyDo ?? {}).map(([k, v]) => [k, lam3(v)]))
+          gioChoLyDo: Object.fromEntries(Object.entries(kq.gioChoLyDo ?? {}).map(([k, v]) => [k, lam8(v)]))
         });
       }
       for (const [k, m] of mraNgay) {
         if (!k.startsWith(`${toId}|`)) continue;
-        const ngay3 = k.slice(k.indexOf("|") + 1);
+        const ngay4 = k.slice(k.indexOf("|") + 1);
         gioNguoi.thuong += m.gioNguoi;
         gioCho.thuong += m.gioCho;
         gioCong.thuong += m.gioCong;
-        const hmNgay = [...m.hm.values()].map((x) => ({ ...x, gioChay: lam3(x.gioChay), gioCongThuong: lam3(x.gioCongThuong), gioNguoiKhai: lam3(x.gioNguoiKhai) }));
+        const hmNgay = [...m.hm.values()].map((x) => ({ ...x, gioChay: lam8(x.gioChay), gioCongThuong: lam8(x.gioCongThuong), gioNguoiKhai: lam8(x.gioNguoiKhai) }));
         for (const x of m.hm.values()) {
           const kk = `${x.hex}|${x.congDoanId}`;
           const cur = hm.get(kk) ?? { gioChay: 0, thuong: 0, tangCa: 0, gnk: 0, max: 0, min: 0 };
@@ -94280,11 +99049,11 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
         }
         for (const x of [...m.nhan, ...m.xong]) tatCaHex.add(x.hex);
         theoNgay.push({
-          ngay: ngay3,
-          gioNguoi: lam3(m.gioNguoi),
-          gioCong: lam3(m.gioCong),
+          ngay: ngay4,
+          gioNguoi: lam8(m.gioNguoi),
+          gioCong: lam8(m.gioCong),
           gioCongTangCa: 0,
-          gioCho: lam3(m.gioCho),
+          gioCho: lam8(m.gioCho),
           co: [],
           quanSo: m.quanSo ? { chinh: m.quanSo } : {},
           hangMuc: hmNgay.sort((a, b) => b.gioCongThuong - a.gioCongThuong),
@@ -94300,13 +99069,13 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
         toId,
         ten: t.ten_to,
         active: t.active,
-        gioNguoi: { thuong: lam3(gioNguoi.thuong), tangCa: lam3(gioNguoi.tangCa) },
-        gioCong: { thuong: lam3(gioCong.thuong), tangCa: lam3(gioCong.tangCa) },
-        gioCho: { thuong: lam3(gioCho.thuong), tangCa: lam3(gioCho.tangCa) },
+        gioNguoi: { thuong: lam8(gioNguoi.thuong), tangCa: lam8(gioNguoi.tangCa) },
+        gioCong: { thuong: lam8(gioCong.thuong), tangCa: lam8(gioCong.tangCa) },
+        gioCho: { thuong: lam8(gioCho.thuong), tangCa: lam8(gioCho.tangCa) },
         ngayCoChay,
         ngayChot,
         khaiVuot,
-        gioChoLyDo: Object.fromEntries(Object.entries(gioChoLyDo).map(([k, v]) => [k, lam3(v)])),
+        gioChoLyDo: Object.fromEntries(Object.entries(gioChoLyDo).map(([k, v]) => [k, lam8(v)])),
         dangChay: h ? Number(h.dang_chay) : 0,
         tamNgung: h ? Number(h.tam_ngung) : 0,
         choNhan: choNhan.theoTo.get(toId) ?? 0,
@@ -94314,10 +99083,10 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
         theoHangMuc: [...hm.entries()].map(([k, v]) => ({
           hex: k.split("|")[0],
           congDoanId: k.split("|")[1],
-          gioChay: lam3(v.gioChay),
-          gioCongThuong: lam3(v.thuong),
-          gioCongTangCa: lam3(v.tangCa),
-          gioNguoiKhai: lam3(v.gnk),
+          gioChay: lam8(v.gioChay),
+          gioCongThuong: lam8(v.thuong),
+          gioCongTangCa: lam8(v.tangCa),
+          gioNguoiKhai: lam8(v.gnk),
           soNguoiMax: v.max,
           soNguoiMin: v.min
         })).sort((a, b) => b.gioCongThuong + b.gioCongTangCa - (a.gioCongThuong + a.gioCongTangCa))
@@ -94408,11 +99177,11 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
           return {
             ngay: n,
             congNhan: d ? Number(d.cn) : 0,
-            gioHc: d ? lam3(Number(d.hc)) : 0,
-            gioTc: d ? lam3(Number(d.tc)) : 0,
+            gioHc: d ? lam8(Number(d.hc)) : 0,
+            gioTc: d ? lam8(Number(d.tc)) : 0,
             quanSoApp: qsNgay2.get(n) ?? 0,
-            gioThuongApp: a ? lam3(a.thuong) : 0,
-            gioTangCaApp: a ? lam3(a.tangCa) : 0,
+            gioThuongApp: a ? lam8(a.thuong) : 0,
+            gioTangCaApp: a ? lam8(a.tangCa) : 0,
             soToApp: toAppNgay.get(n)?.size ?? 0,
             soToActive
           };
@@ -94445,12 +99214,12 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
           ra: dd?.ra ?? null,
           treP: dd?.treP ?? 0,
           veSomP: dd?.veSomP ?? 0,
-          coMatThuong: lam3(n.coMatThuong),
-          coMatTangCa: lam3(n.coMatTangCa),
-          congThuong: lam3(n.congThuong),
-          congTangCa: lam3(n.congTangCa),
-          cho: lam3(n.cho),
-          hangMuc: Object.entries(n.theoHangMuc).map(([k, g]) => ({ hex: k.split("|")[0], congDoanId: k.split("|")[1], gio: lam3(g) })).sort((a, b) => b.gio - a.gio),
+          coMatThuong: lam8(n.coMatThuong),
+          coMatTangCa: lam8(n.coMatTangCa),
+          congThuong: lam8(n.congThuong),
+          congTangCa: lam8(n.congTangCa),
+          cho: lam8(n.cho),
+          hangMuc: Object.entries(n.theoHangMuc).map(([k, g]) => ({ hex: k.split("|")[0], congDoanId: k.split("|")[1], gio: lam8(g) })).sort((a, b) => b.gio - a.gio),
           vang: false
         });
       }
@@ -94487,7 +99256,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
     }
     const theoNguoi = [...nguoiNgay.entries()].map(([mnv, ds2]) => {
       const t = tenNguoi2.get(mnv);
-      const cong3 = (f) => lam3(ds2.reduce((a, x) => a + f(x), 0));
+      const cong3 = (f) => lam8(ds2.reduce((a, x) => a + f(x), 0));
       return {
         mnv,
         hoTen: t?.hoTen ?? null,
@@ -94533,21 +99302,21 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
           congDoanId: c.congDoanId,
           tenCongDoan: cdTen.get(c.congDoanId) ?? c.congDoanId,
           to: [...c.to].sort(),
-          gioChay: lam3(c.gioChay),
-          gioCong: lam3(c.thuong + c.tangCa),
-          gioCongTangCa: lam3(c.tangCa),
-          slXong: lam3(c.slXong),
+          gioChay: lam8(c.gioChay),
+          gioCong: lam8(c.thuong + c.tangCa),
+          gioCongTangCa: lam8(c.tangCa),
+          slXong: lam8(c.slXong),
           // Số công nhân bình quân lúc chạy = giờ người khai / giờ chạy
           // giờ chạy rất ngắn (vài phút) làm tròn lệch => không cho vượt số người khai nhiều nhất
-          soNguoiTb: c.gioChay > 0 ? lam3(Math.min(c.max, c.gnk / c.gioChay)) : 0,
+          soNguoiTb: c.gioChay > 0 ? lam8(Math.min(c.max, c.gnk / c.gioChay)) : 0,
           soNguoiMax: c.max,
           soNguoiMin: c.min,
           trangThai: tt ? String(tt.trang_thai) : null,
-          slNhan: tt ? lam3(Number(tt.sl_nhan)) : 0,
-          slHoanThanh: tt ? lam3(Number(tt.sl_ht)) : 0,
+          slNhan: tt ? lam8(Number(tt.sl_nhan)) : 0,
+          slHoanThanh: tt ? lam8(Number(tt.sl_ht)) : 0,
           // Giao đến / đã giao (MRA cũ không có => null)
-          slGiaoDen: tt && tt.sl_gd !== null ? lam3(Number(tt.sl_gd)) : null,
-          slGiao: tt && tt.sl_gi !== null ? lam3(Number(tt.sl_gi)) : null
+          slGiaoDen: tt && tt.sl_gd !== null ? lam8(Number(tt.sl_gd)) : null,
+          slGiao: tt && tt.sl_gi !== null ? lam8(Number(tt.sl_gi)) : null
         };
       }).sort((a, b) => (cdThuTu.get(a.congDoanId) ?? 999) - (cdThuTu.get(b.congDoanId) ?? 999) || b.gioCong - a.gioCong);
       const i = info.get(hex3);
@@ -94557,8 +99326,8 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
         tenCongTrinh: i?.ten_cong_trinh ?? null,
         dvt: i?.dvt ?? null,
         soLuongDonHang: i?.so_luong_don_hang_tong ? Number(i.so_luong_don_hang_tong) : null,
-        gioCong: lam3(congDoan.reduce((a, c) => a + c.gioCong, 0)),
-        slXong: lam3(congDoan.reduce((a, c) => a + c.slXong, 0)),
+        gioCong: lam8(congDoan.reduce((a, c) => a + c.gioCong, 0)),
+        slXong: lam8(congDoan.reduce((a, c) => a + c.slXong, 0)),
         congDoan
       };
     }).sort((a, b) => b.gioCong - a.gioCong);
@@ -94673,7 +99442,7 @@ app.get("/api/xuong/bao-cao", async (req, res) => {
 });
 
 // src/server/xuong/huyTrienKhai.ts
-var so9 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
+var so13 = (v) => typeof v === "number" && Number.isFinite(v) ? v : 0;
 var EPS2 = 5e-4;
 function suKienCuaDot(evts, trienKhaiId) {
   const con = suKienConHieuLuc(evts);
@@ -94704,7 +99473,7 @@ function kiemTraHuyDot(evts, trienKhaiId) {
   const chan = [];
   for (const cd of [...new Set(huy.map((e) => e.congDoanDenId).filter((x) => !!x))]) {
     const nhan = suKienConHieuLuc(evts.filter((e) => e.congDoanId === cd || e.loai === "huy")).filter((e) => e.loai === "nhan" && !e.congDoanNguonId && !e.xuongNguon);
-    const slNhan = nhan.reduce((a, e) => a + so9(e.soLuong), 0);
+    const slNhan = nhan.reduce((a, e) => a + so13(e.soLuong), 0);
     const truoc = giaoDen(evts, cd);
     const conLai = giaoDen(sau, cd);
     if (slNhan > conLai + EPS2 && conLai < truoc - EPS2) {
@@ -94907,13 +99676,13 @@ app.get("/api/xuong/tong-quan", async (req, res) => {
     const diemDanh = /* @__PURE__ */ new Map();
     if (r.rows.length && await coBangCongNhan()) {
       const ids = r.rows.map((x) => Number(x.id));
-      const ngay3 = vnDayKey(/* @__PURE__ */ new Date());
+      const ngay4 = vnDayKey(/* @__PURE__ */ new Date());
       const now = Date.now();
       const [ev, ds22, lichCa] = await Promise.all([
         poolMra.query(
           `SELECT ${COT_SU_KIEN} FROM xuong_su_kien e WHERE to_id = ANY($1::int[]) AND loai IN ('vao_ca','ra_ca')
              AND (device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = $2::date`,
-          [ids, ngay3]
+          [ids, ngay4]
         ),
         poolMra.query(`SELECT mnv, ho_ten, to_id FROM xuong_cong_nhan WHERE active AND to_id = ANY($1::int[])`, [ids]),
         lichCaCuaXuong(xuong)
@@ -94936,7 +99705,7 @@ app.get("/api/xuong/tong-quan", async (req, res) => {
         const caChinh = [...coMat.chinh ?? [], ...coMat.chu_nhat ?? []];
         const daDiemDanh = caChinh.length > 0;
         const dangCo = new Set(caChinh.filter((d) => d.end === null || d.end > now).map((d) => d.mnv));
-        const tomTat = tomTatDiemDanh({ chinh: coMat.chinh ?? [] }, ngay3, lichCa);
+        const tomTat = tomTatDiemDanh({ chinh: coMat.chinh ?? [] }, ngay4, lichCa);
         const doi = ds22.rows.filter((x) => Number(x.to_id) === id).map((x) => String(x.mnv));
         const daTung = new Set(caChinh.map((d) => d.mnv));
         diemDanh.set(id, {
@@ -95293,8 +100062,8 @@ app.post("/api/xuong/hex-tom-tat", async (req, res) => {
   try {
     const hexes = Array.isArray(req.body?.hexes) ? [...new Set(req.body.hexes.map(String).filter((h) => HEX_RE.test(h)))].slice(0, 1e3) : [];
     if (!hexes.length) return res.json({ success: true, available: true, tomTat: {} });
-    const doc2 = await docTrangThaiMra(hexes);
-    const r = { rows: doc2.dong }, ev = { rows: doc2.suKien };
+    const doc4 = await docTrangThaiMra(hexes);
+    const r = { rows: doc4.dong }, ev = { rows: doc4.suKien };
     const tomTat = {};
     const thuTu = /* @__PURE__ */ new Map();
     const slHoanThanh = /* @__PURE__ */ new Map();
@@ -95606,7 +100375,7 @@ app.post("/api/xuong/trien-khai/huy", async (req, res) => {
     if (!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).json({ success: false, message: "Thi\u1EBFu \u0111\u1EE3t tri\u1EC3n khai c\u1EA7n hu\u1EF7" });
     const me2 = Number(req.user.id);
     const { ds: ds2 } = await xuongDuocSua(req);
-    const lyDo = typeof req.body?.lyDo === "string" && req.body.lyDo.trim() ? req.body.lyDo.trim().slice(0, 500) : null;
+    const lyDo2 = typeof req.body?.lyDo === "string" && req.body.lyDo.trim() ? req.body.lyDo.trim().slice(0, 500) : null;
     const kq = await withTransactionMra(async (client) => {
       const d = (await client.query(
         `SELECT id, hex, du_lieu->>'xuong' AS xuong_chinh FROM xuong_su_kien WHERE id = $1 AND loai = 'trien_khai' FOR UPDATE`,
@@ -95636,7 +100405,7 @@ app.post("/api/xuong/trien-khai/huy", async (req, res) => {
         cong_doan_id: x.cong_doan_id,
         to_id: x.to_id,
         xuong: x.xuong,
-        ghi_chu: lyDo,
+        ghi_chu: lyDo2,
         du_lieu: { dotTrienKhai: id }
       }, me2)), dich);
       const cap = await client.query("SELECT hex, cong_doan_id FROM xuong_trang_thai WHERE hex = $1", [String(d.hex)]);
@@ -95763,7 +100532,7 @@ app.get("/api/xuong/theo-doi-trien-khai", async (req, res) => {
     const pv = quyen ? phamViTuQuyen(quyen, xuong) : null;
     if (!quyen || !pv) return khongQuyen(res, "C\u1EA7n quy\u1EC1n qu\u1EA3n l\xFD x\u01B0\u1EDFng n\xE0y");
     await suaChoGiaoCuoiTuyenXuong(xuong);
-    const soNgay2 = Math.min(400, Math.max(1, Number(req.query.ngay) || 90));
+    const soNgay4 = Math.min(400, Math.max(1, Number(req.query.ngay) || 90));
     const tatCa = req.query.tatCa === "1";
     const tk = await poolMra.query(
       `SELECT e.hex, sum(e.so_luong)::float AS sl, min(e.device_ts_hieu_chinh) AS dau, max(e.device_ts_hieu_chinh) AS cuoi,
@@ -95777,13 +100546,13 @@ app.get("/api/xuong/theo-doi-trien-khai", async (req, res) => {
        ORDER BY (EXISTS (SELECT 1 FROM xuong_trang_thai s WHERE s.hex = e.hex)
                  AND NOT EXISTS (SELECT 1 FROM xuong_trang_thai s WHERE s.hex = e.hex AND s.trang_thai <> 'xong')) ASC,
                 max(e.device_ts_hieu_chinh) DESC LIMIT 400`,
-      [xuong, String(soNgay2)]
+      [xuong, String(soNgay4)]
     );
     const dangCo = await poolMra.query(
       `SELECT hex, max(su_kien_cuoi) AS cuoi FROM xuong_trang_thai
        WHERE xuong = $1 AND (trang_thai <> 'xong' OR su_kien_cuoi >= now() - ($2 || ' days')::interval)
        GROUP BY hex ORDER BY bool_and(trang_thai = 'xong') ASC, max(su_kien_cuoi) DESC NULLS LAST LIMIT 400`,
-      [xuong, String(soNgay2)]
+      [xuong, String(soNgay4)]
     );
     const daTk = new Set(tk.rows.map((x) => String(x.hex)));
     const chuaTk = dangCo.rows.filter((x) => !daTk.has(String(x.hex))).map((x) => ({ hex: String(x.hex), sl: 0, dau: null, cuoi: x.cuoi, xuong_chinh: null, chuaTrienKhai: true }));
@@ -95918,7 +100687,7 @@ app.get("/api/xuong/theo-doi-trien-khai", async (req, res) => {
 
 // src/routes/xuongPhanTich.ts
 var NGAY_RE3 = /^\d{4}-\d{2}-\d{2}$/;
-var lam4 = (n, le = 2) => Math.round(n * 10 ** le) / 10 ** le;
+var lam9 = (n, le = 2) => Math.round(n * 10 ** le) / 10 ** le;
 var trungVi = (a) => {
   if (!a.length) return null;
   const s = [...a].sort((x, y) => x - y);
@@ -95996,15 +100765,15 @@ app.get("/api/xuong/phan-tich", async (req, res) => {
         ten: cdMap.get(cd)?.ten ?? cd,
         thuTu: cdMap.get(cd)?.thuTu ?? 999,
         soHm: cs.length,
-        slXong: lam4(cs.reduce((a, c) => a + c.slXong, 0), 1),
-        gioCaTv: lam4(trungVi(coChay.map((c) => c.gioCa)) ?? 0, 1),
-        gioCaP75: lam4(phanVi(coChay.map((c) => c.gioCa), 0.75) ?? 0, 1),
-        gioCa: lam4(cs.reduce((a, c) => a + c.gioCa, 0), 0),
+        slXong: lam9(cs.reduce((a, c) => a + c.slXong, 0), 1),
+        gioCaTv: lam9(trungVi(coChay.map((c) => c.gioCa)) ?? 0, 1),
+        gioCaP75: lam9(phanVi(coChay.map((c) => c.gioCa), 0.75) ?? 0, 1),
+        gioCa: lam9(cs.reduce((a, c) => a + c.gioCa, 0), 0),
         // Ngày lịch thường mất: từ thao tác đầu tới lần xong / giao cuối (cùng cách tính mốc dự báo — duBao.ts)
-        ngayChayTv: lam4(trungVi(cs.filter((c) => c.xongCuoi !== null && c.xongCuoi > c.dau).map((c) => (c.xongCuoi - c.dau) / NGAY)) ?? 0, 1),
-        gioTrenDvTv: lam4(trungVi(cs.filter((c) => c.slXong > 0 && c.gioCa > 0).map((c) => c.gioCa / c.slXong)) ?? 0, 3),
+        ngayChayTv: lam9(trungVi(cs.filter((c) => c.xongCuoi !== null && c.xongCuoi > c.dau).map((c) => (c.xongCuoi - c.dau) / NGAY)) ?? 0, 1),
+        gioTrenDvTv: lam9(trungVi(cs.filter((c) => c.slXong > 0 && c.gioCa > 0).map((c) => c.gioCa / c.slXong)) ?? 0, 3),
         soNgung: cs.reduce((a, c) => a + c.soNgung, 0),
-        gioNgung: lam4(cs.reduce((a, c) => a + c.gioNgung, 0), 1),
+        gioNgung: lam9(cs.reduce((a, c) => a + c.gioNgung, 0), 1),
         hmNgung: cs.filter((c) => c.soNgung > 0).length
       };
     }).sort((a, b) => a.thuTu - b.thuTu || b.soHm - a.soHm);
@@ -96014,14 +100783,14 @@ app.get("/api/xuong/phan-tich", async (req, res) => {
       theoNhom.get(h.nhom).push(h);
     }
     const nhom = [...theoNhom.entries()].map(([ten, hs]) => {
-      const ngay3 = hs.map((h) => h.ngay).filter((x) => x !== null);
+      const ngay4 = hs.map((h) => h.ngay).filter((x) => x !== null);
       return {
         ten,
         soHm: hs.length,
-        soXong: ngay3.length,
-        ngayTv: lam4(trungVi(ngay3) ?? 0, 1),
-        ngayP75: lam4(phanVi(ngay3, 0.75) ?? 0, 1),
-        gioCaTv: lam4(trungVi(hs.map((h) => h.gioCa).filter((x) => x > 0)) ?? 0, 1)
+        soXong: ngay4.length,
+        ngayTv: lam9(trungVi(ngay4) ?? 0, 1),
+        ngayP75: lam9(phanVi(ngay4, 0.75) ?? 0, 1),
+        gioCaTv: lam9(trungVi(hs.map((h) => h.gioCa).filter((x) => x > 0)) ?? 0, 1)
       };
     }).sort((a, b) => b.soHm - a.soHm);
     const thangMap = /* @__PURE__ */ new Map();
@@ -96034,7 +100803,7 @@ app.get("/api/xuong/phan-tich", async (req, res) => {
       if (h.xong !== null) lay(thang(h.xong)).soXong++;
     }
     for (const c of caps) lay(thang(c.dau)).gioCa += c.gioCa;
-    const theoThang = [...thangMap.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([m, v]) => ({ thang: m, soXong: v.soXong, soBatDau: v.soBatDau, gioCa: lam4(v.gioCa, 0) }));
+    const theoThang = [...thangMap.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([m, v]) => ({ thang: m, soXong: v.soXong, soBatDau: v.soBatDau, gioCa: lam9(v.gioCa, 0) }));
     const ngayAll = hms.map((h) => h.ngay).filter((x) => x !== null);
     res.json({
       success: true,
@@ -96047,16 +100816,16 @@ app.get("/api/xuong/phan-tich", async (req, res) => {
         soCap: caps.length,
         tu: new Date(Math.min(...caps.map((c) => c.dau))).toISOString(),
         den: new Date(Math.max(...caps.map((c) => c.xongCuoi ?? c.dau))).toISOString(),
-        gioCa: lam4(caps.reduce((a, c) => a + c.gioCa, 0), 0),
+        gioCa: lam9(caps.reduce((a, c) => a + c.gioCa, 0), 0),
         soNgung: caps.reduce((a, c) => a + c.soNgung, 0),
-        gioNgung: lam4(caps.reduce((a, c) => a + c.gioNgung, 0), 0),
-        ngayTv: lam4(trungVi(ngayAll) ?? 0, 1),
-        ngayP75: lam4(phanVi(ngayAll, 0.75) ?? 0, 1)
+        gioNgung: lam9(caps.reduce((a, c) => a + c.gioNgung, 0), 0),
+        ngayTv: lam9(trungVi(ngayAll) ?? 0, 1),
+        ngayP75: lam9(phanVi(ngayAll, 0.75) ?? 0, 1)
       },
       congDoan,
       nhom,
       theoThang,
-      lauNhat: hms.filter((h) => h.ngay !== null).sort((a, b) => b.ngay - a.ngay).slice(0, 15).map((h) => ({ hex: h.hex, ten: h.ten, congTrinh: h.congTrinh, nhom: h.nhom, ngay: lam4(h.ngay, 1), gioCa: lam4(h.gioCa, 1), soCd: h.soCd }))
+      lauNhat: hms.filter((h) => h.ngay !== null).sort((a, b) => b.ngay - a.ngay).slice(0, 15).map((h) => ({ hex: h.hex, ten: h.ten, congTrinh: h.congTrinh, nhom: h.nhom, ngay: lam9(h.ngay, 1), gioCa: lam9(h.gioCa, 1), soCd: h.soCd }))
     });
   } catch (e) {
     fail(res, e, "/api/xuong/phan-tich");
@@ -96303,7 +101072,7 @@ app.get("/api/xuong/ke-hoach-tuan", async (req, res) => {
     for (const ds2 of cdTheoHex.values()) ds2.sort((a, b) => Number(a.thuTu ?? 999) - Number(b.thuTu ?? 999));
     const duBao = /* @__PURE__ */ new Map();
     const now = Date.now();
-    const cuoiNgay = (ngay3) => dauNgayVN(ngay3) + NGAY;
+    const cuoiNgay = (ngay4) => dauNgayVN(ngay4) + NGAY;
     if (hexKh.length && cuoiNgay(khoang.end) > now) {
       const evApp = (await suKienTheoHex(poolMra, hexKh)).map(toSuKien);
       const cdIdsTuyen = [...new Set(evApp.flatMap((e) => {
@@ -96812,7 +101581,7 @@ app.get("/api/xuong/tram/may/bang", async (req, res) => {
     poolMra.query("UPDATE xuong_phien_thiet_bi SET lan_cuoi = now() WHERE device_id = $1 AND user_id = $2", [t.deviceId, t.sentBy]).catch(() => {
     });
     const now = Date.now();
-    const ngay3 = ngayCa(now);
+    const ngay4 = ngayCa(now);
     const [toRow, cdRows, lichCa, tangCa, moc2] = await Promise.all([
       poolMra.query("SELECT ten_to FROM xuong_to WHERE id = $1", [t.toId]),
       poolMra.query(
@@ -96825,16 +101594,16 @@ app.get("/api/xuong/tram/may/bang", async (req, res) => {
         `SELECT DISTINCT du_lieu->>'loaiCa' AS ca FROM xuong_su_kien e
          WHERE to_id = $1 AND loai = 'tang_ca' AND (device_ts_hieu_chinh AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = $2::date
            AND NOT EXISTS (SELECT 1 FROM xuong_su_kien h WHERE h.loai = 'huy' AND h.sua_cho = e.id)`,
-        [t.toId, ngay3]
+        [t.toId, ngay4]
       ),
       mocCheDo(poolMra, [t.toId])
     ]);
-    const cheDo = cheDoTheoNgay(moc2)(t.toId, ngay3);
+    const cheDo = cheDoTheoNgay(moc2)(t.toId, ngay4);
     const cds = cdRows.rows.map((x) => String(x.id));
     const { evs, ddTay } = await soCuaTo(t.toId, now - 36 * 36e5, now + 6e4, true);
     const st = await soTram(poolMra, evs, "so_khop", now);
     const dangO = Object.entries(st?.kq.dangO ?? {}).filter(([k]) => cds.some((c) => k.endsWith(`|${c}`)));
-    const ddHom = [...suKienConHieuLuc(evs), ...ddTay].filter((e) => (e.loai === "vao_ca" || e.loai === "ra_ca") && ngayCa(e.ts) === ngay3).sort((a, b) => a.ts - b.ts);
+    const ddHom = [...suKienConHieuLuc(evs), ...ddTay].filter((e) => (e.loai === "vao_ca" || e.loai === "ra_ca") && ngayCa(e.ts) === ngay4).sort((a, b) => a.ts - b.ts);
     const coMat = Object.values(doanCoMat(ddHom)).flat().filter((d) => d && d.end === null).map((d) => d.mnv);
     const oHang = new Set(dangO.flatMap(([, ds2]) => ds2));
     const chuaVaoHang = [...new Set(coMat)].filter((m) => !oHang.has(m));
@@ -96861,7 +101630,7 @@ app.get("/api/xuong/tram/may/bang", async (req, res) => {
       success: true,
       available: true,
       serverNow: now,
-      ngay: ngay3,
+      ngay: ngay4,
       cheDo,
       token: giaHan(req, t),
       tram: { ten: t.ten, congDoan: t.congDoan },
@@ -97005,8 +101774,8 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
           continue;
         }
         const gio = hieuChinhGio(e.deviceTs, e.lechMs ?? null, e.sauDoiGio, serverNow);
-        const co3 = ["tram", ...gio.co];
-        if (e.duLieu?.ngoaiCa === true) co3.push("ngoai_ca");
+        const co4 = ["tram", ...gio.co];
+        if (e.duLieu?.ngoaiCa === true) co4.push("ngoai_ca");
         let soLuong = null;
         if (e.loai === "nhan" || e.loai === "hoan_thanh") {
           const k = pairKey(e.hex, e.congDoanId);
@@ -97022,7 +101791,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
             soLuong = lamTron3(con);
             c.nhan += soLuong;
             lamDuoc.add(k);
-            co3.push("nhan_du");
+            co4.push("nhan_du");
           } else {
             const con = c.nhan - c.ht;
             if (con <= SAI_SO) {
@@ -97032,7 +101801,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
             soLuong = lamTron3(con);
             c.ht += soLuong;
             lamDuoc.delete(k);
-            co3.push("xong_het");
+            co4.push("xong_het");
           }
           soCap.set(k, c);
         }
@@ -97051,7 +101820,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
             continue;
           }
           e.duLieu.khaiBoi = kb;
-          co3.push("khai_ho");
+          co4.push("khai_ho");
         }
         ghi2.push({
           id: e.id,
@@ -97077,7 +101846,7 @@ app.post("/api/xuong/tram/may/events", async (req, res) => {
           sent_by: t.sentBy,
           device_id: t.deviceId,
           sua_cho: null,
-          co: co3
+          co: co4
         });
       }
       if (ghi2.length) await ghiVaTinhLai(client, ghi2);
@@ -97102,8 +101871,8 @@ app.get("/api/xuong/to/:id/phan-cong", async (req, res) => {
     const pv = phamViTuQuyen(quyen, String(toRow.xuong));
     if (!pv || pv.chiTo && !pv.chiTo.includes(toId)) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem t\u1ED5 n\xE0y" });
     const now = Date.now();
-    const ngay3 = ngayCa(now);
-    const dauNgay = Date.parse(`${ngay3}T06:00:00+07:00`);
+    const ngay4 = ngayCa(now);
+    const dauNgay = Date.parse(`${ngay4}T06:00:00+07:00`);
     const evs = await soTramCuaTo(toId, now - 4 * 864e5, now + 6e4);
     const st = await soTram(poolMra, evs, "so_khop", now);
     const doan = (st?.kq.doanNguoi ?? []).filter((d) => d.toId === toId);
@@ -97140,10 +101909,10 @@ app.get("/api/xuong/to/:id/phan-cong", async (req, res) => {
     res.json({
       success: true,
       available: true,
-      ngay: ngay3,
+      ngay: ngay4,
       serverNow: now,
       suaDuoc: quanLy || laToTruong,
-      cheDo: cheDoTheoNgay(await mocCheDo(poolMra, [toId]))(toId, ngay3),
+      cheDo: cheDoTheoNgay(await mocCheDo(poolMra, [toId]))(toId, ngay4),
       nguoi: mnvs.map((m) => {
         const dang2 = doan.find((d) => d.mnv === m && d.end === null);
         const truoc = doan.filter((d) => d.mnv === m && d.start < dauNgay).sort((a, b) => b.start - a.start)[0];
@@ -97197,22 +101966,22 @@ app.get("/api/xuong/to/:id/sua-ngay", async (req, res) => {
     if (!await coQuyenXuong(req)) return res.status(403).json({ success: false, message: "T\xE0i kho\u1EA3n ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5p quy\u1EC1n m\u1EE5c X\u01B0\u1EDFng" });
     const toId = Number(req.params.id);
     const now = Date.now();
-    const ngay3 = typeof req.query.ngay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.ngay) ? req.query.ngay : ngayCa(now);
+    const ngay4 = typeof req.query.ngay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.ngay) ? req.query.ngay : ngayCa(now);
     if (!Number.isInteger(toId) || toId <= 0) return res.status(400).json({ success: false, message: "T\u1ED5 kh\xF4ng h\u1EE3p l\u1EC7" });
     const toRow = (await poolMra.query("SELECT xuong FROM xuong_to WHERE id = $1", [toId])).rows[0];
     if (!toRow) return res.status(404).json({ success: false, message: "Kh\xF4ng t\xECm th\u1EA5y t\u1ED5" });
     const quyen = await quyenXuongCua(req.user.id);
     const pv = phamViTuQuyen(quyen, String(toRow.xuong));
     if (!pv || pv.chiTo && !pv.chiTo.includes(toId)) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem t\u1ED5 n\xE0y" });
-    const dau = Date.parse(`${ngay3}T05:00:00+07:00`);
+    const dau = Date.parse(`${ngay4}T05:00:00+07:00`);
     const cuoi = dau + 25 * 36e5;
     const { evs, ddTay: tayKhoang } = await soCuaTo(toId, dau, cuoi, true);
     const st = await soTram(poolMra, evs, "so_khop", now);
-    const doan = (st?.kq.doanNguoi ?? []).filter((d) => d.toId === toId && ngayCa(d.start) === ngay3);
+    const doan = (st?.kq.doanNguoi ?? []).filter((d) => d.toId === toId && ngayCa(d.start) === ngay4);
     const hl = suKienConHieuLuc(evs);
-    const dd = hl.filter((e) => (e.loai === "vao_ca" || e.loai === "ra_ca") && laSuKienTram(e) && ngayCa(e.ts) === ngay3);
-    const cheDo = cheDoTheoNgay(await mocCheDo(poolMra, [toId]))(toId, ngay3);
-    const ddTay = cheDo === "tram" ? tayKhoang.filter((e) => ngayCa(e.ts) === ngay3) : [];
+    const dd = hl.filter((e) => (e.loai === "vao_ca" || e.loai === "ra_ca") && laSuKienTram(e) && ngayCa(e.ts) === ngay4);
+    const cheDo = cheDoTheoNgay(await mocCheDo(poolMra, [toId]))(toId, ngay4);
+    const ddTay = cheDo === "tram" ? tayKhoang.filter((e) => ngayCa(e.ts) === ngay4) : [];
     const coMat = coMatSuaNgay(dd, ddTay);
     const mnvs = [.../* @__PURE__ */ new Set([...doan.map((d) => d.mnv), ...coMat.map((d) => d.mnv)])];
     const [ten, info] = await Promise.all([
@@ -97228,7 +101997,7 @@ app.get("/api/xuong/to/:id/sua-ngay", async (req, res) => {
     res.json({
       success: true,
       available: true,
-      ngay: ngay3,
+      ngay: ngay4,
       serverNow: now,
       gioTheoNguon,
       cheDo,
@@ -97247,7 +102016,7 @@ app.get("/api/xuong/to/:id/sua-ngay", async (req, res) => {
         };
       }),
       // Sự kiện trạm của ngày (để huỷ từng dòng)
-      suKien: hl.filter((e) => laSuKienTram(e) && ngayCa(e.ts) === ngay3 && e.toId === toId).map((e) => ({ id: e.id, loai: e.loai, mnv: mnvCua(e), hex: e.hex, congDoanId: e.congDoanId, ts: e.ts }))
+      suKien: hl.filter((e) => laSuKienTram(e) && ngayCa(e.ts) === ngay4 && e.toId === toId).map((e) => ({ id: e.id, loai: e.loai, mnv: mnvCua(e), hex: e.hex, congDoanId: e.congDoanId, ts: e.ts }))
     });
   } catch (e) {
     fail(res, e, "/api/xuong/to/:id/sua-ngay");
@@ -97255,7 +102024,7 @@ app.get("/api/xuong/to/:id/sua-ngay", async (req, res) => {
 });
 
 // src/routes/tongQuan.ts
-import { createHash as createHash6 } from "crypto";
+import { createHash as createHash7 } from "crypto";
 import { gzipSync as gzipSync3, gunzipSync } from "zlib";
 var dsChuoi2 = external_exports.array(external_exports.string().max(300)).max(3e3);
 var BodySchema = external_exports.object({
@@ -97389,7 +102158,7 @@ function layHoacDung(khoa, ver, luuDb, dung2) {
 }
 async function tongQuanSanXuat(filters, tuy) {
   const { verSanXuat, verChuan, ban, verMra, ngayVN } = await phienBanChuan();
-  const khoa = `tongquan|${createHash6("sha1").update(JSON.stringify([filters, tuy])).digest("hex").slice(0, 20)}`;
+  const khoa = `tongquan|${createHash7("sha1").update(JSON.stringify([filters, tuy])).digest("hex").slice(0, 20)}`;
   const macDinh = JSON.stringify(filters) === JSON.stringify(DEFAULT_FILTERS);
   const ver = JSON.stringify([verChuan, verMra, verMra ? ngayVN : ""]);
   return layHoacDung(khoa, ver, macDinh && !verMra, async () => {
@@ -97469,29 +102238,29 @@ app.get("/api/cron/tong-quan", cronAuth, async (_req, res) => {
 });
 
 // src/routes/doDb.ts
-var tron = (v) => Math.round(v * 10) / 10;
+var tron4 = (v) => Math.round(v * 10) / 10;
 var ms = (t0) => Number(process.hrtime.bigint() - t0) / 1e6;
 async function doMot(p) {
   let t = process.hrtime.bigint();
   const c = await p.connect();
-  const moKetNoiMs = tron(ms(t));
+  const moKetNoiMs = tron4(ms(t));
   try {
     const luot = [];
     for (let i = 0; i < 7; i++) {
       t = process.hrtime.bigint();
       await c.query("SELECT 1");
-      luot.push(tron(ms(t)));
+      luot.push(tron4(ms(t)));
     }
     luot.sort((a, b) => a - b);
     const ba = [];
     for (let i = 0; i < 3; i++) {
       t = process.hrtime.bigint();
       await chayCoGioiHan(c, "SELECT $1::int AS x", [1]);
-      ba.push(tron(ms(t)));
+      ba.push(tron4(ms(t)));
     }
     const baLuotMs = ba.sort((x, y) => x - y)[1];
     const motLuotMs = luot[3];
-    return { moKetNoiMs, luotMs: luot, motLuotMs, baLuotMs, tietKiemMoiTruyVanMs: tron(Math.max(baLuotMs - motLuotMs, 0)) };
+    return { moKetNoiMs, luotMs: luot, motLuotMs, baLuotMs, tietKiemMoiTruyVanMs: tron4(Math.max(baLuotMs - motLuotMs, 0)) };
   } finally {
     c.release();
   }
@@ -97514,7 +102283,7 @@ app.get("/api/do-db", authenticateJWT, requireRole("ADMIN"), async (_req, res) =
 });
 
 // src/server/hoiDapDanhMuc.ts
-var so10 = (col) => numericExprQualified(`t."${col}"`);
+var so14 = (col) => numericExprQualified(`t."${col}"`);
 var XUONG2 = { id: "xuong_chinh", ten: "X\u01B0\u1EDFng", dn: ["x\u01B0\u1EDFng", "xuong chinh"], kieu: "xuong" };
 var CT2 = { id: "ten_cong_trinh", ten: "C\xF4ng tr\xECnh", dn: ["c\xF4ng tr\xECnh", "d\u1EF1 \xE1n", "t\xEAn c\xF4ng tr\xECnh", "ct"], kieu: "ct" };
 var MA_CT2 = { id: "ma_cong_trinh", ten: "M\xE3 c\xF4ng tr\xECnh", dn: ["m\xE3 c\xF4ng tr\xECnh", "m\xE3 ct", "m\xE3 d\u1EF1 \xE1n"], kieu: "ma" };
@@ -97522,13 +102291,13 @@ var KT = `(CASE WHEN t.ngay_khnk_tuan ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}' THEN left(
 var TUAN_DAT = `(t.hex::text = ANY(__KH_TUAN_DAT__))`;
 var THANG_DAT = `(t.hex::text = ANY(__KH_THANG_DAT__))`;
 var HAN_KH = `(CASE WHEN ${KT} IS NOT NULL AND NOT ${TUAN_DAT} THEN ${KT} WHEN t.ngay_khnk_thang IS NOT NULL AND NOT ${THANG_DAT} THEN t.ngay_khnk_thang::date END)`;
-var MO = `(UPPER(COALESCE(t.tinh_trang_ipo, '')) NOT LIKE '%H\u1EE6Y%'
+var MO2 = `(UPPER(COALESCE(t.tinh_trang_ipo, '')) NOT LIKE '%H\u1EE6Y%'
   AND NOT (COALESCE(t.so_luong_don_hang_tong, 0) > 0 AND COALESCE(t.so_luong_nhap_kho_luy_ke, 0) >= t.so_luong_don_hang_tong)
   AND (COALESCE(t.tri_gia_don_hang_tong, 0) > COALESCE(t.thanh_tien_nhap_kho_luy_ke, 0) OR COALESCE(t.tri_gia_don_hang_tong, 0) <= 0))`;
 var HOM_NAY_VN = `(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`;
 var CON_LAI = `GREATEST(COALESCE(t.tri_gia_don_hang_tong, 0) - GREATEST(COALESCE(t.thanh_tien_nhap_kho_luy_ke, 0), 0), 0)`;
 var NHOM_BOT = ["1. Qu\xE1 h\u1EA1n KH", "2. \u2264 14 ng\xE0y", "3. 15\u201330 ng\xE0y", "4. Sau 30 ng\xE0y", "5. \u0110\u1EA1t KH k\u1EF3, ch\u1EDD KH ti\u1EBFp", "6. Ch\u01B0a c\xF3 KH nh\u1EADp kho"];
-var NHOM_BOT_SQL = `(CASE WHEN NOT ${MO} THEN NULL
+var NHOM_BOT_SQL = `(CASE WHEN NOT ${MO2} THEN NULL
   WHEN ${HAN_KH} IS NULL AND ((${KT} IS NOT NULL AND ${TUAN_DAT}) OR (t.ngay_khnk_thang IS NOT NULL AND ${THANG_DAT})) THEN '${NHOM_BOT[4]}'
   WHEN ${HAN_KH} IS NULL THEN '${NHOM_BOT[5]}'
   WHEN ${HAN_KH} < ${HOM_NAY_VN} THEN '${NHOM_BOT[0]}'
@@ -97547,8 +102316,8 @@ function loaiKhsx(bangId, q) {
   if (moc2 === "tuan" || moc2 === "ngay") return "TU\u1EA6N";
   if (moc2) return "TH\xC1NG";
   if (q.tu && q.den) {
-    const soNgay2 = Math.round((Date.parse(q.den) - Date.parse(q.tu)) / 864e5) + 1;
-    if (soNgay2 < 28) return "TU\u1EA6N";
+    const soNgay4 = Math.round((Date.parse(q.den) - Date.parse(q.tu)) / 864e5) + 1;
+    if (soNgay4 < 28) return "TU\u1EA6N";
   }
   return "TH\xC1NG";
 }
@@ -97750,7 +102519,7 @@ var DANH_MUC = [
       { id: "bop", ten: "BOP", tuDien: true, dn: ["b\u01B0\u1EDBc s\u1EA3n xu\u1EA5t", "b\u01B0\u1EDBc bop", "b\u01B0\u1EDBc"], kieu: "chu" },
       // BOT: 6 nhóm thời hạn KH nhập kho + hạn KH đang dùng (xem NHOM_BOT_SQL)
       { id: "nhom_bot", ten: "Nh\xF3m BOT", tuDien: true, gt: NHOM_BOT, dn: ["bot", "nh\xF3m bot", "th\u1EDDi h\u1EA1n k\u1EBF ho\u1EA1ch", "th\u1EDDi h\u1EA1n kh", "nh\xF3m th\u1EDDi h\u1EA1n"], kieu: "chu", sql: NHOM_BOT_SQL },
-      { id: "han_khnk", ten: "H\u1EA1n KH nh\u1EADp kho (BOT)", dn: ["h\u1EA1n k\u1EBF ho\u1EA1ch", "h\u1EA1n kh nh\u1EADp kho", "h\u1EA1n k\u1EBF ho\u1EA1ch nh\u1EADp kho", "h\u1EA1n bot"], kieu: "ngay", sql: `(CASE WHEN ${MO} THEN ${HAN_KH} END)` },
+      { id: "han_khnk", ten: "H\u1EA1n KH nh\u1EADp kho (BOT)", dn: ["h\u1EA1n k\u1EBF ho\u1EA1ch", "h\u1EA1n kh nh\u1EADp kho", "h\u1EA1n k\u1EBF ho\u1EA1ch nh\u1EADp kho", "h\u1EA1n bot"], kieu: "ngay", sql: `(CASE WHEN ${MO2} THEN ${HAN_KH} END)` },
       { id: "ngay_nhan_tu_pm", ten: "Ng\xE0y nh\u1EADn t\u1EEB PM", dn: ["ng\xE0y nh\u1EADn"], kieu: "ngay" },
       { id: "ngay_can_giao", ten: "Ng\xE0y c\u1EA7n giao", dn: ["h\u1EA1n giao"], kieu: "ngay" },
       { id: "bot_du_an", ten: "BOT d\u1EF1 \xE1n", dn: ["bot d\u1EF1 \xE1n", "h\u1EA1n d\u1EF1 \xE1n"], kieu: "ngay" },
@@ -97760,7 +102529,7 @@ var DANH_MUC = [
       { id: "tri_gia_don_hang_tong", ten: "Tr\u1ECB gi\xE1 \u0111\u01A1n h\xE0ng", dn: ["tr\u1ECB gi\xE1", "gi\xE1 tr\u1ECB"], kieu: "so", tien: true },
       { id: "thanh_tien_tinh_phieu", ten: "\u0110\xE3 t\xEDnh phi\u1EBFu", dn: ["gi\xE1 tr\u1ECB t\xEDnh phi\u1EBFu"], kieu: "so", tien: true },
       { id: "thanh_tien_nhap_kho_luy_ke", ten: "\u0110\xE3 nh\u1EADp kho", dn: ["nh\u1EADp kho l\u0169y k\u1EBF", "\u0111\xE3 nh\u1EADp"], kieu: "so", tien: true },
-      { id: "thanh_tien_xuat_kho_luy_ke", ten: "\u0110\xE3 xu\u1EA5t kho", dn: ["xu\u1EA5t kho l\u0169y k\u1EBF", "\u0111\xE3 xu\u1EA5t"], kieu: "so", sql: so10("thanh_tien_xuat_kho_luy_ke"), tien: true },
+      { id: "thanh_tien_xuat_kho_luy_ke", ten: "\u0110\xE3 xu\u1EA5t kho", dn: ["xu\u1EA5t kho l\u0169y k\u1EBF", "\u0111\xE3 xu\u1EA5t"], kieu: "so", sql: so14("thanh_tien_xuat_kho_luy_ke"), tien: true },
       { id: "thanh_tien_ton_kho_hien_tai", ten: "T\u1ED3n kho hi\u1EC7n t\u1EA1i", dn: ["gi\xE1 tr\u1ECB t\u1ED3n"], kieu: "so", tien: true },
       { id: "gia_tri_con_lai", ten: "Gi\xE1 tr\u1ECB c\xF2n l\u1EA1i", dn: ["c\xF2n l\u1EA1i", "ch\u01B0a nh\u1EADp"], kieu: "so", tien: true, sql: CON_LAI },
       { id: "so_luong_don_hang_tong", ten: "S\u1ED1 l\u01B0\u1EE3ng \u0111\u01A1n h\xE0ng", dn: ["s\u1ED1 l\u01B0\u1EE3ng", "sl"], kieu: "so" },
@@ -97834,7 +102603,7 @@ var DANH_MUC = [
       HM2,
       HEX2,
       { id: "thanh_tien_ke_hoach", ten: "Gi\xE1 tr\u1ECB k\u1EBF ho\u1EA1ch", dn: ["gi\xE1 tr\u1ECB", "k\u1EBF ho\u1EA1ch"], kieu: "so", sql: "t.thanh_tien_ke_hoach_num", tien: true },
-      { id: "so_luong_kh", ten: "S\u1ED1 l\u01B0\u1EE3ng k\u1EBF ho\u1EA1ch", dn: ["s\u1ED1 l\u01B0\u1EE3ng", "sl"], kieu: "so", sql: so10("so_luong_kh") }
+      { id: "so_luong_kh", ten: "S\u1ED1 l\u01B0\u1EE3ng k\u1EBF ho\u1EA1ch", dn: ["s\u1ED1 l\u01B0\u1EE3ng", "sl"], kieu: "so", sql: so14("so_luong_kh") }
     ]
   },
   {
@@ -97878,8 +102647,8 @@ var DANH_MUC = [
       HM2,
       HEX2,
       { id: "tinh_trang_thuc_hien_ke_hoach", ten: "T\xECnh tr\u1EA1ng th\u1EF1c hi\u1EC7n", tuDien: true, dn: ["t\xECnh tr\u1EA1ng", "k\u1EBFt qu\u1EA3"], kieu: "chu" },
-      { id: "thanh_tien_ke_hoach", ten: "Gi\xE1 tr\u1ECB k\u1EBF ho\u1EA1ch", dn: ["k\u1EBF ho\u1EA1ch", "gi\xE1 tr\u1ECB"], kieu: "so", sql: so10("thanh_tien_ke_hoach"), tien: true },
-      { id: "nhap_kho_tuan", ten: "Nh\u1EADp kho tu\u1EA7n", dn: ["th\u1EF1c hi\u1EC7n", "nh\u1EADp kho"], kieu: "so", sql: so10("nhap_kho_tuan"), tien: true },
+      { id: "thanh_tien_ke_hoach", ten: "Gi\xE1 tr\u1ECB k\u1EBF ho\u1EA1ch", dn: ["k\u1EBF ho\u1EA1ch", "gi\xE1 tr\u1ECB"], kieu: "so", sql: so14("thanh_tien_ke_hoach"), tien: true },
+      { id: "nhap_kho_tuan", ten: "Nh\u1EADp kho tu\u1EA7n", dn: ["th\u1EF1c hi\u1EC7n", "nh\u1EADp kho"], kieu: "so", sql: so14("nhap_kho_tuan"), tien: true },
       { id: "dung_ke_hoach", ten: "\u0110\xFAng k\u1EBF ho\u1EA1ch", kieu: "so", tien: true },
       { id: "thuc_hien_dung_ke_hoach_1_phan", ten: "\u0110\xFAng KH 1 ph\u1EA7n", kieu: "so", tien: true },
       { id: "rot_ke_hoach", ten: "R\u1EDBt k\u1EBF ho\u1EA1ch", kieu: "so", tien: true },
@@ -97955,7 +102724,7 @@ var DANH_MUC = [
   }
 ];
 var bangTheoId = new Map(DANH_MUC.map((b) => [b.id, b]));
-var sqlCot = (c) => c.sql ?? `t."${c.id}"`;
+var sqlCot2 = (c) => c.sql ?? `t."${c.id}"`;
 
 // src/server/hoiDapViDu.ts
 var VI_DU_AI = [
@@ -98329,8 +103098,8 @@ var MAX_NGAY = () => Number(process.env.HOI_DAP_AI_MAX_NGAY) || 1e3;
 var CO_TEN_RIENG = /* @__PURE__ */ new Set(["ten_pm", "ten_pc", "khach_hang", "handler", "created_by", "nguoi_yeu_cau", "nguoi_tao", "nguoi_trien_khai", "nha_cung_cap", "ten_cong_trinh", "ma_cong_trinh"]);
 var THU = ["Ch\u1EE7 nh\u1EADt", "Th\u1EE9 hai", "Th\u1EE9 ba", "Th\u1EE9 t\u01B0", "Th\u1EE9 n\u0103m", "Th\u1EE9 s\xE1u", "Th\u1EE9 b\u1EA3y"];
 var iso2 = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-var boDau = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
-var tuCua = (s) => new Set(boDau(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 2));
+var boDau2 = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+var tuCua = (s) => new Set(boDau2(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 2));
 function chonViDu(cau, bangs, sx, soVd = 8) {
   const duocXem = new Map(bangs.map((x) => [x.b.id, new Set(x.cot.map((c) => c.id))]));
   const sxXem = new Set(sx.map((c) => `sx:${c.id}`));
@@ -98346,7 +103115,7 @@ function chonViDu(cau, bangs, sx, soVd = 8) {
       if (q.has(x)) chung++;
     });
     const b = bangs.find((x) => x.b.id === String(v.tv.bang))?.b;
-    const cungBang = b && [b.ten, ...b.dn].some((t) => ` ${boDau(cau)} `.includes(` ${boDau(t)} `)) ? 1 : 0;
+    const cungBang = b && [b.ten, ...b.dn].some((t) => ` ${boDau2(cau)} `.includes(` ${boDau2(t)} `)) ? 1 : 0;
     return { v, diem: chung / Math.sqrt(w.size || 1) + cungBang };
   }).filter((x) => x.diem > 0).sort((a, z2) => z2.diem - a.diem);
   const theoBang = /* @__PURE__ */ new Map();
@@ -98439,7 +103208,7 @@ function docKetQuaAI(text) {
   }
 }
 var cache3 = /* @__PURE__ */ new Map();
-var ngay2 = "";
+var ngay3 = "";
 var dem = 0;
 var LoiAI = class extends Error {
 };
@@ -98447,8 +103216,8 @@ async function hoiAI(loiDan, cau, khoaCache) {
   const hit = cache3.get(khoaCache);
   if (hit && Date.now() - hit.at < 864e5) return hit.kq;
   const hn = iso2(/* @__PURE__ */ new Date());
-  if (hn !== ngay2) {
-    ngay2 = hn;
+  if (hn !== ngay3) {
+    ngay3 = hn;
     dem = 0;
   }
   if (dem >= MAX_NGAY()) throw new LoiAI("H\u1EBFt l\u01B0\u1EE3t h\u1ECFi AI h\xF4m nay");
@@ -98512,16 +103281,16 @@ async function quyenCua(req) {
   if (!a.active) return null;
   return (q) => a.role === "ADMIN" || a.perms.has(q);
 }
-var xemBang = (b, co3) => b.quyen.some(co3);
-var xemCot = (c, co3) => !c.quyen || co3(c.quyen);
+var xemBang = (b, co4) => b.quyen.some(co4);
+var xemCot = (c, co4) => !c.quyen || co4(c.quyen);
 var cotNgay = (b) => b.cot.find((x) => x.id === b.ngay);
 var CO_DAU = "\xE0\xE1\u1EA3\xE3\u1EA1\u0103\u1EB1\u1EAF\u1EB3\u1EB5\u1EB7\xE2\u1EA7\u1EA5\u1EA9\u1EAB\u1EAD\xE8\xE9\u1EBB\u1EBD\u1EB9\xEA\u1EC1\u1EBF\u1EC3\u1EC5\u1EC7\xEC\xED\u1EC9\u0129\u1ECB\xF2\xF3\u1ECF\xF5\u1ECD\xF4\u1ED3\u1ED1\u1ED5\u1ED7\u1ED9\u01A1\u1EDD\u1EDB\u1EDF\u1EE1\u1EE3\xF9\xFA\u1EE7\u0169\u1EE5\u01B0\u1EEB\u1EE9\u1EED\u1EEF\u1EF1\u1EF3\xFD\u1EF7\u1EF9\u1EF5\u0111\xF0";
 var goc = (ch) => ch === "\u0111" || ch === "\xF0" ? "d" : ch.normalize("NFD").replace(/[̀-ͯ]/g, "");
 var TU = CO_DAU + CO_DAU.toUpperCase();
 var SANG = [...CO_DAU].map(goc).join("").repeat(2);
 var khongDau2 = (e) => `translate(lower(COALESCE((${e})::text, '')), '${TU}', '${SANG}')`;
-var boDau2 = (s) => [...String(s).toLowerCase()].map((ch) => TU.includes(ch) ? SANG[TU.indexOf(ch)] : ch).join("").replace(/\s+/g, " ").trim();
-var thich = (s) => `%${boDau2(s).replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+var boDau3 = (s) => [...String(s).toLowerCase()].map((ch) => TU.includes(ch) ? SANG[TU.indexOf(ch)] : ch).join("").replace(/\s+/g, " ").trim();
+var thich = (s) => `%${boDau3(s).replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 var gonTen = (e) => `NULLIF(TRIM(REGEXP_REPLACE(COALESCE((${e})::text, ''), '\\s+', ' ', 'g')), '')`;
 var NGAY_RE4 = /^\d{4}-\d{2}-\d{2}$/;
 var GiaTri = external_exports.union([external_exports.string().max(300), external_exports.number()]);
@@ -98563,24 +103332,24 @@ var SX = "production_status_app";
 var laSx = (id) => id.startsWith("sx:");
 var NOI_SX2 = `LEFT JOIN ${SX} p ON p.hex::text = t.hex::text`;
 var tuBang = (b, ids) => `${b.id} t${ids.some(laSx) ? ` ${NOI_SX2}` : ""}`;
-function timCot(b, id, co3) {
+function timCot(b, id, co4) {
   if (laSx(id)) {
     const sx = bangTheoId.get(SX);
     if (!b.noiSx) throw new LoiHoi(`B\u1EA3ng ${b.ten} kh\xF4ng n\u1ED1i \u0111\u01B0\u1EE3c sang b\u1EA3ng s\u1EA3n xu\u1EA5t`);
-    if (!xemBang(sx, co3)) throw new LoiHoi("B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem b\u1EA3ng s\u1EA3n xu\u1EA5t");
+    if (!xemBang(sx, co4)) throw new LoiHoi("B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem b\u1EA3ng s\u1EA3n xu\u1EA5t");
     const g = sx.cot.find((x) => x.id === id.slice(3));
-    if (!g || !xemCot(g, co3)) throw new LoiHoi(`B\u1EA3ng s\u1EA3n xu\u1EA5t kh\xF4ng c\xF3 c\u1ED9t "${id.slice(3)}"`);
-    return { ...g, id, sql: sqlCot(g).replace(/(?<![\w."])t\./g, "p.") };
+    if (!g || !xemCot(g, co4)) throw new LoiHoi(`B\u1EA3ng s\u1EA3n xu\u1EA5t kh\xF4ng c\xF3 c\u1ED9t "${id.slice(3)}"`);
+    return { ...g, id, sql: sqlCot2(g).replace(/(?<![\w."])t\./g, "p.") };
   }
   const c = b.cot.find((x) => x.id === id);
   if (!c) throw new LoiHoi(`B\u1EA3ng ${b.ten} kh\xF4ng c\xF3 c\u1ED9t "${id}"`);
-  if (!xemCot(c, co3)) throw new LoiHoi(`B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem c\u1ED9t ${c.ten}`);
+  if (!xemCot(c, co4)) throw new LoiHoi(`B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem c\u1ED9t ${c.ten}`);
   return c;
 }
 var mangGt = (gt) => (gt === void 0 ? [] : Array.isArray(gt) ? gt : [gt]).map((v) => String(v).trim()).filter(Boolean);
-function dieuKienLoc(b, l, co3, p) {
-  const c = timCot(b, l.cot, co3);
-  const e = sqlCot(c);
+function dieuKienLoc(b, l, co4, p) {
+  const c = timCot(b, l.cot, co4);
+  const e = sqlCot2(c);
   const ds2 = mangGt(l.gt);
   const thamSo = (v) => {
     p.push(v);
@@ -98626,12 +103395,12 @@ function dieuKienLoc(b, l, co3, p) {
   const giongChu = (phu2) => {
     const a = thamSo(ds2.map(thich));
     const k = `${khongDau2(e)} LIKE ANY(${a}::text[])`;
-    return phu2 && c.kieu === "ct" && coMaCt ? `(${k} OR ${khongDau2(sqlCot(timCot(b, "ma_cong_trinh", co3)))} LIKE ANY(${a}::text[]))` : k;
+    return phu2 && c.kieu === "ct" && coMaCt ? `(${k} OR ${khongDau2(sqlCot2(timCot(b, "ma_cong_trinh", co4)))} LIKE ANY(${a}::text[]))` : k;
   };
   const bangChu = () => {
     if (c.kieu === "xuong") return `UPPER(TRIM(COALESCE(${e}, ''))) = ANY(${thamSo(expandWorkshops(ds2))}::text[])`;
     if (c.kieu === "ct") return `${normNameSql(e)} = ANY(${thamSo(expandProjectNames(ds2))}::text[])`;
-    return `${khongDau2(e)} = ANY(${thamSo(ds2.map(boDau2))}::text[])`;
+    return `${khongDau2(e)} = ANY(${thamSo(ds2.map(boDau3))}::text[])`;
   };
   switch (l.op) {
     case "bang":
@@ -98646,11 +103415,11 @@ function dieuKienLoc(b, l, co3, p) {
       throw new LoiHoi(`${c.ten}: ch\u1EC9 l\u1ECDc b\u1EB1ng / kh\xE1c / ch\u1EE9a v\u1EDBi c\u1ED9t ch\u1EEF`);
   }
 }
-async function phanLoc(b, q, co3, p, coNhomNgay, loaiKh = null) {
+async function phanLoc(b, q, co4, p, coNhomNgay, loaiKh = null) {
   const dk = [];
   if (!q.gomHuy && b.huy === "hex") dk.push(notCancelledHexCond("t.hex"));
   if (!q.gomHuy && b.huy === "ipo") dk.push(`UPPER(COALESCE(t.tinh_trang_ipo, '')) NOT LIKE '%H\u1EE6Y%'`);
-  const eNgay = sqlCot(cotNgay(b));
+  const eNgay = sqlCot2(cotNgay(b));
   if (q.tu) {
     p.push(q.tu);
     dk.push(`${eNgay} >= $${p.length}::date`);
@@ -98662,9 +103431,9 @@ async function phanLoc(b, q, co3, p, coNhomNgay, loaiKh = null) {
   const cotLoaiKh = loaiKh && b.cot.find((x) => x.id === "phan_loai_kh");
   if (cotLoaiKh) {
     p.push(`%${loaiKh}%`);
-    dk.push(`UPPER(TRIM(${sqlCot(cotLoaiKh)})) LIKE $${p.length}`);
+    dk.push(`UPPER(TRIM(${sqlCot2(cotLoaiKh)})) LIKE $${p.length}`);
   }
-  q.loc.forEach((l) => dk.push(dieuKienLoc(b, l, co3, p)));
+  q.loc.forEach((l) => dk.push(dieuKienLoc(b, l, co4, p)));
   let ngayChot;
   if (b.chot && !coNhomNgay && !q.loc.some((l) => l.cot === b.ngay)) {
     const pp = [];
@@ -98696,42 +103465,42 @@ var cacheMaxNgay = createCache(40);
 async function ngayMoiNhat(b) {
   if (!BANG_DONG_CHAY.has(b.id)) return void 0;
   const tinh = async () => {
-    const r = await timedQuery(`SELECT to_char(MAX(${sqlCot(cotNgay(b))}), 'YYYY-MM-DD') AS d FROM ${b.id} t`, [], { timeoutMs: 15e3 });
+    const r = await timedQuery(`SELECT to_char(MAX(${sqlCot2(cotNgay(b))}), 'YYYY-MM-DD') AS d FROM ${b.id} t`, [], { timeoutMs: 15e3 });
     return r.rows[0]?.d ?? null;
   };
   const d = b.phienBan ? await cachedByVersions(cacheMaxNgay, b.id, [b.phienBan], tinh) : await tinh();
   return d ?? void 0;
 }
-async function chay2(b, q, co3) {
+async function chay2(b, q, co4) {
   const p = [];
   const nhom = q.nhom.map((n) => {
     const [id, moc2] = n.split("@");
-    const c = timCot(b, id, co3);
+    const c = timCot(b, id, co4);
     if (moc2) {
       if (c.kieu !== "ngay" || !Object.hasOwn(MOC, moc2)) throw new LoiHoi(`Kh\xF4ng nh\xF3m ${c.ten} theo "${moc2}"`);
-      return { c, moc: moc2, sql: MOC[moc2](sqlCot(c)) };
+      return { c, moc: moc2, sql: MOC[moc2](sqlCot2(c)) };
     }
-    if (c.kieu === "ngay") return { c, moc: "ngay", sql: MOC.ngay(sqlCot(c)) };
-    const sql2 = c.kieu === "xuong" ? `NULLIF(${workshopGroupSql(sqlCot(c))}, '')` : c.kieu === "so" ? sqlCot(c) : gonTen(sqlCot(c));
+    if (c.kieu === "ngay") return { c, moc: "ngay", sql: MOC.ngay(sqlCot2(c)) };
+    const sql2 = c.kieu === "xuong" ? `NULLIF(${workshopGroupSql(sqlCot2(c))}, '')` : c.kieu === "so" ? sqlCot2(c) : gonTen(sqlCot2(c));
     return { c, moc: "", sql: sql2 };
   });
   const coNhomNgay = nhom.some((n) => n.c.kieu === "ngay");
   const loaiKh = loaiKhsx(b.id, q) ?? void 0;
-  const { where, ngayChot } = await phanLoc(b, q, co3, p, coNhomNgay, loaiKh);
+  const { where: where2, ngayChot } = await phanLoc(b, q, co4, p, coNhomNgay, loaiKh);
   const tu = tuBang(b, [...q.nhom.map((n) => n.split("@")[0]), ...q.do.map((d) => d.cot ?? ""), ...q.loc.map((l) => l.cot), ...q.kieu === "dong" ? q.cotXem ?? [] : []]);
   const boHuy = !q.gomHuy && !!b.huy;
   const maxNgay = await ngayMoiNhat(b);
   if (q.kieu === "dong") {
     const ids = (q.cotXem?.length ? q.cotXem : b.hien).filter((id) => {
       const c = b.cot.find((x) => x.id === id);
-      return c && xemCot(c, co3);
+      return c && xemCot(c, co4);
     });
-    const cots = ids.map((id) => timCot(b, id, co3));
-    const chon = cots.map((c, i) => `${c.kieu === "ngay" ? MOC.ngay(sqlCot(c)) : sqlCot(c)} AS c${i}`);
-    const gioiHan = Math.min(q.gioiHan ?? 100, 200);
-    const sapCot = q.sap && cots[q.sap.cot] ? `c${q.sap.cot} ${q.sap.giam ? "DESC" : "ASC"} NULLS LAST` : `${sqlCot(cotNgay(b))} DESC NULLS LAST`;
+    const cots = ids.map((id) => timCot(b, id, co4));
+    const chon = cots.map((c, i) => `${c.kieu === "ngay" ? MOC.ngay(sqlCot2(c)) : sqlCot2(c)} AS c${i}`);
+    const gioiHan2 = Math.min(q.gioiHan ?? 100, 200);
+    const sapCot = q.sap && cots[q.sap.cot] ? `c${q.sap.cot} ${q.sap.giam ? "DESC" : "ASC"} NULLS LAST` : `${sqlCot2(cotNgay(b))} DESC NULLS LAST`;
     const r2 = await timedQuery(
-      await thayKhDat(`SELECT ${chon.join(", ")}, count(*) OVER () AS so_dong FROM ${tu} ${where} ORDER BY ${sapCot} LIMIT ${gioiHan}`, p),
+      await thayKhDat(`SELECT ${chon.join(", ")}, count(*) OVER () AS so_dong FROM ${tu} ${where2} ORDER BY ${sapCot} LIMIT ${gioiHan2}`, p),
       p,
       { timeoutMs: 2e4, heavy: true }
     );
@@ -98751,12 +103520,12 @@ async function chay2(b, q, co3) {
       loaiKh
     };
   }
-  const doList = q.do.length ? q.do : b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co3)));
+  const doList = q.do.length ? q.do : b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co4)));
   const doDa = doList.map((d) => {
     if (d.ham === "dem") return { d, c: void 0, sql: ["COUNT(*)"] };
     if (!d.cot) throw new LoiHoi("Thi\u1EBFu c\u1ED9t c\u1EA7n t\xEDnh");
-    const c = timCot(b, d.cot, co3);
-    const e = sqlCot(c);
+    const c = timCot(b, d.cot, co4);
+    const e = sqlCot2(c);
     if (d.ham === "dem_khac") return { d, c, sql: [`COUNT(DISTINCT ${c.kieu === "ngay" || c.kieu === "so" ? e : gonTen(e)})`] };
     if (d.ham === "max" || d.ham === "min") {
       if (c.kieu !== "so" && c.kieu !== "ngay") throw new LoiHoi(`${c.ten} kh\xF4ng ph\u1EA3i s\u1ED1 / ng\xE0y`);
@@ -98771,9 +103540,9 @@ async function chay2(b, q, co3) {
   const chonNhom = nhom.map((n, i) => `${n.sql} AS g${i}`);
   const TRAN = 2e4;
   const sql = nhom.length ? `SELECT ${[...chonNhom, ...chonDo, `GROUPING(${nhom.map((n) => n.sql).join(", ")}) AS la_tong`].join(", ")}
-       FROM ${tu} ${where}
+       FROM ${tu} ${where2}
        GROUP BY GROUPING SETS ((${nhom.map((n) => n.sql).join(", ")}), ())
-       ORDER BY la_tong DESC LIMIT ${TRAN + 1}` : `SELECT ${chonDo.join(", ")} FROM ${tu} ${where}`;
+       ORDER BY la_tong DESC LIMIT ${TRAN + 1}` : `SELECT ${chonDo.join(", ")} FROM ${tu} ${where2}`;
   const r = await timedQuery(await thayKhDat(sql, p), p, { timeoutMs: 2e4, heavy: true, workMemMb: 32 });
   const docDo = (row) => doDa.map((x, i) => x.sql.map((_, j) => {
     const v = row[`m${i}_${j}`];
@@ -98787,7 +103556,7 @@ async function chay2(b, q, co3) {
   const rows = r.rows;
   const dongTong = nhom.length ? rows.find((x) => Number(x.la_tong) !== 0) : rows[0];
   const tong3 = dongTong ? [...nhom.map(() => null), ...raVal(docDo(dongTong)).map((v) => typeof v === "number" ? v : null)] : null;
-  const gop = /* @__PURE__ */ new Map();
+  const gop2 = /* @__PURE__ */ new Map();
   rows.filter((x) => !nhom.length || Number(x.la_tong) === 0).forEach((row) => {
     const g = nhom.map((n, i) => {
       const v = row[`g${i}`];
@@ -98797,9 +103566,9 @@ async function chay2(b, q, co3) {
     });
     const k = JSON.stringify(g);
     const m = docDo(row);
-    const cu = gop.get(k);
+    const cu = gop2.get(k);
     if (!cu) {
-      gop.set(k, { g, m });
+      gop2.set(k, { g, m });
       return;
     }
     doDa.forEach((x, i) => x.sql.forEach((_, j) => {
@@ -98814,7 +103583,7 @@ async function chay2(b, q, co3) {
       else cu.m[i][j] = Number(a) + Number(v);
     }));
   });
-  let dong2 = [...gop.values()].map((t) => [...t.g, ...raVal(t.m)]);
+  let dong2 = [...gop2.values()].map((t) => [...t.g, ...raVal(t.m)]);
   const nCot = nhom.length + doDa.length;
   const sapTheo = q.sap && q.sap.cot < nCot ? q.sap : coNhomNgay ? { cot: nhom.findIndex((n) => n.c.kieu === "ngay"), giam: false } : { cot: nhom.length, giam: true };
   const ss = (a, b2) => {
@@ -98845,14 +103614,14 @@ var tenDo = (b, ham, c) => {
   if (ham === "dem_khac" && /^Số /.test(c.ten)) return c.ten;
   return `${{ tong: "T\u1ED5ng", dem_khac: "S\u1ED1", tb: "Trung b\xECnh", max: "L\u1EDBn nh\u1EA5t", min: "Nh\u1ECF nh\u1EA5t" }[ham]} ${ten}`;
 };
-var cacheKq = createCache(200);
+var cacheKq2 = createCache(200);
 var cacheGt = createCache(300);
 var phienBanCua = (b) => [b.phienBan, ...b.huy ? ["production"] : []];
 app.get("/api/hoi-dap/danh-muc", limiter, async (req, res) => {
   try {
-    const co3 = await quyenCua(req);
-    if (!co3) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
-    const bang2 = DANH_MUC.filter((b) => xemBang(b, co3)).map((b) => ({
+    const co4 = await quyenCua(req);
+    if (!co4) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
+    const bang2 = DANH_MUC.filter((b) => xemBang(b, co4)).map((b) => ({
       id: b.id,
       ten: b.ten,
       dn: b.dn,
@@ -98861,9 +103630,9 @@ app.get("/api/hoi-dap/danh-muc", limiter, async (req, res) => {
       huy: !!b.huy,
       dong: b.dong,
       soChinh: b.soChinh,
-      noiSx: !!b.noiSx && xemBang(bangTheoId.get(SX), co3),
-      mac: b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co3))),
-      cot: b.cot.filter((c) => xemCot(c, co3)).map((c) => ({ id: c.id, ten: c.ten, dn: c.dn ?? [], kieu: c.kieu, tien: !!c.tien, ...c.gt ? { gt: c.gt } : {} }))
+      noiSx: !!b.noiSx && xemBang(bangTheoId.get(SX), co4),
+      mac: b.mac.filter((m) => !m.cot || b.cot.some((c) => c.id === m.cot && xemCot(c, co4))),
+      cot: b.cot.filter((c) => xemCot(c, co4)).map((c) => ({ id: c.id, ten: c.ten, dn: c.dn ?? [], kieu: c.kieu, tien: !!c.tien, ...c.gt ? { gt: c.gt } : {} }))
     }));
     res.json({ success: true, bang: bang2, ai: aiBat() });
   } catch (e) {
@@ -98873,10 +103642,10 @@ app.get("/api/hoi-dap/danh-muc", limiter, async (req, res) => {
 });
 var cacheTd = createCache(40);
 var ctNho = null;
-async function layTuDien(co3, coTenCt = true) {
+async function layTuDien(co4, coTenCt = true) {
   const gt = {};
-  for (const b of DANH_MUC.filter((x) => xemBang(x, co3))) {
-    const cots = b.cot.filter((c) => c.tuDien && xemCot(c, co3));
+  for (const b of DANH_MUC.filter((x) => xemBang(x, co4))) {
+    const cots = b.cot.filter((c) => c.tuDien && xemCot(c, co4));
     if (!cots.length) continue;
     const tinh = async () => {
       const out = {};
@@ -98885,7 +103654,7 @@ async function layTuDien(co3, coTenCt = true) {
           out[c.id] = c.gt;
           continue;
         }
-        const e = gonTen(sqlCot(c));
+        const e = gonTen(sqlCot2(c));
         const r = await timedQuery(
           `SELECT ${e} AS v FROM ${b.id} t WHERE ${e} IS NOT NULL GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 80`,
           [],
@@ -98900,7 +103669,7 @@ async function layTuDien(co3, coTenCt = true) {
     gt[b.id] = b.phienBan ? await cachedByVersions(cacheTd, khoaTd, [b.phienBan], tinh, "", coPhienBan ? `hoi-dap-td:${khoaTd}` : "") : await tinh();
   }
   let ct = [];
-  if (coTenCt && DANH_MUC.some((b) => xemBang(b, co3) && b.cot.some((c) => c.kieu === "ct"))) {
+  if (coTenCt && DANH_MUC.some((b) => xemBang(b, co4) && b.cot.some((c) => c.kieu === "ct"))) {
     const r = await cachedByVersions(cacheTd, "ct-tho", ["production"], async () => {
       const x = await timedQuery(`SELECT DISTINCT ${gonTen("t.ten_cong_trinh")} AS v FROM ${SX} t`, [], { timeoutMs: 15e3 });
       return { tho: x.rows.map((y) => y.v) };
@@ -98915,9 +103684,9 @@ async function layTuDien(co3, coTenCt = true) {
 }
 app.get("/api/hoi-dap/tu-dien", limiter, async (req, res) => {
   try {
-    const co3 = await quyenCua(req);
-    if (!co3) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
-    res.json({ success: true, ...await layTuDien(co3) });
+    const co4 = await quyenCua(req);
+    if (!co4) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
+    res.json({ success: true, ...await layTuDien(co4) });
   } catch (e) {
     console.error("hoi-dap/tu-dien", e);
     res.status(500).json({ success: false, message: "L\u1ED7i \u0111\u1ECDc t\u1EEB \u0111i\u1EC3n gi\xE1 tr\u1ECB" });
@@ -98925,23 +103694,23 @@ app.get("/api/hoi-dap/tu-dien", limiter, async (req, res) => {
 });
 app.get("/api/hoi-dap/gia-tri", limiter, async (req, res) => {
   try {
-    const co3 = await quyenCua(req);
+    const co4 = await quyenCua(req);
     const b = bangTheoId.get(String(req.query.bang ?? ""));
-    if (!co3 || !b || !xemBang(b, co3)) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem b\u1EA3ng n\xE0y" });
-    const c = timCot(b, String(req.query.cot ?? ""), co3);
+    if (!co4 || !b || !xemBang(b, co4)) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n xem b\u1EA3ng n\xE0y" });
+    const c = timCot(b, String(req.query.cot ?? ""), co4);
     if (c.kieu === "so" || c.kieu === "ngay") return res.json({ success: true, gt: [] });
     const q = String(req.query.q ?? "").slice(0, 100).trim();
     const tinh = async () => {
       const p = [];
-      const { where } = await phanLoc(b, { loc: [], gomHuy: false }, co3, p, false);
-      const e = c.kieu === "xuong" ? `NULLIF(${workshopGroupSql(sqlCot(c))}, '')` : gonTen(sqlCot(c));
+      const { where: where2 } = await phanLoc(b, { loc: [], gomHuy: false }, co4, p, false);
+      const e = c.kieu === "xuong" ? `NULLIF(${workshopGroupSql(sqlCot2(c))}, '')` : gonTen(sqlCot2(c));
       const dk = [`${e} IS NOT NULL`];
       if (q) {
         p.push(thich(q));
-        dk.push(`${khongDau2(sqlCot(c))} LIKE $${p.length}`);
+        dk.push(`${khongDau2(sqlCot2(c))} LIKE $${p.length}`);
       }
       const r = await timedQuery(
-        await thayKhDat(`SELECT ${e} AS v, COUNT(*) AS n FROM ${tuBang(b, [c.id])} ${where ? `${where} AND` : "WHERE"} ${dk.join(" AND ")} GROUP BY 1 ORDER BY 2 DESC LIMIT 60`, p),
+        await thayKhDat(`SELECT ${e} AS v, COUNT(*) AS n FROM ${tuBang(b, [c.id])} ${where2 ? `${where2} AND` : "WHERE"} ${dk.join(" AND ")} GROUP BY 1 ORDER BY 2 DESC LIMIT 60`, p),
         p,
         { timeoutMs: 15e3, heavy: true }
       );
@@ -98952,7 +103721,7 @@ app.get("/api/hoi-dap/gia-tri", limiter, async (req, res) => {
       });
       return [...m.entries()].map(([v, n]) => ({ v, n })).sort((a, b2) => b2.n - a.n).slice(0, 30);
     };
-    const gt = b.phienBan ? await cachedByVersions(cacheGt, `${b.id}|${c.id}|${boDau2(q)}`, phienBanCua(b), tinh, workshopGroupsVersion()) : await tinh();
+    const gt = b.phienBan ? await cachedByVersions(cacheGt, `${b.id}|${c.id}|${boDau3(q)}`, phienBanCua(b), tinh, workshopGroupsVersion()) : await tinh();
     res.json({ success: true, gt });
   } catch (e) {
     if (e instanceof LoiHoi) return res.status(400).json({ success: false, message: e.message });
@@ -98965,14 +103734,14 @@ app.post("/api/hoi-dap/truy-van", limiter, async (req, res) => {
   if (!kq.success) return res.status(400).json({ success: false, message: "Truy v\u1EA5n kh\xF4ng h\u1EE3p l\u1EC7" });
   const q = kq.data;
   try {
-    const co3 = await quyenCua(req);
+    const co4 = await quyenCua(req);
     const b = bangTheoId.get(q.bang);
-    if (!co3 || !b || !xemBang(b, co3)) return res.status(403).json({ success: false, message: "B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem s\u1ED1 li\u1EC7u b\u1EA3ng n\xE0y" });
-    [...q.nhom.map((n) => n.split("@")[0]), ...q.do.map((d) => d.cot).filter((x) => !!x), ...q.loc.map((l) => l.cot), ...q.cotXem ?? []].forEach((id) => timCot(b, id, co3));
-    const tinh = () => chay2(b, q, co3);
+    if (!co4 || !b || !xemBang(b, co4)) return res.status(403).json({ success: false, message: "B\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem s\u1ED1 li\u1EC7u b\u1EA3ng n\xE0y" });
+    [...q.nhom.map((n) => n.split("@")[0]), ...q.do.map((d) => d.cot).filter((x) => !!x), ...q.loc.map((l) => l.cot), ...q.cotXem ?? []].forEach((id) => timCot(b, id, co4));
+    const tinh = () => chay2(b, q, co4);
     const bot = coBot(q);
-    const khoa = hashKey({ q, gia: co3("materials_view_price"), ...bot ? { ngay: (/* @__PURE__ */ new Date()).toDateString() } : {} });
-    const ketQua = b.phienBan ? await cachedByVersions(cacheKq, khoa, bot ? [...phienBanCua(b), "inventory"] : phienBanCua(b), tinh, workshopGroupsVersion()) : await tinh();
+    const khoa = hashKey({ q, gia: co4("materials_view_price"), ...bot ? { ngay: (/* @__PURE__ */ new Date()).toDateString() } : {} });
+    const ketQua = b.phienBan ? await cachedByVersions(cacheKq2, khoa, bot ? [...phienBanCua(b), "inventory"] : phienBanCua(b), tinh, workshopGroupsVersion()) : await tinh();
     res.json({ success: true, ...ketQua });
   } catch (e) {
     if (e instanceof LoiHoi) return res.status(400).json({ success: false, message: e.message });
@@ -99001,13 +103770,13 @@ app.post("/api/hoi-dap/ai", aiLimiter, async (req, res) => {
   if (!cau) return res.status(400).json({ success: false, message: "Thi\u1EBFu c\xE2u h\u1ECFi" });
   if (!aiBat()) return res.status(503).json({ success: false, message: "Ch\u01B0a b\u1EADt AI" });
   try {
-    const co3 = await quyenCua(req);
-    if (!co3) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
-    const bangs = DANH_MUC.filter((b2) => xemBang(b2, co3)).map((b2) => ({ b: b2, cot: b2.cot.filter((c) => xemCot(c, co3)) }));
+    const co4 = await quyenCua(req);
+    if (!co4) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 quy\u1EC1n" });
+    const bangs = DANH_MUC.filter((b2) => xemBang(b2, co4)).map((b2) => ({ b: b2, cot: b2.cot.filter((c) => xemCot(c, co4)) }));
     if (!bangs.length) return res.status(403).json({ success: false, message: "Kh\xF4ng c\xF3 b\u1EA3ng n\xE0o \u0111\u01B0\u1EE3c xem" });
     const sxB = bangTheoId.get(SX);
-    const sx = xemBang(sxB, co3) ? sxB.cot.filter((c) => xemCot(c, co3) && c.kieu !== "so" && c.kieu !== "ct" && c.kieu !== "xuong" && c.id !== "hex") : [];
-    const { gt } = await layTuDien(co3, false);
+    const sx = xemBang(sxB, co4) ? sxB.cot.filter((c) => xemCot(c, co4) && c.kieu !== "so" && c.kieu !== "ct" && c.kieu !== "xuong" && c.id !== "hex") : [];
+    const { gt } = await layTuDien(co4, false);
     const homNay = /* @__PURE__ */ new Date();
     const loiDan = taoLoiDan(bangs, sx, gt, homNay, cau);
     const noiDung = truoc ? `C\xE2u h\u1ECFi tr\u01B0\u1EDBc (ch\u1EC9 \u0111\u1EC3 hi\u1EC3u c\xE2u n\u1ED1i ti\u1EBFp, n\u1EBFu c\xE2u b\xE2y gi\u1EDD kh\xF4ng n\xF3i \u0111\u1ED1i t\u01B0\u1EE3ng th\xEC d\xF9ng \u0111\u1ED1i t\u01B0\u1EE3ng c\u1EE7a c\xE2u tr\u01B0\u1EDBc): "${truoc}"
@@ -99017,9 +103786,9 @@ C\xE2u h\u1ECFi b\xE2y gi\u1EDD: "${cau}"` : cau;
     const tv = TruyVanAISchema.safeParse(kq.tv);
     if (!tv.success) return res.json({ success: true, loai: "khong_hieu", giaiThich: "AI vi\u1EBFt truy v\u1EA5n sai d\u1EA1ng" });
     const b = bangTheoId.get(tv.data.bang);
-    if (!b || !xemBang(b, co3)) return res.json({ success: true, loai: "khong_hieu", giaiThich: "AI ch\u1ECDn b\u1EA3ng kh\xF4ng c\xF3 ho\u1EB7c b\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem" });
+    if (!b || !xemBang(b, co4)) return res.json({ success: true, loai: "khong_hieu", giaiThich: "AI ch\u1ECDn b\u1EA3ng kh\xF4ng c\xF3 ho\u1EB7c b\u1EA1n ch\u01B0a c\xF3 quy\u1EC1n xem" });
     try {
-      [...tv.data.nhom.map((n) => n.split("@")[0]), ...tv.data.do.map((d) => d.cot).filter((x) => !!x), ...tv.data.loc.map((l) => l.cot), ...tv.data.cotXem ?? []].forEach((id) => timCot(b, id, co3));
+      [...tv.data.nhom.map((n) => n.split("@")[0]), ...tv.data.do.map((d) => d.cot).filter((x) => !!x), ...tv.data.loc.map((l) => l.cot), ...tv.data.cotXem ?? []].forEach((id) => timCot(b, id, co4));
     } catch (e) {
       return res.json({ success: true, loai: "khong_hieu", giaiThich: e instanceof LoiHoi ? `AI d\xF9ng c\u1ED9t kh\xF4ng h\u1EE3p l\u1EC7: ${e.message}` : "AI d\xF9ng c\u1ED9t kh\xF4ng h\u1EE3p l\u1EC7" });
     }
@@ -99077,21 +103846,21 @@ app.get("/api/hoi-dap/nhat-ky", limiter, async (req, res) => {
   if (!req.user) return res.status(401).json({ success: false });
   const a = await loadUserAccess(req.user.id);
   if (a.role !== "ADMIN") return res.status(403).json({ success: false, message: "Ch\u1EC9 qu\u1EA3n tr\u1ECB" });
-  const ngay3 = Math.min(365, Math.max(1, Number(req.query.ngay) || 30));
+  const ngay4 = Math.min(365, Math.max(1, Number(req.query.ngay) || 30));
   const chiChe = req.query.loai !== "tat-ca";
   try {
     const [tk, ds2] = await Promise.all([
       timedQuery(
         `SELECT duong, COUNT(*) tong, COUNT(*) FILTER (WHERE danh_gia = 1) tot, COUNT(*) FILTER (WHERE danh_gia = -1) che
            FROM hoi_dap_nhat_ky WHERE created_at >= NOW() - ($1 || ' days')::interval GROUP BY duong ORDER BY 2 DESC`,
-        [ngay3]
+        [ngay4]
       ),
       timedQuery(
         `SELECT k.id, k.created_at, u.username, k.cau, k.truoc, k.duong, k.hieu, k.tv, k.danh_gia, k.ghi_chu
            FROM hoi_dap_nhat_ky k LEFT JOIN users u ON u.id = k.user_id
           WHERE k.created_at >= NOW() - ($1 || ' days')::interval ${chiChe ? "AND k.danh_gia = -1" : ""}
           ORDER BY k.created_at DESC LIMIT 500`,
-        [ngay3]
+        [ngay4]
       )
     ]);
     res.json({ success: true, thongKe: tk.rows.map((r) => ({ duong: r.duong, tong: +r.tong, tot: +r.tot, che: +r.che })), cau: ds2.rows });

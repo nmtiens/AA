@@ -24,8 +24,9 @@ const brotli = promisify(brCb);
 const nenBr = (s: string) => brotli(s, { params: { [Z.BROTLI_PARAM_QUALITY]: 5, [Z.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(s) } });
 
 // Đổi CỘT / biểu thức đọc của 1 bảng (REPORT_COLUMNS, COT_BIEU_THUC) mà phiên bản dữ liệu không đổi => tăng số ở đây để không
-// dùng lại bản dựng sẵn cũ (lưu trong DB theo khoá + phiên bản). material #2 (23/11/2026): thêm Mã CT, đổi thứ tự, chia giá bê tông 117
-export const PHIEN_BAN_COT: Record<string, number> = { material: 2 };
+// dùng lại bản dựng sẵn cũ (lưu trong DB theo khoá + phiên bản). material #2 (23/11/2026): thêm Mã CT, đổi thứ tự, chia giá bê tông 117;
+// #3 (02/12/2026): sấy gỗ 806 ghi SL theo dm³ chia 1.000 SL + thành tiền
+export const PHIEN_BAN_COT: Record<string, number> = { material: 3 };
 /** Tên bảng kèm số phiên bản cột (dùng trong khoá bản dựng sẵn — gộp nhiều bảng ở /api/all-data cũng phải đổi khoá) */
 export const tenKhoaBang = (key: string) => `${key}${PHIEN_BAN_COT[key] ? `#${PHIEN_BAN_COT[key]}` : ''}`;
 export const khoaBang = (key: string, gia: boolean, cot: boolean) =>

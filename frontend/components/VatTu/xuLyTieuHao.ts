@@ -6,6 +6,7 @@
 import type { BoLocTieuHao, DongChungTu, DongTieuHao, MvtTieuHao, OTieuHao, TheoTieuHao } from '../../services/vatTuApi';
 import { fmtInt } from '../../utils/format';
 import { fmtNgay, fmtTrieu, nhanThangNgan } from './xuLyDatMua';
+import { nhanNhomSP } from '../../utils/nhanHienThi';
 
 /** Số tháng hiện ở bảng (cột tháng) và biểu đồ */
 export const SO_THANG_BANG = 6;
@@ -141,7 +142,7 @@ export const ghiChu262 = (thang262Tu: string | null | undefined, thangCoSo: stri
 };
 
 /** Cột danh sách chứng từ */
-export type CotChungTu = { khoa: keyof DongChungTu; nhan: string; kieu: 'chu' | 'so' | 'ma' | 'ngay' | 'tien' | 'mvt'; gia?: boolean; rong?: string };
+export type CotChungTu = { khoa: keyof DongChungTu; nhan: string; kieu: 'chu' | 'so' | 'ma' | 'ngay' | 'tien' | 'mvt' | 'nhomSp'; gia?: boolean; rong?: string };
 export const COT_CHUNG_TU: CotChungTu[] = [
   { khoa: 'ngay', nhan: 'Ngày hạch toán', kieu: 'ngay' },
   { khoa: 'mvt', nhan: 'Loại xuất', kieu: 'mvt' },
@@ -155,7 +156,7 @@ export const COT_CHUNG_TU: CotChungTu[] = [
   { khoa: 'giaTri', nhan: 'Giá trị (triệu)', kieu: 'tien', gia: true },
   { khoa: 'maCt', nhan: 'Mã CT', kieu: 'chu' },
   { khoa: 'hex', nhan: 'HEX', kieu: 'chu' },
-  { khoa: 'phanLoai', nhan: 'Phân loại SP', kieu: 'chu' },
+  { khoa: 'phanLoai', nhan: 'Phân loại SP', kieu: 'nhomSp' },
   { khoa: 'orderSx', nhan: 'Lệnh SX', kieu: 'ma' },
   { khoa: 'salesOrder', nhan: 'Sales order', kieu: 'ma' },
   { khoa: 'wbs', nhan: 'WBS', kieu: 'chu' },
@@ -177,6 +178,7 @@ export const chuOChungTu = (c: CotChungTu, d: DongChungTu): string => {
   if (c.kieu === 'tien') return fmtTrieu(Number(v)) || '0';
   if (c.kieu === 'so') return Number(v).toLocaleString('en-US', { maximumFractionDigits: 3 });
   if (c.kieu === 'mvt') return NHAN_MVT[String(v)] ?? String(v);
+  if (c.kieu === 'nhomSp') return nhanNhomSP(v); // hiện "G01. BÀN" (03/12/2026), giá trị gốc giữ nguyên
   return String(v);
 };
 
@@ -191,6 +193,7 @@ export const bangExcelChungTu = (dong: DongChungTu[], coGia: boolean): (string |
       if (c.kieu === 'ngay') return fmtNgay(String(v));
       if (c.kieu === 'so' || c.kieu === 'tien') { const n = Number(v); return Number.isFinite(n) ? n : null; }
       if (c.kieu === 'mvt') return NHAN_MVT[String(v)] ?? String(v);
+      if (c.kieu === 'nhomSp') return nhanNhomSP(v);
       return String(v);
     })),
   ];

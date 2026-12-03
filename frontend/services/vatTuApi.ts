@@ -8,16 +8,17 @@ import { API_BASE_URL } from './dataService';
 // ============================================================================
 
 export const TRANG_THAI_PR = [
-  'chuaMua', 'dungHen', 'tre', 'motPhan', 'theoNhuCau', 'giaCong', 'du', 'dongThieu', 'dongKhongPo', 'tamDung', 'huy',
-] as const;
+  'chuaMua', 'choNhuCau', 'dungHen', 'tre', 'motPhan', 'theoNhuCau', 'giaCong', 'du', 'dongThieu', 'dongKhongPo', 'ccld',
+  'tamDung', 'huy',
+] as const; // khớp TRANG_THAI ở backend/src/routes/vatTu.ts (27/11/2026 thêm choNhuCau, ccld)
 export type TrangThaiPr = typeof TRANG_THAI_PR[number];
 /** Ô bấm đặc biệt của bảng (ngoài cột trạng thái) */
 export type LoaiO = 'prChuaPoQua14' | 'canTrong14' | 've7Ngay' | 'conCho' | 'dangVe';
 
 export interface SoGop {
   soDong: number;
-  chuaMua: number; dungHen: number; tre: number; motPhan: number; theoNhuCau: number; giaCong: number;
-  du: number; dongThieu: number; dongKhongPo: number; tamDung: number; huy: number;
+  chuaMua: number; choNhuCau: number; dungHen: number; tre: number; motPhan: number; theoNhuCau: number; giaCong: number;
+  du: number; dongThieu: number; dongKhongPo: number; ccld: number; tamDung: number; huy: number;
   ptDungHen: number | null;
   giaTriPr: number | null;
   giaTriCho: number | null;
@@ -62,10 +63,7 @@ export interface BoLocDatMua {
   nhom?: string[];
   trangThai?: TrangThaiPr[];
   q?: string;
-  /** false = hiện (mặc định máy chủ ẩn) */
-  an806?: boolean;
-  an401?: boolean;
-  an800?: boolean;
+  /** false = hiện cả dòng HỦY (mặc định máy chủ bỏ HỦY). 02/12/2026 không còn ẩn 806 / dải 4xx / mã 800: tính đủ như file nguồn */
   anHuy?: boolean;
 }
 
@@ -100,7 +98,7 @@ const docLoi = async (r: Response): Promise<LoiVatTu> => {
 const laBiHuy = (e: unknown, signal?: AbortSignal): boolean =>
   signal?.aborted === true || (e as { name?: unknown } | null)?.name === 'AbortError';
 
-const layJson = async (url: string, signal?: AbortSignal) => {
+export const layJson = async (url: string, signal?: AbortSignal) => {
   let r: Response;
   try {
     r = await fetch(url, { signal });
@@ -126,9 +124,6 @@ export const thamSoBoLoc = (loc: BoLocDatMua, them: Record<string, string | numb
   if (loc.nhom?.length) q.set('nhom', loc.nhom.join(','));
   if (loc.trangThai?.length) q.set('trangThai', loc.trangThai.join(','));
   if (loc.q?.trim()) q.set('q', loc.q.trim());
-  if (loc.an806 === false) q.set('an806', '0');
-  if (loc.an401 === false) q.set('an401', '0');
-  if (loc.an800 === false) q.set('an800', '0');
   if (loc.anHuy === false) q.set('anHuy', '0');
   for (const [k, v] of Object.entries(them)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
   return q;
@@ -224,8 +219,6 @@ export interface BoLocTieuHao {
   xuong?: string[];
   mvt?: MvtTieuHao;
   q?: string;
-  an806?: boolean;
-  an401?: boolean;
   /** false = hiện nhóm BTP / TP (mã 200* / 300* xuất lại vào lệnh — mặc định ẩn vì trùng vật tư đã xuất cho lệnh BTP) */
   anBtp?: boolean;
   chuaGhep?: boolean;
@@ -242,8 +235,6 @@ export const thamSoTieuHao = (loc: BoLocTieuHao, them: Record<string, string | n
   for (const x of loc.xuong ?? []) q.append('xuong', x);
   if (loc.mvt) q.set('mvt', loc.mvt);
   if (loc.q?.trim()) q.set('q', loc.q.trim());
-  if (loc.an806 === false) q.set('an806', '0');
-  if (loc.an401 === false) q.set('an401', '0');
   if (loc.anBtp === false) q.set('anBtp', '0');
   if (loc.chuaGhep) q.set('chuaGhep', '1');
   for (const [k, v] of Object.entries(them)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v));

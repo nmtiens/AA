@@ -147,7 +147,7 @@ export const APP_VIEWS: AppView[] = [
   { id: 'analysis', path: '/analysis', label: 'Phân tích KH-TH', iconName: 'TrendingUp' },
   { id: 'tkbv', path: '/tkbv', label: 'Dữ liệu TKBV', iconName: 'FileText' },
   { id: 'pthsp', path: '/pthsp', label: 'Dữ liệu PTHSP', iconName: 'ClipboardList' },
-  { id: 'materials', path: '/materials', label: 'Dữ liệu vật tư', iconName: 'Package' },
+  { id: 'materials', path: '/materials', label: 'Dữ liệu PR/PO', iconName: 'Package' },
   { id: 'users', path: '/users', label: 'Quản trị User', iconName: 'Shield' },
 ];
 
@@ -204,7 +204,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
       { id: 'chart_inventory', label: '4. Nhập kho (P022)' },
       { id: 'chart_export', label: '5. Xuất kho (P025)' },
       { id: 'chart_stock', label: '6. Tồn kho' },
-      { id: 'chart_stock_vt', label: '7. Tồn kho vật tư' },
+      { id: 'chart_stock_vt', label: '7. Tồn kho vật tư (nhóm Vật tư)' },
     ],
   },
   {
@@ -212,7 +212,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     label: 'Danh mục vật tư',
     items: [
       { id: 'ban_vat_tu', label: 'Danh mục vật tư (xem danh sách)' },
-      { id: 'vt_tieu_hao', label: 'Xuất tiêu hao vật tư' },
+      { id: 'vt_tieu_hao', label: 'Tiêu hao vật tư' },
     ],
   },
   {
@@ -230,7 +230,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
   { id: 'analysis', label: 'Phân tích KH-TH' },
   { id: 'tkbv', label: 'Dữ liệu TKBV' },
   { id: 'pthsp', label: 'Dữ liệu PTHSP' },
-  { id: 'materials', label: 'Vật tư' },
+  { id: 'materials', label: 'Vật tư (Đặt – Mua, Dữ liệu PR/PO)' },
   { id: 'data_log', label: 'Nhật ký cập nhật' },
 ],
   },

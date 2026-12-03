@@ -2,7 +2,7 @@ import { parseNameList, expandProjectNames, normNameSql } from './projectAlias.j
 import type { Request } from 'express';
 import { timedQuery } from '../db.js';
 import { runWithLimit } from './common.js';
-import { sqlHeSoGia } from './heSoGiaVatTu.js';
+import { COT_SL_DM3, sqlHeSoSl, sqlHeSoTien } from './heSoGiaVatTu.js';
 
 // --- WHITELIST CỘT: CHỈ TRUY XUẤT CÁC CỘT CẦN THIẾT ---
 export const REPORT_COLUMNS: Record<string, string[]> = {
@@ -246,11 +246,15 @@ export const buildMatchedProductionCTE = (joinKey: string): string => {
 // Helper lấy dữ liệu an toàn cho từng bảng (INCREMENTAL SYNC + CẮT CỘT)
 // [ĐO TIMING] Đây là hàm chạy cho /api/all-data và mọi route trong apiRoutes —
 // đổi sang timedQuery để tách bạch connect-time vs query-time khi DEBUG_DB_TIMING=true.
-// Cột đọc bằng biểu thức thay vì nguyên giá trị (cùng tên cột trả về). vat_tu.thanh_tien: chia 1.000 cho bê tông 117 M3
-// đơn giá gấp 1.000 lần — cùng hệ số với trang Đặt – Mua (rà soát 23/11/2026: không chia thì tổng Thành tiền trang Dữ liệu
-// vật tư ~12.486 tỷ, 82% là 49 dòng bê tông này)
+// Cột đọc bằng biểu thức thay vì nguyên giá trị (cùng tên cột trả về) — quy đổi đơn vị TẠM, cùng hệ số với trang Đặt – Mua
+// (server/heSoGiaVatTu.ts): vat_tu.thanh_tien chia 1.000 cho bê tông 117 / 499 M3 đơn giá gấp 1.000 lần (rà soát 23/11/2026:
+// không chia thì tổng Thành tiền trang Dữ liệu vật tư ~12.486 tỷ, 82% là 49 dòng bê tông này) và cho sấy gỗ 806 ghi SL theo dm³
+// (02/12/2026); 3 cột số lượng của dòng sấy dm³ cũng chia 1.000 (SL hàng về thực tế của kho đã ghi m³ — giữ nguyên).
 const COT_BIEU_THUC: Record<string, Record<string, string>> = {
-  vat_tu: { thanh_tien: `vat_tu.thanh_tien / ${sqlHeSoGia('vat_tu')}` },
+  vat_tu: {
+    thanh_tien: `vat_tu.thanh_tien / ${sqlHeSoTien('vat_tu')}`,
+    ...Object.fromEntries(COT_SL_DM3.map(c => [c, `vat_tu.${c} / ${sqlHeSoSl('vat_tu')}`])),
+  },
 };
 
 export const fetchTableData = async (tableName: string, updatedAfter?: string, strict = false) => {

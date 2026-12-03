@@ -43,7 +43,8 @@ const MUC_3 = new Set([
 export const mucUuTien = (pathname: string, hash = ''): MucUuTien => {
   if (hash.startsWith('#/charts/') && pathname.startsWith('/api/trend')) return 1;
   if (pathname === DUONG_ME) return 0;
-  if (MUC_1.has(pathname) || /^\/api\/vat-tu\/v\d\/tong-quan$/.test(pathname)) return 1;
+  // Tồn kho vật tư: danh sách mã / Đặt–Mua: số mua 12 tháng / Tiêu hao: phân tích là phần chính của trang, gọi cùng lúc số tổng quan => cùng mức
+  if (MUC_1.has(pathname) || /^\/api\/vat-tu\/v\d\/tong-quan$/.test(pathname) || pathname === '/api/vat-tu/v4/ma' || pathname === '/api/vat-tu/v2/mua' || pathname === '/api/vat-tu/v3/phan-tich') return 1;
   if (MUC_3.has(pathname) || pathname.startsWith('/api/filters/')) return 3;
   return 2;
 };
@@ -86,8 +87,15 @@ const nhanTruoc = (u: URL, method: string, token: string | null, signal?: AbortS
   guiTruoc.delete(khoaGet(u));
   if (x.token !== token || Date.now() - x.luc > GUI_TRUOC_HAN_MS) return null;
   if (!signal) return x.p;
+  let xong = false;
+  x.p.then(() => { xong = true; }, () => { xong = true; });
   return new Promise<Response>((ok, loi) => {
-    signal.addEventListener('abort', () => loi(new DOMException('Aborted', 'AbortError')), { once: true });
+    signal.addEventListener('abort', () => {
+      // Trang nhận rồi huỷ khi response chưa về (trang gắn lại lúc /auth/me trả lời): trả bản gửi trước về chỗ cũ để lần gắn
+      // sau nhận tiếp thay vì gọi lại máy chủ (02/12/2026: trang Tồn kho vật tư gọi v4/tong-quan 2 lần lúc mở app)
+      if (!xong && !guiTruoc.has(khoaGet(u))) guiTruoc.set(khoaGet(u), x);
+      loi(new DOMException('Aborted', 'AbortError'));
+    }, { once: true });
     x.p.then(ok, loi);
   });
 };

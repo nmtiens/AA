@@ -35,14 +35,12 @@ import { ModalShell } from './components/shared/ModalShell';
 import { lazyPage } from './utils/chunkReload';
 // Áp dụng Lazy Loading: Tách các component ra khỏi bundle ban đầu
 const ChartOverview = lazyPage(() => import('./components/Charts/ChartOverview'));
-// 7. Tồn kho vật tư (bảng ton_kho_vt): trang riêng 6 biểu đồ theo nhóm KVT, số liệu qua /api/ton-kho-vt/*
-const TonKhoVatTu = lazyPage(() => import('./components/Charts/TonKhoVatTu'));
-// Danh mục vật tư (bảng ban_vt_*): tra cứu toàn bộ hàng tồn kho vật tư (quản trị nội bộ), số liệu qua /api/ban-vat-tu/*
-const BanVatTu = lazyPage(() => import('./components/BanVatTu/BanVatTu'));
-// Đặt – Mua vật tư theo nhóm SAP (bảng vat_tu tổng hợp ở máy chủ, /api/vat-tu/dat-mua/*) — module Vật tư đợt 1
+// Nhóm Vật tư — 5 view theo bản mẫu 23/11/2026, số liệu tổng hợp ở máy chủ (/api/vat-tu/*), khung chung components/VatTu/chung
+const DanhMucVatTu = lazyPage(() => import('./components/VatTu/DanhMucVatTu'));
 const DatMua = lazyPage(() => import('./components/VatTu/DatMua'));
-// Xuất tiêu hao vật tư (bảng xuat_tieu_hao_vt, /api/vat-tu/tieu-hao/*) — module Vật tư đợt 4, quyền 'vt_tieu_hao'
 const TieuHao = lazyPage(() => import('./components/VatTu/TieuHao'));
+const TonKho = lazyPage(() => import('./components/VatTu/TonKho'));
+const DuLieuPrPo = lazyPage(() => import('./components/VatTu/DuLieuPrPo'));
 // Đối chiếu nhập kho SAP với app (bảng nhap_kho_sap, /api/nhap-kho-sap/*), quyền 'inventory'
 const DoiChieuNhapKho = lazyPage(() => import('./components/NhapKhoSap/DoiChieuNhapKho'));
 // Hồ sơ công trình (1 công trình theo cây mục — bản thử 20/11/2026), số lấy qua API
@@ -125,7 +123,6 @@ const tablesForPath = (path: string): string[] => {
   const one: Record<string, string> = {
     '/list': 'production', '/yearly-plan': 'yearly-plan', '/orders': 'order', '/inventory': 'inventory', '/export': 'export',
     '/stock': 'stock', '/attendance': 'attendance', '/khsx': 'khsx', '/analysis': 'analysis', '/tkbv': 'tkbv', '/pthsp': 'pthsp',
-    '/materials': 'material',
   };
   if (one[path]) return [one[path]];
   // Tổng quan công trình: không chặn — bản ghi gọn do máy chủ dựng sẵn (/api/tong-quan/cong-trinh, cùng code giao diện)
@@ -137,8 +134,8 @@ const tablesForPath = (path: string): string[] => {
   if (path === '/') return [];
   if (path === '/tra-cuu-hex' || path === '/vuong-mac' || path === '/users' || path === '/ban-vat-tu' || path.startsWith('/charts/')) return [];
   if (path === DOI_CHIEU_NK_PATH) return []; // số liệu qua /api/nhap-kho-sap/*
-  // Module Vật tư (/vat-tu/*): số liệu tổng hợp ở máy chủ, không tải bảng vat_tu ~30 nghìn dòng
-  if (path.startsWith('/vat-tu/')) return [];
+  // Module Vật tư (/vat-tu/*, /materials): số liệu tổng hợp ở máy chủ, không tải bảng vat_tu ~30 nghìn dòng
+  if (path.startsWith('/vat-tu/') || path === '/materials') return [];
   // Setup dữ liệu: theo thẻ đang mở (trangKey) — Xưởng / Gộp xưởng chỉ gọi API; Nhóm công trình cần bảng sản xuất;
   // Cột dữ liệu (và thẻ mặc định chưa rõ) cần cột của đủ 12 bảng
   if (path === '/mra' || path === '/nhap-bot' || path === '/setup?tab=xuong' || path === '/setup?tab=gop-xuong') return [];
@@ -193,7 +190,7 @@ const App: React.FC = () => {
                   <Route path="/" element={<RequirePermission viewId="dashboard"><DashboardWrapper /></RequirePermission>} />
                   <Route path="/tra-cuu-hex" element={<RequirePermission viewId="hex_lookup"><HexLookupWrapper /></RequirePermission>} />
                   <Route path="/vuong-mac" element={<RequirePermission viewId="vuong_mac"><VuongMacManager /></RequirePermission>} />
-                  <Route path="/ban-vat-tu" element={<RequirePermission viewId="ban_vat_tu"><BanVatTu /></RequirePermission>} />
+                  <Route path="/ban-vat-tu" element={<RequirePermission viewId="ban_vat_tu"><DanhMucVatTu /></RequirePermission>} />
                   <Route path="/vat-tu/dat-mua" element={<RequirePermission viewId="materials"><DatMua /></RequirePermission>} />
                   <Route path="/vat-tu/tieu-hao" element={<RequirePermission viewId="vt_tieu_hao"><TieuHao /></RequirePermission>} />
 
@@ -210,7 +207,7 @@ const App: React.FC = () => {
                   <Route path="/analysis" element={<RequirePermission viewId="analysis"><AnalysisDataWrapper /></RequirePermission>} />
                   <Route path="/tkbv" element={<RequirePermission viewId="tkbv"><TkbvDataWrapper /></RequirePermission>} />
                   <Route path="/pthsp" element={<RequirePermission viewId="pthsp"><PthspDataWrapper /></RequirePermission>} />
-                  <Route path="/materials" element={<RequirePermission viewId="materials"><DataGridWrapper type="material" /></RequirePermission>} />
+                  <Route path="/materials" element={<RequirePermission viewId="materials"><DuLieuPrPo /></RequirePermission>} />
 
                   {/* --- Nhóm Công trình --- */}
                   <Route path="/cong-trinh/tong-quan" element={<RequirePermission viewId="construction_overview"><ConstructionOverviewWrapper /></RequirePermission>} />
@@ -234,7 +231,7 @@ const App: React.FC = () => {
                         <RequirePermission viewId={item.permId}>
                           {/* 7. Tồn kho vật tư: trang riêng (không dùng khung 5 biểu đồ của ChartOverview) */}
                           {item.key === 'stock_vt'
-                            ? <TonKhoVatTu />
+                            ? <TonKho />
                             : <ChartOverviewWrapper source={item.key as any} title={item.label} />}
                         </RequirePermission>
                       }
@@ -1224,15 +1221,15 @@ const MainLayout: React.FC = () => {
   const groupedViews = APP_VIEWS.filter(v => !STANDALONE_VIEW_IDS.includes(v.id) && !VAT_TU_VIEW_IDS.includes(v.id) && hasPermission(v.id));
   const coXuong = user?.role === 'ADMIN' || hasPermission('xuong_quan_ly');
   const coBanVatTu = hasPermission('ban_vat_tu');
-  // Nhóm "Vật tư": Danh mục vật tư (tra tồn) + Tồn kho vật tư (biểu đồ) + Dữ liệu vật tư — chỉ mục có quyền
+  // Nhóm "Vật tư" theo thứ tự 5 bước: Danh mục → Đặt – Mua → Tiêu hao → Tồn kho → Dữ liệu PR/PO — chỉ mục có quyền
   const vatTuItems = [
     ...(coBanVatTu ? [{ key: 'ban_vat_tu', label: 'Danh mục vật tư', path: '/ban-vat-tu' }] : []),
     ...(hasPermission('materials') ? [{ key: 'vt_dat_mua', label: 'Đặt – Mua', path: '/vat-tu/dat-mua' }] : []),
-    ...(hasPermission('vt_tieu_hao') ? [{ key: 'vt_tieu_hao', label: 'Xuất tiêu hao', path: '/vat-tu/tieu-hao' }] : []),
+    ...(hasPermission('vt_tieu_hao') ? [{ key: 'vt_tieu_hao', label: 'Tiêu hao', path: '/vat-tu/tieu-hao' }] : []),
     ...CHART_SUB_ITEMS.filter(i => VAT_TU_CHART_KEYS.includes(i.key) && hasPermission(i.permId))
-      .map(i => ({ key: i.key, label: 'Tồn kho vật tư', path: i.path })),
+      .map(i => ({ key: i.key, label: 'Tồn kho', path: i.path })),
     ...APP_VIEWS.filter(v => VAT_TU_VIEW_IDS.includes(v.id) && hasPermission(v.id))
-      .map(v => ({ key: v.id, label: 'Dữ liệu vật tư', path: v.path })),
+      .map(v => ({ key: v.id, label: 'Dữ liệu PR/PO', path: v.path })),
   ];
   // Mục "Nhập BOT": tài khoản có bộ phận được giao ít nhất 1 công đoạn (Setup phân công) hoặc ADMIN
   const [coNhapBot, setCoNhapBot] = useState(false);

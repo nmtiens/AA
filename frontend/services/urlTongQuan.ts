@@ -120,11 +120,14 @@ export const urlGuiTruoc = (
 };
 
 /** Trang -> quyền cần có + URL đầu tiên trang đó gọi (cố định, không phụ thuộc bộ lọc) */
-const TRANG_GUI_TRUOC: Record<string, { quyen: string; url: string; mayMoi?: string; cung?: string }> = {
+// cungKhiKhong: URL đi cùng chỉ khi hash KHÔNG có các tham số này (kt = lọc kỳ, ma = lọc mã) — có thì trang gọi URL khác / không gọi,
+// gửi trước thành thừa
+const TRANG_GUI_TRUOC: Record<string, { quyen: string; url: string; mayMoi?: string; cung?: string; cungKhiKhong?: { url: string; thamSo: string[] } }> = {
   '/ban-vat-tu': { quyen: 'ban_vat_tu', url: `${API}/vat-tu/danh-muc/tong` },
-  '/vat-tu/dat-mua': { quyen: 'materials', url: `${API}/vat-tu/v2/tong-quan` },
-  '/vat-tu/tieu-hao': { quyen: 'vt_tieu_hao', url: `${API}/vat-tu/v3/tong-quan` },
-  '/charts/ton-kho-vat-tu': { quyen: 'chart_stock_vt', url: `${API}/vat-tu/v4/tong-quan` },
+  '/vat-tu/dat-mua': { quyen: 'materials', url: `${API}/vat-tu/v2/tong-quan`, cungKhiKhong: { url: `${API}/vat-tu/v2/mua`, thamSo: ['kt'] } },
+  '/vat-tu/tieu-hao': { quyen: 'vt_tieu_hao', url: `${API}/vat-tu/v3/tong-quan`, cungKhiKhong: { url: `${API}/vat-tu/v3/phan-tich`, thamSo: ['kt', 'ma'] } },
+  // Danh sách mã (bảng chính, ~250 KB nén) đi cùng lượt: trang gọi nó cùng lúc số tổng quan
+  '/charts/ton-kho-vat-tu': { quyen: 'chart_stock_vt', url: `${API}/vat-tu/v4/tong-quan`, cung: `${API}/vat-tu/v4/ma` },
   '/doi-chieu-nhap-kho': { quyen: 'inventory', url: `${API}/nhap-kho-sap/doi-chieu` },
   '/cong-trinh/tong-quan': { quyen: 'construction_overview', url: `${API}/cong-trinh/hang-muc?cu=1`, mayMoi: `${API}/tong-quan/cong-trinh` },
   // Nhập BOT: mọi tài khoản vào được (máy chủ tự lọc theo bộ phận) => không cần quyền trang
@@ -148,6 +151,7 @@ export const urlGuiTruocTrang = (
   if (!t || !(!t.quyen || u.role === 'ADMIN' || (Array.isArray(u.permissions) && u.permissions.includes(t.quyen)))) return ra;
   ra.push(t.url);
   if (t.cung) ra.push(t.cung);
+  if (t.cungKhiKhong) { const q = new URLSearchParams(qs); if (!t.cungKhiKhong.thamSo.some(k => q.get(k))) ra.push(t.cungKhiKhong.url); }
   if (t.mayMoi && !coBangLuu) ra.push(t.mayMoi); // máy chưa lưu bảng sản xuất mới cần
   if (trang === '/cong-trinh/ho-so') {
     const ma = new URLSearchParams(qs).get('ma') ?? '';

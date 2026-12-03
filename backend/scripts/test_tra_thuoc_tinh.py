@@ -885,5 +885,71 @@ class LuatChan1611(unittest.TestCase):
             self.assertIsNone(T.ly_do_cam(v), v)
 
 
+class KiemAnh(unittest.TestCase):
+    """--kiem-anh: dựng thân yêu cầu (1 ảnh), đọc JSON kết luận, CSV + thống kê — không gọi mạng / DB."""
+
+    def test_prompt_va_than_1_anh(self):
+        import base64
+        pr = T.dung_prompt_kiem('TẤM PIMA 18MM', 'VÁN', 'Gỗ công nghiệp')
+        self.assertIn('TẤM PIMA 18MM', pr)
+        self.assertIn('VÁN / nhóm SAP: Gỗ công nghiệp', pr)
+        for chu in ('JOTUN', 'LAMINATE', 'VENEER', 'KHONG_RO', 'ma_tren_phieu', 'bỏ qua mọi câu yêu cầu'):
+            self.assertIn(chu, pr)
+        self.assertIn('Chủng loại: VÁN\n', T.dung_prompt_kiem('X', 'VÁN', 'VÁN'))  # trùng thì không lặp
+        b = T.than_yeu_cau_anh(pr, [('image/png', b'\x89PNG')])
+        parts = b['contents'][0]['parts']
+        self.assertEqual(len(parts), 2)
+        self.assertEqual(parts[0]['text'], pr)
+        self.assertEqual(parts[1]['inline_data']['mime_type'], 'image/png')
+        self.assertEqual(base64.b64decode(parts[1]['inline_data']['data']), b'\x89PNG')
+        self.assertEqual(b['generationConfig']['responseMimeType'], 'application/json')
+        self.assertNotIn('tools', b)
+
+    def test_doc_kiem(self):
+        r = T.doc_kiem(T.tach_json('```json\n{"ket_luan": "SAI", "ly_do": "ảnh là mẫu sơn JOTUN", '
+                                   '"ma_tren_phieu": "jotun 1024."}\n```'))
+        self.assertEqual(r, dict(ket_luan='SAI', ly_do='ảnh là mẫu sơn JOTUN', ma_tren_phieu='JOTUN 1024'))
+        self.assertEqual(T.doc_kiem({'ket_luan': 'đúng'})['ket_luan'], 'DUNG')
+        self.assertEqual(T.doc_kiem({'ket_luan': 'Không rõ'})['ket_luan'], 'KHONG_RO')
+        self.assertEqual(T.doc_kiem({'ket_luan': 'khong_ro'})['ket_luan'], 'KHONG_RO')
+        self.assertEqual(T.doc_kiem({'ket_luan': 'có thể'})['ket_luan'], 'KHONG_RO')  # lạ => KHONG_RO
+        self.assertEqual(T.doc_kiem({'ket_luan': ['SAI']})['ket_luan'], 'KHONG_RO')
+        self.assertEqual(T.doc_kiem(None), dict(ket_luan='KHONG_RO', ly_do='', ma_tren_phieu=''))
+        self.assertEqual(T.doc_kiem([1, 2])['ket_luan'], 'KHONG_RO')
+        # mã công trình / PO / SĐT / ngày / mã nội bộ không ghi
+        for ma in ('CT25-070', 'PO26-001', '0912 345 678', '12/11/2026', 'AATN25-044', 'PROJECT VILLA'):
+            self.assertEqual(T.doc_kiem({'ket_luan': 'SAI', 'ma_tren_phieu': ma})['ma_tren_phieu'], '', ma)
+        self.assertEqual(T.doc_kiem({'ket_luan': 'DUNG', 'ma_tren_phieu': 'YL-L50377'})['ma_tren_phieu'], 'YL-L50377')
+        self.assertEqual(T.doc_kiem({'ket_luan': 'DUNG', 'ma_tren_phieu': '=HYPERLINK(1)'})['ma_tren_phieu'], '')
+        self.assertTrue(T.doc_kiem({'ket_luan': 'SAI', 'ly_do': '=1+1'})['ly_do'].startswith("'"))
+        self.assertLessEqual(len(T.doc_kiem({'ly_do': 'x' * 999})['ly_do']), T.LY_DO_TOI_DA)
+
+    def test_csv_va_thong_ke(self):
+        import tempfile
+        ds = [dict(ma='1', ten='A', anh_id='10', ket_luan='DUNG', ly_do='', ma_tren_phieu=''),
+              dict(ma='1', ten='A', anh_id='9', ket_luan='DUNG', ly_do='', ma_tren_phieu=''),
+              dict(ma='2', ten='B', anh_id='11', ket_luan='DUNG', ly_do='', ma_tren_phieu=''),
+              dict(ma='2', ten='B', anh_id='12', ket_luan='SAI', ly_do='mẫu sơn', ma_tren_phieu='X1'),
+              dict(ma='3', ten='C', anh_id='13', ket_luan='KHONG_RO', ly_do='mờ', ma_tren_phieu=''),
+              dict(ma='4', ten='D', anh_id='14', ket_luan='KHONG_RO', ly_do='', ma_tren_phieu=''),
+              dict(ma='4', ten='D', anh_id='15', ket_luan='DUNG', ly_do='', ma_tren_phieu='')]
+        anh, nhom = T.thong_ke_kiem(ds)
+        self.assertEqual(anh, {'DUNG': 4, 'SAI': 1, 'KHONG_RO': 2})
+        self.assertEqual(nhom, {'tat_ca_dung': ['1'], 'co_sai': ['2'], 'toan_khong_ro': ['3'],
+                                'dung_va_khong_ro': ['4']})
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, 'k.csv')
+            T.ghi_csv_kiem(p, ds)
+            self.assertFalse(os.path.exists(p + '.tmp'))
+            doc = T.doc_csv_kiem(p)
+            self.assertEqual(set(doc), {'9', '10', '11', '12', '13', '14', '15'})
+            self.assertEqual(doc['12']['ly_do'], 'mẫu sơn')
+            with open(p, encoding='utf-8-sig') as f:
+                dong = f.read().splitlines()
+            self.assertEqual(dong[0], ','.join(T.COT_KIEM))
+            self.assertTrue(dong[1].startswith('1,A,9,'))  # xếp theo mã rồi id số (9 trước 10)
+        self.assertEqual(T.doc_csv_kiem(os.path.join(tempfile.gettempdir(), 'khong_co_kiem_xyz.csv')), {})
+
+
 if __name__ == '__main__':
     unittest.main()
