@@ -58,7 +58,7 @@ const ConstructionOverview = lazyPage(loadConstructionPage);
 const TableColumnSetup = lazyPage(() => import('./components/Construction/TableColumnSetup'));
 const WorkshopGroupSetup = lazyPage(() => import('./components/Construction/WorkshopGroupSetup'));
 import type { SetupTab } from './components/Setup/DataSetupPage';
-import { LogoAANgang } from './components/LogoAA';
+import { LogoAA } from './components/LogoAA';
 import { CanhBaoFileLoi } from './components/shared/CanhBaoFileLoi';
 import { datOCay } from './components/shared/oCaySidebar';
 const DataSetupPage = lazyPage(() => import('./components/Setup/DataSetupPage'));
@@ -596,7 +596,8 @@ const CUM_DU_LIEU: Array<{ ten: string; ids: string[] }> = [
   { ten: 'Khác', ids: ['materials', 'attendance'] },
 ];
 
-const AppLogo = () => <LogoAANgang co="nho" />;
+// Chỉ biểu tượng chữ A, bỏ khối chữ "AA Corporation / Interior Solutions / Since 1989" (người dùng 05/12/2026)
+const AppLogo = () => <LogoAA className="h-9 w-9" />;
 
 // ------------------------------------------------------------
 // Style dùng chung cho sidebar (sáng, tối giản)
