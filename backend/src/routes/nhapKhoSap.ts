@@ -91,9 +91,9 @@ app.get('/api/nhap-kho-sap/doi-chieu', async (req: Request, res: Response) => {
     if (!f) return res.json({ chuaCo: true, thang });
     const moc = pb.file.map(x => mocThang(x, pb.ngayApp));
     const khoaPb = `${pb.tv}|${pb.capNhatApp ?? ''}|${JSON.stringify(moc)}|${pb.coGia ? 1 : 0}`;
-    res.json(await cachedByVersions(cacheThang, thang, ['inventory'], async () => {
+    res.json(await cachedByVersions(cacheThang, thang, ['inventory', 'production'], async () => {
       const [mt, d] = await Promise.all([
-        cachedByVersions(cacheMaTran, 'tatCa', ['inventory'], () => tinhMaTran(moc, chay, pb.coGia), khoaPb, '', false),
+        cachedByVersions(cacheMaTran, 'tatCa', ['inventory', 'production'], () => tinhMaTran(moc, chay, pb.coGia), khoaPb, '', false),
         taiDongThang(thang, chay, pb.coGia),
       ]);
       const { den } = mocThang(f, pb.ngayApp), coGt = mt.cacThang.some(t => t.thang === thang && t.gt !== null);

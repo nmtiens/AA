@@ -7,6 +7,8 @@
 // Hàm thuần phân loại + câu SQL + dựng kết quả; route ở routes/nhapKhoSap.ts.
 // ============================================================================
 
+import { notCancelledHexCond } from './data.js';
+
 /** Sai số coi là bằng 0 (bụi dấu phẩy động khi cộng dồn) */
 export const SAI_SO_0 = 1e-6;
 /** Dung sai khớp SL: 0,01 (hoặc 1e-6 lần số lớn hơn): 1467,36 / 1467,369 chỉ là làm tròn số lẻ, lệch thật nhỏ nhất là 0,6 */
@@ -129,6 +131,8 @@ export const mocThang = (f: FileThang, ngayApp: string): MocThang => {
 };
 
 // --- SQL -----------------------------------------------------------------------
+/** Bỏ dòng nhập kho của hạng mục HỦY (người dùng 05/12/2026: "không tính hủy" — khớp thẻ Đã nhập kho ở Tổng quan) */
+const KHONG_HUY = notCancelledHexCond('n.hex');
 /** lenh_san_xuat là double; trống / 0 => không ghép được ('') */
 const LENH = `CASE WHEN n.lenh_san_xuat > 0 THEN n.lenh_san_xuat::bigint::text ELSE '' END`;
 
@@ -142,7 +146,7 @@ WITH c AS (SELECT * FROM unnest($1::text[], $2::date[]) AS c(thang, den)
   SELECT c.thang, ${LENH} AS lenh, n.date_parsed > c.den AS sau, n.date_parsed = c.den AS dung,
          COALESCE(n.so_luong_nhap_kho, 0) AS sl, COALESCE(n.thanh_tien_nhap_kho, 0) AS tt, NULLIF(btrim(n.dvt), '') AS dvt
   FROM nhap_kho n JOIN c ON c.thang = to_char(n.date_parsed, 'YYYY-MM')
-  WHERE n.date_parsed >= $3::date AND n.date_parsed < $4::date
+  WHERE n.date_parsed >= $3::date AND n.date_parsed < $4::date AND ${KHONG_HUY}
 ), ag AS (
   SELECT a.thang, a.lenh, SUM(a.sl) AS app, SUM(a.sl) FILTER (WHERE a.sau) AS app_sau, SUM(a.sl) FILTER (WHERE a.dung) AS app_dung,
          SUM(a.tt) AS tt, SUM(a.tt) FILTER (WHERE a.sau) AS tt_sau, COUNT(*)::int AS so_dong,
@@ -159,7 +163,7 @@ ${coGia ? `         SUM(m.gia_tri) AS gt, SUM(m.gia_tri) FILTER (WHERE m.ngay > 
 ), hl AS (
   SELECT sg.thang, sg.lenh, SUM(n.so_luong_nhap_kho) AS app_lk
   FROM sg JOIN nhap_kho n ON n.lenh_san_xuat = sg.lenh::double precision AND n.date_parsed <= sg.den
-  WHERE sg.huy < 0 GROUP BY sg.thang, sg.lenh
+  WHERE sg.huy < 0 AND ${KHONG_HUY} GROUP BY sg.thang, sg.lenh
 )
 SELECT COALESCE(ag.thang, sg.thang) AS thang, COALESCE(ag.lenh, sg.lenh) AS lenh, ag.app, ag.app_sau, ag.app_dung, ag.tt, ag.tt_sau,
        ag.so_dong, ag.dvt_app, sg.sap, sg.sap_sau, sg.sap_dung, sg.huy, sg.huy_sau, sg.so_ct, sg.dvt_sap, hl.app_lk${coGia ? ', sg.gt, sg.gt_sau, sg.gt_huy, sg.gt_trong' : ''}
@@ -182,7 +186,7 @@ SELECT x.khoa, ${COT_APP}, SUM(x.sl) AS sl, SUM(x.tt) AS tt, MAX(x.ngay)::text A
        array_agg(EXTRACT(DAY FROM x.ngay)::int) AS nd, array_agg(x.tt::double precision) AS nt
 FROM (
   SELECT CASE WHEN n.lenh_san_xuat > 0 THEN n.lenh_san_xuat::bigint::text ELSE 'd:' || n.id::text END AS khoa, ${DONG_APP}
-  FROM nhap_kho n WHERE n.date_parsed >= $1::date AND n.date_parsed < $2::date
+  FROM nhap_kho n WHERE n.date_parsed >= $1::date AND n.date_parsed < $2::date AND ${KHONG_HUY}
 ) x GROUP BY x.khoa`;
 
 /** Tên, mã theo SAP; lệnh app không có dòng trong tháng thì lấy HEX, công trình, xưởng từ các tháng khác;
@@ -195,10 +199,10 @@ WITH s AS (
   FROM nhap_kho_mb51 m WHERE m.thang = $1 GROUP BY m.lenh
 ), k AS (
   SELECT s.lenh FROM s EXCEPT
-  SELECT n.lenh_san_xuat::bigint::text FROM nhap_kho n WHERE n.date_parsed >= $2::date AND n.date_parsed < $3::date AND n.lenh_san_xuat > 0
+  SELECT n.lenh_san_xuat::bigint::text FROM nhap_kho n WHERE n.date_parsed >= $2::date AND n.date_parsed < $3::date AND n.lenh_san_xuat > 0 AND ${KHONG_HUY}
 ), a AS (
   SELECT x.lenh, ${COT_APP}
-  FROM (SELECT k.lenh, ${DONG_APP} FROM k JOIN nhap_kho n ON n.lenh_san_xuat = k.lenh::double precision) x GROUP BY x.lenh
+  FROM (SELECT k.lenh, ${DONG_APP} FROM k JOIN nhap_kho n ON n.lenh_san_xuat = k.lenh::double precision WHERE ${KHONG_HUY}) x GROUP BY x.lenh
 ), ma AS MATERIALIZED (
   SELECT DISTINCT m.id_sap FROM nhap_kho_mb51 m JOIN k ON k.lenh = m.lenh LEFT JOIN a ON a.lenh = m.lenh WHERE m.thang = $1 AND a.lenh IS NULL
 ), xm AS MATERIALIZED (
@@ -213,7 +217,7 @@ FROM s LEFT JOIN a ON a.lenh = s.lenh`;
 export const SQL_LENH_APP = `
 SELECT n.id::text AS id, n.date_parsed AS ngay, n.hex::bigint::text AS hex, btrim(n.ma_cong_trinh) AS ct, n.ten_hang_muc AS ten,
        n.ten_chi_tiet, n.dvt, n.so_luong_nhap_kho AS sl, n.thanh_tien_nhap_kho AS tt, btrim(n.xuong_chinh) AS xuong, n.ghi_chu
-FROM nhap_kho n WHERE n.lenh_san_xuat = $1::double precision
+FROM nhap_kho n WHERE n.lenh_san_xuat = $1::double precision AND ${KHONG_HUY}
 ORDER BY n.date_parsed, n.id`;
 export const SQL_LENH_SAP = `
 SELECT m.nam_ct, m.so_ct, m.dong, m.ngay, m.mvt, m.mvt_ten, m.plant, m.sloc, m.dvt, m.so_luong AS sl,
