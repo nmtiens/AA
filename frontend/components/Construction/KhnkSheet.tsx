@@ -21,7 +21,7 @@ import { soSanhKhuVuc } from '../Dashboard/utils/khuVuc';
 // ============================================================================
 
 interface TieuDe { cot: string; nhan: string; tren?: string | null; an: boolean; kieu: 'so' | 'ngay' | 'chu' }
-interface Dong { o: (number | string | null)[]; mau?: Record<string, string> }
+interface Dong { o: (number | string | null)[]; mau?: Record<string, string>; /** dòng GHI CHÚ "BỎ" (tool nạp từ 04/12/2026) */ bo?: boolean }
 interface DuLieu { coBang: boolean; sheet?: string | null; capNhat?: string | null; napLuc?: string | null; loi?: string | null; tieuDe: TieuDe[]; dong: Dong[] }
 
 // Dùng chung cả phiên (tải ngầm khi mở trang — taiTruocKhnk)
@@ -184,10 +184,11 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
   const coHang2 = moKho || moDh;
   // Danh sách Luồng đỏ (Setup → Nhóm công trình): công trình trong luồng lên đầu theo STT, tô đỏ / vàng như các bảng khác
   const thuTuNhom = useThuTuLuongDo();
+  const iGc = useMemo(() => td.findIndex(t => t.nhan.trim().toUpperCase() === 'GHI CHÚ'), [td]);
+  const laBo = (d: Dong) => !!d.bo || (iGc >= 0 && /^\s*BỎ\s*$/i.test(String(d.o[iGc] ?? '')));
   const goc = useMemo(() => {
-    // Công trình có ghi chú "BỎ" = đã bỏ khỏi kế hoạch (tool cũng không nạp; lọc thêm cho dữ liệu nạp trước đó)
-    const iGc = td.findIndex(t => t.nhan.toUpperCase() === 'GHI CHÚ');
-    let ds = (du?.dong ?? []).filter(d => iGc < 0 || !/^\s*BỎ\s*$/i.test(String(d.o[iGc] ?? '')));
+    // Công trình có ghi chú "BỎ" = đã bỏ khỏi kế hoạch => không hiện trong bảng (vẫn cộng vào tổng tháng — dsBo)
+    let ds = (du?.dong ?? []).filter(d => !laBo(d));
     // GT ĐÃ TKSX / CHƯA TKSX tính lại trên app (người dùng 19/11/2026): đã TKSX = Σ tính phiếu (bảng sản xuất, bỏ HỦY)
     // theo mã CT; chưa TKSX = GT ĐƠN HÀNG − đã TKSX. Số file có chỗ đã TKSX vượt đơn hàng (CT26-116: 4.60 > 3.67).
     const iDa = td.findIndex(t => t.nhan.trim().toUpperCase() === 'GT ĐÃ TKSX');
@@ -224,7 +225,7 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
     }
     return sapXepTheoThuTu(ds, d => d.o[iTen], thuTuNhom);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [du, td, iTen, thuTuNhom, ttCt, iMa, iGtDh, soApp, kho]);
+  }, [du, td, iGc, iTen, thuTuNhom, ttCt, iMa, iGtDh, soApp, kho]);
   // STT theo thứ tự mặc định (luồng trước) — không đổi khi bấm sắp xếp / tìm
   const sttCua = useMemo(() => {
     const so = sttHienThi(goc.map(d => thuTuNhom(d.o[iTen])));
@@ -249,6 +250,18 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
     return ds;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goc, tim, td, khuVuc, locKv, locKh, ttCt]);
+  // Dòng "BỎ": dòng TỔNG của file (=SUM cả sheet) vẫn cộng các dòng này => thẻ KH tháng + biểu đồ cộng thêm để khớp file,
+  // bảng không hiện (người dùng 04/12/2026). Theo cùng bộ lọc khu vực / khách hàng / ô tìm như bảng.
+  const dsBo = useMemo(() => {
+    let ds = (du?.dong ?? []).filter(laBo);
+    if (khuVuc) ds = ds.filter(d => (ttCua(d)?.kv || CHUA_CO) === khuVuc);
+    if (locKv.length) ds = ds.filter(d => locKv.includes(ttCua(d)?.kv || CHUA_CO));
+    if (locKh.length) ds = ds.filter(d => locKh.includes(ttCua(d)?.kh || CHUA_CO));
+    const t = tim.trim().toUpperCase();
+    if (t) ds = ds.filter(d => d.o.some((v, i) => td[i]?.kieu === 'chu' && typeof v === 'string' && v.toUpperCase().includes(t)));
+    return ds;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [du, iGc, tim, td, khuVuc, locKv, locKh, ttCt]);
   // Bấm cột tháng của biểu đồ => bảng chỉ còn công trình có kế hoạch ở 1 trong các tháng đã bấm
   // (chọn nhiều, người dùng 28/11/2026: bấm thêm tháng khác là thêm, bấm lại là bỏ; [] = không lọc)
   const [chonThang, setChonThang] = useState<number[]>([]);
@@ -305,15 +318,16 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loc, iGtDh, iP022, iCon]);
   const cotBd = useMemo(() => thang.map(x => {
-    const c = { do: 0, vang: 0, thuong: 0 };
+    const c = { do: 0, vang: 0, thuong: 0, bo: 0 };
     for (const d of loc) {
       const v = so(d.o[x.i]);
       if (!v) continue;
       const l = thuTuNhom(d.o[iTen])?.luong;
       c[l === 'do' ? 'do' : l === 'vang' ? 'vang' : 'thuong'] += v;
     }
-    return { ...x, ...c, tong: c.do + c.vang + c.thuong };
-  }), [thang, loc, thuTuNhom, iTen]);
+    for (const d of dsBo) c.bo += so(d.o[x.i]);
+    return { ...x, ...c, tong: c.do + c.vang + c.thuong + c.bo };
+  }), [thang, loc, dsBo, thuTuNhom, iTen]);
   // Cần chú ý (người dùng 19/11/2026): quá BOT mà chưa nhập xong; BOT còn ≤ 30 ngày mà %HT < 50%;
   // chưa nhập kho mà kế hoạch còn lớn (≥ 100 tỷ). Tính trên tập đang lọc.
   // Công trình đã nhập xong chưa: theo hạng mục (soApp: GT đơn hàng − đã nhập của từng hạng mục) — KHÔNG theo % hoàn thành
@@ -391,10 +405,12 @@ export const KhnkSheet = ({ khuVuc, soApp, onXemCt, onXemHangMuc, onXemKho }: {
           phu={<>Đạt <b className="text-emerald-700">{pt(kpi.nk, kpi.dh).toFixed(1)}%</b> tổng đơn hàng</>} />
         <TheSo cham="bg-amber-500" nhan="Còn lại phải nhập" so={kpi.con}
           phu={<>Còn <b className="text-amber-700">{pt(kpi.con, kpi.dh).toFixed(1)}%</b> tổng đơn hàng</>} />
-        {thang0 && <TheSo cham="bg-blue-600" nhan={`KH nhập kho ${thang0.ten}`} so={thang0.tong}
-          phu={<>Bằng <b className="text-blue-700">{pt(thang0.tong, kpi.con).toFixed(1)}%</b> phần còn phải nhập</>} />}
-        {thang1 && <TheSo cham="bg-blue-600" nhan={`KH nhập kho ${thang1.ten}`} so={thang1.tong}
-          phu={<>Bằng <b className="text-blue-700">{pt(thang1.tong, kpi.con).toFixed(1)}%</b> phần còn phải nhập</>} />}
+        {[thang0, thang1].map(t => t && (
+          <TheSo key={t.i} cham="bg-blue-600" nhan={`KH nhập kho ${t.ten}`} so={t.tong}
+            phu={t.bo > 0
+              ? <span title={`Gồm ${fmtSo(t.bo)} tỷ của công trình có ghi chú BỎ (không hiện trong bảng, dòng TỔNG của file vẫn cộng)`}>Gồm <b className="text-slate-700">{fmtSo(t.bo)}</b> tỷ của CT đã BỎ</span>
+              : <>Bằng <b className="text-blue-700">{pt(t.tong, kpi.con).toFixed(1)}%</b> phần còn phải nhập</>} />
+        ))}
       </div>
 
       {/* Biểu đồ nhập kho theo tháng, chồng theo luồng — thay dòng TỔNG */}
@@ -823,17 +839,21 @@ const CanChuY = ({ ds, onChon, dangTim }: { ds: ChuY[]; onChon: (ma: string) => 
   </div>
 );
 
-type CotBd = { i: number; ngan: string; ten: string; do: number; vang: number; thuong: number; tong: number };
+type CotBd = { i: number; ngan: string; ten: string; do: number; vang: number; thuong: number; bo: number; tong: number };
 /** Biểu đồ kế hoạch nhập kho theo tháng: cột chồng theo luồng (đỏ / vàng / thường) + 3 đường diễn biến giá trị từng luồng qua
  *  các tháng (người dùng 20/11/2026). Bấm cột để lọc bảng theo tháng. */
 const MAU_BD = {
   do: { cot: '#ef4444', duong: '#b91c1c', ten: 'Luồng đỏ' },
   vang: { cot: '#fde047', duong: '#ca8a04', ten: 'Luồng vàng' },
   thuong: { cot: '#34d399', duong: '#047857', ten: 'Luồng thường' },
+  bo: { cot: '#cbd5e1', duong: '#64748b', ten: 'CT đã BỎ' },
 } as const;
-const KHOA_BD = ['do', 'vang', 'thuong'] as const;
+const KHOA_BD_DU = ['do', 'vang', 'thuong', 'bo'] as const;
 const BieuDoThang = ({ cot, iThangNay, chon, onChon }: { cot: CotBd[]; iThangNay: number | null; chon: readonly number[]; onChon: (i: number) => void }) => {
   const tongKh = cot.reduce((s, c) => s + c.tong, 0);
+  // Phần CT đã BỎ chỉ hiện khi có số
+  const KHOA_BD = KHOA_BD_DU.filter(k => k !== 'bo' || cot.some(c => c.bo > 0));
+  const cuoi = KHOA_BD.length - 1;
   // Rối khi chồng cột + đường (người dùng 20/11/2026) => chọn 1 trong 2 kiểu xem: cột chồng (mặc định) / đường diễn biến
   const [kieu, setKieu] = useState<'cot' | 'duong'>('cot');
   const du = cot.map(c => ({ ...c, nay: c.i === iThangNay, dangChon: chon.includes(c.i) }));
@@ -891,9 +911,9 @@ const BieuDoThang = ({ cot, iThangNay, chon, onChon }: { cot: CotBd[]; iThangNay
             }} />
             {kieu === 'cot' && KHOA_BD.map((k, j) => (
               <Bar key={k} dataKey={k} stackId="l" fill={MAU_BD[k].cot} maxBarSize={48} isAnimationActive={false} className="cursor-pointer"
-                radius={j === 2 ? [6, 6, 0, 0] : 0}>
+                radius={j === cuoi ? [6, 6, 0, 0] : 0}>
                 {du.map(c => <Cell key={c.i} fillOpacity={mo(c)} />)}
-                {j === 2 && (
+                {j === cuoi && (
                   <LabelList dataKey="tong" content={(lp: { x?: number | string; y?: number | string; width?: number | string; index?: number }) => {
                     const c = du[lp.index ?? -1];
                     if (!c) return null;

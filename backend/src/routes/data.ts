@@ -762,6 +762,8 @@ app.get('/api/check-versions', async (_req: Request, res: Response) => {
 
 
 // --- NHẬT KÝ CẬP NHẬT DỮ LIỆU: dùng cho trang "Logs" hiển thị màu theo trạng thái ---
+// Tên nguồn hiển thị ở Nhật ký cập nhật — thống nhất "Dữ liệu <tên>" (người dùng 05/12/2026). Bảng gộp / tóm tắt do tool dựng
+// từ bảng gốc ghi "– bảng gộp …" để biết chúng đi theo nguồn nào. Bảng hệ thống luôn lấy tên ở đây (bỏ qua display_label cũ).
 const TABLE_DISPLAY_NAMES: Record<string, string> = {
   dht: 'Dữ liệu Đơn hàng tổng',
   tkbv_full: 'Dữ liệu TKBV',
@@ -769,20 +771,38 @@ const TABLE_DISPLAY_NAMES: Record<string, string> = {
   nhap_kho: 'Dữ liệu Nhập kho',
   xuat_kho: 'Dữ liệu Xuất kho',
   ton_kho: 'Dữ liệu Tồn kho',
-  ton_kho_vt: 'Tồn kho vật tư',
   production_status_app: 'Dữ liệu Sản xuất',
-  vat_tu: 'Vật tư',
-  khsx: 'Kế hoạch SX',
-  khsx_nam: 'Dữ liệu kế hoạch năm',
-  phan_tich_kh_th: 'Phân tích KH-TH',
+  khsx: 'Dữ liệu Kế hoạch SX',
+  khsx_nam: 'Dữ liệu Kế hoạch năm',
+  phan_tich_kh_th: 'Dữ liệu Phân tích KH – TH',
+  nhap_kho_mb51: 'Dữ liệu Nhập kho SAP (MB51)',
+  vat_tu: 'Dữ liệu Vật tư (PR / PO)',
+  vat_tu_nhan_ls: 'Dữ liệu Vật tư – lịch sử nhận hàng',
+  vt_danh_muc_ma: 'Dữ liệu Vật tư – bảng gộp danh mục mã',
+  vt_master: 'Dữ liệu Master vật tư (ZMM60)',
+  ton_kho_vt: 'Dữ liệu Tồn kho vật tư',
+  ton_kho_vt_ma: 'Dữ liệu Tồn kho vật tư – bảng gộp theo mã',
+  xuat_tieu_hao_vt: 'Dữ liệu Tiêu hao vật tư (MB51)',
+  xuat_tieu_hao_vt_gop: 'Dữ liệu Tiêu hao vật tư – bảng gộp tháng',
+  xuat_tieu_hao_vt_lsp: 'Dữ liệu Tiêu hao vật tư – bảng gộp loại SP',
+  xuat_tieu_hao_vt_sp: 'Dữ liệu Tiêu hao vật tư – bảng gộp sản phẩm',
+  gcvt: 'Dữ liệu Gia công vệ tinh',
+  ban_vt: 'Dữ liệu Bán vật tư tồn kho',
   diem_danh: 'Dữ liệu Điểm danh',
+  users: 'Dữ liệu Người dùng',
 };
 
+// Bảng gộp / tóm tắt do tool dựng lại từ bảng gốc (luôn cùng lượt với bảng gốc) — không hiện ở Nhật ký (người dùng 05/12/2026)
+const BANG_GOP_AN = new Set(['vt_danh_muc_ma', 'ton_kho_vt_ma', 'xuat_tieu_hao_vt_gop', 'xuat_tieu_hao_vt_lsp', 'xuat_tieu_hao_vt_sp']);
+
 // Thứ tự hiển thị mong muốn — khớp với thứ tự 6 card P001→Tồn kho ở "Tổng quan Đơn hàng",
-// các bảng còn lại xếp tiếp theo sau. Index nhỏ hơn = ưu tiên hiển thị trước (khi cùng trạng thái).
+// các bảng còn lại xếp tiếp theo sau (nhóm Vật tư liền nhau). Index nhỏ hơn = ưu tiên hiển thị trước (khi cùng trạng thái).
 const TABLE_DISPLAY_ORDER: string[] = [
-  'dht', 'tkbv_full', 'pthsp_full', 'nhap_kho', 'xuat_kho', 'ton_kho', 'ton_kho_vt',
-  'production_status_app', 'vat_tu', 'khsx', 'khsx_nam', 'phan_tich_kh_th', 'diem_danh',
+  'dht', 'tkbv_full', 'pthsp_full', 'nhap_kho', 'xuat_kho', 'ton_kho', 'production_status_app', 'khsx', 'khsx_nam',
+  'phan_tich_kh_th', 'nhap_kho_mb51',
+  'vat_tu', 'vat_tu_nhan_ls', 'vt_master', 'vt_danh_muc_ma', 'ton_kho_vt', 'ton_kho_vt_ma',
+  'xuat_tieu_hao_vt', 'xuat_tieu_hao_vt_gop', 'xuat_tieu_hao_vt_lsp', 'xuat_tieu_hao_vt_sp', 'gcvt', 'ban_vt',
+  'diem_danh', 'users',
 ];
 
 // ============================================================================
@@ -898,7 +918,7 @@ app.get('/api/data-update-log', async (_req: Request, res: Response) => {
       okDayKeys.add(vnDayKey(new Date(now - 24 * 60 * 60 * 1000)));
     }
 
-    const rows = versionsResult.rows.map(row => {
+    const rows = versionsResult.rows.filter(row => !BANG_GOP_AN.has(row.table_name)).map(row => {
       const lastUpdated = row.last_updated ? new Date(row.last_updated) : null;
       const hoursAgo = lastUpdated ? (now - lastUpdated.getTime()) / (1000 * 60 * 60) : Infinity;
       const dataAsOfDate = row.is_manual
@@ -908,7 +928,8 @@ app.get('/api/data-update-log', async (_req: Request, res: Response) => {
 
       return {
         table: row.table_name,
-        label: row.display_label || TABLE_DISPLAY_NAMES[row.table_name] || row.table_name,
+        // Nguồn thêm tay: tên người dùng đặt; bảng hệ thống: tên chuẩn ở TABLE_DISPLAY_NAMES (đồng bộ 05/12/2026)
+        label: (row.is_manual ? row.display_label : TABLE_DISPLAY_NAMES[row.table_name]) || row.display_label || TABLE_DISPLAY_NAMES[row.table_name] || row.table_name,
         lastUpdated: row.last_updated,
         // SỬA: theo ngày lịch giờ VN thay vì cửa sổ 24h
         isFresh: lastUpdated ? okDayKeys.has(vnDayKey(lastUpdated)) : false,

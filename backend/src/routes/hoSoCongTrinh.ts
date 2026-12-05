@@ -373,7 +373,8 @@ app.get('/api/ho-so-cong-trinh/:ma', async (req: Request, res: Response) => {
     let coDongKhnk = false;
     if (ks) {
       const td = (typeof ks.tieu_de === 'string' ? JSON.parse(ks.tieu_de) : ks.tieu_de) as { nhan: string; an: boolean; kieu: string }[];
-      const dong = (typeof ks.dong === 'string' ? JSON.parse(ks.dong) : ks.dong) as { o: unknown[] }[];
+      // Dòng GHI CHÚ "BỎ" (tool nạp kèm cờ bo từ 04/12/2026 để app cộng đúng dòng TỔNG của file) không phải dòng KHNK của mã
+      const dong = ((typeof ks.dong === 'string' ? JSON.parse(ks.dong) : ks.dong) as { o: unknown[]; bo?: boolean }[]).filter(x => !x.bo);
       const iMa = td.findIndex(t => String(t.nhan).trim().toUpperCase() === 'MÃ CT');
       const iBot = td.findIndex(t => String(t.nhan).trim().toUpperCase() === 'BOT DỰ ÁN');
       const row = iMa >= 0 ? dong.find(x => String(x.o[iMa] ?? '').trim().toUpperCase() === ma) : undefined;

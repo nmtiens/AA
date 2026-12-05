@@ -763,9 +763,15 @@ export const TongQuanDauTrang: React.FC<Props> = p => {
                   <span className="flex flex-wrap items-baseline gap-x-3">
                     <span className="text-[1.875rem] font-extrabold leading-tight tabular-nums text-red-600">{can > 0 ? formatTy(can) : '—'} <span className="text-base font-semibold text-slate-500">tỷ/ngày</span></span>
                     {can > 0 && bq > 0 && (
-                      <span className={`rounded-lg px-2.5 py-0.5 text-lg font-extrabold tabular-nums ${can > bq ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}`}>
-                        {can > bq ? `gấp ${(can / bq).toFixed(1)} lần bình quân` : 'thấp hơn bình quân'}
-                      </span>
+                      // Gần bằng bình quân (dưới 1,15 lần) thì ghi % chênh, tránh "gấp 1.0 lần" (người dùng 04/12/2026)
+                      (() => {
+                        const r = can / bq;
+                        const chenh = Math.round(Math.abs(r - 1) * 100);
+                        const [mau, chu] = r >= 1.15 ? ['bg-red-100 text-red-700', `gấp ${r.toFixed(1)} lần bình quân`]
+                          : r > 1 ? ['bg-amber-100 text-amber-800', chenh > 0 ? `cao hơn bình quân ${chenh}%` : 'bằng bình quân']
+                          : ['bg-emerald-100 text-emerald-700', chenh > 0 ? `thấp hơn bình quân ${chenh}%` : 'bằng bình quân'];
+                        return <span className={`rounded-lg px-2.5 py-0.5 text-lg font-extrabold tabular-nums ${mau}`}>{chu}</span>;
+                      })()
                     )}
                   </span>
                   <span className="mt-0.5 text-base text-slate-700">

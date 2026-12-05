@@ -80264,14 +80264,27 @@ var TABLE_DISPLAY_NAMES = {
   nhap_kho: "D\u1EEF li\u1EC7u Nh\u1EADp kho",
   xuat_kho: "D\u1EEF li\u1EC7u Xu\u1EA5t kho",
   ton_kho: "D\u1EEF li\u1EC7u T\u1ED3n kho",
-  ton_kho_vt: "T\u1ED3n kho v\u1EADt t\u01B0",
   production_status_app: "D\u1EEF li\u1EC7u S\u1EA3n xu\u1EA5t",
-  vat_tu: "V\u1EADt t\u01B0",
-  khsx: "K\u1EBF ho\u1EA1ch SX",
-  khsx_nam: "D\u1EEF li\u1EC7u k\u1EBF ho\u1EA1ch n\u0103m",
-  phan_tich_kh_th: "Ph\xE2n t\xEDch KH-TH",
-  diem_danh: "D\u1EEF li\u1EC7u \u0110i\u1EC3m danh"
+  khsx: "D\u1EEF li\u1EC7u K\u1EBF ho\u1EA1ch SX",
+  khsx_nam: "D\u1EEF li\u1EC7u K\u1EBF ho\u1EA1ch n\u0103m",
+  phan_tich_kh_th: "D\u1EEF li\u1EC7u Ph\xE2n t\xEDch KH \u2013 TH",
+  nhap_kho_mb51: "D\u1EEF li\u1EC7u Nh\u1EADp kho SAP (MB51)",
+  vat_tu: "D\u1EEF li\u1EC7u V\u1EADt t\u01B0 (PR / PO)",
+  vat_tu_nhan_ls: "D\u1EEF li\u1EC7u V\u1EADt t\u01B0 \u2013 l\u1ECBch s\u1EED nh\u1EADn h\xE0ng",
+  vt_danh_muc_ma: "D\u1EEF li\u1EC7u V\u1EADt t\u01B0 \u2013 b\u1EA3ng g\u1ED9p danh m\u1EE5c m\xE3",
+  vt_master: "D\u1EEF li\u1EC7u Master v\u1EADt t\u01B0 (ZMM60)",
+  ton_kho_vt: "D\u1EEF li\u1EC7u T\u1ED3n kho v\u1EADt t\u01B0",
+  ton_kho_vt_ma: "D\u1EEF li\u1EC7u T\u1ED3n kho v\u1EADt t\u01B0 \u2013 b\u1EA3ng g\u1ED9p theo m\xE3",
+  xuat_tieu_hao_vt: "D\u1EEF li\u1EC7u Ti\xEAu hao v\u1EADt t\u01B0 (MB51)",
+  xuat_tieu_hao_vt_gop: "D\u1EEF li\u1EC7u Ti\xEAu hao v\u1EADt t\u01B0 \u2013 b\u1EA3ng g\u1ED9p th\xE1ng",
+  xuat_tieu_hao_vt_lsp: "D\u1EEF li\u1EC7u Ti\xEAu hao v\u1EADt t\u01B0 \u2013 b\u1EA3ng g\u1ED9p lo\u1EA1i SP",
+  xuat_tieu_hao_vt_sp: "D\u1EEF li\u1EC7u Ti\xEAu hao v\u1EADt t\u01B0 \u2013 b\u1EA3ng g\u1ED9p s\u1EA3n ph\u1EA9m",
+  gcvt: "D\u1EEF li\u1EC7u Gia c\xF4ng v\u1EC7 tinh",
+  ban_vt: "D\u1EEF li\u1EC7u B\xE1n v\u1EADt t\u01B0 t\u1ED3n kho",
+  diem_danh: "D\u1EEF li\u1EC7u \u0110i\u1EC3m danh",
+  users: "D\u1EEF li\u1EC7u Ng\u01B0\u1EDDi d\xF9ng"
 };
+var BANG_GOP_AN = /* @__PURE__ */ new Set(["vt_danh_muc_ma", "ton_kho_vt_ma", "xuat_tieu_hao_vt_gop", "xuat_tieu_hao_vt_lsp", "xuat_tieu_hao_vt_sp"]);
 var TABLE_DISPLAY_ORDER = [
   "dht",
   "tkbv_full",
@@ -80279,13 +80292,25 @@ var TABLE_DISPLAY_ORDER = [
   "nhap_kho",
   "xuat_kho",
   "ton_kho",
-  "ton_kho_vt",
   "production_status_app",
-  "vat_tu",
   "khsx",
   "khsx_nam",
   "phan_tich_kh_th",
-  "diem_danh"
+  "nhap_kho_mb51",
+  "vat_tu",
+  "vat_tu_nhan_ls",
+  "vt_master",
+  "vt_danh_muc_ma",
+  "ton_kho_vt",
+  "ton_kho_vt_ma",
+  "xuat_tieu_hao_vt",
+  "xuat_tieu_hao_vt_gop",
+  "xuat_tieu_hao_vt_lsp",
+  "xuat_tieu_hao_vt_sp",
+  "gcvt",
+  "ban_vt",
+  "diem_danh",
+  "users"
 ];
 var DATA_AS_OF_DATE_COLUMN = {
   dht: "ngay_nhan_tu_pm",
@@ -80366,13 +80391,14 @@ app.get("/api/data-update-log", async (_req, res) => {
     if (vnHour(nowDate) < GRACE_UNTIL_HOUR) {
       okDayKeys.add(vnDayKey(new Date(now - 24 * 60 * 60 * 1e3)));
     }
-    const rows = versionsResult.rows.map((row) => {
+    const rows = versionsResult.rows.filter((row) => !BANG_GOP_AN.has(row.table_name)).map((row) => {
       const lastUpdated = row.last_updated ? new Date(row.last_updated) : null;
       const hoursAgo = lastUpdated ? (now - lastUpdated.getTime()) / (1e3 * 60 * 60) : Infinity;
       const dataAsOfDate = row.is_manual ? row.manual_data_as_of_date ? new Date(row.manual_data_as_of_date).toISOString().slice(0, 10) : null : asOfDates[row.table_name] ?? (SNAPSHOT_TABLES.has(row.table_name) && lastUpdated ? vnDayKey(lastUpdated) : null);
       return {
         table: row.table_name,
-        label: row.display_label || TABLE_DISPLAY_NAMES[row.table_name] || row.table_name,
+        // Nguồn thêm tay: tên người dùng đặt; bảng hệ thống: tên chuẩn ở TABLE_DISPLAY_NAMES (đồng bộ 05/12/2026)
+        label: (row.is_manual ? row.display_label : TABLE_DISPLAY_NAMES[row.table_name]) || row.display_label || TABLE_DISPLAY_NAMES[row.table_name] || row.table_name,
         lastUpdated: row.last_updated,
         // SỬA: theo ngày lịch giờ VN thay vì cửa sổ 24h
         isFresh: lastUpdated ? okDayKeys.has(vnDayKey(lastUpdated)) : false,
@@ -90896,7 +90922,7 @@ app.get("/api/ho-so-cong-trinh/:ma", async (req, res) => {
     let coDongKhnk = false;
     if (ks) {
       const td = typeof ks.tieu_de === "string" ? JSON.parse(ks.tieu_de) : ks.tieu_de;
-      const dong2 = typeof ks.dong === "string" ? JSON.parse(ks.dong) : ks.dong;
+      const dong2 = (typeof ks.dong === "string" ? JSON.parse(ks.dong) : ks.dong).filter((x) => !x.bo);
       const iMa = td.findIndex((t) => String(t.nhan).trim().toUpperCase() === "M\xC3 CT");
       const iBot = td.findIndex((t) => String(t.nhan).trim().toUpperCase() === "BOT D\u1EF0 \xC1N");
       const row = iMa >= 0 ? dong2.find((x) => String(x.o[iMa] ?? "").trim().toUpperCase() === ma) : void 0;
